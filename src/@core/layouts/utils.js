@@ -1,5 +1,5 @@
 // ** React Imports
-import { useAbility } from '@casl/react'
+import { useContext } from 'react'
 import { AbilityContext } from '@src/utility/context/Can'
 
 /**
@@ -140,20 +140,20 @@ export const getAllParents = (obj, match) => {
   return res
 }
 
-// export const canViewMenuGroup = item => {
-//   const ability = useAbility(AbilityContext)
-//   // ! This same logic is used in canViewHorizontalNavMenuGroup and canViewHorizontalNavMenuHeaderGroup. So make sure to update logic in them as well
-//   const hasAnyVisibleChild = item.children && item.children.some(i => ability.can(i.action, i.resource))
+export const canViewMenuGroup = item => {
+  const ability = useContext(AbilityContext)
+  // ! This same logic is used in canViewHorizontalNavMenuGroup and canViewHorizontalNavMenuHeaderGroup. So make sure to update logic in them as well
+  const hasAnyVisibleChild = item.children && item.children.some(i => ability.can(i.action, i.resource))
 
-//   // ** If resource and action is defined in item => Return based on children visibility (Hide group if no child is visible)
-//   // ** Else check for ability using provided resource and action along with checking if has any visible child
-//   if (!(item.action && item.resource)) {
-//     return hasAnyVisibleChild
-//   }
-//   return ability.can(item.action, item.resource) && hasAnyVisibleChild
-// }
+  // ** If resource and action is defined in item => Return based on children visibility (Hide group if no child is visible)
+  // ** Else check for ability using provided resource and action along with checking if has any visible child
+  if (!(item.action && item.resource)) {
+    return hasAnyVisibleChild
+  }
+  return ability.can(item.action, item.resource) && hasAnyVisibleChild
+}
 
-// export const canViewMenuItem = item => {
-//   const ability = useAbility(AbilityContext)
-//   return ability.can(item.action, item.resource)
-// }
+export const canViewMenuItem = item => {
+  const ability = useContext(AbilityContext)
+  return ability.can(item.action, item.resource)
+}

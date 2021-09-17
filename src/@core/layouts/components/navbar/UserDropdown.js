@@ -1,6 +1,6 @@
 // ** React Imports
 import { useEffect, useState } from 'react'
-import { Link, useHistory } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 // ** Custom Components
 import Avatar from '@components/avatar'
@@ -18,14 +18,11 @@ import { User, Mail, CheckSquare, MessageSquare, Settings, CreditCard, HelpCircl
 
 // ** Default Avatar Image
 import defaultAvatar from '@src/assets/images/portrait/small/avatar-s-11.jpg'
-import Axios from 'axios'
-import { ToastContentError } from '../../../components/toast/ToastContent'
-import { Slide, toast } from 'react-toastify'
 
 const UserDropdown = () => {
   // ** Store Vars
   const dispatch = useDispatch()
-  const history = useHistory();
+
   // ** State
   const [userData, setUserData] = useState(null)
 
@@ -65,28 +62,7 @@ const UserDropdown = () => {
           <MessageSquare size={14} className='mr-75' />
           <span className='align-middle'>Chats</span>
         </DropdownItem>
-        <DropdownItem tag={Link} to='/login' onClick={(e) => {
-          e.preventDefault();
-          let url = (process.env.REACT_APP_API_BASE_URL || '') + '/logout';
-          Axios
-          .post(url, { username: 'dummy'})
-          .then(res => {
-            if (res.status === 204) {
-              history.push('/login');
-              toast.success(
-                <ToastContentError color="success" text="You are successfully logout." title="Success" />,
-                { transition: Slide, hideProgressBar: true, autoClose: 2000 }
-              )
-              dispatch(handleLogout())
-            }
-          })
-          .catch(err => {
-            toast.error(
-              <ToastContentError text={'Something went wrong'} />,
-              { transition: Slide, hideProgressBar: true, autoClose: 2000 }
-            )
-          })
-        }}>
+        <DropdownItem tag={Link} to='/login' onClick={() => dispatch(handleLogout())}>
           <Power size={14} className='mr-75' />
           <span className='align-middle'>Logout</span>
         </DropdownItem>

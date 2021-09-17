@@ -1,7 +1,7 @@
-import { useSkin } from "@hooks/useSkin";
-import { Link, Redirect, useHistory } from "react-router-dom";
-import { Facebook, Twitter, Mail, GitHub } from "react-feather";
-import InputPasswordToggle from "@components/input-password-toggle";
+import { useSkin } from "@hooks/useSkin"
+import { Link, Redirect } from "react-router-dom"
+import { Facebook, Twitter, Mail, GitHub } from "react-feather"
+import InputPasswordToggle from "@components/input-password-toggle"
 import {
   Row,
   Col,
@@ -12,23 +12,15 @@ import {
   Label,
   Input,
   CustomInput,
-  Button,
-} from "reactstrap";
-import "@styles/base/pages/page-auth.scss";
-import { Field, Formik } from "formik";
-import * as yup from "yup";
-import Axios from "axios";
-import { useDispatch } from 'react-redux'
-import { handleLogin } from "../redux/actions/auth";
-import { Slide, toast } from "react-toastify";
-import { ToastContent, ToastContentError } from "../@core/components/toast/ToastContent";
+  Button
+} from "reactstrap"
+import "@styles/base/pages/page-auth.scss"
 
 const Login = () => {
-  const [skin, setSkin] = useSkin();
-  const dispatch = useDispatch();
-  const history = useHistory();
+  const [skin, setSkin] = useSkin()
+
   const illustration = skin === "dark" ? "login-v2-dark.svg" : "login-v2.svg",
-    source = require(`@src/assets/images/pages/${illustration}`).default;
+    source = require(`@src/assets/images/pages/${illustration}`).default
 
   return (
     <div className="auth-wrapper auth-v2">
@@ -100,7 +92,7 @@ const Login = () => {
               </g>
             </g>
           </svg>
-          <h2 className="brand-text text-primary ml-1">Vuexy</h2>
+          <h2 className="brand-text text-primary ml-1">Paulina</h2>
         </Link>
         <Col className="d-none d-lg-flex align-items-center p-5" lg="8" sm="12">
           <div className="w-100 d-lg-flex align-items-center justify-content-center px-5">
@@ -119,128 +111,47 @@ const Login = () => {
             <CardText className="mb-2">
               Please sign-in to your account and start the adventure
             </CardText>
-            <Formik
-              initialValues={{
-                username: "",
-                password: "",
-                rememberMe: false,
-              }}
-              onSubmit={(values) => {
-                let url = (process.env.REACT_APP_API_BASE_URL || '') + '/login';
-                Axios
-                .post(url, {
-                  username: values.username,
-                  password: values.password,
-                })
-                .then(res => {
-                  dispatch(handleLogin(res.data.user));
-                  history.push('/home');
-                  toast.success(
-                    <ToastContent name={res.data.user.name || res.data.user.email || 'John Doe'} role={res.data.user.role || 'admin'} />,
-                    { transition: Slide, hideProgressBar: true, autoClose: 2000 }
-                  )
-                })
-                .catch(err => {
-                  toast.error(
-                    <ToastContentError text={'Something went wrong'} />,
-                    { transition: Slide, hideProgressBar: true, autoClose: 2000 }
-                  )
-                })
-              }}
-              validationSchema={yup.object().shape({
-                username: yup
-                  .string()
-                  .email("Please enter valid email.")
-                  .required("Email is required."),
-                password: yup
-                  .string()
-                  .required("Password is required.")
-                  .min(6, "Must have at least 6 characters"),
-              })}
+            <Form
+              className="auth-login-form mt-2"
+              onSubmit={(e) => e.preventDefault()}
             >
-              {({
-                handleBlur,
-                handleChange,
-                handleSubmit,
-                errors,
-                touched,
-              }) => {
-                return (
-                  <Form
-                    className="auth-login-form mt-2"
-                    onSubmit={handleSubmit}
-                  >
-                    <FormGroup>
-                      <Label className="form-label" for="username">
-                        Email
-                      </Label>
-                      <Input
-                        className={
-                          (errors && errors.username && touched && touched.username) ? "is-invalid" : "is-valid"
-                        }
-                        tag={Field}
-                        type="email"
-                        id="username"
-                        placeholder="john@example.com"
-                        name="username"
-                        autoFocus
-                      />
-                      {errors && errors.username && touched && touched.username && (
-                        <div
-                          class="invalid-feedback"
-                        >
-                          {errors.username}
-                        </div>
-                      )}
-                    </FormGroup>
-                    <FormGroup>
-                      <div className="d-flex justify-content-between">
-                        <Label className="form-label" for="password">
-                          Password
-                        </Label>
-                        <Link to="/">
-                          <small>Forgot Password?</small>
-                        </Link>
-                      </div>
-                      <InputPasswordToggle
-                        className={`input-group-merge ${errors && errors.password && touched && touched.password && 'is-invalid'}`}
-                        inputClassName={
-                          (errors && errors.password && touched && touched.password) ? "form-control is-invalid" : "form-control is-valid"
-                        }
-                        id="password"
-                        name="password"
-                        tag={Field}
-                      />
-                      {errors && errors.password && touched && touched.password && (
-                        <div
-                          class="invalid-feedback"
-                        >
-                          {errors.password}
-                        </div>
-                      )}
-                    </FormGroup>
-                    <FormGroup>
-                      <CustomInput
-                        tag={Field}
-                        type="checkbox"
-                        className="custom-control-Primary"
-                        id="remember-me"
-                        label="Remember Me"
-                        name="rememberMe"
-                      />
-                    </FormGroup>
-                    <Button.Ripple
-                      tag={Button}
-                      type="submit"
-                      color="primary"
-                      block
-                    >
-                      Sign in
-                    </Button.Ripple>
-                  </Form>
-                );
-              }}
-            </Formik>
+              <FormGroup>
+                <Label className="form-label" for="login-email">
+                  Email
+                </Label>
+                <Input
+                  type="email"
+                  id="login-email"
+                  placeholder="john@example.com"
+                  autoFocus
+                />
+              </FormGroup>
+              <FormGroup>
+                <div className="d-flex justify-content-between">
+                  <Label className="form-label" for="login-password">
+                    Password
+                  </Label>
+                  <Link to="/">
+                    <small>Forgot Password?</small>
+                  </Link>
+                </div>
+                <InputPasswordToggle
+                  className="input-group-merge"
+                  id="login-password"
+                />
+              </FormGroup>
+              <FormGroup>
+                <CustomInput
+                  type="checkbox"
+                  className="custom-control-Primary"
+                  id="remember-me"
+                  label="Remember Me"
+                />
+              </FormGroup>
+              <Button.Ripple tag={Link} to="/" color="primary" block>
+                Sign in
+              </Button.Ripple>
+            </Form>
             <p className="text-center mt-2">
               <span className="mr-25">New on our platform?</span>
               <Link to="/">
@@ -268,7 +179,7 @@ const Login = () => {
         </Col>
       </Row>
     </div>
-  );
-};
+  )
+}
 
-export default Login;
+export default Login

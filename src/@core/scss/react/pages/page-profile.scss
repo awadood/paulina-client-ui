@@ -6,12 +6,19 @@
 #user-profile {
   .profile-load-more {
     position: relative;
-    .block-ui {
+    overflow: hidden;
+    .ui-loader {
       position: unset;
-      min-height: auto;
-    }
-    .block-ui-overlay {
-      background: rgba($color: $white, $alpha: 0.8);
+      .overlay {
+        left: 0;
+      }
+      .loader {
+        top: 60%;
+      }
+      .spinner-border {
+        width: 20px;
+        height: 20px;
+      }
     }
   }
 }
