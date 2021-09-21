@@ -16,6 +16,7 @@
     "@uppy/react": "1.10.8",
     "animate.css": "4.1.1",
     "apexcharts": "3.23.0",
+    "apisauce": "^2.1.1",
     "availity-reactstrap-validation-safe": "2.6.1",
     "axios": "0.21.1",
     "axios-mock-adapter": "1.19.0",
@@ -30,6 +31,7 @@
     "draftjs-to-html": "0.9.1",
     "file-saver": "2.0.2",
     "flatpickr": "4.6.3",
+    "formik": "^2.2.9",
     "history": "5.0.0",
     "html-to-draftjs": "1.5.0",
     "intl-messageformat": "7.8.4",
@@ -86,7 +88,7 @@
     "wnumb": "1.2.0",
     "xlsx": "0.16.2",
     "yarn": "1.21.1",
-    "yup": "0.32.8"
+    "yup": "^0.32.9"
   },
   "scripts": {
     "start": "react-app-rewired start",
