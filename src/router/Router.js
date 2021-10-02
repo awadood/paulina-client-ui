@@ -12,12 +12,7 @@ import { useRouterTransition } from "@hooks/useRouterTransition"
 import LayoutWrapper from "@layouts/components/layout-wrapper"
 
 // ** Router Components
-import {
-    BrowserRouter as AppRouter,
-    Route,
-    Switch,
-    Redirect
-} from "react-router-dom"
+import { BrowserRouter as AppRouter, Route, Switch, Redirect } from "react-router-dom"
 
 // ** Routes & Default Routes
 import { DefaultRoute, Routes } from "./routes"
@@ -39,8 +34,7 @@ const Router = () => {
     const ability = useContext(AbilityContext)
 
     // ** Default Layout
-    const DefaultLayout =
-        layout === "horizontal" ? "HorizontalLayout" : "VerticalLayout"
+    const DefaultLayout = layout === "horizontal" ? "HorizontalLayout" : "VerticalLayout"
 
     // ** All of the available layouts
     const Layouts = { BlankLayout, VerticalLayout, HorizontalLayout }
@@ -56,12 +50,7 @@ const Router = () => {
         if (Routes) {
             Routes.filter((route) => {
                 // ** Checks if Route layout or Default layout matches current layout
-                console.log("filtering route", route)
-                if (
-                    route.layout === layout ||
-                    (route.layout === undefined && DefaultLayout === layout)
-                ) {
-                    console.log("pushing route")
+                if (route.layout === layout || (route.layout === undefined && DefaultLayout === layout)) {
                     LayoutRoutes.push(route)
                     LayoutPaths.push(route.path)
                 }
@@ -82,8 +71,6 @@ const Router = () => {
      ** Final Route Component Checks for Login & User Role and then redirects to the route
      */
     const FinalRoute = (props) => {
-        console.log("i am in final route")
-        console.log(props)
         const route = props.route
         let action, resource
 
@@ -92,14 +79,11 @@ const Router = () => {
             action = route.meta.action ? route.meta.action : null
             resource = route.meta.resource ? route.meta.resource : null
         }
-        console.log("action and resource", action, resource)
+        console.log(ability.can(action, resource))
 
         if (
             (!isUserLoggedIn() && route.meta === undefined) ||
-            (!isUserLoggedIn() &&
-                route.meta &&
-                !route.meta.authRoute &&
-                !route.meta.publicRoute)
+            (!isUserLoggedIn() && route.meta && !route.meta.authRoute && !route.meta.publicRoute)
         ) {
             console.log("i am redirecting to login")
             /**
@@ -109,18 +93,15 @@ const Router = () => {
              ** Then redirect user to login
              */
 
-            return <Redirect to="/login" />
+            return <Redirect to="/" />
         } else if (route.meta && route.meta.authRoute && isUserLoggedIn()) {
             console.log("i am redirecting to home")
             // ** If route has meta and authRole and user is Logged in then redirect user to home page (DefaultRoute)
-            return <Redirect to="/home" />
-        } else if (
-            isUserLoggedIn() &&
-            !ability.can(action || "read", resource)
-        ) {
+            return <Redirect to="/dashboard" />
+        } else if (isUserLoggedIn() && !ability.can(action, resource)) {
             console.log("i am redirecting to unauthorized")
             // ** If user is Logged in and doesn't have ability to visit the page redirect the user to Not Authorized
-            return <Redirect to="/misc/not-authorized" />
+            return <Redirect to="/not-authorized" />
         } else {
             console.log("i am returning props and route.componet")
             // ** If none of the above render component
@@ -139,13 +120,6 @@ const Router = () => {
             // ** Get Routes and Paths of the Layout
             const { LayoutRoutes, LayoutPaths } = LayoutRoutesAndPaths(layout)
 
-            // console.log("layouts")
-            // console.log(Layouts)
-            // console.log("layout routes")
-            // console.log(LayoutRoutes)
-            // console.log("layout paths")
-            // console.log(LayoutPaths)
-
             // ** We have freedom to display different layout for different route
             // ** We have made LayoutTag dynamic based on layout, we can also replace it with the only layout component,
             // ** that we want to implement like VerticalLayout or HorizontalLayout
@@ -153,7 +127,6 @@ const Router = () => {
 
             // ** RouterProps to pass them to Layouts
             const routerProps = {}
-
             return (
                 <Route path={LayoutPaths} key={index}>
                     <LayoutTag
@@ -166,8 +139,6 @@ const Router = () => {
                     >
                         <Switch>
                             {LayoutRoutes.map((route) => {
-                                console.log("route is coming")
-                                console.log(route)
                                 return (
                                     <Route
                                         key={route.path}
@@ -175,10 +146,7 @@ const Router = () => {
                                         exact={route.exact === true}
                                         render={(props) => {
                                             // ** Assign props to routerProps
-                                            Object.assign(routerProps, {
-                                                ...props,
-                                                meta: route.meta
-                                            })
+                                            Object.assign(routerProps, { ...props, meta: route.meta })
 
                                             return (
                                                 <Suspense fallback={null}>
@@ -186,35 +154,15 @@ const Router = () => {
                                                     <LayoutWrapper
                                                         layout={DefaultLayout}
                                                         transition={transition}
-                                                        setTransition={
-                                                            setTransition
-                                                        }
+                                                        setTransition={setTransition}
                                                         /* Conditional props */
                                                         /*eslint-disable */
-                                                        {...(route.appLayout
-                                                            ? {
-                                                                  appLayout:
-                                                                      route.appLayout
-                                                              }
-                                                            : {})}
-                                                        {...(route.meta
-                                                            ? {
-                                                                  routeMeta:
-                                                                      route.meta
-                                                              }
-                                                            : {})}
-                                                        {...(route.className
-                                                            ? {
-                                                                  wrapperClass:
-                                                                      route.className
-                                                              }
-                                                            : {})}
+                                                        {...(route.appLayout ? { appLayout: route.appLayout } : {})}
+                                                        {...(route.meta ? { routeMeta: route.meta } : {})}
+                                                        {...(route.className ? { wrapperClass: route.className } : {})}
                                                         /*eslint-enable */
                                                     >
-                                                        <FinalRoute
-                                                            route={route}
-                                                            {...props}
-                                                        />
+                                                        <FinalRoute route={route} {...props} />
                                                     </LayoutWrapper>
                                                 </Suspense>
                                             )
@@ -237,11 +185,7 @@ const Router = () => {
                     exact
                     path="/"
                     render={(props) => {
-                        return isUserLoggedIn() ? (
-                            <Redirect to={DefaultRoute} />
-                        ) : (
-                            <Login {...props} />
-                        )
+                        return isUserLoggedIn() ? <Redirect to={DefaultRoute} /> : <Login {...props} />
                     }}
                 />
                 {/* Not Auth Route */}
@@ -254,9 +198,11 @@ const Router = () => {
                         </Layouts.BlankLayout>
                     )}
                 />
+
                 {ResolveRoutes()}
+
                 {/* NotFound Error page */}
-                <Route path="*" component={Error} />/
+                <Route path="*" component={Error} />
             </Switch>
         </AppRouter>
     )

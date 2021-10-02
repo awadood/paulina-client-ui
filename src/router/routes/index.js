@@ -4,17 +4,22 @@ import { lazy } from "react"
 const TemplateTitle = "%s - Vuexy React Admin Template"
 
 // ** Default Route
-const DefaultRoute = "/home"
+const DefaultRoute = "/dashboard"
 
 // ** Merge Routes
 const Routes = [
     {
-        path: "/home",
-        component: lazy(() => import("../../views/Home"))
+        path: DefaultRoute,
+        component: lazy(() => import("../../views/dashboard")),
+        meta: { action: "dashboard", resource: "dashboard" }
     },
     {
         path: "/second-page",
-        component: lazy(() => import("../../views/SecondPage"))
+        component: lazy(() => import("../../views/SecondPage")),
+        meta: {
+            action: "read",
+            resource: "secondpage"
+        }
     },
     {
         path: "/error",

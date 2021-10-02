@@ -1,7 +1,7 @@
 import Api from "../utility/Api"
 import { userLoggedIn, userLoggedOut } from "../redux/auth"
 
-const serviceLogin = async (values, dispatch, history) => {
+const serviceLogin = async (values, dispatch, history, ability) => {
     try {
         const response = await Api.post("/login", values)
         if (response.ok) {
@@ -12,8 +12,16 @@ const serviceLogin = async (values, dispatch, history) => {
             //localStorage.setItem(config.storageTokenKeyName, JSON.stringify(response.data.accessToken))
             //localStorage.setItem(config.storageRefreshTokenKeyName, JSON.stringify(response.data.refreshToken))
 
-            history.push("/home")
-            // console.log(history)
+            const permissions = []
+            response.data.user.permissions.map((permission) => {
+                permissions.push({ action: permission[0] })
+            })
+
+            //TODO finalize the way of adding permissions
+            permissions.push({ action: "dashboard", resource: "dashboard" })
+
+            ability.update(permissions)
+            history.push("/dashboard")
 
             // setLoader(false)
         } else {
@@ -24,15 +32,16 @@ const serviceLogin = async (values, dispatch, history) => {
     }
 }
 
-const serviceLogout = async (values, dispatch) => {
+const serviceLogout = async (dispatch) => {
+    localStorage.removeItem("userData")
+    dispatch(userLoggedOut())
     try {
-        const response = await Api.post("/login", values)
+        const response = await Api.post("/logout", [])
         console.log(response)
         if (response.ok) {
             dispatch(userLoggedOut)
 
             // ** Remove user, accessToken & refreshToken from localStorage
-            localStorage.removeItem("userData")
             //localStorage.removeItem(config.storageTokenKeyName)
             //localStorage.removeItem(config.storageRefreshTokenKeyName)
         } else {

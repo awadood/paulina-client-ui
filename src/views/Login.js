@@ -1,20 +1,13 @@
-import { useSkin } from "@hooks/useSkin"
+import React, { useContext } from "react"
 import { Link, useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
 import { useFormik } from "formik"
+import { Row, Col, CardTitle, CardText, Form, FormGroup, Label, Input, CustomInput, Button } from "reactstrap"
+
+import { useSkin } from "@hooks/useSkin"
 import InputPasswordToggle from "@components/input-password-toggle"
-import {
-    Row,
-    Col,
-    CardTitle,
-    CardText,
-    Form,
-    FormGroup,
-    Label,
-    Input,
-    CustomInput,
-    Button
-} from "reactstrap"
+import { AbilityContext } from "@src/utility/context/Can"
+
 import "@styles/base/pages/page-auth.scss"
 
 import { serviceLogin } from "../service/login.service"
@@ -23,6 +16,7 @@ const Login = () => {
     const [skin, setSkin] = useSkin()
     const dispatch = useDispatch()
     const history = useHistory()
+    const ability = useContext(AbilityContext)
 
     const illustration = skin === "dark" ? "login-v2-dark.svg" : "login-v2.svg",
         source = require(`@src/assets/images/pages/${illustration}`).default
@@ -33,7 +27,7 @@ const Login = () => {
             password: ""
         },
         onSubmit: (values) => {
-            serviceLogin(values, dispatch, history)
+            serviceLogin(values, dispatch, history, ability)
         }
     })
 
@@ -43,46 +37,18 @@ const Login = () => {
                 <Link className="brand-logo" to="/">
                     <svg viewBox="0 0 139 95" version="1.1" height="28">
                         <defs>
-                            <linearGradient
-                                x1="100%"
-                                y1="10.5120544%"
-                                x2="50%"
-                                y2="89.4879456%"
-                                id="linearGradient-1"
-                            >
+                            <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
                                 <stop stopColor="#000000" offset="0%"></stop>
                                 <stop stopColor="#FFFFFF" offset="100%"></stop>
                             </linearGradient>
-                            <linearGradient
-                                x1="64.0437835%"
-                                y1="46.3276743%"
-                                x2="37.373316%"
-                                y2="100%"
-                                id="linearGradient-2"
-                            >
-                                <stop
-                                    stopColor="#EEEEEE"
-                                    stopOpacity="0"
-                                    offset="0%"
-                                ></stop>
+                            <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
+                                <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%"></stop>
                                 <stop stopColor="#FFFFFF" offset="100%"></stop>
                             </linearGradient>
                         </defs>
-                        <g
-                            id="Page-1"
-                            stroke="none"
-                            strokeWidth="1"
-                            fill="none"
-                            fillRule="evenodd"
-                        >
-                            <g
-                                id="Artboard"
-                                transform="translate(-400.000000, -178.000000)"
-                            >
-                                <g
-                                    id="Group"
-                                    transform="translate(400.000000, 178.000000)"
-                                >
+                        <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
+                            <g id="Artboard" transform="translate(-400.000000, -178.000000)">
+                                <g id="Group" transform="translate(400.000000, 178.000000)">
                                     <path
                                         d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z"
                                         id="Path"
@@ -119,37 +85,19 @@ const Login = () => {
                     </svg>
                     <h2 className="brand-text text-primary ml-1">Paulina</h2>
                 </Link>
-                <Col
-                    className="d-none d-lg-flex align-items-center p-5"
-                    lg="8"
-                    sm="12"
-                >
+                <Col className="d-none d-lg-flex align-items-center p-5" lg="8" sm="12">
                     <div className="w-100 d-lg-flex align-items-center justify-content-center px-5">
-                        <img
-                            className="img-fluid"
-                            src={source}
-                            alt="Login V2"
-                        />
+                        <img className="img-fluid" src={source} alt="Login V2" />
                     </div>
                 </Col>
-                <Col
-                    className="d-flex align-items-center auth-bg px-2 p-lg-5"
-                    lg="4"
-                    sm="12"
-                >
+                <Col className="d-flex align-items-center auth-bg px-2 p-lg-5" lg="4" sm="12">
                     <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
                         <CardTitle tag="h2" className="font-weight-bold mb-1">
                             Welcome to Just Manage! 👋
                         </CardTitle>
-                        <CardText className="mb-2">
-                            Please sign-in to your account and start the
-                            adventure
-                        </CardText>
+                        <CardText className="mb-2">Please sign-in to your account and just manage</CardText>
 
-                        <Form
-                            className="auth-login-form mt-2"
-                            onSubmit={formik.handleSubmit}
-                        >
+                        <Form className="auth-login-form mt-2" onSubmit={formik.handleSubmit}>
                             <FormGroup>
                                 <Label className="form-label" for="login-email">
                                     Email
@@ -166,10 +114,7 @@ const Login = () => {
                             </FormGroup>
                             <FormGroup>
                                 <div className="d-flex justify-content-between">
-                                    <Label
-                                        className="form-label"
-                                        for="login-password"
-                                    >
+                                    <Label className="form-label" for="login-password">
                                         Password
                                     </Label>
                                     <Link to="/">
@@ -185,19 +130,9 @@ const Login = () => {
                                 />
                             </FormGroup>
                             <FormGroup>
-                                <CustomInput
-                                    type="checkbox"
-                                    className="custom-control-Primary"
-                                    id="remember-me"
-                                    label="Remember Me"
-                                />
+                                <CustomInput type="checkbox" className="custom-control-Primary" id="remember-me" label="Remember Me" />
                             </FormGroup>
-                            <Button.Ripple
-                                type="submit"
-                                // tag={Link}
-                                color="primary"
-                                block
-                            >
+                            <Button.Ripple type="submit" color="primary" block>
                                 Sign in
                             </Button.Ripple>
                         </Form>
@@ -205,7 +140,6 @@ const Login = () => {
                             <div className="divider-text">or</div>
                         </div>
                         <p className="text-center mt-2">
-                            <span className="mr-25">New on our platform?</span>
                             <Link to="/">
                                 <span>Create an account</span>
                             </Link>
