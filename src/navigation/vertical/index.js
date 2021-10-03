@@ -1,4 +1,4 @@
-import { Activity, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, TrendingUp, Users } from "react-feather"
+import { Activity, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, Users } from "react-feather"
 
 export default [
     {
@@ -46,12 +46,12 @@ export default [
     {
         id: "accounts",
         title: "Accounts",
-        icon: <TrendingUp size={20} />,
+        icon: <FileText size={20} />,
         navLink: "/accounts"
     },
     {
         id: "employees",
-        title: "employees",
+        title: "Employees",
         icon: <Users size={20} />,
         navLink: "/employees"
     },

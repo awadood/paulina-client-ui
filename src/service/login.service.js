@@ -13,12 +13,21 @@ const serviceLogin = async (values, dispatch, history, ability) => {
             //localStorage.setItem(config.storageRefreshTokenKeyName, JSON.stringify(response.data.refreshToken))
 
             const permissions = []
-            response.data.user.permissions.map((permission) => {
-                permissions.push({ action: permission[0] })
-            })
+            // response.data.user.permissions.map((permission) => {
+            //     permissions.push({ action: permission[0] })
+            // })
 
             //TODO finalize the way of adding permissions
             permissions.push({ action: "dashboard", resource: "dashboard" })
+            permissions.push({ action: "agenda", resource: "agenda" })
+            permissions.push({ action: "sales", resource: "sales" })
+            permissions.push({ action: "attendance", resource: "attendance" })
+            permissions.push({ action: "expenses", resource: "expenses" })
+            permissions.push({ action: "reports", resource: "reports" })
+            permissions.push({ action: "calendar", resource: "calendar" })
+            permissions.push({ action: "accounts", resource: "accounts" })
+            permissions.push({ action: "employees", resource: "employees" })
+            permissions.push({ action: "system", resource: "system" })
 
             ability.update(permissions)
             history.push("/dashboard")

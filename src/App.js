@@ -15,11 +15,20 @@ const App = (props) => {
         const userData = getUserData()
         if (userData) {
             const permissions = []
-            userData.user.permissions.map((permission) => {
-                permissions.push({ action: permission[0] })
-            })
+            // userData.user.permissions.map((permission) => {
+            //     permissions.push({ action: permission[0] })
+            // })
 
             permissions.push({ action: "dashboard", resource: "dashboard" })
+            permissions.push({ action: "agenda", resource: "agenda" })
+            permissions.push({ action: "sales", resource: "sales" })
+            permissions.push({ action: "attendance", resource: "attendance" })
+            permissions.push({ action: "expenses", resource: "expenses" })
+            permissions.push({ action: "reports", resource: "reports" })
+            permissions.push({ action: "calendar", resource: "calendar" })
+            permissions.push({ action: "accounts", resource: "accounts" })
+            permissions.push({ action: "employees", resource: "employees" })
+            permissions.push({ action: "system", resource: "system" })
             ability.update(permissions)
 
             dispatch(userLoggedIn(userData))

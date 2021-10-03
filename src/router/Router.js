@@ -103,7 +103,7 @@ const Router = () => {
             // ** If user is Logged in and doesn't have ability to visit the page redirect the user to Not Authorized
             return <Redirect to="/not-authorized" />
         } else {
-            console.log("i am returning props and route.componet")
+            console.log("i am returning route.componet")
             // ** If none of the above render component
             return <route.component {...props} />
         }
