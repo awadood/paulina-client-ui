@@ -54,6 +54,61 @@ const Routes = [
         meta: { action: "employees", resource: "employees" }
     },
     {
+        path: "/system/business-hours",
+        component: lazy(() => import("../../views/system/business-hours")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/dates",
+        component: lazy(() => import("../../views/system/dates")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/discounts",
+        component: lazy(() => import("../../views/system/discounts")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/expenses",
+        component: lazy(() => import("../../views/system/expenses")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/inventory",
+        component: lazy(() => import("../../views/system/inventory")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/marketing",
+        component: lazy(() => import("../../views/system/marketing")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/promotions",
+        component: lazy(() => import("../../views/system/promotions")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/services",
+        component: lazy(() => import("../../views/system/services")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/setup",
+        component: lazy(() => import("../../views/system/setup")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/surveys",
+        component: lazy(() => import("../../views/system/surveys")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/users",
+        component: lazy(() => import("../../views/system/users")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system",
         component: lazy(() => import("../../views/system")),
         meta: { action: "system", resource: "system" }

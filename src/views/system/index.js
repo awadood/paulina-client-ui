@@ -1,76 +1,122 @@
-import { Button, Form, Input, Row, Col } from "reactstrap"
-import comingSoonImg from "@src/assets/images/pages/coming-soon.svg"
+import { Fragment, useState } from "react"
+import { Link } from "react-router-dom"
+import Breadcrumbs from "@components/breadcrumbs"
+import { Row, Col, Card, CardBody, CardImg } from "reactstrap"
 
-import "@styles/base/pages/page-misc.scss"
+import "@styles/base/pages/page-knowledge-base.scss"
 
-const ComingSoon = () => {
+const SystemSettings = () => {
+    const settings = [
+        {
+            id: 1,
+            category: "promotions",
+            img: require("@src/assets/images/illustration/sales.svg").default,
+            title: "Promotions",
+            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
+        },
+        {
+            id: 2,
+            category: "discounts",
+            img: require("@src/assets/images/illustration/marketing.svg").default,
+            title: "Discounts",
+            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
+        },
+        {
+            id: 3,
+            category: "services",
+            img: require("@src/assets/images/illustration/api.svg").default,
+            title: "Services",
+            desc: "every hero and coward, every creator and destroyer of civilization."
+        },
+        {
+            id: 4,
+            category: "inventory",
+            img: require("@src/assets/images/illustration/personalization.svg").default,
+            title: "Inventory",
+            desc: "It has been said that astronomy is a humbling and character experience."
+        },
+        {
+            id: 5,
+            category: "marketing",
+            img: require("@src/assets/images/illustration/email.svg").default,
+            title: "Marketing",
+            desc: "There is perhaps no better demonstration of the folly of human conceits."
+        },
+        {
+            id: 6,
+            category: "questionnaires",
+            img: require("@src/assets/images/illustration/demand.svg").default,
+            title: "Questionnaires",
+            desc: "Competent means we will never take anything for granted."
+        },
+        {
+            id: 7,
+            category: "users",
+            img: require("@src/assets/images/illustration/sales.svg").default,
+            title: "User Management",
+            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
+        },
+        {
+            id: 8,
+            category: "business-hours",
+            img: require("@src/assets/images/illustration/marketing.svg").default,
+            title: "Business Hours",
+            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
+        },
+        {
+            id: 9,
+            category: "setup",
+            img: require("@src/assets/images/illustration/api.svg").default,
+            title: "Setup",
+            desc: "every hero and coward, every creator and destroyer of civilization."
+        },
+        {
+            id: 10,
+            category: "dates",
+            img: require("@src/assets/images/illustration/email.svg").default,
+            title: "Important Dates",
+            desc: "There is perhaps no better demonstration of the folly of human conceits."
+        },
+        {
+            id: 11,
+            category: "expenses",
+            img: require("@src/assets/images/illustration/demand.svg").default,
+            title: "Expenses",
+            desc: "Competent means we will never take anything for granted."
+        }
+    ]
+    const [data, setData] = useState(settings)
+
+    const Content = ({ item }) => (
+        <Col className="kb-search-content" key={item.id} md="3" sm="6">
+            <Card>
+                <Link to={`/system/${item.category}`}>
+                    <CardBody className="text-center">
+                        <h4>{item.title}</h4>
+                        <CardImg src={item.img} alt="system-settings-image" top />
+                        <p className="text-body mt-1 mb-0">{item.desc}</p>
+                    </CardBody>
+                </Link>
+            </Card>
+        </Col>
+    )
+
+    const renderContent = () => {
+        return data.map((item) => {
+            return <Content key={item.id} item={item} />
+        })
+    }
+
     return (
-        <div className="misc-wrapper">
-            <a className="brand-logo" href="/">
-                <svg viewBox="0 0 139 95" version="1.1" height="28">
-                    <defs>
-                        <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-                            <stop stopColor="#000000" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                        <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-                            <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                    </defs>
-                    <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
-                        <g id="Artboard" transform="translate(-400.000000, -178.000000)">
-                            <g id="Group" transform="translate(400.000000, 178.000000)">
-                                <path
-                                    d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z"
-                                    id="Path"
-                                    className="text-primary"
-                                    style={{ fill: "currentColor" }}
-                                ></path>
-                                <path
-                                    d="M69.3453773,32.2519224 L101.428699,1.42108547e-14 L138.784583,1.42108547e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L32.8435758,70.5039241 L69.3453773,32.2519224 Z"
-                                    id="Path"
-                                    fill="url(#linearGradient-1)"
-                                    opacity="0.2"
-                                ></path>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.049999997"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 54.0490008 16.1851325"
-                                ></polygon>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.099999994"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 58.3683556 20.7402338"
-                                ></polygon>
-                                <polygon
-                                    id="Path-3"
-                                    fill="url(#linearGradient-2)"
-                                    opacity="0.099999994"
-                                    points="101.428699 0 83.0667527 94.1480575 130.378721 47.0740288"
-                                ></polygon>
-                            </g>
-                        </g>
-                    </g>
-                </svg>
-                <h2 className="brand-text text-primary ml-1">Vuexy</h2>
-            </a>
-            <div className="misc-inner p-2 p-sm-3">
-                <div className="w-100 text-center">
-                    <h2 className="mb-1">We are launching soon 🚀</h2>
-                    <p className="mb-3">We're creating something awesome. Please subscribe to get notified when it's ready!</p>
-                    <Form tag={Row} className="justify-content-center m-0 mb-2" inline onSubmit={(e) => e.preventDefault()}>
-                        <Col tag={Input} className="mb-1 mr-md-2" md="5" sm="12" placeholder="john@example.com" />
-                        <Button className="btn-sm-block mb-1" color="primary">
-                            Notify
-                        </Button>
-                    </Form>
-                    <img className="img-fluid" src={comingSoonImg} alt="Coming soon page" />
+        <Fragment>
+            <Breadcrumbs breadCrumbTitle="System" breadCrumbParent="System" breadCrumbActive="Settings" />
+            {data !== null ? (
+                <div id="system-settings-content">
+                    <Row className="kb-search-content-info match-height">{renderContent()}</Row>
                 </div>
-            </div>
-        </div>
+            ) : null}
+        </Fragment>
     )
 }
-export default ComingSoon
+
+export default SystemSettings

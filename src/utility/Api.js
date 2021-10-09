@@ -77,7 +77,6 @@ const httpClientConfig = {
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",
-        Referer: process.env.REACT_APP_API_DOMAIN,
         "X-Requested-With": "XMLHttpRequest"
     }
 }

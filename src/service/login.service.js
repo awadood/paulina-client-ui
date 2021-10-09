@@ -5,6 +5,7 @@ const serviceLogin = async (values, dispatch, history, ability) => {
     try {
         const response = await Api.post("/login", values)
         if (response.ok) {
+            console.log(response.headers["set-cookie"])
             dispatch(userLoggedIn(response.data.user))
 
             // ** Add to user, accessToken & refreshToken to localStorage
