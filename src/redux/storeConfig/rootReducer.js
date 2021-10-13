@@ -2,14 +2,16 @@
 import { combineReducers } from "redux"
 
 // ** Reducers Imports
+import layout from "../reducers/layout"
+import navbar from "../reducers/navbar"
 import authReducer from "../auth"
-import navbar from "./navbar"
-import layout from "./layout"
+import promotionReducer from "../promotion"
 
 const rootReducer = combineReducers({
-    authReducer,
     navbar,
-    layout
+    layout,
+    authReducer,
+    promotionReducer
 })
 
 export default rootReducer
