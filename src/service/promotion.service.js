@@ -907,8 +907,6 @@ const serviceFetchPromotions = async (params, dispatch) => {
                 dueDate: "25 Sep 2019"
             }
         ]
-        console.log("i am printing data")
-        console.log(data)
         dispatch(promotionsFetched(params, data))
 
         // setLoader(false)

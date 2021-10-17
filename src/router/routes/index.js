@@ -84,6 +84,11 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/promotions/create",
+        component: lazy(() => import("../../views/system/promotions/create")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/promotions",
         component: lazy(() => import("../../views/system/promotions")),
         meta: { action: "system", resource: "system" }
