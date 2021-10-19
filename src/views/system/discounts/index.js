@@ -36,10 +36,22 @@ const columns = [
         sortable: true
     },
     {
-        name: "Description",
-        selector: "description",
+        name: "Value",
+        selector: "value",
         sortable: true,
-        cell: (row) => <span>{row.description}</span>
+        cell: (row) => <span>{row.value}</span>
+    },
+    {
+        name: "Type",
+        selector: "type",
+        sortable: true,
+        cell: (row) => <span>{row.type.name}</span>
+    },
+    {
+        name: "Customer Group",
+        selector: "customer_group",
+        sortable: true,
+        cell: (row) => <span>{row.customer_group.name}</span>
     },
     {
         name: "Status",
@@ -83,7 +95,15 @@ const data = [
         id: 1,
         serial: 1,
         name: "An Discount",
-        description: "Discount Discount Discount Discount Discount Discount Discount Discount Discount Discount",
+        value: 25,
+        type: {
+            code: "PERCENTAGE",
+            name: "Percentage"
+        },
+        customer_group: {
+            id: 1,
+            name: "General"
+        },
         status: "Enabled"
     },
     {
@@ -91,7 +111,15 @@ const data = [
         id: 2,
         serial: 2,
         name: "Another Discount",
-        description: "Discount Discount Discount Discount Discount Discount Discount Discount Discount Discount",
+        value: 12,
+        type: {
+            code: "NEW_PRICE",
+            name: "New Price"
+        },
+        customer_group: {
+            id: 1,
+            name: "General"
+        },
         status: "Disabled"
     }
 ]
@@ -117,13 +145,17 @@ const Discounts = () => {
                 const startsWith =
                     item.id.toString().startsWith(value.toLowerCase()) ||
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.description.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.value.toString().toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.type.name.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.customer_group.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.status.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
                     item.id.toString().includes(value.toLowerCase()) ||
                     item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.description.toLowerCase().includes(value.toLowerCase()) ||
+                    item.value.toString().toLowerCase().includes(value.toLowerCase()) ||
+                    item.type.name.toLowerCase().includes(value.toLowerCase()) ||
+                    item.customer_group.name.toLowerCase().includes(value.toLowerCase()) ||
                     item.status.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {

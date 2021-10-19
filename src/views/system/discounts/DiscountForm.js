@@ -5,9 +5,21 @@ import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, But
 import Breadcrumbs from "@components/breadcrumbs"
 
 const options = [
-    { value: true, label: "Enable" },
-    { value: false, label: "Disable" }
+    { value: "Enabled", label: "Enable" },
+    { value: "Disabled", label: "Disable" }
 ]
+
+const discountTypes = [
+    { value: "FIXED", label: "Fixed" },
+    { value: "PERCENTAGE", label: "Percentage" },
+    { value: "NEW_PRICE", label: "New Price" }
+]
+
+const customerGroups = [
+    { value: "GENERAL", label: "General" },
+    { value: "VIP", label: "VIP" }
+]
+
 const DiscountForm = () => {
     return (
         <Fragment>
@@ -34,13 +46,42 @@ const DiscountForm = () => {
                                 <Input type="name" id="name" placeholder="Title" />
                             </Col>
                         </FormGroup>
-
                         <FormGroup row>
-                            <Label sm="3" for="description">
-                                Description
+                            <Label sm="3" for="value">
+                                Value
                             </Label>
                             <Col sm="9">
-                                <Input type="textarea" name="description" id="description" rows="3" placeholder="Description" />
+                                <Input name="value" id="value" rows="3" placeholder="Value" />
+                            </Col>
+                        </FormGroup>
+                        <FormGroup row>
+                            <Label sm="3" for="discount_type">
+                                Discount Type
+                            </Label>
+                            <Col sm="9">
+                                <Select
+                                    id="discount_type"
+                                    className="react-select"
+                                    classNamePrefix="select"
+                                    defaultValue={discountTypes[0]}
+                                    options={discountTypes}
+                                    isClearable={false}
+                                />
+                            </Col>
+                        </FormGroup>
+                        <FormGroup row>
+                            <Label sm="3" for="customer_group">
+                                Customer Group
+                            </Label>
+                            <Col sm="9">
+                                <Select
+                                    id="customer_group"
+                                    className="react-select"
+                                    classNamePrefix="select"
+                                    defaultValue={customerGroups[0]}
+                                    options={customerGroups}
+                                    isClearable={false}
+                                />
                             </Col>
                         </FormGroup>
 
@@ -59,7 +100,6 @@ const DiscountForm = () => {
                                 />
                             </Col>
                         </FormGroup>
-
                         <FormGroup className="mb-0" row>
                             <Col className="d-flex" md={{ size: 9, offset: 3 }}>
                                 <div className="mr-1">
