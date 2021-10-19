@@ -36,21 +36,48 @@ const ServiceForm = () => {
                         </FormGroup>
 
                         <FormGroup row>
-                            <Label sm="3" for="description">
-                                Description
+                            <Label sm="3" for="duration">
+                                Duration
                             </Label>
                             <Col sm="9">
-                                <Input type="textarea" name="description" id="description" rows="3" placeholder="Description" />
+                                <Input type="duration" id="duration" placeholder="Duration" />
                             </Col>
                         </FormGroup>
 
                         <FormGroup row>
-                            <Label sm="3" for="active">
+                            <Label sm="3" for="cost_price">
+                                Cost Price
+                            </Label>
+                            <Col sm="9">
+                                <Input type="cost_price" id="cost_price" placeholder="Cost Price" />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
+                            <Label sm="3" for="retail_price">
+                                Retail Price
+                            </Label>
+                            <Col sm="9">
+                                <Input type="retail_price" id="retail_price" placeholder="Retail Price" />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
+                            <Label sm="3" for="cost_notes">
+                                Cost Notes
+                            </Label>
+                            <Col sm="9">
+                                <Input type="textarea" name="cost_notes" id="cost_notes" rows="3" placeholder="Cost Notes" />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
+                            <Label sm="3" for="status">
                                 Status
                             </Label>
                             <Col sm="9">
                                 <Select
-                                    id="active"
+                                    id="status"
                                     className="react-select"
                                     classNamePrefix="select"
                                     defaultValue={options[0]}
