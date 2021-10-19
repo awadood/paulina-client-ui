@@ -29,21 +29,33 @@ const BreadCrumbs = (props) => {
                             <Breadcrumb>
                                 {breadCrumbParentTitle ? (
                                     <BreadcrumbItem tag="li" className="text-primary">
-                                        <Link to={breadCrumbParentLink}>{breadCrumbParentTitle}</Link>
+                                        {breadCrumbParentLink ? (
+                                            <Link to={breadCrumbParentLink}>{breadCrumbParentTitle}</Link>
+                                        ) : (
+                                            breadCrumbParentTitle
+                                        )}
                                     </BreadcrumbItem>
                                 ) : (
                                     ""
                                 )}
                                 {breadCrumbParent2Title ? (
                                     <BreadcrumbItem tag="li" className="text-primary">
-                                        <Link to={breadCrumbParent2Link}>{breadCrumbParent2Title}</Link>
+                                        {breadCrumbParent2Link ? (
+                                            <Link to={breadCrumbParent2Link}>{breadCrumbParent2Title}</Link>
+                                        ) : (
+                                            breadCrumbParent2Title
+                                        )}
                                     </BreadcrumbItem>
                                 ) : (
                                     ""
                                 )}
                                 {breadCrumbParent3Title ? (
                                     <BreadcrumbItem tag="li" className="text-primary">
-                                        <Link to={breadCrumbParent2Link}>{breadCrumbParent3Link}</Link>
+                                        {breadCrumbParent3Link ? (
+                                            <Link to={breadCrumbParent3Link}>{breadCrumbParent3Title}</Link>
+                                        ) : (
+                                            breadCrumbParent3Title
+                                        )}
                                     </BreadcrumbItem>
                                 ) : (
                                     ""

@@ -1,8 +1,9 @@
 // ** React Imports
-import { Fragment, useState, forwardRef } from "react"
+import { forwardRef, Fragment, useEffect, useState } from "react"
 
 // ** Table Data & Columns
 import { data, columns } from "./data"
+import { serviceFetchPromotions } from "@src/service/promotion.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
@@ -11,6 +12,7 @@ import DataTable from "react-data-table-component"
 import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus } from "react-feather"
 import { Card, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Input, Label, Row, Col } from "reactstrap"
 import { useHistory } from "react-router-dom"
+import { useDispatch } from "react-redux"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -20,12 +22,16 @@ const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
     </div>
 ))
 
-const DataTableWithButtons = () => {
+const Promotions = () => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
     const history = useHistory()
+    const dispatch = useDispatch()
+    useEffect(() => {
+        serviceFetchPromotions(dispatch)
+    }, [])
 
     // ** Function to handle filter
     const handleFilter = (e) => {
@@ -33,33 +39,23 @@ const DataTableWithButtons = () => {
         let updatedData = []
         setSearchValue(value)
 
-        const status = {
-            1: { title: "Current", color: "light-primary" },
-            2: { title: "Professional", color: "light-success" },
-            3: { title: "Rejected", color: "light-danger" },
-            4: { title: "Resigned", color: "light-warning" },
-            5: { title: "Applied", color: "light-info" }
-        }
-
         if (value.length) {
             updatedData = data.filter((item) => {
                 const startsWith =
-                    item.full_name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.post.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.email.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.age.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.salary.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.start_date.toLowerCase().startsWith(value.toLowerCase()) ||
-                    status[item.status].title.toLowerCase().startsWith(value.toLowerCase())
+                    item.id.toString().startsWith(value.toLowerCase()) ||
+                    item.description.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.from.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.to.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.times_used.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.status.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
-                    item.full_name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.post.toLowerCase().includes(value.toLowerCase()) ||
-                    item.email.toLowerCase().includes(value.toLowerCase()) ||
-                    item.age.toLowerCase().includes(value.toLowerCase()) ||
-                    item.salary.toLowerCase().includes(value.toLowerCase()) ||
-                    item.start_date.toLowerCase().includes(value.toLowerCase()) ||
-                    status[item.status].title.toLowerCase().includes(value.toLowerCase())
+                    item.id.toString().includes(value.toLowerCase()) ||
+                    item.description.toLowerCase().includes(value.toLowerCase()) ||
+                    item.from.toLowerCase().includes(value.toLowerCase()) ||
+                    item.to.toLowerCase().includes(value.toLowerCase()) ||
+                    item.times_used.toLowerCase().includes(value.toLowerCase()) ||
+                    item.status.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -84,7 +80,7 @@ const DataTableWithButtons = () => {
             nextLabel=""
             forcePage={currentPage}
             onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 7 : data.length / 7 || 1}
+            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
             breakLabel="..."
             pageRangeDisplayed={2}
             marginPagesDisplayed={2}
@@ -210,9 +206,8 @@ const DataTableWithButtons = () => {
                 <DataTable
                     noHeader
                     pagination
-                    selectableRows
                     columns={columns}
-                    paginationPerPage={7}
+                    paginationPerPage={10}
                     className="react-dataTable"
                     sortIcon={<ChevronDown size={10} />}
                     paginationDefaultPage={currentPage + 1}
@@ -225,4 +220,4 @@ const DataTableWithButtons = () => {
     )
 }
 
-export default DataTableWithButtons
+export default Promotions
