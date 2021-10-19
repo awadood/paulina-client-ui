@@ -83,7 +83,7 @@ const SystemSettings = () => {
             id: 11,
             category: "expenses",
             img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Expenses",
+            title: "Custom Expenses",
             desc: "Competent means we will never take anything for granted."
         }
     ]

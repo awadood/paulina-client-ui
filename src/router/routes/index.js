@@ -64,6 +64,11 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/discounts/definition",
+        component: lazy(() => import("../../views/system/discounts/DiscountForm")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/discounts",
         component: lazy(() => import("../../views/system/discounts")),
         meta: { action: "system", resource: "system" }
@@ -91,6 +96,16 @@ const Routes = [
     {
         path: "/system/promotions",
         component: lazy(() => import("../../views/system/promotions")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/services/groups",
+        component: lazy(() => import("../../views/system/services/groups")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/services/definition",
+        component: lazy(() => import("../../views/system/services/ServiceForm")),
         meta: { action: "system", resource: "system" }
     },
     {

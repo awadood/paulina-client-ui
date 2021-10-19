@@ -1,30 +1,16 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchExpenses } from "@src/service/expense.service"
+import { serviceFetchDiscounts } from "@src/service/discount.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, Eye, Share, Printer, FileText, File, Grid, Copy, Plus, X } from "react-feather"
-import {
-    Badge,
-    Button,
-    Card,
-    Col,
-    DropdownItem,
-    DropdownMenu,
-    DropdownToggle,
-    Input,
-    Label,
-    Row,
-    UncontrolledButtonDropdown,
-    UncontrolledTooltip
-} from "reactstrap"
-import { Link, useHistory } from "react-router-dom"
+import { ChevronDown, Edit2, Plus, X } from "react-feather"
+import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
+import { Link } from "react-router-dom"
 import { useDispatch } from "react-redux"
-import ModalForm from "./ModalForm"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -35,8 +21,8 @@ const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
 ))
 
 const status = {
-    true: "light-success",
-    false: "light-danger"
+    Enabled: "light-success",
+    Disabled: "light-danger"
 }
 
 const columns = [
@@ -57,12 +43,12 @@ const columns = [
     },
     {
         name: "Status",
-        selector: "active",
+        selector: "status",
         sortable: true,
         cell: (row) => {
             return (
-                <Badge color={status[row.active]} pill>
-                    {row.active ? "Enabled" : "Disabled"}
+                <Badge color={status[row.status]} pill>
+                    {row.status}
                 </Badge>
             )
         }
@@ -96,29 +82,28 @@ const data = [
         responsive_id: "",
         id: 1,
         serial: 1,
-        name: "An Expense",
-        description: "Expense Expense Expense Expense Expense Expense Expense Expense Expense Expense",
-        active: true
+        name: "An Discount",
+        description: "Discount Discount Discount Discount Discount Discount Discount Discount Discount Discount",
+        status: "Enabled"
     },
     {
         responsive_id: "",
         id: 2,
         serial: 2,
-        name: "Another Expense",
-        description: "Expense Expense Expense Expense Expense Expense Expense Expense Expense Expense",
-        active: false
+        name: "Another Discount",
+        description: "Discount Discount Discount Discount Discount Discount Discount Discount Discount Discount",
+        status: "Disabled"
     }
 ]
 
-const Expenses = () => {
+const Discounts = () => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const history = useHistory()
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchExpenses(dispatch)
+        serviceFetchDiscounts(dispatch)
     }, [])
 
     // ** Function to handle filter
@@ -183,50 +168,6 @@ const Expenses = () => {
         />
     )
 
-    // ** Converts table to CSV
-    function convertArrayOfObjectsToCSV(array) {
-        let result
-
-        const columnDelimiter = ","
-        const lineDelimiter = "\n"
-        const keys = Object.keys(data[0])
-
-        result = ""
-        result += keys.join(columnDelimiter)
-        result += lineDelimiter
-
-        array.forEach((item) => {
-            let ctr = 0
-            keys.forEach((key) => {
-                if (ctr > 0) result += columnDelimiter
-
-                result += item[key]
-
-                ctr++
-            })
-            result += lineDelimiter
-        })
-
-        return result
-    }
-
-    // ** Downloads CSV
-    function downloadCSV(array) {
-        const link = document.createElement("a")
-        let csv = convertArrayOfObjectsToCSV(array)
-        if (csv === null) return
-
-        const filename = "export.csv"
-
-        if (!csv.match(/^data:text\/csv/i)) {
-            csv = `data:text/csv;charset=utf-8,${csv}`
-        }
-
-        link.setAttribute("href", encodeURI(csv))
-        link.setAttribute("download", filename)
-        link.click()
-    }
-
     return (
         <Fragment>
             <Breadcrumbs
@@ -239,39 +180,10 @@ const Expenses = () => {
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <UncontrolledButtonDropdown>
-                                <DropdownToggle color="secondary" caret outline>
-                                    <Share size={15} />
-                                    <span className="align-middle ml-50">Export</span>
-                                </DropdownToggle>
-                                <DropdownMenu right>
-                                    <DropdownItem className="w-100">
-                                        <Printer size={15} />
-                                        <span className="align-middle ml-50">Print</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100" onClick={() => downloadCSV(data)}>
-                                        <FileText size={15} />
-                                        <span className="align-middle ml-50">CSV</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Grid size={15} />
-                                        <span className="align-middle ml-50">Excel</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <File size={15} />
-                                        <span className="align-middle ml-50">PDF</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Copy size={15} />
-                                        <span className="align-middle ml-50">Copy</span>
-                                    </DropdownItem>
-                                </DropdownMenu>
-                            </UncontrolledButtonDropdown>
-                            {/* <Button className="ml-2" color="primary" onClick={() => history.push("/system/discounts/create")}>
+                            <Link to="/system/discounts/definition" className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Discount</span>
-                            </Button> */}
-                            <ModalForm />
+                            </Link>
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
@@ -305,4 +217,4 @@ const Expenses = () => {
     )
 }
 
-export default Expenses
+export default Discounts
