@@ -79,6 +79,21 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/inventory/groups",
+        component: lazy(() => import("../../views/system/inventory/groups")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/inventory/product/:productId",
+        component: lazy(() => import("../../views/system/inventory/StockItemsForm")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: "/system/inventory/product",
+        component: lazy(() => import("../../views/system/inventory/ProductForm")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/inventory",
         component: lazy(() => import("../../views/system/inventory")),
         meta: { action: "system", resource: "system" }

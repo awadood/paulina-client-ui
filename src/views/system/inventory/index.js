@@ -1,76 +1,306 @@
-import { Button, Form, Input, Row, Col } from "reactstrap"
-import comingSoonImg from "@src/assets/images/pages/coming-soon.svg"
+// ** React Imports
+import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import "@styles/base/pages/page-misc.scss"
+import { serviceFetchServices } from "@src/service/services.service"
+import Breadcrumbs from "@components/breadcrumbs"
 
-const ComingSoon = () => {
-    return (
-        <div className="misc-wrapper">
-            <a className="brand-logo" href="/">
-                <svg viewBox="0 0 139 95" version="1.1" height="28">
-                    <defs>
-                        <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-                            <stop stopColor="#000000" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                        <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-                            <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                    </defs>
-                    <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
-                        <g id="Artboard" transform="translate(-400.000000, -178.000000)">
-                            <g id="Group" transform="translate(400.000000, 178.000000)">
-                                <path
-                                    d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z"
-                                    id="Path"
-                                    className="text-primary"
-                                    style={{ fill: "currentColor" }}
-                                ></path>
-                                <path
-                                    d="M69.3453773,32.2519224 L101.428699,1.42108547e-14 L138.784583,1.42108547e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L32.8435758,70.5039241 L69.3453773,32.2519224 Z"
-                                    id="Path"
-                                    fill="url(#linearGradient-1)"
-                                    opacity="0.2"
-                                ></path>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.049999997"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 54.0490008 16.1851325"
-                                ></polygon>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.099999994"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 58.3683556 20.7402338"
-                                ></polygon>
-                                <polygon
-                                    id="Path-3"
-                                    fill="url(#linearGradient-2)"
-                                    opacity="0.099999994"
-                                    points="101.428699 0 83.0667527 94.1480575 130.378721 47.0740288"
-                                ></polygon>
-                            </g>
-                        </g>
-                    </g>
-                </svg>
-                <h2 className="brand-text text-primary ml-1">Vuexy</h2>
-            </a>
-            <div className="misc-inner p-2 p-sm-3">
-                <div className="w-100 text-center">
-                    <h2 className="mb-1">We are launching soon 🚀</h2>
-                    <p className="mb-3">We're creating something awesome. Please subscribe to get notified when it's ready!</p>
-                    <Form tag={Row} className="justify-content-center m-0 mb-2" inline onSubmit={(e) => e.preventDefault()}>
-                        <Col tag={Input} className="mb-1 mr-md-2" md="5" sm="12" placeholder="john@example.com" />
-                        <Button className="btn-sm-block mb-1" color="primary">
-                            Notify
-                        </Button>
-                    </Form>
-                    <img className="img-fluid" src={comingSoonImg} alt="Coming soon page" />
+// ** Third Party Components
+import ReactPaginate from "react-paginate"
+import DataTable from "react-data-table-component"
+import { ChevronDown, Edit2, List, PhoneCall, Plus, X } from "react-feather"
+import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
+import { Link } from "react-router-dom"
+import { useDispatch } from "react-redux"
+
+// ** Bootstrap Checkbox Component
+const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
+    <div className="custom-control custom-checkbox">
+        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
+        <label className="custom-control-label" onClick={onClick} />
+    </div>
+))
+
+const status = {
+    Enabled: "light-success",
+    Disabled: "light-danger"
+}
+
+const getStockColor = (quantity, notifyQty) => {
+    if (quantity > notifyQty) {
+        return "light-success"
+    } else if (quantity > 0) {
+        return "light-warning"
+    } else {
+        return "light-danger"
+    }
+}
+
+const columns = [
+    {
+        maxWidth: "50px",
+        cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
+    },
+    {
+        name: "Product",
+        selector: "name",
+        sortable: true
+    },
+    {
+        name: "Size",
+        selector: "size",
+        sortable: true
+    },
+    {
+        name: "Color",
+        selector: "color",
+        sortable: true
+    },
+    {
+        name: "Company",
+        selector: "company",
+        sortable: true,
+        cell: (row) => {
+            return (
+                <div className="d-flex justify-content-left align-items-center">
+                    <div className="d-flex flex-column">
+                        <span>{row.company}</span>
+                        <span className="text-truncate text-muted mb-0">
+                            <PhoneCall size="12" /> {row.company_contact}
+                        </span>
+                    </div>
                 </div>
-            </div>
-        </div>
+            )
+        }
+    },
+    {
+        name: "Notes",
+        selector: "notes",
+        sortable: true
+    },
+    {
+        name: "Quantity",
+        selector: "quantity",
+        sortable: true,
+        minWidth: "185px",
+        cell: (row) => {
+            return (
+                <Fragment>
+                    <span className="mr-1">{row.quantity}</span>
+                </Fragment>
+            )
+        }
+    },
+    {
+        name: "Notify Qty",
+        selector: "notify_qty",
+        sortable: true
+    },
+    {
+        name: "Status",
+        selector: "stock_status",
+        sortable: true,
+        cell: (row) => {
+            return (
+                <Badge color={getStockColor(row.quantity, row.notify_qty)} pill>
+                    {row.stock_status}
+                </Badge>
+            )
+        }
+    },
+    {
+        name: "Actions",
+        allowOverflow: true,
+        cell: (row) => {
+            return (
+                <div className="column-action d-flex align-items-center">
+                    <Link to={`/system/inventory/product/${row.id}`} id={`pr_add_item_${row.id}`}>
+                        <Plus size={17} className="" />
+                    </Link>
+                    <Link to={`/system/services/${row.id}`} id={`pr_edit_${row.id}`}>
+                        <Edit2 size={17} className="ml-1" />
+                    </Link>
+                    <Link to={`/system/services/${row.id}`} id={`pr_cancel_${row.id}`}>
+                        <X size={17} className="ml-1" />
+                    </Link>
+                    <UncontrolledTooltip placement="top" target={`pr_add_item_${row.id}`}>
+                        Add Item
+                    </UncontrolledTooltip>
+                    <UncontrolledTooltip placement="top" target={`pr_edit_${row.id}`}>
+                        Update Product
+                    </UncontrolledTooltip>
+                    <UncontrolledTooltip placement="top" target={`pr_cancel_${row.id}`}>
+                        Remove or Disable Product
+                    </UncontrolledTooltip>
+                </div>
+            )
+        }
+    }
+]
+
+const data = [
+    {
+        responsive_id: "",
+        id: 1,
+        serial: 1,
+        name: "Product One",
+        size: "50ml",
+        color: "Mustard",
+        company: "Loreal",
+        company_contact: "3001234567",
+        notes: "there is no need.",
+        quantity: "53",
+        stock_status: "In Stock",
+        notify_qty: 5
+    },
+    {
+        responsive_id: "",
+        id: 1,
+        serial: 1,
+        name: "Product Two",
+        size: "50ml",
+        color: "Mustard",
+        company: "Loreal",
+        company_contact: "3001234567",
+        notes: "there is no need.",
+        quantity: "4",
+        stock_status: "Low Stock",
+        notify_qty: 5
+    }
+]
+
+const Services = () => {
+    // ** States
+    const [currentPage, setCurrentPage] = useState(0)
+    const [searchValue, setSearchValue] = useState("")
+    const [filteredData, setFilteredData] = useState([])
+    const dispatch = useDispatch()
+    useEffect(() => {
+        serviceFetchServices(dispatch)
+    }, [])
+
+    // ** Function to handle filter
+    const handleFilter = (e) => {
+        const value = e.target.value
+        let updatedData = []
+        setSearchValue(value)
+
+        if (value.length) {
+            updatedData = data.filter((item) => {
+                const startsWith =
+                    item.id.toString().startsWith(value.toLowerCase()) ||
+                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.size.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.color.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.company.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.notes.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.quantity.toString().startsWith(value.toLowerCase()) ||
+                    item.stock_status.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.notify_qty.toString().toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.status.toLowerCase().startsWith(value.toLowerCase())
+
+                const includes =
+                    item.id.toString().includes(value.toLowerCase()) ||
+                    item.name.toLowerCase().includes(value.toLowerCase()) ||
+                    item.size.toLowerCase().includes(value.toLowerCase()) ||
+                    item.color.toLowerCase().includes(value.toLowerCase()) ||
+                    item.company.toLowerCase().includes(value.toLowerCase()) ||
+                    item.notes.toLowerCase().includes(value.toLowerCase()) ||
+                    item.quantity.toString().includes(value.toLowerCase()) ||
+                    item.stock_status.toLowerCase().includes(value.toLowerCase()) ||
+                    item.notify_qty.toString().toLowerCase().includes(value.toLowerCase()) ||
+                    item.status.toLowerCase().includes(value.toLowerCase())
+
+                if (startsWith) {
+                    return startsWith
+                } else if (!startsWith && includes) {
+                    return includes
+                } else return null
+            })
+            setFilteredData(updatedData)
+            setSearchValue(value)
+        }
+    }
+
+    // ** Function to handle Pagination
+    const handlePagination = (page) => {
+        setCurrentPage(page.selected)
+    }
+
+    // ** Custom Pagination
+    const CustomPagination = () => (
+        <ReactPaginate
+            previousLabel=""
+            nextLabel=""
+            forcePage={currentPage}
+            onPageChange={(page) => handlePagination(page)}
+            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
+            breakLabel="..."
+            pageRangeDisplayed={2}
+            marginPagesDisplayed={2}
+            activeClassName="active"
+            pageClassName="page-item"
+            breakClassName="page-item"
+            breakLinkClassName="page-link"
+            nextLinkClassName="page-link"
+            nextClassName="page-item next"
+            previousClassName="page-item prev"
+            previousLinkClassName="page-link"
+            pageLinkClassName="page-link"
+            breakClassName="page-item"
+            breakLinkClassName="page-link"
+            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
+        />
+    )
+
+    return (
+        <Fragment>
+            <Breadcrumbs
+                breadCrumbTitle="Inventory"
+                breadCrumbParentTitle="System"
+                breadCrumbParentLink="/system"
+                breadCrumbActive="Inventory"
+            />
+            <Card>
+                <Row className="justify-content-end mx-0">
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                        <Link to="/system/inventory/groups" className="btn btn-primary">
+                            <List size={15} />
+                            <span className="align-middle ml-50">Product Groups</span>
+                        </Link>
+                        <Link to="/system/inventory/product" className="ml-2 btn btn-primary">
+                            <Plus size={15} />
+                            <span className="align-middle ml-50">Define Product</span>
+                        </Link>
+                    </Col>
+                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
+                        <Label className="mr-1" for="search-input">
+                            Search
+                        </Label>
+                        <Input
+                            className="dataTable-filter mb-50"
+                            type="text"
+                            bsSize="sm"
+                            id="search-input"
+                            value={searchValue}
+                            onChange={handleFilter}
+                        />
+                    </Col>
+                </Row>
+                <DataTable
+                    noHeader
+                    pagination
+                    columns={columns}
+                    paginationPerPage={10}
+                    className="react-dataTable"
+                    sortIcon={<ChevronDown size={10} />}
+                    paginationDefaultPage={currentPage + 1}
+                    paginationComponent={CustomPagination}
+                    data={searchValue.length ? filteredData : data}
+                    selectableRowsComponent={BootstrapCheckbox}
+                />
+            </Card>
+        </Fragment>
     )
 }
-export default ComingSoon
+
+export default Services
