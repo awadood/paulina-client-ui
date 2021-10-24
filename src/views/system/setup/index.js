@@ -78,6 +78,24 @@ const Setup = () => {
                         </FormGroup>
 
                         <FormGroup row>
+                            <Label sm="3" for="gst">
+                                General Sales Tax (Percentage)
+                            </Label>
+                            <Col sm="9">
+                                <Input type="text" id="gst" placeholder="GST e.g 13 - do not inclue % sign" />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
+                            <Label sm="3" for="vat">
+                                Value Added Tax (Percentage)
+                            </Label>
+                            <Col sm="9">
+                                <Input type="text" id="vat" placeholder="VAT e.g 6 - do not inclue % sign" />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
                             <Label sm="3" for="color_code">
                                 Color
                             </Label>

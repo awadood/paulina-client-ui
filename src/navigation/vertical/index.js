@@ -1,4 +1,4 @@
-import { Activity, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, Users } from "react-feather"
+import { Activity, BookOpen, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, Users } from "react-feather"
 
 export default [
     {
@@ -46,7 +46,7 @@ export default [
     {
         id: "accounts",
         title: "Accounts",
-        icon: <FileText size={20} />,
+        icon: <BookOpen size={20} />,
         navLink: "/accounts"
     },
     {
