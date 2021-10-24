@@ -64,6 +64,11 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/document-types",
+        component: lazy(() => import("../../views/system/document-types")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/discounts/definition",
         component: lazy(() => import("../../views/system/discounts/DiscountForm")),
         meta: { action: "system", resource: "system" }
