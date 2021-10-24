@@ -21,7 +21,7 @@ const GroupModalForm = () => {
                 <ModalBody>
                     <FormGroup>
                         <Label for="name">Title:</Label>
-                        <Input type="name" id="name" placeholder="Title" />
+                        <Input type="text" id="name" placeholder="Title" />
                     </FormGroup>
                     <FormGroup>
                         <Label for="active">Status:</Label>

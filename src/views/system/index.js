@@ -46,45 +46,52 @@ const SystemSettings = () => {
         },
         {
             id: 6,
-            category: "questionnaires",
-            img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Questionnaires",
-            desc: "Competent means we will never take anything for granted."
+            category: "document-types",
+            img: require("@src/assets/images/illustration/email.svg").default,
+            title: "Document Types",
+            desc: "There is perhaps no better demonstration of the folly of human conceits."
         },
         {
             id: 7,
-            category: "users",
-            img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "User Management",
-            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
-        },
-        {
-            id: 8,
-            category: "business-hours",
-            img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: "Business Hours",
-            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
-        },
-        {
-            id: 9,
-            category: "setup",
-            img: require("@src/assets/images/illustration/api.svg").default,
-            title: "Setup",
-            desc: "every hero and coward, every creator and destroyer of civilization."
-        },
-        {
-            id: 10,
             category: "dates",
             img: require("@src/assets/images/illustration/email.svg").default,
             title: "Important Dates",
             desc: "There is perhaps no better demonstration of the folly of human conceits."
         },
         {
-            id: 11,
+            id: 8,
             category: "expenses",
             img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Custom Expenses",
+            title: "Expenses",
             desc: "Competent means we will never take anything for granted."
+        },
+        {
+            id: 9,
+            category: "questionnaires",
+            img: require("@src/assets/images/illustration/demand.svg").default,
+            title: "Customer Feedback Forms",
+            desc: "Competent means we will never take anything for granted."
+        },
+        {
+            id: 10,
+            category: "users",
+            img: require("@src/assets/images/illustration/sales.svg").default,
+            title: "User Management",
+            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
+        },
+        {
+            id: 11,
+            category: "business-hours",
+            img: require("@src/assets/images/illustration/marketing.svg").default,
+            title: "Business Hours",
+            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
+        },
+        {
+            id: 12,
+            category: "setup",
+            img: require("@src/assets/images/illustration/api.svg").default,
+            title: "Setup",
+            desc: "every hero and coward, every creator and destroyer of civilization."
         }
     ]
     const [data, setData] = useState(settings)
@@ -111,7 +118,6 @@ const SystemSettings = () => {
 
     return (
         <Fragment>
-            <Breadcrumbs breadCrumbTitle="System" breadCrumbParent="System" breadCrumbActive="Settings" />
             {data !== null ? (
                 <div id="system-settings-content">
                     <Row className="kb-search-content-info match-height">{renderContent()}</Row>

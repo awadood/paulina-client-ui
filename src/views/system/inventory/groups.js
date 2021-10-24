@@ -8,7 +8,7 @@ import GroupModalForm from "./GroupModalForm"
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
+import { ChevronDown, Edit2, X } from "react-feather"
 import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 import { useDispatch } from "react-redux"

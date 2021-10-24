@@ -1,7 +1,7 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchServices } from "@src/service/services.service"
+import { serviceFetchProducts } from "@src/service/inventory.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
@@ -168,14 +168,14 @@ const data = [
     }
 ]
 
-const Services = () => {
+const Inventory = () => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchServices(dispatch)
+        serviceFetchProducts(dispatch)
     }, [])
 
     // ** Function to handle filter
@@ -303,4 +303,4 @@ const Services = () => {
     )
 }
 
-export default Services
+export default Inventory
