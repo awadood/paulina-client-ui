@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react"
 import Select from "react-select"
-import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, CustomInput, Label } from "reactstrap"
+import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, Label } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
 
@@ -8,6 +8,7 @@ const options = [
     { value: true, label: "Enable" },
     { value: false, label: "Disable" }
 ]
+
 const ServiceForm = () => {
     return (
         <Fragment>
