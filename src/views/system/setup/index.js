@@ -1,13 +1,8 @@
 import { Fragment, useState } from "react"
 import Select from "react-select"
-import { Alert, Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, Label } from "reactstrap"
+import { Alert, Card, CardBody, FormGroup, Col, Input, Form, Label } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
-
-const options = [
-    { value: true, label: "Enable" },
-    { value: false, label: "Disable" }
-]
 
 const months = [
     { value: "January", label: "January" },
@@ -96,15 +91,6 @@ const Setup = () => {
                         </FormGroup>
 
                         <FormGroup row>
-                            <Label sm="3" for="color_code">
-                                Color
-                            </Label>
-                            <Col sm="9">
-                                <Input type="color" value={defaultColor} id="color_code" placeholder="Color" />
-                            </Col>
-                        </FormGroup>
-
-                        <FormGroup row>
                             <Label sm="3" for="closing_date">
                                 Month Closing Date
                             </Label>
@@ -151,6 +137,15 @@ const Setup = () => {
                             </Label>
                             <Col sm="9">
                                 <Input type="text" name="timezone" id="timezone" value={timezone()} rows="3" disabled />
+                            </Col>
+                        </FormGroup>
+
+                        <FormGroup row>
+                            <Label sm="3" for="color_code">
+                                Color
+                            </Label>
+                            <Col sm="9">
+                                <Input type="color" value={defaultColor} id="color_code" placeholder="Color" />
                             </Col>
                         </FormGroup>
                     </Form>

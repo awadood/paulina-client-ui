@@ -1,76 +1,215 @@
-import { Button, Form, Input, Row, Col } from "reactstrap"
-import comingSoonImg from "@src/assets/images/pages/coming-soon.svg"
+// ** React Imports
+import { Fragment, useState } from "react"
 
-import "@styles/base/pages/page-misc.scss"
+// ** Third Party Components
+import ReactPaginate from "react-paginate"
+import { ArrowRightCircle, ChevronDown, Edit2, Plus, X } from "react-feather"
+import DataTable from "react-data-table-component"
+import { Link } from "react-router-dom"
+import { Badge, Card, Col, ListGroup, ListGroupItem, Row, UncontrolledTooltip } from "reactstrap"
 
-const ComingSoon = () => {
-    return (
-        <div className="misc-wrapper">
-            <a className="brand-logo" href="/">
-                <svg viewBox="0 0 139 95" version="1.1" height="28">
-                    <defs>
-                        <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-                            <stop stopColor="#000000" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                        <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-                            <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                    </defs>
-                    <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
-                        <g id="Artboard" transform="translate(-400.000000, -178.000000)">
-                            <g id="Group" transform="translate(400.000000, 178.000000)">
-                                <path
-                                    d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z"
-                                    id="Path"
-                                    className="text-primary"
-                                    style={{ fill: "currentColor" }}
-                                ></path>
-                                <path
-                                    d="M69.3453773,32.2519224 L101.428699,1.42108547e-14 L138.784583,1.42108547e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L32.8435758,70.5039241 L69.3453773,32.2519224 Z"
-                                    id="Path"
-                                    fill="url(#linearGradient-1)"
-                                    opacity="0.2"
-                                ></path>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.049999997"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 54.0490008 16.1851325"
-                                ></polygon>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.099999994"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 58.3683556 20.7402338"
-                                ></polygon>
-                                <polygon
-                                    id="Path-3"
-                                    fill="url(#linearGradient-2)"
-                                    opacity="0.099999994"
-                                    points="101.428699 0 83.0667527 94.1480575 130.378721 47.0740288"
-                                ></polygon>
-                            </g>
-                        </g>
-                    </g>
-                </svg>
-                <h2 className="brand-text text-primary ml-1">Vuexy</h2>
-            </a>
-            <div className="misc-inner p-2 p-sm-3">
-                <div className="w-100 text-center">
-                    <h2 className="mb-1">We are launching soon 🚀</h2>
-                    <p className="mb-3">We're creating something awesome. Please subscribe to get notified when it's ready!</p>
-                    <Form tag={Row} className="justify-content-center m-0 mb-2" inline onSubmit={(e) => e.preventDefault()}>
-                        <Col tag={Input} className="mb-1 mr-md-2" md="5" sm="12" placeholder="john@example.com" />
-                        <Button className="btn-sm-block mb-1" color="primary">
-                            Notify
-                        </Button>
-                    </Form>
-                    <img className="img-fluid" src={comingSoonImg} alt="Coming soon page" />
+import Breadcrumbs from "@components/breadcrumbs"
+import { AbilityContext } from "../../../utility/context/Can"
+
+const status = {
+    1: { title: "Current", color: "light-primary" },
+    2: { title: "Professional", color: "light-success" },
+    3: { title: "Rejected", color: "light-danger" },
+    4: { title: "Resigned", color: "light-warning" },
+    5: { title: "Applied", color: "light-info" }
+}
+
+export const columns = [
+    {
+        name: "Title",
+        selector: "title",
+        sortable: true,
+        minWidth: "250px",
+        cell: (row) => <span className="d-block font-weight-bold">{row.title}</span>
+    },
+    {
+        name: "From",
+        selector: "from"
+    },
+    {
+        name: "To",
+        selector: "to"
+    },
+    {
+        name: "Day Name",
+        selector: "day_name"
+    },
+    {
+        name: "Selector",
+        selector: "selector"
+    },
+    {
+        name: "Status",
+        selector: "status",
+        sortable: true,
+        minWidth: "150px",
+        cell: (row) => {
+            return (
+                <Badge color={status[row.status].color} pill>
+                    {status[row.status].title}
+                </Badge>
+            )
+        }
+    },
+    {
+        name: "Actions",
+        allowOverflow: true,
+        cell: (row) => {
+            return (
+                <div className="column-action d-flex align-items-center">
+                    <Link to={`#${row.id}`} id={`sbh_edit_${row.id}`}>
+                        <Edit2 size={17} className="" />
+                    </Link>
+                    <Link to={`#${row.id}`} id={`sbh_cancel_${row.id}`}>
+                        <X size={17} className="ml-1" />
+                    </Link>
+                    <UncontrolledTooltip placement="top" target={`sbh_edit_${row.id}`}>
+                        Update Service
+                    </UncontrolledTooltip>
+                    <UncontrolledTooltip placement="top" target={`sbh_cancel_${row.id}`}>
+                        Disable Service
+                    </UncontrolledTooltip>
                 </div>
-            </div>
+            )
+        }
+    }
+]
+
+const data = [
+    {
+        responsive_id: "",
+        id: 1,
+        title: "Standard Working Hours",
+        from: "",
+        to: "",
+        day_name: "",
+        selector: "Default",
+        status: 2,
+        work_hours: [{ id: 1, start_time: "09:00", end_time: "17:00" }]
+    },
+    {
+        responsive_id: "",
+        id: 2,
+        title: "Fridays",
+        from: "",
+        to: "",
+        day_name: "FRIDAY",
+        selector: "Day",
+        status: 2,
+        work_hours: [{ id: 2, start_time: "14:00", end_time: "22:00" }]
+    },
+    {
+        responsive_id: "",
+        id: 3,
+        title: "Ramadhan Timing",
+        from: "21 Oct 2021",
+        to: "21 Nov 2021",
+        day_name: "",
+        selector: "Date",
+        status: 5,
+        work_hours: [
+            { id: 3, start_time: "11:00", end_time: "16:00" },
+            { id: 4, start_time: "20:00", end_time: "00:00" }
+        ]
+    }
+]
+
+const ExpandableTable = ({ data }) => {
+    return (
+        <div className="expandable-content p-2">
+            <ListGroup className="ml-4">
+                {data.work_hours.map((hours) => {
+                    return (
+                        <ListGroupItem key={hours.id}>
+                            <span className="mr-2 font-weight-bold">
+                                <ArrowRightCircle size={17} />
+                            </span>
+                            <b>From </b>
+                            {hours.start_time}
+                            <b> To </b>
+                            {hours.end_time}
+                        </ListGroupItem>
+                    )
+                })}
+            </ListGroup>
         </div>
     )
 }
-export default ComingSoon
+
+const BusinessHours = () => {
+    // ** State
+    const [currentPage, setCurrentPage] = useState(0)
+
+    // ** Function to handle filter
+    const handlePagination = (page) => {
+        setCurrentPage(page.selected)
+    }
+
+    // ** Custom Pagination
+    const CustomPagination = () => (
+        <ReactPaginate
+            previousLabel={""}
+            nextLabel={""}
+            forcePage={currentPage}
+            onPageChange={(page) => handlePagination(page)}
+            pageCount={data.length / 10 || 1}
+            breakLabel={"..."}
+            pageRangeDisplayed={2}
+            marginPagesDisplayed={2}
+            activeClassName={"active"}
+            pageClassName={"page-item"}
+            nextLinkClassName={"page-link"}
+            nextClassName={"page-item next"}
+            previousClassName={"page-item prev"}
+            previousLinkClassName={"page-link"}
+            pageLinkClassName={"page-link"}
+            breakClassName="page-item"
+            breakLinkClassName="page-link"
+            containerClassName={"pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1"}
+        />
+    )
+
+    return (
+        <Fragment>
+            <Breadcrumbs
+                breadCrumbTitle="Business Hours"
+                breadCrumbParentTitle="System"
+                breadCrumbParentLink="/system"
+                breadCrumbActive="Business Hours"
+            />
+            <Card>
+                <Row className="justify-content-start mx-0">
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                        <div className="d-flex mt-md-0 mt-1">
+                            <Link to="/system/services/groups" className="btn btn-primary">
+                                <Plus size={15} />
+                                <span className="align-middle ml-50">New Schedule</span>
+                            </Link>
+                        </div>
+                    </Col>
+                </Row>
+                <DataTable
+                    noHeader
+                    pagination
+                    data={data}
+                    expandableRows
+                    columns={columns}
+                    paginationPerPage={10}
+                    expandOnRowClicked
+                    className="react-dataTable"
+                    sortIcon={<ChevronDown size={10} />}
+                    paginationDefaultPage={currentPage + 1}
+                    expandableRowsComponent={<ExpandableTable />}
+                    paginationComponent={CustomPagination}
+                />
+            </Card>
+        </Fragment>
+    )
+}
+
+export default BusinessHours
