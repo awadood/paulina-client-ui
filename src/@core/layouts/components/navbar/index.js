@@ -1,18 +1,18 @@
 // ** React Imports
-import { Fragment } from 'react'
+import { Fragment } from "react"
 
 // ** Custom Components
-import NavbarUser from './NavbarUser'
+import NavbarUser from "./NavbarUser"
 
-const ThemeNavbar = props => {
-  // ** Props
-  const { skin, setSkin, setMenuVisibility } = props
+const ThemeNavbar = (props) => {
+    // ** Props
+    const { skin, setSkin, setMenuVisibility } = props
 
-  return (
-    <Fragment>
-      <NavbarUser skin={skin} setSkin={setSkin} setMenuVisibility={setMenuVisibility} />
-    </Fragment>
-  )
+    return (
+        <Fragment>
+            <NavbarUser skin={skin} setSkin={setSkin} setMenuVisibility={setMenuVisibility} />
+        </Fragment>
+    )
 }
 
 export default ThemeNavbar
