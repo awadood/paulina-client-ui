@@ -186,7 +186,7 @@ const BusinessHours = () => {
                 <Row className="justify-content-start mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <Link to="/system/services/groups" className="btn btn-primary">
+                            <Link to="/system/business-hours/schedule" className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Schedule</span>
                             </Link>
