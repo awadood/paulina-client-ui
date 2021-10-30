@@ -124,6 +124,11 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/questionnaires/:surveyId",
+        component: lazy(() => import("../../views/system/surveys/questionnaire/Responses")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/questionnaires",
         component: lazy(() => import("../../views/system/surveys")),
         meta: { action: "system", resource: "system" }
