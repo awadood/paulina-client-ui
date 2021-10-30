@@ -12,7 +12,7 @@ import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/react/pages/page-account-settings.scss"
 
-const Marketing = () => {
+const Accounts = () => {
     const d = {
         social: {
             socialLinks: {
@@ -90,4 +90,4 @@ const Marketing = () => {
     )
 }
 
-export default Marketing
+export default Accounts

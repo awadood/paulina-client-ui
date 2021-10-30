@@ -1,6 +1,5 @@
 import { Fragment, useState } from "react"
 import { Link } from "react-router-dom"
-import Breadcrumbs from "@components/breadcrumbs"
 import { Row, Col, Card, CardBody, CardImg } from "reactstrap"
 
 // ** Styles
@@ -98,7 +97,7 @@ const SystemSettings = () => {
 
     const Content = ({ item }) => (
         <Col className="kb-search-content" key={item.id} md="3" sm="6">
-            <Card>
+            <Card className="system-category">
                 <Link to={`/system/${item.category}`}>
                     <CardBody className="text-center">
                         <h4>{item.title}</h4>

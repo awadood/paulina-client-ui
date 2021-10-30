@@ -11,3 +11,10 @@ PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER
 WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
 
 $primary: #ed008c;
+
+.system-category {
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 25px 0 rgba(#000, 0.25);
+    }
+}
