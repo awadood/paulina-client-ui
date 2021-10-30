@@ -154,8 +154,8 @@ const data = [
     },
     {
         responsive_id: "",
-        id: 1,
-        serial: 1,
+        id: 2,
+        serial: 2,
         name: "Product Two",
         size: "50ml",
         color: "Mustard",
