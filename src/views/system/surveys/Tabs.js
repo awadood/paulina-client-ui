@@ -5,7 +5,7 @@ const Tabs = ({ activeTab, toggleTab }) => {
         <Nav className="nav-left" pills vertical>
             <NavItem>
                 <NavLink active={activeTab === "1"} onClick={() => toggleTab("1")}>
-                    <span className="font-weight-bold">My Surveys</span>
+                    <span className="font-weight-bold">My Questionnaires</span>
                 </NavLink>
             </NavItem>
             <NavItem>

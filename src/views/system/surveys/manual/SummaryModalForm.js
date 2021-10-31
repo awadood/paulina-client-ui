@@ -17,7 +17,7 @@ const SummaryModalForm = () => {
                 <span className="align-middle ml-50">Add Survey Summary</span>
             </Button>
             <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
-                <ModalHeader toggle={() => setFormModal(!formModal)}>Expense Form</ModalHeader>
+                <ModalHeader toggle={() => setFormModal(!formModal)}>Survey Summary Form</ModalHeader>
                 <ModalBody>
                     <FormGroup>
                         <Label for="name">Title:</Label>

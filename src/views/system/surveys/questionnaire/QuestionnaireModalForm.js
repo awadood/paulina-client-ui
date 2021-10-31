@@ -14,25 +14,14 @@ const QuestionnaireModalForm = () => {
         <Fragment>
             <Button color="primary" onClick={() => setFormModal(true)} outline>
                 <Plus size={15} />
-                <span className="align-middle ml-50">New Survey Form</span>
+                <span className="align-middle ml-50">New Questionnaire</span>
             </Button>
             <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
-                <ModalHeader toggle={() => setFormModal(!formModal)}>New Survey Form</ModalHeader>
+                <ModalHeader toggle={() => setFormModal(!formModal)}>New Questionnaire</ModalHeader>
                 <ModalBody>
                     <FormGroup>
                         <Label for="name">Title:</Label>
-                        <Input type="name" id="name" placeholder="Title" />
-                    </FormGroup>
-                    <FormGroup>
-                        <Label for="active">Status:</Label>
-                        <Select
-                            id="active"
-                            className="react-select"
-                            classNamePrefix="select"
-                            defaultValue={options[0]}
-                            options={options}
-                            isClearable={false}
-                        />
+                        <Input type="name" id="name" placeholder="e.g. Rate our staff expertise" />
                     </FormGroup>
                 </ModalBody>
                 <ModalFooter>

@@ -68,7 +68,7 @@ const SystemSettings = () => {
             id: 9,
             category: "questionnaires",
             img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Customer Feedback Forms",
+            title: "Customers Feedback",
             desc: "Competent means we will never take anything for granted."
         },
         {

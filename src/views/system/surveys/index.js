@@ -19,10 +19,10 @@ const FeedbackForms = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="Customer Feedback Forms"
+                breadCrumbTitle="Customers Feedback"
                 breadCrumbParentTitle="System"
                 breadCrumbParentLink="/system"
-                breadCrumbActive="Customer Feedback Forms"
+                breadCrumbActive="Customers Feedback"
             />
             <Row>
                 <Col className="mb-2 mb-md-0" md="2">
