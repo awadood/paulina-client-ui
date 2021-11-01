@@ -1,6 +1,7 @@
-import Breadcrumbs from "@components/breadcrumbs"
 import { Fragment, useState } from "react"
-import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
+import { Row, Col, TabContent, TabPane } from "reactstrap"
+
+import Breadcrumbs from "@components/breadcrumbs"
 
 import Tabs from "./Tabs"
 import ManualSurveys from "./manual"

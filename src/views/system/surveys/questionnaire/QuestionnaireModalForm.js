@@ -1,12 +1,7 @@
 import { Fragment, useState } from "react"
-import Select from "react-select"
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, FormGroup, Input } from "reactstrap"
 import { Plus } from "react-feather"
 
-const options = [
-    { value: "Enabled", label: "Enable" },
-    { value: "Disabled", label: "Disable" }
-]
 const QuestionnaireModalForm = () => {
     const [formModal, setFormModal] = useState(false)
 
