@@ -26,41 +26,45 @@ import {
 import AddQuestion from "./AddQuestion"
 import UpdateQuestion from "./UpdateQuestion"
 
-const questions = [
-    {
-        id: 1,
-        sequential_order: 1,
-        name: "An Questionnaire",
-        value: 25,
-        choices: {
-            code: "PERCENTAGE",
-            name: "Percentage"
+const questionnaire = {
+    id: 1,
+    title: "Rate our spa services",
+    questions: [
+        {
+            id: 1,
+            sequential_order: 1,
+            name: "An Question",
+            value: 25,
+            choices: {
+                code: "PERCENTAGE",
+                name: "Percentage"
+            },
+            status: "Enabled"
         },
-        status: "Enabled"
-    },
-    {
-        id: 2,
-        sequential_order: 2,
-        name: "Another Questionnaire",
-        value: 12,
-        choices: {
-            code: "NEW_PRICE",
-            name: "New Price"
+        {
+            id: 2,
+            sequential_order: 2,
+            name: "Another Question",
+            value: 12,
+            choices: {
+                code: "NEW_PRICE",
+                name: "New Price"
+            },
+            status: "Disabled"
         },
-        status: "Disabled"
-    },
-    {
-        id: 3,
-        sequential_order: 3,
-        name: "One More Questionnaire",
-        value: 12,
-        choices: {
-            code: "NEW_PRICE",
-            name: "New Price"
-        },
-        status: "Disabled"
-    }
-]
+        {
+            id: 3,
+            sequential_order: 3,
+            name: "One More Question",
+            value: 12,
+            choices: {
+                code: "NEW_PRICE",
+                name: "New Price"
+            },
+            status: "Disabled"
+        }
+    ]
+}
 
 const Questionnaire = () => {
     const dispatch = useDispatch()
@@ -82,7 +86,7 @@ const Questionnaire = () => {
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">
-                        Rate our spa services
+                        {questionnaire.title}
                         <Edit3 size={17} className="ml-1" />
                         {/* TODO how to reuse QuestionnaireModalForm */}
                     </CardTitle>
@@ -92,7 +96,7 @@ const Questionnaire = () => {
                 </CardBody>
             </Card>
 
-            {questions.map((question) => {
+            {questionnaire.questions.map((question) => {
                 return (
                     <Card key={question.id}>
                         <CardHeader>

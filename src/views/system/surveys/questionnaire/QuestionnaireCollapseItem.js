@@ -10,12 +10,8 @@ import { serviceFetchProjects } from "@src/service/marketing.service"
 import { useHistory } from "react-router-dom"
 
 const QuestionnaireCollapseItem = (data) => {
-    // ** States
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
-    const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
     const history = useHistory()
+    const dispatch = useDispatch()
     useEffect(() => {
         serviceFetchProjects(dispatch)
     }, [])
@@ -24,11 +20,14 @@ const QuestionnaireCollapseItem = (data) => {
         history.push("/system/questionnaires/1")
     }
 
+    const renderResponses = () => {
+        history.push("/system/questionnaires/1/responses")
+    }
+
     const deleteQuestionnaire = (e) => {
         e.preventDefault()
     }
 
-    ///system/questionnaires/:surveyId
     return (
         <Fragment>
             <h6>Share Url</h6>
@@ -43,7 +42,7 @@ const QuestionnaireCollapseItem = (data) => {
                     <Button.Ripple color="flat-secondary" className="text-nowrap px-1" onClick={() => openQuestionnaireForm()}>
                         <span>Modify</span>
                     </Button.Ripple>
-                    <Button.Ripple color="flat-secondary" className="text-nowrap px-1" onClick={deleteQuestionnaire}>
+                    <Button.Ripple color="flat-secondary" className="text-nowrap px-1" onClick={renderResponses}>
                         <span>View Responses</span>
                     </Button.Ripple>
                     <Button.Ripple

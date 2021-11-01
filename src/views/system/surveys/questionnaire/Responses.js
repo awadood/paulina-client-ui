@@ -1,110 +1,79 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect } from "react"
 
 // ** Third Party Components
-import ReactPaginate from "react-paginate"
-import { ChevronDown, Edit2, X } from "react-feather"
-import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { Link } from "react-router-dom"
+import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, ListGroup, ListGroupItem, Row } from "reactstrap"
 import { useDispatch } from "react-redux"
 
 import { serviceFetchProjects } from "@src/service/marketing.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
-const data = [
-    {
-        responsive_id: "",
-        id: 1,
-        serial: 1,
-        name: "Project One",
-        date: "50ml",
-        total_expense: 17860,
-        notes: "there is no need."
-    },
-    {
-        responsive_id: "",
-        id: 2,
-        serial: 2,
-        name: "Project Two",
-        date: "50ml",
-        total_expense: 8763,
-        notes: "there is no need."
-    }
-]
+const questionnaire = {
+    id: 1,
+    title: "Rate our spa services",
+    round_start: "21-10-2021",
+    questions: [
+        {
+            id: 1,
+            sequential_order: 1,
+            title: "A Question?",
+            type: "MULTIPLE_CHOICE",
+            choices: [
+                {
+                    id: 11,
+                    title: "Fabulous",
+                    response: "33%"
+                },
+                {
+                    id: 12,
+                    title: "Good",
+                    response: "55%"
+                },
+                {
+                    id: 13,
+                    title: "Not bad",
+                    response: "12%"
+                }
+            ],
+            status: "Enabled"
+        },
+        {
+            id: 2,
+            sequential_order: 2,
+            title: "Another Question?",
+            type: "MULTIPLE_CHOICE",
+            choices: [
+                {
+                    id: 21,
+                    title: "Fabulous",
+                    response: "65%"
+                },
+                {
+                    id: 22,
+                    title: "Good",
+                    response: "25%"
+                },
+                {
+                    id: 23,
+                    title: "Not bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad bad",
+                    response: "10%"
+                },
+                {
+                    id: 25,
+                    title: "Not bad",
+                    response: "10%"
+                }
+            ],
+            status: "Enabled"
+        }
+    ]
+}
 
-const Questionnaires = () => {
-    // ** States
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
-    const [filteredData, setFilteredData] = useState([])
+const Responses = () => {
     const dispatch = useDispatch()
     useEffect(() => {
         serviceFetchProjects(dispatch)
     }, [])
-
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
-
-        if (value.length) {
-            updatedData = data.filter((item) => {
-                const startsWith =
-                    item.id.toString().startsWith(value.toLowerCase()) ||
-                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.date.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.total_expense.toString().startsWith(value.toLowerCase()) ||
-                    item.notes.toLowerCase().startsWith(value.toLowerCase())
-
-                const includes =
-                    item.id.toString().includes(value.toLowerCase()) ||
-                    item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.date.toLowerCase().includes(value.toLowerCase()) ||
-                    item.total_expense.toString().includes(value.toLowerCase()) ||
-                    item.notes.toLowerCase().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
-        }
-    }
-
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
 
     return (
         <Fragment>
@@ -112,15 +81,53 @@ const Questionnaires = () => {
                 breadCrumbTitle="View Responses"
                 breadCrumbParentTitle="System"
                 breadCrumbParentLink="/system"
-                breadCrumbParentTitle2="Customer Feedback Forms"
-                breadCrumbParentLink2="/system/questionnaires"
+                breadCrumbParent2Title="Customers Feedback"
+                breadCrumbParent2Link="/system/questionnaires"
                 breadCrumbActive="View Responses"
             />
-            <Row>
-                <span>hehehehehe</span>
-            </Row>
+            <Card>
+                <CardHeader>
+                    <CardTitle tag="h4">{questionnaire.title}</CardTitle>
+                </CardHeader>
+                <CardBody>
+                    <h5 className="text-primary mb-3">The current round starts from {questionnaire.round_start}</h5>
+                    <Row className="match-height">
+                        {questionnaire.questions.map((question) => {
+                            return (
+                                <Col lg="6" md="12" key={"q".concat(question.id)}>
+                                    <Card>
+                                        <CardText className="font-medium-1">
+                                            {"".concat(question.sequential_order, " - ", question.title)}
+                                        </CardText>
+                                        <ListGroup>
+                                            {question.choices.map((choice) => {
+                                                return (
+                                                    <ListGroupItem key={"qc".concat(choice.id)}>
+                                                        <div className="d-flex justify-content-between">
+                                                            <div>{choice.title}</div>
+                                                            <div className="ml-2">
+                                                                <b>{choice.response}</b>
+                                                            </div>
+                                                        </div>
+                                                    </ListGroupItem>
+                                                )
+                                            })}
+                                        </ListGroup>
+                                    </Card>
+                                </Col>
+                            )
+                        })}
+                    </Row>
+                </CardBody>
+            </Card>
+
+            <div className="d-flex justify-content-center">
+                <Button.Ripple color="primary" className="round" onClick={(e) => setFormModal(true)} outline>
+                    Load Older Round ...
+                </Button.Ripple>
+            </div>
         </Fragment>
     )
 }
 
-export default Questionnaires
+export default Responses
