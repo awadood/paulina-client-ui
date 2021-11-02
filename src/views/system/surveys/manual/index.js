@@ -1,131 +1,94 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, PhoneCall, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { Link } from "react-router-dom"
+import { ChevronDown, Eye, Plus, X } from "react-feather"
+import { Button, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
+import { Link, useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
 
 import { serviceFetchProducts } from "@src/service/inventory.service"
 
 import SummaryModalForm from "./SummaryModalForm"
-
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
-    <div className="custom-control custom-checkbox">
-        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
-        <label className="custom-control-label" onClick={onClick} />
-    </div>
-))
-
-const getStockColor = (quantity, notifyQty) => {
-    if (quantity > notifyQty) {
-        return "light-success"
-    } else if (quantity > 0) {
-        return "light-warning"
-    } else {
-        return "light-danger"
-    }
-}
+import DetailModalForm from "./DetailModalForm"
 
 const columns = [
     {
-        maxWidth: "50px",
-        cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
-    },
-    {
-        name: "Product",
-        selector: "name",
+        name: "Date",
+        selector: "date",
         sortable: true
     },
     {
-        name: "Size",
-        selector: "size",
+        name: "Summary",
+        selector: "summary",
+        sortable: true,
+        minWidth: "350px"
+    },
+    {
+        name: "Positive Comments",
+        selector: "positive_comments",
         sortable: true
     },
     {
-        name: "Color",
-        selector: "color",
+        name: "Complaints",
+        selector: "complaints",
         sortable: true
     },
     {
-        name: "Company",
-        selector: "company",
+        name: "Suggestions",
+        selector: "suggestions",
+        sortable: true
+    },
+    {
+        name: "Unattended Actions",
+        selector: "unattended_actions",
         sortable: true,
         cell: (row) => {
-            return (
-                <div className="d-flex justify-content-left align-items-center">
-                    <div className="d-flex flex-column">
-                        <span>{row.company}</span>
-                        <span className="text-truncate text-muted mb-0">
-                            <PhoneCall size="12" /> {row.company_contact}
-                        </span>
-                    </div>
-                </div>
-            )
-        }
-    },
-    {
-        name: "Notes",
-        selector: "notes",
-        sortable: true
-    },
-    {
-        name: "Quantity",
-        selector: "quantity",
-        sortable: true,
-        minWidth: "185px",
-        cell: (row) => {
-            return (
-                <Fragment>
-                    <span className="mr-1">{row.quantity}</span>
-                </Fragment>
-            )
-        }
-    },
-    {
-        name: "Notify Qty",
-        selector: "notify_qty",
-        sortable: true
-    },
-    {
-        name: "Status",
-        selector: "stock_status",
-        sortable: true,
-        cell: (row) => {
-            return (
-                <Badge color={getStockColor(row.quantity, row.notify_qty)} pill>
-                    {row.stock_status}
-                </Badge>
-            )
+            return <span className={row.unattended_actions > 0 ? "text-danger font-weight-bolder" : ""}>{row.unattended_actions}</span>
         }
     },
     {
         name: "Actions",
         allowOverflow: true,
         cell: (row) => {
+            const history = useHistory()
+            const [detailModal, setDetailModal] = useState(false)
+
             return (
                 <div className="column-action d-flex align-items-center">
-                    <Link to={`/system/inventory/product/${row.id}`} id={`pr_add_item_${row.id}`}>
-                        <Plus size={17} className="" />
-                    </Link>
-                    <Link to={`/system/services/${row.id}`} id={`pr_edit_${row.id}`}>
-                        <Edit2 size={17} className="ml-1" />
-                    </Link>
-                    <Link to={`/system/services/${row.id}`} id={`pr_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`pr_add_item_${row.id}`}>
-                        Add Item
+                    <Fragment>
+                        <Button.Ripple
+                            id={`ssd_add_${row.id}`}
+                            className="btn-icon"
+                            color="flat-secondary"
+                            onClick={() => setDetailModal(true)}
+                        >
+                            <Plus size={17} />
+                        </Button.Ripple>
+
+                        <DetailModalForm formModal={detailModal} setFormModal={setDetailModal} />
+                    </Fragment>
+                    <Button.Ripple
+                        id={`ssd_edit_${row.id}`}
+                        className="btn-icon"
+                        color="flat-secondary"
+                        onClick={() => history.push(`/system/questionnaires/summaries/${row.id}`)}
+                    >
+                        <Eye size={17} />
+                    </Button.Ripple>
+                    <Button.Ripple id={`ssd_cancel_${row.id}`} className="btn-icon" color="flat-danger">
+                        <X size={17} />
+                    </Button.Ripple>
+                    <UncontrolledTooltip placement="top" target={`ssd_add_${row.id}`}>
+                        Add Detail to the summary
                     </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`pr_edit_${row.id}`}>
-                        Update Product
+                    <UncontrolledTooltip placement="top" target={`ssd_edit_${row.id}`}>
+                        View Details
                     </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`pr_cancel_${row.id}`}>
-                        Remove or Disable Product
+                    <UncontrolledTooltip placement="top" target={`ssd_cancel_${row.id}`}>
+                        Remove Summary
                     </UncontrolledTooltip>
                 </div>
             )
@@ -138,29 +101,23 @@ const data = [
         responsive_id: "",
         id: 1,
         serial: 1,
-        name: "Product One",
-        size: "50ml",
-        color: "Mustard",
-        company: "Loreal",
-        company_contact: "3001234567",
-        notes: "there is no need.",
-        quantity: "53",
-        stock_status: "In Stock",
-        notify_qty: 5
+        date: "12 Oct 2021",
+        summary: "We need to improve on hair color.",
+        positive_comments: 55,
+        complaints: 3,
+        suggestions: 1,
+        unattended_actions: 2
     },
     {
         responsive_id: "",
         id: 2,
         serial: 2,
-        name: "Product Two",
-        size: "50ml",
-        color: "Mustard",
-        company: "Loreal",
-        company_contact: "3001234567",
-        notes: "there is no need.",
-        quantity: "4",
-        stock_status: "Low Stock",
-        notify_qty: 5
+        date: "25 Nov 2021",
+        summary: "Nothing special. All good report",
+        positive_comments: 25,
+        complaints: 1,
+        suggestions: 2,
+        unattended_actions: 0
     }
 ]
 
@@ -184,27 +141,21 @@ const ManualSurveys = () => {
             updatedData = data.filter((item) => {
                 const startsWith =
                     item.id.toString().startsWith(value.toLowerCase()) ||
-                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.size.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.color.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.company.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.notes.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.quantity.toString().startsWith(value.toLowerCase()) ||
-                    item.stock_status.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.notify_qty.toString().toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.status.toLowerCase().startsWith(value.toLowerCase())
+                    item.date.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.summary.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.positive_comments.toString().startsWith(value.toLowerCase()) ||
+                    item.complaints.toString().startsWith(value.toLowerCase()) ||
+                    item.suggestions.toString().startsWith(value.toLowerCase()) ||
+                    item.unattended_actions.toString().startsWith(value.toLowerCase())
 
                 const includes =
                     item.id.toString().includes(value.toLowerCase()) ||
-                    item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.size.toLowerCase().includes(value.toLowerCase()) ||
-                    item.color.toLowerCase().includes(value.toLowerCase()) ||
-                    item.company.toLowerCase().includes(value.toLowerCase()) ||
-                    item.notes.toLowerCase().includes(value.toLowerCase()) ||
-                    item.quantity.toString().includes(value.toLowerCase()) ||
-                    item.stock_status.toLowerCase().includes(value.toLowerCase()) ||
-                    item.notify_qty.toString().toLowerCase().includes(value.toLowerCase()) ||
-                    item.status.toLowerCase().includes(value.toLowerCase())
+                    item.date.toLowerCase().includes(value.toLowerCase()) ||
+                    item.summary.toLowerCase().includes(value.toLowerCase()) ||
+                    item.positive_comments.toString().includes(value.toLowerCase()) ||
+                    item.complaints.toString().includes(value.toLowerCase()) ||
+                    item.suggestions.toString().includes(value.toLowerCase()) ||
+                    item.unattended_actions.toString().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -278,7 +229,6 @@ const ManualSurveys = () => {
                 paginationDefaultPage={currentPage + 1}
                 paginationComponent={CustomPagination}
                 data={searchValue.length ? filteredData : data}
-                selectableRowsComponent={BootstrapCheckbox}
             />
         </Card>
     )

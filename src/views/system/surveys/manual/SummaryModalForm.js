@@ -1,14 +1,11 @@
 import { Fragment, useState } from "react"
-import Select from "react-select"
 import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, FormGroup, Input } from "reactstrap"
 import { Plus } from "react-feather"
+import Flatpickr from "react-flatpickr"
 
-const options = [
-    { value: "Enabled", label: "Enable" },
-    { value: "Disabled", label: "Disable" }
-]
 const SummaryModalForm = () => {
     const [formModal, setFormModal] = useState(false)
+    const [summaryDate, setSummaryDate] = useState(new Date())
 
     return (
         <Fragment>
@@ -16,23 +13,21 @@ const SummaryModalForm = () => {
                 <Plus size={15} />
                 <span className="align-middle ml-50">Add Survey Summary</span>
             </Button>
-            <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
+            <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
                 <ModalHeader toggle={() => setFormModal(!formModal)}>Survey Summary Form</ModalHeader>
                 <ModalBody>
                     <FormGroup>
-                        <Label for="name">Title:</Label>
-                        <Input type="name" id="name" placeholder="Title" />
+                        <Label for="summary_date">Summary Date</Label>
+                        <Flatpickr
+                            className="form-control"
+                            value={summaryDate}
+                            onChange={(date) => setSummaryDate(date)}
+                            id="summary_date"
+                        />
                     </FormGroup>
                     <FormGroup>
-                        <Label for="active">Status:</Label>
-                        <Select
-                            id="active"
-                            className="react-select"
-                            classNamePrefix="select"
-                            defaultValue={options[0]}
-                            options={options}
-                            isClearable={false}
-                        />
+                        <Label for="summary">Summary</Label>
+                        <Input type="textarea" name="summary" id="summary" rows="3" placeholder="Write your summary of the survey" />
                     </FormGroup>
                 </ModalBody>
                 <ModalFooter>

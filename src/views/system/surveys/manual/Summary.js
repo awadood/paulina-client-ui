@@ -1,23 +1,22 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
-
-import { serviceFetchProjects } from "@src/service/marketing.service"
+import { Fragment, useEffect, useState } from "react"
 
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, X } from "react-feather"
-import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { Link } from "react-router-dom"
+import { ChevronDown, ToggleLeft, X } from "react-feather"
+import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { useDispatch } from "react-redux"
 
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
-    <div className="custom-control custom-checkbox">
-        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
-        <label className="custom-control-label" onClick={onClick} />
-    </div>
-))
+import Breadcrumbs from "@components/breadcrumbs"
+import { serviceFetchProjects } from "@src/service/marketing.service"
+
+import DetailModalForm from "./DetailModalForm"
+
+const actionStatuses = [
+    { value: "ATTENDED", label: "Attended" },
+    { value: "UNATTENDED", label: "Unattended" }
+]
 
 const columns = [
     {
@@ -25,23 +24,23 @@ const columns = [
         cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
     },
     {
-        name: "Project Name",
-        selector: "name",
+        name: "Type",
+        selector: "type",
         sortable: true
     },
     {
-        name: "Date",
-        selector: "date",
+        name: "Description",
+        selector: "description",
         sortable: true
     },
     {
-        name: "Total Expense",
-        selector: "total_expense",
+        name: "Action Plan",
+        selector: "action_plan",
         sortable: true
     },
     {
-        name: "Notes",
-        selector: "notes",
+        name: "Action Status",
+        selector: "action_plan_status",
         sortable: true
     },
     {
@@ -50,17 +49,17 @@ const columns = [
         cell: (row) => {
             return (
                 <div className="column-action d-flex align-items-center">
-                    <Link to={`#${row.id}`} id={`mp_edit_${row.id}`}>
-                        <Edit2 size={17} className="ml-1" />
-                    </Link>
-                    <Link to={`#${row.id}`} id={`mp_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`mp_edit_${row.id}`}>
-                        Update Project
+                    <Button.Ripple id={`ssd_toggle_${row.id}`} className="btn-icon" color="flat-secondary">
+                        <ToggleLeft size={17} />
+                    </Button.Ripple>
+                    <Button.Ripple id={`ssd_remove_${row.id}`} className="btn-icon" color="flat-danger">
+                        <X size={17} />
+                    </Button.Ripple>
+                    <UncontrolledTooltip placement="top" target={`ssd_toggle_${row.id}`}>
+                        {row.action_plan_status === "ATTENDED" ? "Mark Unattended" : "Mark attended"}
                     </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`mp_cancel_${row.id}`}>
-                        Remove or Disable Project
+                    <UncontrolledTooltip placement="top" target={`ssd_remove_${row.id}`}>
+                        Remove record
                     </UncontrolledTooltip>
                 </div>
             )
@@ -68,28 +67,34 @@ const columns = [
     }
 ]
 
-const data = [
+const summary = {
+    id: 1,
+    summary_date: "21 Jun 2021",
+    summary: "The summary of the third party survey for month of June."
+}
+
+const details = [
     {
         responsive_id: "",
         id: 1,
         serial: 1,
-        name: "Project One",
-        date: "50ml",
-        total_expense: 17860,
-        notes: "there is no need."
+        type: "COMPLAINT",
+        description: "it is really important",
+        action_plan: "I will talk to vendors",
+        action_plan_status: "ATTENDED"
     },
     {
         responsive_id: "",
         id: 2,
         serial: 2,
-        name: "Project Two",
-        date: "50ml",
-        total_expense: 8763,
-        notes: "there is no need."
+        type: "SUGGESTION",
+        description: "it is really important",
+        action_plan: "I will talk to vendors",
+        action_plan_status: "UNATTENDED"
     }
 ]
 
-const ManualSurveys = () => {
+const Summary = () => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
@@ -106,20 +111,20 @@ const ManualSurveys = () => {
         setSearchValue(value)
 
         if (value.length) {
-            updatedData = data.filter((item) => {
+            updatedData = details.filter((item) => {
                 const startsWith =
                     item.id.toString().startsWith(value.toLowerCase()) ||
-                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.date.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.total_expense.toString().startsWith(value.toLowerCase()) ||
-                    item.notes.toLowerCase().startsWith(value.toLowerCase())
+                    item.type.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.description.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.action_plan.startsWith(value.toLowerCase()) ||
+                    item.action_plan_status.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
                     item.id.toString().includes(value.toLowerCase()) ||
-                    item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.date.toLowerCase().includes(value.toLowerCase()) ||
-                    item.total_expense.toString().includes(value.toLowerCase()) ||
-                    item.notes.toLowerCase().includes(value.toLowerCase())
+                    item.type.toLowerCase().includes(value.toLowerCase()) ||
+                    item.description.toLowerCase().includes(value.toLowerCase()) ||
+                    item.action_plan.includes(value.toLowerCase()) ||
+                    item.action_plan_status.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -144,7 +149,7 @@ const ManualSurveys = () => {
             nextLabel=""
             forcePage={currentPage}
             onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
+            pageCount={searchValue.length ? filteredData.length / 25 : details.length / 25 || 1}
             breakLabel="..."
             pageRangeDisplayed={2}
             marginPagesDisplayed={2}
@@ -163,11 +168,38 @@ const ManualSurveys = () => {
         />
     )
 
+    const [detailModal, setDetailModal] = useState(false)
+
     return (
         <Fragment>
+            <Breadcrumbs
+                breadCrumbTitle="Summary Detail"
+                breadCrumbParentTitle="System"
+                breadCrumbParentLink="/system"
+                breadCrumbParent2Title="Customers Feedback"
+                breadCrumbParent2Link="/system/questionnaires"
+                breadCrumbActive="Summary Detail"
+            />
+
             <Card>
+                <CardHeader>
+                    <CardTitle>{`Summary ${summary.summary_date}`}</CardTitle>
+                </CardHeader>
+                <CardBody>
+                    <CardText>{summary.summary}</CardText>
+                </CardBody>
+
                 <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2 pl-0" md="6" sm="12"></Col>
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                        <Fragment>
+                            <Button.Ripple color="primary" onClick={(e) => setDetailModal(true)}>
+                                Add Detail
+                            </Button.Ripple>
+
+                            <DetailModalForm formModal={detailModal} setFormModal={setDetailModal} />
+                        </Fragment>
+                        <DetailModalForm rowId="no_id" />
+                    </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
                         <Label className="mr-1" for="search-input">
                             Search
@@ -186,17 +218,16 @@ const ManualSurveys = () => {
                     noHeader
                     pagination
                     columns={columns}
-                    paginationPerPage={10}
+                    paginationPerPage={25}
                     className="react-dataTable"
                     sortIcon={<ChevronDown size={10} />}
                     paginationDefaultPage={currentPage + 1}
                     paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : data}
-                    selectableRowsComponent={BootstrapCheckbox}
+                    data={searchValue.length ? filteredData : details}
                 />
             </Card>
         </Fragment>
     )
 }
 
-export default ManualSurveys
+export default Summary

@@ -39,10 +39,10 @@ const QuestionnaireCollapseItem = (data) => {
 
             <Row>
                 <Col className="d-flex mt-2">
-                    <Button.Ripple color="flat-secondary" className="text-nowrap px-1" onClick={() => openQuestionnaireForm()}>
+                    <Button.Ripple color="flat-success" className="text-nowrap px-1" onClick={() => openQuestionnaireForm()}>
                         <span>Modify</span>
                     </Button.Ripple>
-                    <Button.Ripple color="flat-secondary" className="text-nowrap px-1" onClick={renderResponses}>
+                    <Button.Ripple color="flat-success" className="text-nowrap px-1" onClick={renderResponses}>
                         <span>View Responses</span>
                     </Button.Ripple>
                     <Button.Ripple
