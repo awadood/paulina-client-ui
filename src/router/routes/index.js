@@ -169,6 +169,11 @@ const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
+        path: "/system/users/roles",
+        component: lazy(() => import("../../views/system/users/roles")),
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: "/system/users",
         component: lazy(() => import("../../views/system/users")),
         meta: { action: "system", resource: "system" }

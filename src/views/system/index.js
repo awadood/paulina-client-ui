@@ -75,14 +75,14 @@ const SystemSettings = () => {
             id: 10,
             category: "users",
             img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "User Management",
+            title: "Users",
             desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
         },
         {
             id: 11,
             category: "business-hours",
             img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: "Business Hours",
+            title: "Working Hours",
             desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
         },
         {

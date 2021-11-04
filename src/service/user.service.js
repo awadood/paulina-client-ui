@@ -1,7 +1,7 @@
 import Api from "../utility/Api"
 import { promotionsFetched } from "../redux/promotion"
 
-const serviceFetchPromotions = async (dispatch) => {
+const serviceFetchUsers = async (dispatch) => {
     try {
         const response = await Api.get("/promotions")
         if (response.ok) {
@@ -18,4 +18,4 @@ const serviceFetchPromotions = async (dispatch) => {
     }
 }
 
-export { serviceFetchPromotions }
+export { serviceFetchUsers }

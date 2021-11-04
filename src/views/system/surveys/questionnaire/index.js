@@ -1,7 +1,5 @@
 import { Fragment } from "react"
-import { Link } from "react-router-dom"
 import { Card, Col, Row } from "reactstrap"
-import { Edit, Edit2, Edit3 } from "react-feather"
 
 import AppCollapse from "@components/app-collapse"
 
@@ -10,15 +8,15 @@ import QuestionnaireModalForm from "./QuestionnaireModalForm"
 
 const data = [
     {
-        title: <h4 className="text-dark">Rate your salon experience</h4>,
+        title: <h4>Rate your salon experience</h4>,
         content: <QuestionnaireCollapseItem data={{ questionnaire_id: 1 }} />
     },
     {
-        title: <h4 className="text-darkk">Rate your spa experience</h4>,
+        title: <h4>Rate your spa experience</h4>,
         content: <QuestionnaireCollapseItem data={[{ questionnaire_id: 2 }]} />
     },
     {
-        title: <h4 className="text-darkk">Rate our products</h4>,
+        title: <h4>Rate our products</h4>,
         content: <QuestionnaireCollapseItem data={[{ questionnaire_id: 3 }]} />
     }
 ]

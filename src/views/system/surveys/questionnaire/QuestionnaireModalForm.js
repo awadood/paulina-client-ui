@@ -16,7 +16,7 @@ const QuestionnaireModalForm = () => {
                 <ModalBody>
                     <FormGroup>
                         <Label for="name">Title:</Label>
-                        <Input type="name" id="name" placeholder="e.g. Rate our staff expertise" />
+                        <Input type="text" id="name" placeholder="e.g. Rate our staff expertise" />
                     </FormGroup>
                 </ModalBody>
                 <ModalFooter>
