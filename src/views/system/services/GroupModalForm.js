@@ -12,7 +12,7 @@ const GroupModalForm = () => {
 
     return (
         <Fragment>
-            <Button className="ml-2" color="primary" onClick={() => setFormModal(true)}>
+            <Button color="primary" onClick={() => setFormModal(true)}>
                 <Plus size={15} />
                 <span className="align-middle ml-50">New Service Group</span>
             </Button>

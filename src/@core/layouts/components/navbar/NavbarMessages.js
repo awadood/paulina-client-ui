@@ -122,20 +122,12 @@ const NavbarMessages = () => {
                                             ) : item.file ? (
                                                 <img src={item.file} height="36" width="28" alt={item.title} />
                                             ) : item.img ? (
-                                                <img
-                                                    className="rounded-circle mt-25"
-                                                    src={item.img}
-                                                    height="28"
-                                                    width="28"
-                                                    alt={item.title}
-                                                />
+                                                <img className="rounded-circle mt-25" src={item.img} height="28" width="28" alt={item.title} />
                                             ) : null}
                                             <div className="item-info ml-1">
                                                 <p className="align-middle mb-0">{item.title}</p>
                                                 {item.by || item.email ? (
-                                                    <small className="text-muted">
-                                                        {item.by ? item.by : item.email ? item.email : null}
-                                                    </small>
+                                                    <small className="text-muted">{item.by ? item.by : item.email ? item.email : null}</small>
                                                 ) : null}
                                             </div>
                                         </div>

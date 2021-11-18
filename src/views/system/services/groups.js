@@ -1,7 +1,7 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchServiceGroups } from "@src/service/services.service"
+import { loadServiceGroups } from "@src/service/services.service"
 import Breadcrumbs from "@components/breadcrumbs"
 import GroupModalForm from "./GroupModalForm"
 
@@ -96,7 +96,7 @@ const ServiceGroups = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchServiceGroups(dispatch)
+        //serviceFetchServiceGroups(dispatch)
     }, [])
 
     // ** Function to handle filter
@@ -173,10 +173,6 @@ const ServiceGroups = () => {
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <Link to="/system/services" className="btn btn-primary">
-                                <List size={15} />
-                                <span className="align-middle ml-50">Services</span>
-                            </Link>
                             <GroupModalForm />
                         </div>
                     </Col>
@@ -184,14 +180,7 @@ const ServiceGroups = () => {
                         <Label className="mr-1" for="search-input">
                             Search
                         </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                        <Input className="dataTable-filter mb-50" type="text" bsSize="sm" id="search-input" value={searchValue} onChange={handleFilter} />
                     </Col>
                 </Row>
                 <DataTable

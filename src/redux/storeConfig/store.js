@@ -2,10 +2,11 @@
 import thunk from "redux-thunk"
 import createDebounce from "redux-debounced"
 import rootReducer from "./rootReducer"
+import api from "../middleware/api"
 import { createStore, applyMiddleware, compose } from "redux"
 
 // ** init middleware
-const middleware = [thunk, createDebounce()]
+const middleware = [thunk, createDebounce(), api]
 
 // ** Dev Tools
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose

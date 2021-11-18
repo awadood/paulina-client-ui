@@ -1,109 +1,135 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
-
-import { serviceFetchServices } from "@src/service/services.service"
-import Breadcrumbs from "@components/breadcrumbs"
-
-// ** Third Party Components
+import { Fragment, useEffect, useState } from "react"
+import BlockUi from "react-block-ui"
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
+import { Badge, Card, Col, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { connect } from "react-redux"
 
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
-    <div className="custom-control custom-checkbox">
-        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
-        <label className="custom-control-label" onClick={onClick} />
-    </div>
-))
+import Breadcrumbs from "@components/breadcrumbs"
+import { loadServices } from "@src/redux/services"
 
-const status = {
-    Enabled: "light-success",
-    Disabled: "light-danger"
+const getColumns = (serviceId) => {
+    return [
+        {
+            maxWidth: "50px",
+            cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
+        },
+        {
+            minWidth: "250px",
+            name: "Name",
+            selector: "name",
+            sortable: true,
+            cell: (row) => <span>{row.name}</span>
+        },
+        {
+            maxWidth: "150px",
+            name: "Duration",
+            selector: "duration",
+            sortable: true,
+            cell: (row) => (
+                <span>
+                    {row.duration} {""}
+                    <small>minutes</small>
+                </span>
+            )
+        },
+        {
+            maxWidth: "50px",
+            name: "Price",
+            selector: "retail_price",
+            sortable: true
+        },
+        {
+            maxWidth: "50px",
+            name: "Cost",
+            selector: "cost_price",
+            sortable: true
+        },
+        // {
+        //     name: "Notes",
+        //     selector: "cost_notes",
+        //     sortable: true
+        // },
+        {
+            maxWidth: "150px",
+            name: "Commission",
+            selector: "commission",
+            sortable: true
+        },
+        // {
+        //     name: "Extra Info",
+        //     selector: "additional_info",
+        //     sortable: true
+        // },
+        {
+            maxWidth: "150px",
+            name: "Offered By",
+            selector: "income_source_code",
+            sortable: true
+        },
+        {
+            maxWidth: "150px",
+            name: "Group",
+            selector: "group_name",
+            sortable: true,
+            cell: (row) => {
+                return (
+                    <Badge color={"light-dark"} pill>
+                        {row.group_name}
+                    </Badge>
+                )
+            }
+        },
+        // {
+        //     maxWidth: "50px",
+        //     name: "Status",
+        //     selector: "active",
+        //     sortable: true,
+        //     cell: (row) => {
+        //         return (
+        //             <Badge color={row.active ? "light-success" : "light-danger"} pill>
+        //                 {row.active ? "In Use" : "Deleted"}
+        //             </Badge>
+        //         )
+        //     }
+        // },
+        {
+            maxWidth: "100px",
+            name: "Actions",
+            allowOverflow: true,
+            cell: (row) => {
+                return (
+                    <div className="column-action d-flex align-items-center">
+                        <Link to={`/system/services/${row.id}`} id={`ss_view_${row.id}`}>
+                            <Edit2 size={17} className="" />
+                        </Link>
+                        <Link to={`/system/services/${row.id}`} id={`ss_cancel_${row.id}`}>
+                            <X size={17} className="ml-1" />
+                        </Link>
+                        <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
+                            View or Edit
+                        </UncontrolledTooltip>
+                        <UncontrolledTooltip placement="top" target={`ss_cancel_${row.id}`}>
+                            Delete or Disable
+                        </UncontrolledTooltip>
+                    </div>
+                )
+            }
+        }
+    ]
 }
 
-const columns = [
-    {
-        maxWidth: "50px",
-        cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
-    },
-    {
-        name: "Name",
-        selector: "name",
-        sortable: true
-    },
-    {
-        name: "Description",
-        selector: "description",
-        sortable: true,
-        cell: (row) => <span>{row.description}</span>
-    },
-    {
-        name: "Status",
-        selector: "status",
-        sortable: true,
-        cell: (row) => {
-            return (
-                <Badge color={status[row.status]} pill>
-                    {row.status}
-                </Badge>
-            )
-        }
-    },
-    {
-        name: "Actions",
-        allowOverflow: true,
-        cell: (row) => {
-            return (
-                <div className="column-action d-flex align-items-center">
-                    <Link to={`/system/services/${row.id}`} id={`ss_view_${row.id}`}>
-                        <Edit2 size={17} className="" />
-                    </Link>
-                    <Link to={`/system/services/${row.id}`} id={`ss_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
-                        Update Service
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`ss_cancel_${row.id}`}>
-                        Disable Service
-                    </UncontrolledTooltip>
-                </div>
-            )
-        }
-    }
-]
-
-const data = [
-    {
-        responsive_id: "",
-        id: 1,
-        serial: 1,
-        name: "A Service",
-        description: "Service Service Service Service Service Service Service Service Service Service",
-        status: "Enabled"
-    },
-    {
-        responsive_id: "",
-        id: 2,
-        serial: 2,
-        name: "Another Service",
-        description: "Service Service Service Service Service Service Service Service Service Service",
-        status: "Disabled"
-    }
-]
-
-const Services = () => {
+const Services = (props) => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+
     useEffect(() => {
-        serviceFetchServices(dispatch)
+        props.loadServices()
     }, [])
 
     // ** Function to handle filter
@@ -113,18 +139,28 @@ const Services = () => {
         setSearchValue(value)
 
         if (value.length) {
-            updatedData = data.filter((item) => {
+            updatedData = props.services.filter((item) => {
                 const startsWith =
                     item.id.toString().startsWith(value.toLowerCase()) ||
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.description.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.status.toLowerCase().startsWith(value.toLowerCase())
+                    item.duration.toString().startsWith(value.toLowerCase()) ||
+                    item.retail_price.toString().startsWith(value.toLowerCase()) ||
+                    item.cost_price.toString().startsWith(value.toLowerCase()) ||
+                    item.cost_notes.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.commission.toString().startsWith(value.toLowerCase()) ||
+                    item.additional_info.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.income_source_code.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
                     item.id.toString().includes(value.toLowerCase()) ||
                     item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.description.toLowerCase().includes(value.toLowerCase()) ||
-                    item.status.toLowerCase().includes(value.toLowerCase())
+                    item.duration.toString().includes(value.toLowerCase()) ||
+                    item.retail_price.toString().includes(value.toLowerCase()) ||
+                    item.cost_price.toString().includes(value.toLowerCase()) ||
+                    item.cost_notes.toLowerCase().includes(value.toLowerCase()) ||
+                    item.commission.toString().includes(value.toLowerCase()) ||
+                    item.additional_info.toLowerCase().includes(value.toLowerCase()) ||
+                    item.income_source_code.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -149,7 +185,7 @@ const Services = () => {
             nextLabel=""
             forcePage={currentPage}
             onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
+            pageCount={searchValue.length ? filteredData.length / 10 : props.services.data.length / 10 || 1}
             breakLabel="..."
             pageRangeDisplayed={2}
             marginPagesDisplayed={2}
@@ -170,12 +206,7 @@ const Services = () => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle="Services"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbActive="Services"
-            />
+            <Breadcrumbs breadCrumbTitle="Services" breadCrumbParentTitle="System" breadCrumbParentLink="/system" breadCrumbActive="Services" />
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
@@ -194,31 +225,41 @@ const Services = () => {
                         <Label className="mr-1" for="search-input">
                             Search
                         </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                        <Input className="dataTable-filter mb-50" type="text" bsSize="sm" id="search-input" value={searchValue} onChange={handleFilter} />
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={columns}
-                    paginationPerPage={10}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : data}
-                    selectableRowsComponent={BootstrapCheckbox}
-                />
+
+                <BlockUi
+                    tag="div"
+                    blocking={props.services.loading}
+                    {...{ loader: <Spinner color="primary" className="reload-spinner" /> }}
+                    /*eslint-disable */
+
+                    /*eslint-enable */
+                >
+                    <DataTable
+                        noHeader
+                        pagination
+                        columns={getColumns(-1)}
+                        paginationPerPage={10}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        paginationComponent={CustomPagination}
+                        data={searchValue.length ? filteredData : props.services.data}
+                    />
+                </BlockUi>
             </Card>
         </Fragment>
     )
 }
 
-export default Services
+const mapStateToProps = (state) => ({
+    services: state.services
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadServices: () => dispatch(loadServices())
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Services)
