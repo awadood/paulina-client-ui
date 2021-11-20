@@ -54,6 +54,12 @@ const Routes = [
         meta: { action: "employees", resource: "employees" }
     },
     {
+        path: "/system/business-hours/schedule/:sid",
+        component: lazy(() => import("../../views/system/business-hours/ScheduleFormEdit")),
+        meta: { action: "system", resource: "system", exact: true },
+        exact: true
+    },
+    {
         path: "/system/business-hours/schedule",
         component: lazy(() => import("../../views/system/business-hours/ScheduleForm")),
         meta: { action: "system", resource: "system" }

@@ -33,6 +33,7 @@ const Hours = () => {
                                 <Row className="justify-content-between align-items-center">
                                     <Col md={4}>
                                         <FormGroup>
+                                            <Label for="{`animation-item-name-${i}`}">From</Label>
                                             <Input type="text" id={`animation-item-name-${i}`} placeholder="from" />
                                         </FormGroup>
                                     </Col>
@@ -45,6 +46,7 @@ const Hours = () => {
                                     </Col>
                                     <Col md={4}>
                                         <FormGroup>
+                                            <Label for="{`animation-item-name-${i}`}">To</Label>
                                             <Input type="number" id={`animation-quantity-${i}`} placeholder="To" />
                                         </FormGroup>
                                     </Col>

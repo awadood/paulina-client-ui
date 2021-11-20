@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from "react"
+import { Fragment, useState, useEffect } from "react"
 
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
@@ -10,6 +10,12 @@ import { Badge, Card, Col, ListGroup, ListGroupItem, Row, UncontrolledTooltip } 
 
 import Breadcrumbs from "@components/breadcrumbs"
 import { AbilityContext } from "../../../utility/context/Can"
+import Api from "../../../utility/Api"
+import ToastContent from "../../../@core/components/toastContents/ToastContent"
+import { Slide, toast } from "react-toastify"
+import UILoader from "../../../@core/components/ui-loader"
+import Spinner from "reactstrap/lib/Spinner"
+import DeleteButton from "./DeleteButton"
 
 const status = {
     1: { title: "Current", color: "light-primary" },
@@ -19,66 +25,67 @@ const status = {
     5: { title: "Applied", color: "light-info" }
 }
 
-export const columns = [
-    {
-        name: "Title",
-        selector: "title",
-        sortable: true,
-        minWidth: "250px",
-        cell: (row) => <span className="d-block font-weight-bold">{row.title}</span>
-    },
-    {
-        name: "From",
-        selector: "from"
-    },
-    {
-        name: "To",
-        selector: "to"
-    },
-    {
-        name: "Day Name",
-        selector: "day_name"
-    },
-    {
-        name: "Selector",
-        selector: "selector"
-    },
-    {
-        name: "Status",
-        selector: "status",
-        sortable: true,
-        minWidth: "150px",
-        cell: (row) => {
-            return (
-                <Badge color={status[row.status].color} pill>
-                    {status[row.status].title}
-                </Badge>
-            )
+export const getColumns = (deleteSchedule) => {
+    const columns = [
+        {
+            name: "Title",
+            selector: "title",
+            sortable: true,
+            minWidth: "250px",
+            cell: (row) => <span className="d-block font-weight-bold">{row.title}</span>
+        },
+        {
+            name: "From",
+            selector: "from"
+        },
+        {
+            name: "To",
+            selector: "to"
+        },
+        {
+            name: "Day Name",
+            selector: "day_name"
+        },
+        {
+            name: "Selector",
+            selector: "selector"
+        },
+        {
+            name: "Status",
+            selector: "status",
+            sortable: true,
+            minWidth: "150px",
+            cell: (row) => {
+                return (
+                    <Badge color={status[row.status].color} pill>
+                        {status[row.status].title}
+                    </Badge>
+                )
+            }
+        },
+        {
+            name: "Actions",
+            allowOverflow: true,
+            cell: (row) => {
+                return (
+                    <div className="column-action d-flex align-items-center">
+                        <Link to={`/system/business-hours/schedule/${row.id}`} id={`sbh_edit_${row.id}`}>
+                            <Edit2 size={17} className="" />
+                        </Link>
+                        <DeleteButton {...{ row, deleteSchedule }} />
+                        <UncontrolledTooltip placement="top" target={`sbh_edit_${row.id}`}>
+                            Update Business Hours
+                        </UncontrolledTooltip>
+                        <UncontrolledTooltip placement="top" target={`sbh_cancel_${row.id}`}>
+                            Disable Business Hours
+                        </UncontrolledTooltip>
+                    </div>
+                )
+            }
         }
-    },
-    {
-        name: "Actions",
-        allowOverflow: true,
-        cell: (row) => {
-            return (
-                <div className="column-action d-flex align-items-center">
-                    <Link to={`#${row.id}`} id={`sbh_edit_${row.id}`}>
-                        <Edit2 size={17} className="" />
-                    </Link>
-                    <Link to={`#${row.id}`} id={`sbh_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`sbh_edit_${row.id}`}>
-                        Update Service
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`sbh_cancel_${row.id}`}>
-                        Disable Service
-                    </UncontrolledTooltip>
-                </div>
-            )
-        }
-    }
-]
+    ]
+    return columns
+}
 
 const data = [
     {
@@ -119,6 +126,21 @@ const data = [
     }
 ]
 
+const NoDataComponent = (props) => {
+    return (
+        <div className="d-flex justify-content-center">
+            <div className="p-3">There are no records to display</div>
+        </div>
+    )
+}
+const NoDataComponentLoading = (props) => {
+    return (
+        <div className="d-flex justify-content-center">
+            <div className="p-3"></div>
+        </div>
+    )
+}
+
 const ExpandableTable = ({ data }) => {
     return (
         <div className="expandable-content p-2">
@@ -144,7 +166,48 @@ const ExpandableTable = ({ data }) => {
 const BusinessHours = () => {
     // ** State
     const [currentPage, setCurrentPage] = useState(0)
+    const [isLoading, setIsLoading] = useState(false)
+    // fetching schedules
+    const [schedules, setSchedules] = useState([])
 
+    const deleteSchedule = (scheduleId, cb) => {
+        Api.delete(`/schedules/${scheduleId}`)
+            .then((res) => {
+                if (res.status === 204) {
+                    setSchedules(schedules.filter((schedule) => schedule.id !== scheduleId))
+                }
+                cb(true)
+            })
+            .catch((err) => {
+                setTimeout(() => {
+                    toast.error(<ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
+                        transition: Slide,
+                        hideProgressBar: true,
+                        autoClose: 2000
+                    })
+                    cb(false)
+                }, 3000)
+            })
+    }
+    useEffect(() => {
+        setIsLoading(true)
+        Api.get("/schedules")
+            .then((res) => {
+                setSchedules(res.data)
+                setIsLoading(false)
+            })
+            .catch((err) => {
+                toast.error(<ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
+                    transition: Slide,
+                    hideProgressBar: true,
+                    autoClose: 2000
+                })
+                setTimeout(() => {
+                    setSchedules(data)
+                    setIsLoading(false)
+                }, 2000)
+            })
+    }, [])
     // ** Function to handle filter
     const handlePagination = (page) => {
         setCurrentPage(page.selected)
@@ -193,20 +256,23 @@ const BusinessHours = () => {
                         </div>
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    data={data}
-                    expandableRows
-                    columns={columns}
-                    paginationPerPage={10}
-                    expandOnRowClicked
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    expandableRowsComponent={<ExpandableTable />}
-                    paginationComponent={CustomPagination}
-                />
+                <UILoader blocking={isLoading} loader={<Spinner color="secondary" className="reload-spinner" />}>
+                    <DataTable
+                        noDataComponent={isLoading ? <NoDataComponentLoading /> : <NoDataComponent />}
+                        noHeader
+                        pagination
+                        data={schedules}
+                        expandableRows
+                        columns={getColumns(deleteSchedule)}
+                        paginationPerPage={10}
+                        expandOnRowClicked
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        expandableRowsComponent={<ExpandableTable />}
+                        paginationComponent={CustomPagination}
+                    />
+                </UILoader>
             </Card>
         </Fragment>
     )
