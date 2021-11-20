@@ -2,7 +2,7 @@
 //   File Name: app-chat.scss
 //   Description: SCC file for chat application page.
 //   ----------------------------------------------------------------------------------------------
-//   Item Name: Vuexy  - Vuejs, HTML & Laravel Admin Dashboard Template
+//   Item Name: Vuexy - Vuejs, React, Angular, HTML & Laravel Admin Dashboard Template
 //   Author: PIXINVENT
 //   Author URL: http://www.themeforest.net/user/pixinvent
 // ================================================================================================
@@ -90,6 +90,7 @@ $chat-profile-sidebar-head-height: 200px;
 
   // Main Sidebar Content
   .sidebar-content {
+    background-color: $white;
     border-right: 1px solid $border-color;
     height: inherit;
     width: $chat-sidebar-width;
@@ -199,9 +200,6 @@ $chat-profile-sidebar-head-height: 200px;
           border: 2px solid $white;
         }
       }
-    }
-    .card {
-      margin-bottom: 0;
     }
   }
 

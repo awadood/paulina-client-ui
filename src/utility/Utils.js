@@ -1,7 +1,3 @@
-import { data } from "jquery"
-import { userLoggedIn } from "../redux/auth"
-import { useDispatch } from "react-redux"
-
 // ** Checks if an object is empty (returns boolean)
 export const isObjEmpty = (obj) => Object.keys(obj).length === 0
 
