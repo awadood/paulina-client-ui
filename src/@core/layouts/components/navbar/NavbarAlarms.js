@@ -1,158 +1,166 @@
 // ** React Imports
-import { useEffect, useState } from "react"
-
-// ** Third Party Components
-import axios from "axios"
-import classnames from "classnames"
-import * as Icon from "react-feather"
-import { NavItem, NavLink } from "reactstrap"
-
-// ** Store & Actions
-import { useDispatch } from "react-redux"
+import { Fragment } from "react"
 
 // ** Custom Components
-import Autocomplete from "@components/autocomplete"
+import Avatar from "@components/avatar"
+
+// ** Third Party Components
+import classnames from "classnames"
+import PerfectScrollbar from "react-perfect-scrollbar"
+import { Bell, X, Check, AlertTriangle } from "react-feather"
+import { Button, Badge, Media, CustomInput, DropdownMenu, DropdownItem, DropdownToggle, UncontrolledDropdown } from "reactstrap"
 
 const NavbarAlarms = () => {
-    // ** Store Vars
-    const dispatch = useDispatch()
-
-    // ** States
-    const [suggestions, setSuggestions] = useState([])
-    const [navbarSearch, setNavbarSearch] = useState(false)
-
-    // ** ComponentDidMount
-    useEffect(() => {
-        axios.get("/api/main-search/data").then(({ data }) => {
-            setSuggestions(data.searchArr)
-        })
-    }, [])
-
-    // ** Removes query in store
-    const handleClearQueryInStore = () => console.log("")
-
-    // ** Function to handle external Input click
-    const handleExternalClick = () => {
-        if (navbarSearch === true) {
-            setNavbarSearch(false)
-            handleClearQueryInStore()
+    // ** Notification Array
+    const notificationsArray = [
+        {
+            img: require("@src/assets/images/portrait/small/avatar-s-15.jpg").default,
+            subtitle: "Won the monthly best seller badge.",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">Congratulation Sam 🎉</span>winner!
+                </Media>
+            )
+        },
+        {
+            img: require("@src/assets/images/portrait/small/avatar-s-3.jpg").default,
+            subtitle: "You have 10 unread messages.",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">New message</span>&nbsp;received
+                </Media>
+            )
+        },
+        {
+            avatarContent: "MD",
+            color: "light-danger",
+            subtitle: "MD Inc. order updated",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">Revised Order 👋</span>&nbsp;checkout
+                </Media>
+            )
+        },
+        {
+            title: <h6 className="font-weight-bolder mr-auto mb-0">System Notifications</h6>,
+            switch: <CustomInput type="switch" id="primary" name="primary" inline defaultChecked />
+        },
+        {
+            avatarIcon: <X size={14} />,
+            color: "light-danger",
+            subtitle: "USA Server is down due to hight CPU usage",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">Server down</span>&nbsp;registered
+                </Media>
+            )
+        },
+        {
+            avatarIcon: <Check size={14} />,
+            color: "light-success",
+            subtitle: "Last month sales report generated",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">Sales report</span>&nbsp;generated
+                </Media>
+            )
+        },
+        {
+            avatarIcon: <AlertTriangle size={14} />,
+            color: "light-warning",
+            subtitle: "BLR Server using high memory",
+            title: (
+                <Media tag="p" heading>
+                    <span className="font-weight-bolder">High memory</span>&nbsp;usage
+                </Media>
+            )
         }
-    }
+    ]
 
-    // ** Function to clear input value
-    const handleClearInput = (setUserInput) => {
-        if (!navbarSearch) {
-            setUserInput("")
-            handleClearQueryInStore()
-        }
+    // ** Function to render Notifications
+    /*eslint-disable */
+    const renderNotificationItems = () => {
+        return (
+            <PerfectScrollbar
+                component="li"
+                className="media-list scrollable-container"
+                options={{
+                    wheelPropagation: false
+                }}
+            >
+                {notificationsArray.map((item, index) => {
+                    return (
+                        <a key={index} className="d-flex" href="/" onClick={(e) => e.preventDefault()}>
+                            <Media
+                                className={classnames("d-flex", {
+                                    "align-items-start": !item.switch,
+                                    "align-items-center": item.switch
+                                })}
+                            >
+                                {!item.switch ? (
+                                    <Fragment>
+                                        <Media left>
+                                            <Avatar
+                                                {...(item.img
+                                                    ? { img: item.img, imgHeight: 32, imgWidth: 32 }
+                                                    : item.avatarContent
+                                                    ? {
+                                                          content: item.avatarContent,
+                                                          color: item.color
+                                                      }
+                                                    : item.avatarIcon
+                                                    ? {
+                                                          icon: item.avatarIcon,
+                                                          color: item.color
+                                                      }
+                                                    : null)}
+                                            />
+                                        </Media>
+                                        <Media body>
+                                            {item.title}
+                                            <small className="notification-text">{item.subtitle}</small>
+                                        </Media>
+                                    </Fragment>
+                                ) : (
+                                    <Fragment>
+                                        {item.title}
+                                        {item.switch}
+                                    </Fragment>
+                                )}
+                            </Media>
+                        </a>
+                    )
+                })}
+            </PerfectScrollbar>
+        )
     }
-
-    // ** Function to close search on ESC & ENTER Click
-    const onKeyDown = (e) => {
-        if (e.keyCode === 27 || e.keyCode === 13) {
-            setTimeout(() => {
-                setNavbarSearch(false)
-                handleClearQueryInStore()
-            }, 1)
-        }
-    }
-
-    // ** Function to handle search suggestion Click
-    const handleSuggestionItemClick = () => {
-        setNavbarSearch(false)
-        handleClearQueryInStore()
-    }
-
-    // ** Function to handle search list Click
-    const handleListItemClick = (func, link, e) => {
-        func(link, e)
-        setTimeout(() => {
-            setNavbarSearch(false)
-        }, 1)
-        handleClearQueryInStore()
-    }
+    /*eslint-enable */
 
     return (
-        <NavItem className="nav-search" onClick={() => setNavbarSearch(true)}>
-            <NavLink className="nav-link-search">
-                <Icon.Bell className="ficon" />
-            </NavLink>
-            <div
-                className={classnames("search-input", {
-                    open: navbarSearch === true
-                })}
-            >
-                <div className="search-input-icon">
-                    <Icon.Bell />
-                </div>
-                {navbarSearch ? (
-                    <Autocomplete
-                        className="form-control"
-                        suggestions={suggestions}
-                        filterKey="title"
-                        filterHeaderKey="groupTitle"
-                        grouped={true}
-                        placeholder="Explore Vuexy..."
-                        autoFocus={true}
-                        onSuggestionItemClick={handleSuggestionItemClick}
-                        externalClick={handleExternalClick}
-                        clearInput={(userInput, setUserInput) => handleClearInput(setUserInput)}
-                        onKeyDown={onKeyDown}
-                        onChange={(e) => dispatch(handleSearchQuery(e.target.value))}
-                        customRender={(item, i, filteredData, activeSuggestion, onSuggestionItemClick, onSuggestionItemHover) => {
-                            const IconTag = Icon[item.icon ? item.icon : "X"]
-                            return (
-                                <li
-                                    className={classnames("suggestion-item", {
-                                        active: filteredData.indexOf(item) === activeSuggestion
-                                    })}
-                                    key={i}
-                                    onClick={(e) => handleListItemClick(onSuggestionItemClick, item.link, e)}
-                                    onMouseEnter={() => onSuggestionItemHover(filteredData.indexOf(item))}
-                                >
-                                    <div
-                                        className={classnames({
-                                            "d-flex justify-content-between align-items-center": item.file || item.img
-                                        })}
-                                    >
-                                        <div className="item-container d-flex">
-                                            {item.icon ? (
-                                                <IconTag size={17} />
-                                            ) : item.file ? (
-                                                <img src={item.file} height="36" width="28" alt={item.title} />
-                                            ) : item.img ? (
-                                                <img className="rounded-circle mt-25" src={item.img} height="28" width="28" alt={item.title} />
-                                            ) : null}
-                                            <div className="item-info ml-1">
-                                                <p className="align-middle mb-0">{item.title}</p>
-                                                {item.by || item.email ? (
-                                                    <small className="text-muted">{item.by ? item.by : item.email ? item.email : null}</small>
-                                                ) : null}
-                                            </div>
-                                        </div>
-                                        {item.size || item.date ? (
-                                            <div className="meta-container">
-                                                <small className="text-muted">{item.size ? item.size : item.date ? item.date : null}</small>
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                </li>
-                            )
-                        }}
-                    />
-                ) : null}
-                <div className="search-input-close">
-                    <Icon.X
-                        className="ficon"
-                        onClick={(e) => {
-                            e.stopPropagation()
-                            setNavbarSearch(false)
-                            handleClearQueryInStore()
-                        }}
-                    />
-                </div>
-            </div>
-        </NavItem>
+        <UncontrolledDropdown tag="li" className="dropdown-notification nav-item mr-25">
+            <DropdownToggle tag="a" className="nav-link" href="/" onClick={(e) => e.preventDefault()}>
+                <Bell size={21} />
+                <Badge pill color="danger" className="badge-up">
+                    5
+                </Badge>
+            </DropdownToggle>
+            <DropdownMenu tag="ul" right className="dropdown-menu-media mt-0">
+                <li className="dropdown-menu-header">
+                    <DropdownItem className="d-flex" tag="div" header>
+                        <h4 className="notification-title mb-0 mr-auto">Notifications</h4>
+                        <Badge tag="div" color="light-primary" pill>
+                            6 New
+                        </Badge>
+                    </DropdownItem>
+                </li>
+                {renderNotificationItems()}
+                <li className="dropdown-menu-footer">
+                    <Button.Ripple color="primary" block>
+                        Read all notifications
+                    </Button.Ripple>
+                </li>
+            </DropdownMenu>
+        </UncontrolledDropdown>
     )
 }
 

@@ -22,9 +22,6 @@ import BlankLayout from "@layouts/BlankLayout"
 import VerticalLayout from "@src/layouts/VerticalLayout"
 import HorizontalLayout from "@src/layouts/HorizontalLayout"
 
-// ** Views
-//import Home from "../views/Home"
-
 const Router = () => {
     // ** Hooks
     const [layout, setLayout] = useLayout()
@@ -98,7 +95,7 @@ const Router = () => {
             console.log("i am redirecting to home")
             // ** If route has meta and authRole and user is Logged in then redirect user to home page (DefaultRoute)
             return <Redirect to="/dashboard" />
-        } else if (isUserLoggedIn() && !ability.can(action, resource)) {
+        } else if (isUserLoggedIn() && !ability.can(action || "read", resource)) {
             console.log("i am redirecting to unauthorized")
             // ** If user is Logged in and doesn't have ability to visit the page redirect the user to Not Authorized
             return <Redirect to="/not-authorized" />
@@ -127,6 +124,7 @@ const Router = () => {
 
             // ** RouterProps to pass them to Layouts
             const routerProps = {}
+
             return (
                 <Route path={LayoutPaths} key={index}>
                     <LayoutTag

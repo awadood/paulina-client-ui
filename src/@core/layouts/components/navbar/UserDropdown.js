@@ -13,7 +13,7 @@ import { useDispatch } from "react-redux"
 
 // ** Third Party Components
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
-import { User, Mail, CheckSquare, MessageSquare, Lock, CreditCard, HelpCircle, Power } from "react-feather"
+import { Lock, Power } from "react-feather"
 
 // ** Default Avatar Image
 import defaultAvatar from "@src/assets/images/portrait/small/avatar-s-11.jpg"
@@ -46,29 +46,14 @@ const UserDropdown = () => {
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
             <DropdownMenu right>
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <Lock size={14} className="mr-75" />
-                    <span className="align-middle">Reset Password</span>
-                </DropdownItem>
                 <DropdownItem tag={Link} to="/" onClick={() => serviceLogout(dispatch)}>
                     <Power size={14} className="mr-75" />
                     <span className="align-middle">Logout</span>
                 </DropdownItem>
+                <DropdownItem divider />
                 <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <User size={14} className="mr-75" />
-                    <span className="align-middle">Profile</span>
-                </DropdownItem>
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <Mail size={14} className="mr-75" />
-                    <span className="align-middle">Inbox</span>
-                </DropdownItem>
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <CheckSquare size={14} className="mr-75" />
-                    <span className="align-middle">Tasks</span>
-                </DropdownItem>
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <MessageSquare size={14} className="mr-75" />
-                    <span className="align-middle">Chats</span>
+                    <Lock size={14} className="mr-75" />
+                    <span className="align-middle">Reset Password</span>
                 </DropdownItem>
             </DropdownMenu>
         </UncontrolledDropdown>

@@ -1,6 +1,5 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
-import BlockUi from "react-block-ui"
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
@@ -9,7 +8,7 @@ import { Link } from "react-router-dom"
 import { connect } from "react-redux"
 
 import Breadcrumbs from "@components/breadcrumbs"
-import { loadServices } from "@src/redux/services"
+import { loadServices } from "@store/services"
 
 const getColumns = (serviceId) => {
     return [
@@ -225,30 +224,28 @@ const Services = (props) => {
                         <Label className="mr-1" for="search-input">
                             Search
                         </Label>
-                        <Input className="dataTable-filter mb-50" type="text" bsSize="sm" id="search-input" value={searchValue} onChange={handleFilter} />
+                        <Input
+                            className="dataTable-filter mb-50"
+                            type="text"
+                            bsSize="sm"
+                            id="search-input"
+                            value={searchValue}
+                            onChange={handleFilter}
+                        />
                     </Col>
                 </Row>
 
-                <BlockUi
-                    tag="div"
-                    blocking={props.services.loading}
-                    {...{ loader: <Spinner color="primary" className="reload-spinner" /> }}
-                    /*eslint-disable */
-
-                    /*eslint-enable */
-                >
-                    <DataTable
-                        noHeader
-                        pagination
-                        columns={getColumns(-1)}
-                        paginationPerPage={10}
-                        className="react-dataTable"
-                        sortIcon={<ChevronDown size={10} />}
-                        paginationDefaultPage={currentPage + 1}
-                        paginationComponent={CustomPagination}
-                        data={searchValue.length ? filteredData : props.services.data}
-                    />
-                </BlockUi>
+                <DataTable
+                    noHeader
+                    pagination
+                    columns={getColumns(-1)}
+                    paginationPerPage={10}
+                    className="react-dataTable"
+                    sortIcon={<ChevronDown size={10} />}
+                    paginationDefaultPage={currentPage + 1}
+                    paginationComponent={CustomPagination}
+                    data={searchValue.length ? filteredData : props.services.data}
+                />
             </Card>
         </Fragment>
     )

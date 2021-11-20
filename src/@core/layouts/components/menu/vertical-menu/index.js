@@ -59,7 +59,7 @@ const Sidebar = props => {
         onMouseLeave={() => setMenuHover(false)}
       >
         {menu ? (
-          menu
+          menu(props)
         ) : (
           <Fragment>
             {/* Vertical Menu Header */}

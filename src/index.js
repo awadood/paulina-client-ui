@@ -4,13 +4,14 @@ import ReactDOM from "react-dom"
 
 // ** Redux Imports
 import { Provider } from "react-redux"
-import { Ability } from "@casl/ability"
-import { AbilityContext } from "@src/utility/context/Can"
 import { store } from "./redux/storeConfig/store"
 
-// ** Toast & ThemeColors Context
+// ** Intl, CASL & ThemeColors Context
+import ability from "./configs/acl/ability"
 import { ToastContainer } from "react-toastify"
+import { AbilityContext } from "./utility/context/Can"
 import { ThemeContext } from "./utility/context/ThemeColors"
+import { IntlProviderWrapper } from "./utility/context/Internationalization"
 
 // ** Spinner (Splash Screen)
 import Spinner from "./@core/components/spinner/Fallback-spinner"
@@ -39,24 +40,16 @@ import * as serviceWorker from "./serviceWorker"
 
 // ** Lazy load app
 const LazyApp = lazy(() => import("./App"))
-// ** Initial user ability
-
-const initialAbility = new Ability([
-    {
-        action: "read",
-        subject: "Auth"
-    }
-])
-
-export const _ = undefined
 
 ReactDOM.render(
     <Provider store={store}>
         <Suspense fallback={<Spinner />}>
-            <AbilityContext.Provider value={initialAbility}>
+            <AbilityContext.Provider value={ability}>
                 <ThemeContext>
-                    <LazyApp />
-                    <ToastContainer newestOnTop />
+                    <IntlProviderWrapper>
+                        <LazyApp />
+                        <ToastContainer newestOnTop />
+                    </IntlProviderWrapper>
                 </ThemeContext>
             </AbilityContext.Provider>
         </Suspense>
