@@ -1,5 +1,8 @@
 import { Fragment, useState } from "react"
 import Select from "react-select"
+import * as yup from "yup"
+import { useForm } from "react-hook-form"
+import { yupResolver } from "@hookform/resolvers/yup"
 import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, Label } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
@@ -10,6 +13,7 @@ const options = [
 ]
 
 const ServiceForm = () => {
+    const validationSchema = yup.object.shape({})
     return (
         <Fragment>
             <Breadcrumbs

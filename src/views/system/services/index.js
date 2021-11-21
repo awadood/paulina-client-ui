@@ -6,6 +6,7 @@ import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
+import { FormattedMessage } from "react-intl"
 
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
@@ -19,14 +20,14 @@ const getColumns = (serviceId) => {
         },
         {
             minWidth: "250px",
-            name: "Name",
+            name: <FormattedMessage id="dt_s_name" />,
             selector: "name",
             sortable: true,
             cell: (row) => <span>{row.name}</span>
         },
         {
             maxWidth: "150px",
-            name: "Duration",
+            name: <FormattedMessage id="dt_s_duration" />,
             selector: "duration",
             sortable: true,
             cell: (row) => (
@@ -38,13 +39,13 @@ const getColumns = (serviceId) => {
         },
         {
             maxWidth: "50px",
-            name: "Price",
+            name: <FormattedMessage id="dt_s_retail_price" />,
             selector: "retail_price",
             sortable: true
         },
         {
             maxWidth: "50px",
-            name: "Cost",
+            name: <FormattedMessage id="dt_s_cost_price" />,
             selector: "cost_price",
             sortable: true
         },
@@ -55,7 +56,7 @@ const getColumns = (serviceId) => {
         // },
         {
             maxWidth: "150px",
-            name: "Commission",
+            name: <FormattedMessage id="dt_s_commission" />,
             selector: "commission",
             sortable: true
         },
@@ -66,13 +67,13 @@ const getColumns = (serviceId) => {
         // },
         {
             maxWidth: "150px",
-            name: "Offered By",
+            name: <FormattedMessage id="dt_s_income_source_code" />,
             selector: "income_source_code",
             sortable: true
         },
         {
             maxWidth: "150px",
-            name: "Group",
+            name: <FormattedMessage id="dt_s_group_name" />,
             selector: "group_name",
             sortable: true,
             cell: (row) => {
@@ -98,7 +99,7 @@ const getColumns = (serviceId) => {
         // },
         {
             maxWidth: "100px",
-            name: "Actions",
+            name: <FormattedMessage id="dt_actions" />,
             allowOverflow: true,
             cell: (row) => {
                 return (

@@ -1,3 +1,59 @@
 {
-  "Dashboard": "Dashboard"
+    "//** ---------------------------------- Sidebar": "",
+
+    "dashboard": "Dashboard",
+    "agenda": "Agenda",
+    "sales": "Sales",
+    "attendance": "Attendance",
+    "expenses": "Expenses",
+    "reports": "Reports",
+    "calendar": "Calendar",
+    "accounts": "Accounts",
+    "employees": "Employees",
+    "system": "System",
+
+    "//** ---------------------------------- Common Sentences": "",
+
+    "btn_save": "Save",
+    "btn_ok": "OK",
+    "btn_yes": "Yes",
+    "btn_no": "No",
+
+    "lb_search": "Search",
+    "dt_actions": "Actions",
+
+    "//** ---------------------------------- System -> promotions": "",
+
+    "//** ---------------------------------- System -> discounts": "",
+
+    "//** ---------------------------------- System -> services": "",
+
+    "btn_service_groups": "Service Groups",
+    "btn_new_service": "New Service",
+
+    "dt_s_name": "Name",
+    "dt_s_duration": "Duration",
+    "dt_s_retail_price": "Price",
+    "dt_s_cost_price": "Cost",
+    "dt_s_commission": "Commission",
+    "dt_s_income_source_code": "Offered By",
+    "dt_s_group_name": "Group",
+
+    "//** ---------------------------------- System -> inventory": "",
+
+    "//** ---------------------------------- System -> marketing": "",
+
+    "//** ---------------------------------- System -> document-types": "",
+
+    "//** ---------------------------------- System -> dates": "",
+
+    "//** ---------------------------------- System -> expenses": "",
+
+    "//** ---------------------------------- System -> questionnaires": "",
+
+    "//** ---------------------------------- System -> users": "",
+
+    "//** ---------------------------------- System -> business-hours": "",
+
+    "//** ---------------------------------- System -> setup": ""
 }
