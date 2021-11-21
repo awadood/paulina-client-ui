@@ -1,9 +1,4 @@
-/*
- * @see https://www.npmjs.com/package/apisauce
- */
-
 import { create } from "apisauce"
-//import { toast } from "react-toastify"
 
 const RedirectHandler = (response) => {
     const history = window.rfgHistory
@@ -73,7 +68,7 @@ const MessagesHandler = (response) => {
 
 const httpClientConfig = {
     baseURL: process.env.REACT_APP_API_BASE_URL,
-    timeout: 100000,
+    timeout: 10000,
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",

@@ -1,7 +1,6 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchServiceGroups } from "@src/service/services.service"
 import Breadcrumbs from "@components/breadcrumbs"
 import GroupModalForm from "./GroupModalForm"
 
@@ -96,7 +95,7 @@ const ServiceGroups = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchServiceGroups(dispatch)
+        //serviceFetchServiceGroups(dispatch)
     }, [])
 
     // ** Function to handle filter

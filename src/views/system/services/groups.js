@@ -1,7 +1,6 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { loadServiceGroups } from "@src/service/services.service"
 import Breadcrumbs from "@components/breadcrumbs"
 import GroupModalForm from "./GroupModalForm"
 
@@ -180,7 +179,14 @@ const ServiceGroups = () => {
                         <Label className="mr-1" for="search-input">
                             Search
                         </Label>
-                        <Input className="dataTable-filter mb-50" type="text" bsSize="sm" id="search-input" value={searchValue} onChange={handleFilter} />
+                        <Input
+                            className="dataTable-filter mb-50"
+                            type="text"
+                            bsSize="sm"
+                            id="search-input"
+                            value={searchValue}
+                            onChange={handleFilter}
+                        />
                     </Col>
                 </Row>
                 <DataTable

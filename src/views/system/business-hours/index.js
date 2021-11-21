@@ -57,9 +57,10 @@ export const getColumns = (deleteSchedule) => {
             minWidth: "150px",
             cell: (row) => {
                 return (
-                    <Badge color={status[row.status].color} pill>
-                        {status[row.status].title}
-                    </Badge>
+                    // <Badge color={status[row.status].color} pill>
+                    //     {status[row.status].title}
+                    // </Badge>
+                    "data invalid"
                 )
             }
         },
@@ -180,11 +181,14 @@ const BusinessHours = () => {
             })
             .catch((err) => {
                 setTimeout(() => {
-                    toast.error(<ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
-                        transition: Slide,
-                        hideProgressBar: true,
-                        autoClose: 2000
-                    })
+                    toast.error(
+                        <ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />,
+                        {
+                            transition: Slide,
+                            hideProgressBar: true,
+                            autoClose: 2000
+                        }
+                    )
                     cb(false)
                 }, 3000)
             })

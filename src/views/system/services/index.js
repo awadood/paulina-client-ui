@@ -8,6 +8,7 @@ import { Link } from "react-router-dom"
 import { connect } from "react-redux"
 
 import Breadcrumbs from "@components/breadcrumbs"
+import UILoader from "@components/ui-loader"
 import { loadServices } from "@store/services"
 
 const getColumns = (serviceId) => {
@@ -199,14 +200,15 @@ const Services = (props) => {
             pageLinkClassName="page-link"
             breakClassName="page-item"
             breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
+            containerClassName="pagination react-paginate pagination-md justify-content-end pr-1 mt-1"
         />
     )
 
     return (
         <Fragment>
             <Breadcrumbs breadCrumbTitle="Services" breadCrumbParentTitle="System" breadCrumbParentLink="/system" breadCrumbActive="Services" />
-            <Card>
+
+            <Card className="pb-3">
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
@@ -221,31 +223,35 @@ const Services = (props) => {
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
-                            Search
-                        </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                        <UILoader blocking={props.services.loading} loader={<Spinner type="grow" color="primary" size="lg" />}>
+                            <Label className="mr-1" for="search-input">
+                                Search
+                            </Label>
+                            <Input
+                                className="dataTable-filter mb-50"
+                                type="text"
+                                bsSize="sm"
+                                id="search-input"
+                                value={searchValue}
+                                onChange={handleFilter}
+                            />
+                        </UILoader>
                     </Col>
                 </Row>
 
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={getColumns(-1)}
-                    paginationPerPage={10}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : props.services.data}
-                />
+                <UILoader blocking={props.services.loading} loader={<Spinner type="grow" color="primary" />}>
+                    <DataTable
+                        noHeader
+                        pagination
+                        columns={getColumns(-1)}
+                        paginationPerPage={10}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        paginationComponent={CustomPagination}
+                        data={searchValue.length ? filteredData : props.services.data}
+                    />
+                </UILoader>
             </Card>
         </Fragment>
     )

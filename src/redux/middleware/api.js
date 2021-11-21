@@ -1,4 +1,4 @@
-import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../paulinaActions"
+import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../action-creators"
 import Api from "../../utility/Api"
 
 const api =
@@ -22,7 +22,7 @@ const api =
                     response = await Api.delete(url)
                     break
                 case "post":
-                    response = await Api.post(url, data)
+                    response = await Api.post(url, data || [])
                     break
                 case "put":
                     response = await Api.put(url)
@@ -34,6 +34,7 @@ const api =
                     //TODO I will add some kind of error here
                     response = await Api.get(url)
             }
+
             //For general purpose for each successful api call
             dispatch(apiCallSuccess(response.data))
 
