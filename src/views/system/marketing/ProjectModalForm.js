@@ -1,7 +1,6 @@
 import { Fragment, useState } from "react"
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, FormGroup, Input } from "reactstrap"
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Input, Label } from "reactstrap"
 import Flatpickr from "react-flatpickr"
-import { AvForm, AvInput } from "availity-reactstrap-validation-safe"
 import { Plus } from "react-feather"
 
 const ProjectModalForm = () => {
@@ -17,14 +16,14 @@ const ProjectModalForm = () => {
             <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
                 <ModalHeader toggle={() => setFormModal(!formModal)}>Project Form</ModalHeader>
                 <ModalBody>
-                    <AvForm onSubmit={(e) => e.preventDefault()}>
+                    <Form onSubmit={(e) => e.preventDefault()}>
                         <FormGroup>
                             <Label for="name">Project Name:</Label>
                             <Input type="text" name="name" id="name" placeholder="Project Name" />
                         </FormGroup>
                         <FormGroup>
                             <Label for="projectDate">Date:</Label>
-                            <AvInput
+                            <Input
                                 tag={Flatpickr}
                                 name="projectDate"
                                 className="form-control"
@@ -42,7 +41,7 @@ const ProjectModalForm = () => {
                             <Label for="notes">Notes:</Label>
                             <Input type="textarea" name="notes" id="notes" placeholder="Any Notes" />
                         </FormGroup>
-                    </AvForm>
+                    </Form>
                 </ModalBody>
                 <ModalFooter>
                     <Button color="primary" onClick={() => setFormModal(!formModal)}>
