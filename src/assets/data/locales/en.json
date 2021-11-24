@@ -19,18 +19,32 @@
     "btn_yes": "Yes",
     "btn_no": "No",
 
+    "lb_name": "Name",
     "lb_search": "Search",
+    "lb_select": "Select ...",
+    "lb_title": "Title",
     "dt_actions": "Actions",
+
+    "//** ---------------------------------- Validation Messages": "",
+
+    "msg_duration": "The duration must be multiple of your configured time slot length",
 
     "//** ---------------------------------- System -> promotions": "",
 
+    "system_promotions": "Promotions",
+    "system_promotions_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
     "//** ---------------------------------- System -> discounts": "",
+
+    "system_discounts": "Discounts",
+    "system_discounts_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
 
     "//** ---------------------------------- System -> services": "",
 
+    "system_services": "Services",
+    "system_services_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
     "btn_service_groups": "Service Groups",
     "btn_new_service": "New Service",
-
     "dt_s_name": "Name",
     "dt_s_duration": "Duration",
     "dt_s_retail_price": "Price",
@@ -38,22 +52,67 @@
     "dt_s_commission": "Commission",
     "dt_s_income_source_code": "Offered By",
     "dt_s_group_name": "Group",
+    "ph_s_name": "Type service name",
+    "lb_s_duration": "Duration",
+    "ph_s_duration": "Service Duration",
+    "lb_s_cost_price": "Cost Price",
+    "ph_s_cost_price": "Cost Price",
+    "lb_s_commission": "Commission",
+    "ph_s_commission": "Commission",
+    "lb_s_retail_price": "Retail Price",
+    "ph_s_retail_price": "Retail Price",
+    "lb_s_notes": "Notes",
+    "ph_s_notes": "Type cost notes or any additional information if any",
+    "lb_s_income_source_code": "Offered By",
+    "lb_s_income_source_code_salon": "Salon",
+    "lb_s_income_source_code_spa": "Spa",
+    "lb_s_group_id": "Service Group",
+    "lb_s_status": "Status",
+    "lb_s_status_active": "Continued",
+    "lb_s_status_inactive": "Discontinued - No longer offering",
 
     "//** ---------------------------------- System -> inventory": "",
 
+    "system_inventory": "Inventory",
+    "system_inventory_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
     "//** ---------------------------------- System -> marketing": "",
+
+    "system_marketing": "Marketing",
+    "system_marketing_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
 
     "//** ---------------------------------- System -> document-types": "",
 
+    "system_doc_types": "Document Types",
+    "system_doc_types_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
     "//** ---------------------------------- System -> dates": "",
+
+    "system_important_dates": "Dates",
+    "system_important_dates_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
 
     "//** ---------------------------------- System -> expenses": "",
 
+    "system_expenses": "Expenses",
+    "system_expenses_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
     "//** ---------------------------------- System -> questionnaires": "",
+
+    "system_questionnaires": "Questionnaires",
+    "system_questionnaires_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
 
     "//** ---------------------------------- System -> users": "",
 
+    "system_users": "Users",
+    "system_users_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
     "//** ---------------------------------- System -> business-hours": "",
 
-    "//** ---------------------------------- System -> setup": ""
+    "system_business_hours": "Business Hours",
+    "system_business_hours_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+
+    "//** ---------------------------------- System -> setup": "",
+
+    "system_setup": "Setup",
+    "system_setup_desc": "There is perhaps no better demonstration of the folly of image of our tiny world."
 }

@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react"
 import { Link } from "react-router-dom"
 import { Row, Col, Card, CardBody, CardImg } from "reactstrap"
+import { FormattedMessage } from "react-intl"
 
 // ** Styles
 import "@styles/base/pages/page-knowledge-base.scss"
@@ -12,85 +13,85 @@ const SystemSettings = () => {
             id: 1,
             category: "promotions",
             img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "Promotions",
-            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
+            title: <FormattedMessage id="system_promotions" />,
+            desc: <FormattedMessage id="system_promotions_desc" />
         },
         {
             id: 2,
             category: "discounts",
             img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: "Discounts",
-            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
+            title: <FormattedMessage id="system_discounts" />,
+            desc: <FormattedMessage id="system_discounts_desc" />
         },
         {
             id: 3,
             category: "services",
             img: require("@src/assets/images/illustration/api.svg").default,
-            title: "Services",
-            desc: "every hero and coward, every creator and destroyer of civilization."
+            title: <FormattedMessage id="system_services" />,
+            desc: <FormattedMessage id="system_services_desc" />
         },
         {
             id: 4,
             category: "inventory",
             img: require("@src/assets/images/illustration/personalization.svg").default,
-            title: "Inventory",
-            desc: "It has been said that astronomy is a humbling and character experience."
+            title: <FormattedMessage id="system_inventory" />,
+            desc: <FormattedMessage id="system_inventory_desc" />
         },
         {
             id: 5,
             category: "marketing",
             img: require("@src/assets/images/illustration/email.svg").default,
-            title: "Marketing",
-            desc: "There is perhaps no better demonstration of the folly of human conceits."
+            title: <FormattedMessage id="system_marketing" />,
+            desc: <FormattedMessage id="system_marketing_desc" />
         },
         {
             id: 6,
             category: "document-types",
             img: require("@src/assets/images/illustration/email.svg").default,
-            title: "Document Types",
-            desc: "There is perhaps no better demonstration of the folly of human conceits."
+            title: <FormattedMessage id="system_doc_types" />,
+            desc: <FormattedMessage id="system_doc_types_desc" />
         },
         {
             id: 7,
             category: "dates",
             img: require("@src/assets/images/illustration/email.svg").default,
-            title: "Important Dates",
-            desc: "There is perhaps no better demonstration of the folly of human conceits."
+            title: <FormattedMessage id="system_important_dates" />,
+            desc: <FormattedMessage id="system_important_dates_desc" />
         },
         {
             id: 8,
             category: "expenses",
             img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Expenses",
-            desc: "Competent means we will never take anything for granted."
+            title: <FormattedMessage id="system_expenses" />,
+            desc: <FormattedMessage id="system_expenses_desc" />
         },
         {
             id: 9,
             category: "questionnaires",
             img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Customers Feedback",
-            desc: "Competent means we will never take anything for granted."
+            title: <FormattedMessage id="system_questionnaires" />,
+            desc: <FormattedMessage id="system_questionnaires_desc" />
         },
         {
             id: 10,
             category: "users",
             img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "Users",
-            desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
+            title: <FormattedMessage id="system_users" />,
+            desc: <FormattedMessage id="system_users_desc" />
         },
         {
             id: 11,
             category: "business-hours",
             img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: "Working Hours",
-            desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
+            title: <FormattedMessage id="system_business_hours" />,
+            desc: <FormattedMessage id="system_business_hours_desc" />
         },
         {
             id: 12,
             category: "setup",
             img: require("@src/assets/images/illustration/api.svg").default,
-            title: "Setup",
-            desc: "every hero and coward, every creator and destroyer of civilization."
+            title: <FormattedMessage id="system_setup" />,
+            desc: <FormattedMessage id="system_setup_desc" />
         }
     ]
     const [data, setData] = useState(settings)
