@@ -15,8 +15,10 @@ const api = ({ dispatch }) => (next) => async (action) => {
     const { url, method, data, onStart, onSuccess, onError, lastFetch } = action.payload
 
     // do nothing if the data is already cached
-    const difference = moment().diff(moment(lastFetch), "minutes")
-    if (difference < parseInt(process.env.REACT_APP_CACHE_TIMEOUT ?? 0)) return next(action)
+    if (lastFetch) {
+        const difference = moment().diff(moment(lastFetch), "minutes")
+        if (difference < parseInt(process.env.REACT_APP_CACHE_TIMEOUT ?? 0)) return next(action)
+    }
 
     if (onStart) dispatch({ type: onStart })
 

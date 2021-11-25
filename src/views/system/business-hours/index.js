@@ -11,7 +11,7 @@ import { Badge, Card, Col, ListGroup, ListGroupItem, Row, UncontrolledTooltip } 
 import Breadcrumbs from "@components/breadcrumbs"
 import { AbilityContext } from "../../../utility/context/Can"
 import Api from "../../../utility/Api"
-import ToastContent from "../../../@core/components/toastContents/ToastContent"
+import SimpleToast from "@src/utility/toast-showcase/SimpleToast"
 import { Slide, toast } from "react-toastify"
 import UILoader from "../../../@core/components/ui-loader"
 import Spinner from "reactstrap/lib/Spinner"
@@ -182,7 +182,7 @@ const BusinessHours = () => {
             .catch((err) => {
                 setTimeout(() => {
                     toast.error(
-                        <ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />,
+                        <SimpleToast color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />,
                         {
                             transition: Slide,
                             hideProgressBar: true,
@@ -201,7 +201,7 @@ const BusinessHours = () => {
                 setIsLoading(false)
             })
             .catch((err) => {
-                toast.error(<ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
+                toast.error(<SimpleToast color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
                     transition: Slide,
                     hideProgressBar: true,
                     autoClose: 2000

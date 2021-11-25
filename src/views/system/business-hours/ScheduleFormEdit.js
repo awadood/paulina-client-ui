@@ -10,7 +10,7 @@ import Breadcrumbs from "@components/breadcrumbs"
 import "react-slidedown/lib/slidedown.css"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import Api from "../../../utility/Api"
-import ToastContent from "../../../@core/components/toastContents/ToastContent"
+import SimpleToast from "@src/utility/toast-showcase/SimpleToast"
 import { useParams } from "react-router"
 import UILoader from "../../../@core/components/ui-loader"
 
@@ -64,7 +64,7 @@ const ScheduleForm = ({ history }) => {
             })
             .catch((err) => {
                 setTimeout(() => {
-                    toast.error(<ToastContent color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
+                    toast.error(<Toast color="error" message={(err && err.data && err.data.message) || "Something went wrong"} title="Error" />, {
                         transition: Slide,
                         hideProgressBar: true,
                         autoClose: 2000
@@ -111,7 +111,7 @@ const ScheduleForm = ({ history }) => {
                                 }
                                 Api.post("/schedules", payload)
                                     .then((res) => {
-                                        toast.success(<ToastContent color="danger" message="Schedule saved successfully." title="Success" />, {
+                                        toast.success(<SimpleToast color="danger" message="Schedule saved successfully." title="Success" />, {
                                             transition: Slide,
                                             hideProgressBar: true,
                                             autoClose: 2000
@@ -120,7 +120,7 @@ const ScheduleForm = ({ history }) => {
                                     })
                                     .catch((err) => {
                                         toast.error(
-                                            <ToastContent
+                                            <SimpleToast
                                                 color="error"
                                                 message={(err && err.data && err.data.message) || "Something went wrong"}
                                                 title="Error"
@@ -458,7 +458,9 @@ const ScheduleForm = ({ history }) => {
                                                             minutes = minutes < 10 ? `0${minutes}` : minutes
                                                             setFieldValue("workingShiftThree.from", `${hours}:${minutes}:00`)
                                                         }}
-                                                        className={errors && errors["workingShiftThree.from"] ? invalidInputClasses : validInputClasses}
+                                                        className={
+                                                            errors && errors["workingShiftThree.from"] ? invalidInputClasses : validInputClasses
+                                                        }
                                                     />
                                                     {errors && errors["workingShiftThree.from"] && (
                                                         <small className="text-danger">{errors["workingShiftThree.from"]}</small>

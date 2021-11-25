@@ -5,13 +5,14 @@ import { Button, Card, CardBody, CardHeader, CardTitle, Col, Form, FormGroup, In
 import { Formik } from "formik"
 import * as yup from "yup"
 import { toast, Slide } from "react-toastify"
-import Breadcrumbs from "@components/breadcrumbs"
-
-import "react-slidedown/lib/slidedown.css"
-import "@styles/react/libs/flatpickr/flatpickr.scss"
-import Api from "../../../utility/Api"
-import ToastContent from "../../../@core/components/toastContents/ToastContent"
 import Spinner from "reactstrap/lib/Spinner"
+
+import Breadcrumbs from "@components/breadcrumbs"
+import Api from "../../../utility/Api"
+import SimpleToast from "@src/utility/toast-showcase/SimpleToast"
+
+import "@styles/react/libs/flatpickr/flatpickr.scss"
+import "react-slidedown/lib/slidedown.css"
 
 const selectors = [
     { value: "", label: "Select an option" },
@@ -70,7 +71,7 @@ const ScheduleForm = ({ history }) => {
                             }
                             Api.post("/schedules", payload)
                                 .then((res) => {
-                                    toast.success(<ToastContent color="danger" message="Schedule saved successfully." title="Success" />, {
+                                    toast.success(<SimpleToast color="danger" message="Schedule saved successfully." title="Success" />, {
                                         transition: Slide,
                                         hideProgressBar: true,
                                         autoClose: 2000
@@ -82,7 +83,7 @@ const ScheduleForm = ({ history }) => {
                                     setTimeout(() => {
                                         setSubmitting(false)
                                         toast.error(
-                                            <ToastContent
+                                            <SimpleToast
                                                 color="error"
                                                 message={(err && err.data && err.data.message) || "Something went wrong"}
                                                 title="Error"
