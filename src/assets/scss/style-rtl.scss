@@ -9,3 +9,14 @@ NOTE:
 ------
 PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
 WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
+
+.system-category {
+    &:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 50px 128px 0 rgba(#000, 0.25);
+    }
+}
+
+.surveys-card {
+    border-radius: 0.428rem 0.428rem 0 0;
+}

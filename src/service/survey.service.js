@@ -1,5 +1,5 @@
 import Api from "../utility/Api"
-import { promotionsFetched } from "../redux/promotion"
+import { promotionsFetched } from "../redux/promotions"
 
 const serviceFetchPromotions = async (dispatch) => {
     try {
