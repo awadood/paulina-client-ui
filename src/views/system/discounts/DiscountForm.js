@@ -3,6 +3,7 @@ import Select from "react-select"
 import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, CustomInput, Label } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
+import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes"
 
 const options = [
     { value: "Enabled", label: "Enable" },
@@ -26,9 +27,9 @@ const DiscountForm = () => {
             <Breadcrumbs
                 breadCrumbTitle="Discounts"
                 breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
+                breadCrumbParentLink={ROUTE_SYSTEM}
                 breadCrumbParent2Title="Discounts"
-                breadCrumbParent2Link="/system/discounts"
+                breadCrumbParent2Link={ROUTE_SYSTEM_DISCOUNTS}
                 breadCrumbActive="Definition"
             />
             <Card>

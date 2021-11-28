@@ -1,18 +1,16 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
-
-// ** Table Data & Columns
-import { data, columns } from "./data"
-import { serviceFetchPromotions } from "@src/service/promotion.service"
-import Breadcrumbs from "@components/breadcrumbs"
-
-// ** Third Party Components
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus } from "react-feather"
 import { Card, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Input, Label, Row, Col } from "reactstrap"
 import { useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
+
+import { data, columns } from "./data"
+import { serviceFetchPromotions } from "@src/service/promotion.service"
+import Breadcrumbs from "@components/breadcrumbs"
+import { ROUTE_SYSTEM_PROMOTIONS_CREATE, ROUTE_SYSTEM } from "@src/router/routes"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -148,9 +146,10 @@ const Promotions = () => {
             <Breadcrumbs
                 breadCrumbTitle="Promotions"
                 breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
+                breadCrumbParentLink={ROUTE_SYSTEM}
                 breadCrumbActive="Promotions"
             />
+
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
@@ -183,7 +182,7 @@ const Promotions = () => {
                                     </DropdownItem>
                                 </DropdownMenu>
                             </UncontrolledButtonDropdown>
-                            <Button className="ml-2" color="primary" onClick={() => history.push("/system/promotions/create")}>
+                            <Button className="ml-2" color="primary" onClick={() => history.push(ROUTE_SYSTEM_PROMOTIONS_CREATE)}>
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Promotion</span>
                             </Button>

@@ -1,6 +1,8 @@
 import { Fragment } from "react"
-import Breadcrumbs from "@components/breadcrumbs"
 import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, CustomInput, Label } from "reactstrap"
+
+import Breadcrumbs from "@components/breadcrumbs"
+import { ROUTE_SYSTEM_PROMOTIONS, ROUTE_SYSTEM } from "@src/router/routes"
 
 const HorizontalForm = () => {
     return (
@@ -8,9 +10,9 @@ const HorizontalForm = () => {
             <Breadcrumbs
                 breadCrumbTitle="New Promotion"
                 breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
+                breadCrumbParentLink={ROUTE_SYSTEM}
                 breadCrumbParent2Title="Promotions"
-                breadCrumbParent2Link="/system/promotions"
+                breadCrumbParent2Link={ROUTE_SYSTEM_PROMOTIONS}
                 breadCrumbActive="New Promotion"
             />
             <Card>

@@ -30,7 +30,7 @@ const serviceSlice = createSlice({
 
         serviceCreated: (services, action) => {
             action.payload.serial = services.data.length + 1
-            services.data.push(action.payload)
+            services.data.unshift(action.payload)
             services.loading = false
         },
 
@@ -51,7 +51,6 @@ const serviceSlice = createSlice({
         },
 
         serviceGroupCreatedToDelete: (services, action) => {
-            console.log(action)
             services.data.push(action.payload)
             services.loading = false
         }
@@ -76,8 +75,8 @@ export const loadServices = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: LIST_SERVICES,
-            onStart: servicesRequested.type,
-            onSuccess: servicesReceived.type,
+            onStart: [servicesRequested.type],
+            onSuccess: { actions: [servicesReceived.type] },
             lastFetch: getState().services.lastFetch
         })
     )
@@ -88,17 +87,21 @@ export const loadServiceGroups = () => (dispatch, getState) => {
         apiCallBegan({
             url: LIST_SERVICE_GROUPS,
             onStart: serviceGroupsRequested.type,
-            onSuccess: serviceGroupsReceived.type,
+            onSuccess: { actions: [serviceGroupsReceived.type] },
             lastFetch: getState().services.groups.lastFetch
         })
     )
 }
 
-export const createService = (service) =>
-    apiCallBegan({
-        url: CREATE_SERVICE,
-        method: "post",
-        data: service,
-        onStart: servicesRequested.type,
-        onSuccess: serviceCreated.type
-    })
+export const createService = (service, callback) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: CREATE_SERVICE,
+            method: "post",
+            data: service,
+            onStart: servicesRequested.type,
+            onSuccess: { actions: [serviceCreated.type], toasts: [{ title: "Service has been created" }] },
+            callback
+        })
+    )
+}

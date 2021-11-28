@@ -23,11 +23,16 @@
     "lb_search": "Search",
     "lb_select": "Select ...",
     "lb_title": "Title",
+    "lb_definition": "Definition",
     "dt_actions": "Actions",
 
     "//** ---------------------------------- Validation Messages": "",
 
     "msg_duration": "The duration must be multiple of your configured time slot length",
+
+    "//** ---------------------------------- Toast Messages": "",
+
+    "msg_service_created": "Service has been created",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -52,6 +57,7 @@
     "dt_s_commission": "Commission",
     "dt_s_income_source_code": "Offered By",
     "dt_s_group_name": "Group",
+    "lb_s_info": "Service Information",
     "ph_s_name": "Type service name",
     "lb_s_duration": "Duration",
     "ph_s_duration": "Service Duration",

@@ -2,15 +2,17 @@
 import { Fragment, useEffect, useState } from "react"
 import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
 import { FormattedMessage } from "react-intl"
+import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
+import { Badge, Card, Col, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { loadServices } from "@store/services"
+import ToastShowcase from "@src/utility/toast-showcase"
+import { ROUTE_SYSTEM_SERVICES_GROUPS, ROUTE_SYSTEM_SERVICES_CREATE, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
 
 const getColumns = (serviceId) => {
     return [
@@ -49,22 +51,12 @@ const getColumns = (serviceId) => {
             selector: "cost_price",
             sortable: true
         },
-        // {
-        //     name: "Notes",
-        //     selector: "cost_notes",
-        //     sortable: true
-        // },
         {
             maxWidth: "150px",
             name: <FormattedMessage id="dt_s_commission" />,
             selector: "commission",
             sortable: true
         },
-        // {
-        //     name: "Extra Info",
-        //     selector: "additional_info",
-        //     sortable: true
-        // },
         {
             maxWidth: "150px",
             name: <FormattedMessage id="dt_s_income_source_code" />,
@@ -104,10 +96,10 @@ const getColumns = (serviceId) => {
             cell: (row) => {
                 return (
                     <div className="column-action d-flex align-items-center">
-                        <Link to={`/system/services/${row.id}`} id={`ss_view_${row.id}`}>
+                        <Link to={`${ROUTE_SYSTEM_SERVICES}/${row.id}`} id={`ss_view_${row.id}`}>
                             <Edit2 size={17} className="" />
                         </Link>
-                        <Link to={`/system/services/${row.id}`} id={`ss_cancel_${row.id}`}>
+                        <Link to={`${ROUTE_SYSTEM_SERVICES}/${row.id}`} id={`ss_cancel_${row.id}`}>
                             <X size={17} className="ml-1" />
                         </Link>
                         <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
@@ -207,17 +199,19 @@ const Services = (props) => {
 
     return (
         <Fragment>
-            <Breadcrumbs breadCrumbTitle="Services" breadCrumbParentTitle="System" breadCrumbParentLink="/system" breadCrumbActive="Services" />
+            <Breadcrumbs breadCrumbTitle="Services" breadCrumbParentTitle="System" breadCrumbParentLink={ROUTE_SYSTEM} breadCrumbActive="Services" />
+
+            <ToastShowcase />
 
             <Card className="pb-3">
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <Link to="/system/services/groups" className="btn btn-primary">
+                            <Link to={ROUTE_SYSTEM_SERVICES_GROUPS} className="btn btn-primary">
                                 <List size={15} />
                                 <span className="align-middle ml-50">Service Groups</span>
                             </Link>
-                            <Link to="/system/services/definition" className="ml-2 btn btn-primary">
+                            <Link to={ROUTE_SYSTEM_SERVICES_CREATE} className="ml-2 btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Service</span>
                             </Link>

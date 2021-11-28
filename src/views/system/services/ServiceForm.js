@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect } from "react"
 import { connect, useDispatch } from "react-redux"
+import { useHistory } from "react-router"
 import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
@@ -7,21 +8,20 @@ import { FormattedMessage, useIntl } from "react-intl"
 import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, FormGroup, Input, Label, Spinner } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
-import ToastShowcase from "@src/utility/toast-showcase"
-import { STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
 import { createService, loadServiceGroups, loadServices } from "@store/services"
-import { createToast } from "@store/toasts"
+import { createToast } from "@src/redux/toasts"
+import { STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
+import { ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 const ServiceForm = (props) => {
     const intl = useIntl()
     const dispatch = useDispatch()
+    const history = useHistory()
 
     useEffect(() => {
         props.loadServices()
         props.loadServiceGroups()
-        dispatch(createToast({ title: "toast number three", type: "warning" }))
-        dispatch(createToast({ title: "toast number two", type: "error" }))
-        dispatch(createToast({ title: "toast number one", type: "success" }))
     }, [])
 
     const statusOptions = [
@@ -37,6 +37,11 @@ const ServiceForm = (props) => {
         serviceGroups.push({ value: group.id, label: group.name })
     })
     const msgDuration = intl.formatMessage({ id: "msg_duration" })
+
+    const handleApiCallback = (responseData) => {
+        history.push(ROUTE_SYSTEM_SERVICES)
+        dispatch(createToast({ title: intl.formatMessage({ id: "msg_service_created" }), type: TOAST_SUCCESS }))
+    }
 
     /*prettier-ignore */
     const formik = useFormik({
@@ -63,30 +68,25 @@ const ServiceForm = (props) => {
             notes: yup.string().max(TXT_MAX_LENGTH)
         }),
         onSubmit: (values) => {
-            console.log('form submitted')
-            dispatch(createService(values))
+            dispatch(createService(values, handleApiCallback))
         }
     })
     /*prettier-ignore-end */
 
-    if (props.services.loading) {
-        console.log("creating")
-    }
-
     return (
         <Fragment>
-            <ToastShowcase />
             <Breadcrumbs
-                breadCrumbTitle="Services"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbParent2Title="Services"
-                breadCrumbParent2Link="/system/services"
-                breadCrumbActive="Definition"
+                breadCrumbTitle={intl.formatMessage({ id: "system_services" })}
+                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbParentLink={ROUTE_SYSTEM}
+                breadCrumbParent2Title={intl.formatMessage({ id: "system_services" })}
+                breadCrumbParent2Link={ROUTE_SYSTEM_SERVICES}
+                breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
             />
+
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">Service Information</CardTitle>
+                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_s_info" })}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
@@ -263,8 +263,7 @@ const ServiceForm = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    services: state.services,
-    toasts: state.toasts
+    services: state.services
 })
 
 const mapDispatchToProps = (dispatch) => ({

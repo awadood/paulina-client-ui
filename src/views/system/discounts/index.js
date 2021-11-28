@@ -1,16 +1,15 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
+import ReactPaginate from "react-paginate"
+import DataTable from "react-data-table-component"
+import { Link } from "react-router-dom"
+import { useDispatch } from "react-redux"
+import { ChevronDown, Edit2, Plus, X } from "react-feather"
+import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 
 import { serviceFetchDiscounts } from "@src/service/discount.service"
 import Breadcrumbs from "@components/breadcrumbs"
-
-// ** Third Party Components
-import ReactPaginate from "react-paginate"
-import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { Link } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { ROUTE_SYSTEM_DISCOUNTS_CREATE, ROUTE_SYSTEM } from "@src/router/routes"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -205,14 +204,14 @@ const Discounts = () => {
             <Breadcrumbs
                 breadCrumbTitle="Discounts"
                 breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
+                breadCrumbParentLink={ROUTE_SYSTEM}
                 breadCrumbActive="Discounts"
             />
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <Link to="/system/discounts/definition" className="btn btn-primary">
+                            <Link to={ROUTE_SYSTEM_DISCOUNTS_CREATE} className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Discount</span>
                             </Link>
