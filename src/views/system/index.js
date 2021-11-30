@@ -5,7 +5,6 @@ import { FormattedMessage } from "react-intl"
 
 // ** Styles
 import "@styles/base/pages/page-knowledge-base.scss"
-import "@styles/react/libs/tables/react-dataTable-component.scss"
 
 const SystemSettings = () => {
     const settings = [

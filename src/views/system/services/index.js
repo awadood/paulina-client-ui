@@ -12,7 +12,9 @@ import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { loadServices } from "@store/services"
 import ToastShowcase from "@src/utility/toast-showcase"
-import { ROUTE_SYSTEM_SERVICES_GROUPS, ROUTE_SYSTEM_SERVICES_CREATE, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
+import { ROUTE_SYSTEM_SERVICES_GROUPS, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
+
+import "@styles/react/libs/tables/react-dataTable-component.scss"
 
 const getColumns = (serviceId) => {
     return [
@@ -70,7 +72,7 @@ const getColumns = (serviceId) => {
             sortable: true,
             cell: (row) => {
                 return (
-                    <Badge color={"light-dark"} pill>
+                    <Badge color={"light-warning"} pill>
                         {row.group_name}
                     </Badge>
                 )
@@ -209,11 +211,15 @@ const Services = (props) => {
                         <div className="d-flex mt-md-0 mt-1">
                             <Link to={ROUTE_SYSTEM_SERVICES_GROUPS} className="btn btn-primary">
                                 <List size={15} />
-                                <span className="align-middle ml-50">Service Groups</span>
+                                <span className="align-middle ml-50">
+                                    <FormattedMessage id="btn_service_groups" />
+                                </span>
                             </Link>
-                            <Link to={ROUTE_SYSTEM_SERVICES_CREATE} className="ml-2 btn btn-primary">
+                            <Link to={`${ROUTE_SYSTEM_SERVICES}/${0}`} className="ml-2 btn btn-primary">
                                 <Plus size={15} />
-                                <span className="align-middle ml-50">New Service</span>
+                                <span className="align-middle ml-50">
+                                    <FormattedMessage id="btn_new_service" />
+                                </span>
                             </Link>
                         </div>
                     </Col>

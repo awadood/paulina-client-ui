@@ -36,7 +36,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
                 response = await Api.post(url, data || [])
                 break
             case "put":
-                response = await Api.put(url)
+                response = await Api.put(url, data || [])
                 break
             case "get":
                 response = await Api.get(url)
@@ -63,7 +63,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         }
 
         if (typeof callback === "function") {
-            callback()(response.data)
+            callback(response.data)
         }
         
     } catch (error) {

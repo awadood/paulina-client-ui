@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan, apiCallFailed } from "./action-creators"
-import { CREATE_SERVICE, LIST_SERVICES, LIST_SERVICE_GROUPS } from "./endpoints"
+import { SERVICES, SERVICE_GROUPS } from "./endpoints"
 
 const serviceSlice = createSlice({
     name: "services",
@@ -34,6 +34,19 @@ const serviceSlice = createSlice({
             services.loading = false
         },
 
+        serviceUpdated: (services, action) => {
+            const index = services.data.findIndex((service) => {
+                return service.id === action.payload.id
+            })
+            const serial = services.data[index].serial
+            services.data[index] = { ...action.payload, serial }
+            services.loading = false
+        },
+
+        serviceFound: (services, action) => {
+            services.loading = false
+        },
+
         serviceGroupsRequested: (services, action) => {
             services.groups.loading = true
         },
@@ -48,11 +61,6 @@ const serviceSlice = createSlice({
             console.log(action)
             services.data.push(action.payload)
             services.loading = false
-        },
-
-        serviceGroupCreatedToDelete: (services, action) => {
-            services.data.push(action.payload)
-            services.loading = false
         }
     }
 })
@@ -63,10 +71,11 @@ export const {
     servicesRequested,
     servicesReceived,
     serviceCreated,
+    serviceFound,
+    serviceUpdated,
     serviceGroupsRequested,
     serviceGroupsReceived,
-    serviceGroupCreated,
-    serviceGroupCreatedToDelete
+    serviceGroupCreated
 } = serviceSlice.actions
 
 //-- Action Creators
@@ -74,8 +83,8 @@ export const {
 export const loadServices = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: LIST_SERVICES,
-            onStart: [servicesRequested.type],
+            url: SERVICES,
+            onStart: servicesRequested.type,
             onSuccess: { actions: [servicesReceived.type] },
             lastFetch: getState().services.lastFetch
         })
@@ -85,7 +94,7 @@ export const loadServices = () => (dispatch, getState) => {
 export const loadServiceGroups = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: LIST_SERVICE_GROUPS,
+            url: SERVICE_GROUPS,
             onStart: serviceGroupsRequested.type,
             onSuccess: { actions: [serviceGroupsReceived.type] },
             lastFetch: getState().services.groups.lastFetch
@@ -96,11 +105,36 @@ export const loadServiceGroups = () => (dispatch, getState) => {
 export const createService = (service, callback) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CREATE_SERVICE,
+            url: SERVICES,
             method: "post",
             data: service,
             onStart: servicesRequested.type,
-            onSuccess: { actions: [serviceCreated.type], toasts: [{ title: "Service has been created" }] },
+            onSuccess: { actions: [serviceCreated.type] },
+            callback
+        })
+    )
+}
+
+export const findService = (serviceId, callback) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICES + "/" + serviceId, //eslint-disable-line
+            method: "get",
+            onStart: servicesRequested.type,
+            onSuccess: { actions: [serviceFound.type] },
+            callback
+        })
+    )
+}
+
+export const updateService = (service, callback) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICES + "/" + service.id, //eslint-disable-line
+            method: "put",
+            data: service,
+            onStart: servicesRequested.type,
+            onSuccess: { actions: [serviceUpdated.type] },
             callback
         })
     )

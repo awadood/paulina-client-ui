@@ -1,7 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit"
 
-let toastId = 0
-
 const toastSlice = createSlice({
     name: "toasts",
 
@@ -9,7 +7,6 @@ const toastSlice = createSlice({
 
     reducers: {
         toastAdded: (toasts, action) => {
-            action.payload.id = ++toastId
             toasts.push(action.payload)
         },
 
@@ -26,11 +23,11 @@ export const { toastAdded, toastRemoved } = toastSlice.actions
 //-- Action Creators
 
 /*prettier-ignore */
-export const createToast = ({ title, message, icon, color, type, options }) => (dispatch, getState) => {
+export const createToast = ({ id, title, message, icon, color, type, options }) => (dispatch, getState) => {
 /*prettier-ignore-end */
 
     dispatch(
-        toastAdded({ title, message, icon, color, type, options })
+        toastAdded({ id, title, message, icon, color, type, options })
     )
 }
 

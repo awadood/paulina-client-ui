@@ -33,6 +33,7 @@
     "//** ---------------------------------- Toast Messages": "",
 
     "msg_service_created": "Service has been created",
+    "msg_service_updated": "Service has been updated",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -73,9 +74,9 @@
     "lb_s_income_source_code_salon": "Salon",
     "lb_s_income_source_code_spa": "Spa",
     "lb_s_group_id": "Service Group",
-    "lb_s_status": "Status",
-    "lb_s_status_active": "Continued",
-    "lb_s_status_inactive": "Discontinued - No longer offering",
+    "lb_s_active": "Status",
+    "lb_s_active_continued": "Continued",
+    "lb_s_active_discontinued": "Discontinued - No longer offering",
 
     "//** ---------------------------------- System -> inventory": "",
 

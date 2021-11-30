@@ -33,7 +33,7 @@ export const ROUTE_SYSTEM_QUESTIONNAIRES_RESPONSES = "/system/questionnaires/:qu
 export const ROUTE_SYSTEM_QUESTIONNAIRES_QUESTIONNAIRE = "/system/questionnaires/:questionnaireId"
 export const ROUTE_SYSTEM_QUESTIONNAIRES = "/system/questionnaires"
 export const ROUTE_SYSTEM_SERVICES_GROUPS = "/system/services/groups"
-export const ROUTE_SYSTEM_SERVICES_CREATE = "/system/services/definition"
+export const ROUTE_SYSTEM_SERVICES_SERVICE = "/system/services/:serviceId"
 export const ROUTE_SYSTEM_SERVICES = "/system/services"
 export const ROUTE_SYSTEM_SETUP = "/system/setup"
 export const ROUTE_SYSTEM_SURVEYS = "/system/surveys"
@@ -193,7 +193,7 @@ export const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
-        path: ROUTE_SYSTEM_SERVICES_CREATE,
+        path: ROUTE_SYSTEM_SERVICES_SERVICE,
         component: lazy(() => import("../../views/system/services/ServiceForm")),
         meta: { action: "system", resource: "system" }
     },
