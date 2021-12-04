@@ -10,7 +10,8 @@ import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback,
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { createService, findService, updateService, loadServiceGroups } from "@store/services"
-import { createToast } from "@src/redux/toasts"
+import { createToast } from "@store/toasts"
+import { overlayColor } from "@utils"
 import { STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
@@ -29,17 +30,18 @@ const ServiceForm = (props) => {
         notes: ""
     })
 
-    const handleCreateOrUpdateServiceCallback = (response) => {
+    const handleCreateOrUpdateServiceCallback = ({ payload, response }) => {
         props.history.push(ROUTE_SYSTEM_SERVICES)
 
-        let messageId = "msg_service_created"
+        let messageId = "msg_created"
         if (params.serviceId > 0) {
-            messageId = "msg_service_updated"
+            messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_service_created" })
+        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
-    const handleFindServiceCallback = (service) => {
+    const handleFindServiceCallback = ({ response }) => {
+        const service = response.data
         if (service) {
             setFormikInitialValues({
                 id: service.id,
@@ -121,7 +123,11 @@ const ServiceForm = (props) => {
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.services.loading} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader
+                        blocking={props.services.loading}
+                        overlayColor={overlayColor}
+                        loader={<Spinner type="grow" color="primary" />}
+                    >
                         <Form onSubmit={formik.handleSubmit}>
                             <FormGroup row>
                                 <Label sm="3" for="name">
@@ -248,7 +254,7 @@ const ServiceForm = (props) => {
                                 </Col>
                             </FormGroup>
 
-                            {params.id > 0 && (
+                            {params.serviceId > 0 && (
                                 <FormGroup row>
                                     <Label sm="3" for="active">
                                         <FormattedMessage id="lb_s_active" />
@@ -295,9 +301,6 @@ const ServiceForm = (props) => {
                                             <FormattedMessage id="btn_save" />
                                         </Button.Ripple>
                                     </div>
-                                    <Button.Ripple outline color="secondary" type="reset">
-                                        Reset
-                                    </Button.Ripple>
                                 </Col>
                             </FormGroup>
                         </Form>

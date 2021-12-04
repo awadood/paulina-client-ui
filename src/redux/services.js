@@ -23,23 +23,31 @@ const serviceSlice = createSlice({
         },
 
         servicesReceived: (services, action) => {
-            services.data = action.payload
+            services.data = action.payload.responseData
             services.loading = false
             services.lastFetch = Date.now()
         },
 
         serviceCreated: (services, action) => {
-            action.payload.serial = services.data.length + 1
-            services.data.unshift(action.payload)
+            services.data.splice(0, 0, action.payload.responseData)
             services.loading = false
         },
 
         serviceUpdated: (services, action) => {
             const index = services.data.findIndex((service) => {
-                return service.id === action.payload.id
+                return service.id === action.payload.responseData.id
             })
-            const serial = services.data[index].serial
-            services.data[index] = { ...action.payload, serial }
+
+            services.data[index] = { ...action.payload.responseData }
+            services.loading = false
+        },
+
+        serviceDeleted: (services, action) => {
+            const index = services.data.findIndex((service) => {
+                return service.id === action.payload.requestPayload
+            })
+
+            services.data.splice(index, 1)
             services.loading = false
         },
 
@@ -52,14 +60,14 @@ const serviceSlice = createSlice({
         },
 
         serviceGroupsReceived: (services, action) => {
-            services.groups.data = action.payload
+            services.groups.data = action.payload.responseData
             services.groups.loading = false
             services.groups.lastFetch = Date.now()
         },
 
         serviceGroupCreated: (services, action) => {
             console.log(action)
-            services.data.push(action.payload)
+            services.data.push(action.payload.responseData)
             services.loading = false
         }
     }
@@ -73,6 +81,7 @@ export const {
     serviceCreated,
     serviceFound,
     serviceUpdated,
+    serviceDeleted,
     serviceGroupsRequested,
     serviceGroupsReceived,
     serviceGroupCreated
@@ -135,6 +144,19 @@ export const updateService = (service, callback) => (dispatch, getState) => {
             data: service,
             onStart: servicesRequested.type,
             onSuccess: { actions: [serviceUpdated.type] },
+            callback
+        })
+    )
+}
+
+export const deleteService = (serviceId, callback) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICES + "/" + serviceId, //eslint-disable-line
+            method: "delete",
+            data: serviceId,
+            onStart: servicesRequested.type,
+            onSuccess: { actions: [serviceDeleted.type] },
             callback
         })
     )

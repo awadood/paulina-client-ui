@@ -1,124 +1,33 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
-import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage } from "react-intl"
+import { FormattedMessage, useIntl } from "react-intl"
 import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
+import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
+
+// ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import { loadServices } from "@store/services"
 import ToastShowcase from "@src/utility/toast-showcase"
+import CustomPagination from "@src/utility/datatable/CustomPagination"
+import { deleteService, loadServices } from "@store/services"
+import { createToast } from "@store/toasts"
+import { overlayColor } from "@utils"
 import { ROUTE_SYSTEM_SERVICES_GROUPS, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
+// ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
-
-const getColumns = (serviceId) => {
-    return [
-        {
-            maxWidth: "50px",
-            cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
-        },
-        {
-            minWidth: "250px",
-            name: <FormattedMessage id="dt_s_name" />,
-            selector: "name",
-            sortable: true,
-            cell: (row) => <span>{row.name}</span>
-        },
-        {
-            maxWidth: "150px",
-            name: <FormattedMessage id="dt_s_duration" />,
-            selector: "duration",
-            sortable: true,
-            cell: (row) => (
-                <span>
-                    {row.duration} {""}
-                    <small>minutes</small>
-                </span>
-            )
-        },
-        {
-            maxWidth: "50px",
-            name: <FormattedMessage id="dt_s_retail_price" />,
-            selector: "retail_price",
-            sortable: true
-        },
-        {
-            maxWidth: "50px",
-            name: <FormattedMessage id="dt_s_cost_price" />,
-            selector: "cost_price",
-            sortable: true
-        },
-        {
-            maxWidth: "150px",
-            name: <FormattedMessage id="dt_s_commission" />,
-            selector: "commission",
-            sortable: true
-        },
-        {
-            maxWidth: "150px",
-            name: <FormattedMessage id="dt_s_income_source_code" />,
-            selector: "income_source_code",
-            sortable: true
-        },
-        {
-            maxWidth: "150px",
-            name: <FormattedMessage id="dt_s_group_name" />,
-            selector: "group_name",
-            sortable: true,
-            cell: (row) => {
-                return (
-                    <Badge color={"light-warning"} pill>
-                        {row.group_name}
-                    </Badge>
-                )
-            }
-        },
-        // {
-        //     maxWidth: "50px",
-        //     name: "Status",
-        //     selector: "active",
-        //     sortable: true,
-        //     cell: (row) => {
-        //         return (
-        //             <Badge color={row.active ? "light-success" : "light-danger"} pill>
-        //                 {row.active ? "In Use" : "Deleted"}
-        //             </Badge>
-        //         )
-        //     }
-        // },
-        {
-            maxWidth: "100px",
-            name: <FormattedMessage id="dt_actions" />,
-            allowOverflow: true,
-            cell: (row) => {
-                return (
-                    <div className="column-action d-flex align-items-center">
-                        <Link to={`${ROUTE_SYSTEM_SERVICES}/${row.id}`} id={`ss_view_${row.id}`}>
-                            <Edit2 size={17} className="" />
-                        </Link>
-                        <Link to={`${ROUTE_SYSTEM_SERVICES}/${row.id}`} id={`ss_cancel_${row.id}`}>
-                            <X size={17} className="ml-1" />
-                        </Link>
-                        <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
-                            View or Edit
-                        </UncontrolledTooltip>
-                        <UncontrolledTooltip placement="top" target={`ss_cancel_${row.id}`}>
-                            Delete or Disable
-                        </UncontrolledTooltip>
-                    </div>
-                )
-            }
-        }
-    ]
-}
 
 const Services = (props) => {
     // ** States
+    const intl = useIntl()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -127,6 +36,133 @@ const Services = (props) => {
         props.loadServices()
     }, [])
 
+    const handleDeleteServiceCallback = ({ payload, response }) => {
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_service_deleted" })
+    }
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = (serviceId) => {
+        return MySwal.fire({
+            title: intl.formatMessage({ id: "lb_confirmation" }),
+            text: intl.formatMessage({ id: "msg_service_delete_alert" }),
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            customClass: {
+                confirmButton: "btn btn-danger",
+                cancelButton: "btn btn-outline-success ml-1"
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteService(serviceId, handleDeleteServiceCallback)
+            }
+        })
+    }
+
+    const getColumns = () => {
+        return [
+            {
+                maxWidth: "50px",
+                cell: (row, index) => (
+                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * 10) + (index + 1)}</span>
+                )
+            },
+            {
+                minWidth: "250px",
+                name: <FormattedMessage id="dt_s_name" />,
+                selector: "name", //(row) => row.name,
+                sortable: true,
+                cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
+            },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_s_duration" />,
+                selector: "duration",
+                sortable: true,
+                cell: (row) => (
+                    <span>
+                        {row.duration} {""}
+                        <small>minutes</small>
+                    </span>
+                )
+            },
+            {
+                maxWidth: "50px",
+                name: <FormattedMessage id="dt_s_retail_price" />,
+                selector: "retail_price",
+                sortable: true
+            },
+            {
+                maxWidth: "50px",
+                name: <FormattedMessage id="dt_s_cost_price" />,
+                selector: "cost_price",
+                sortable: true
+            },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_s_commission" />,
+                selector: "commission",
+                sortable: true
+            },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_s_income_source_code" />,
+                selector: "income_source_code",
+                sortable: true
+            },
+            // {
+            //     maxWidth: "130px",
+            //     name: "Discontinued",
+            //     selector: "active",
+            //     sortable: true,
+            //     cell: (row) => {
+            //         return (
+            //             <Badge color={row.active ? "light-success" : "light-danger"} pill>
+            //                 {row.active ? <FormattedMessage id="btn_no" /> : <FormattedMessage id="btn_yes" />}
+            //             </Badge>
+            //         )
+            //     }
+            // },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_s_group_name" />,
+                selector: "group_name",
+                sortable: true,
+                cell: (row) => {
+                    return (
+                        <Badge color={"light-secondary"} pill>
+                            {row.group_name}
+                        </Badge>
+                    )
+                }
+            },
+            {
+                maxWidth: "100px",
+                name: <FormattedMessage id="dt_actions" />,
+                allowOverflow: true,
+                cell: (row) => {
+                    return (
+                        <div className="column-action d-flex align-items-center">
+                            <Link to={`${ROUTE_SYSTEM_SERVICES}/${row.id}`} id={`ss_view_${row.id}`}>
+                                <Edit2 size={17} className="" />
+                            </Link>
+                            <Link to="#" onClick={() => handleConfirmText(row.id)} id={`ss_cancel_${row.id}`}>
+                                <X size={17} className="ml-1" />
+                            </Link>
+                            <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
+                                View or Edit
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`ss_cancel_${row.id}`}>
+                                Delete or Disable
+                            </UncontrolledTooltip>
+                        </div>
+                    )
+                }
+            }
+        ]
+    }
+
     // ** Function to handle filter
     const handleFilter = (e) => {
         const value = e.target.value
@@ -134,28 +170,24 @@ const Services = (props) => {
         setSearchValue(value)
 
         if (value.length) {
-            updatedData = props.services.filter((item) => {
+            updatedData = props.services.data.filter((item) => {
                 const startsWith =
-                    item.id.toString().startsWith(value.toLowerCase()) ||
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.duration.toString().startsWith(value.toLowerCase()) ||
                     item.retail_price.toString().startsWith(value.toLowerCase()) ||
                     item.cost_price.toString().startsWith(value.toLowerCase()) ||
-                    item.cost_notes.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.commission.toString().startsWith(value.toLowerCase()) ||
-                    item.additional_info.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.income_source_code.toLowerCase().startsWith(value.toLowerCase())
+                    item.commission.toString().toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.income_source_code.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.group_name.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
-                    item.id.toString().includes(value.toLowerCase()) ||
                     item.name.toLowerCase().includes(value.toLowerCase()) ||
                     item.duration.toString().includes(value.toLowerCase()) ||
                     item.retail_price.toString().includes(value.toLowerCase()) ||
                     item.cost_price.toString().includes(value.toLowerCase()) ||
-                    item.cost_notes.toLowerCase().includes(value.toLowerCase()) ||
-                    item.commission.toString().includes(value.toLowerCase()) ||
-                    item.additional_info.toLowerCase().includes(value.toLowerCase()) ||
-                    item.income_source_code.toLowerCase().includes(value.toLowerCase())
+                    item.commission.toString().toLowerCase().includes(value.toLowerCase()) ||
+                    item.income_source_code.toLowerCase().includes(value.toLowerCase()) ||
+                    item.group_name.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -168,40 +200,14 @@ const Services = (props) => {
         }
     }
 
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : props.services.data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate pagination-md justify-content-end pr-1 mt-1"
-        />
-    )
-
     return (
         <Fragment>
-            <Breadcrumbs breadCrumbTitle="Services" breadCrumbParentTitle="System" breadCrumbParentLink={ROUTE_SYSTEM} breadCrumbActive="Services" />
+            <Breadcrumbs
+                breadCrumbTitle={intl.formatMessage({ id: "system_services" })}
+                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbParentLink={ROUTE_SYSTEM}
+                breadCrumbActive={intl.formatMessage({ id: "system_services" })}
+            />
 
             <ToastShowcase />
 
@@ -224,32 +230,41 @@ const Services = (props) => {
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader blocking={props.services.loading} loader={<Spinner type="grow" color="primary" size="lg" />}>
-                            <Label className="mr-1" for="search-input">
-                                Search
-                            </Label>
+                        <UILoader
+                            blocking={props.services.loading}
+                            overlayColor={overlayColor}
+                            loader={<Spinner type="grow" color="primary" size="lg" />}
+                        >
                             <Input
                                 className="dataTable-filter mb-50"
                                 type="text"
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
+                                placeholder={intl.formatMessage({ id: "lb_search" })}
                                 onChange={handleFilter}
                             />
                         </UILoader>
                     </Col>
                 </Row>
 
-                <UILoader blocking={props.services.loading} loader={<Spinner type="grow" color="primary" />}>
+                <UILoader blocking={props.services.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
                     <DataTable
                         noHeader
                         pagination
-                        columns={getColumns(-1)}
+                        columns={getColumns()}
                         paginationPerPage={10}
                         className="react-dataTable"
                         sortIcon={<ChevronDown size={10} />}
                         paginationDefaultPage={currentPage + 1}
-                        paginationComponent={CustomPagination}
+                        paginationComponent={() => (
+                            <CustomPagination
+                                currentPage={currentPage}
+                                setCurrentPage={setCurrentPage}
+                                pageCount={searchValue.length ? filteredData.length / 10 : props.services.data.length / 10 || 1}
+                                recordCount={searchValue.length ? filteredData.length : props.services.data.length}
+                            />
+                        )}
                         data={searchValue.length ? filteredData : props.services.data}
                     />
                 </UILoader>
@@ -263,7 +278,9 @@ const mapStateToProps = (state) => ({
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    loadServices: () => dispatch(loadServices())
+    loadServices: () => dispatch(loadServices()),
+    deleteService: (serviceId, callback) => dispatch(deleteService(serviceId, callback)),
+    createToast: (payload) => dispatch(createToast(payload))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Services)

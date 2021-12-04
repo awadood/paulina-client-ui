@@ -52,7 +52,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         //in case onSuccess action is given
         if (onSuccess) {
             onSuccess.actions.forEach(function(action) {
-                dispatch({ type: action, payload: response.data })
+                dispatch({ type: action, payload: { responseData: response.data, requestPayload: data } })
             })
 
             if (onSuccess.toasts) {
@@ -63,7 +63,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         }
 
         if (typeof callback === "function") {
-            callback(response.data)
+            callback({payload: data, response})
         }
         
     } catch (error) {

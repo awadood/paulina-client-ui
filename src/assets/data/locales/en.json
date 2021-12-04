@@ -18,22 +18,27 @@
     "btn_ok": "OK",
     "btn_yes": "Yes",
     "btn_no": "No",
+    "btn_cancel": "Cancel",
+    "btn_delete": "Yes, Delete it!",
 
     "lb_name": "Name",
-    "lb_search": "Search",
+    "lb_search": "Search Here ...",
     "lb_select": "Select ...",
     "lb_title": "Title",
     "lb_definition": "Definition",
+    "lb_confirmation": "Are you sure?",
     "dt_actions": "Actions",
 
     "//** ---------------------------------- Validation Messages": "",
 
     "msg_duration": "The duration must be multiple of your configured time slot length",
 
-    "//** ---------------------------------- Toast Messages": "",
+    "//** ---------------------------------- Toast and Alert Messages": "",
 
-    "msg_service_created": "Service has been created",
-    "msg_service_updated": "Service has been updated",
+    "msg_created": "Added successfully",
+    "msg_updated": "Updated successfully",
+    "msg_deleted": "Deleted successfully",
+    "msg_service_delete_alert": "This service will no longer be available for appointments. If there is any historical data, that will be retained.",
 
     "//** ---------------------------------- System -> promotions": "",
 

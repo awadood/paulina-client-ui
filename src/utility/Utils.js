@@ -75,3 +75,6 @@ export const selectThemeColors = (theme) => ({
         neutral30: "#ededed" // for input hover border-color
     }
 })
+
+//rgb or primary color
+export const overlayColor = "rgba(242, 75, 136, .1)"
