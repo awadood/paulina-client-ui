@@ -11,10 +11,13 @@ import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { createService, findService, updateService, loadServiceGroups } from "@store/services"
 import { createToast } from "@store/toasts"
+import ToastShowcase from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
-import { STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
+import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+
+yup.setLocale(MESSAGES)
 
 const ServiceForm = (props) => {
     const intl = useIntl()
@@ -30,7 +33,7 @@ const ServiceForm = (props) => {
         notes: ""
     })
 
-    const handleCreateOrUpdateServiceCallback = ({ payload, response }) => {
+    const handleCreateOrUpdateService = ({ payload, response }) => {
         props.history.push(ROUTE_SYSTEM_SERVICES)
 
         let messageId = "msg_created"
@@ -40,7 +43,7 @@ const ServiceForm = (props) => {
         props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
-    const handleFindServiceCallback = ({ response }) => {
+    const handleFindService = ({ response }) => {
         const service = response.data
         if (service) {
             setFormikInitialValues({
@@ -72,14 +75,18 @@ const ServiceForm = (props) => {
             commission: yup.number().required(),
             retail_price: yup.number().required().positive(),
             income_source_code: yup.string().required().oneOf(["SALON", "SPA"]),
-            group_id: yup.number().required().positive(),
+            group_id: yup.number().positive().required(),
             notes: yup.string().max(TXT_MAX_LENGTH)
         }),
-        onSubmit: (values) => {
+        onSubmit: (values, { setErrors }) => {
+            const handleValidationErrors = ({ payload, error }) => {
+                if (error.code === 422) setErrors(error.data.errors)
+            }
+
             if (params.serviceId > 0) {
-                props.updateService(values, handleCreateOrUpdateServiceCallback)
+                props.updateService(values, handleCreateOrUpdateService, handleValidationErrors)
             } else {
-                props.createService(values, handleCreateOrUpdateServiceCallback)
+                props.createService(values, handleCreateOrUpdateService, handleValidationErrors)
             }
         }
     })
@@ -102,7 +109,7 @@ const ServiceForm = (props) => {
         props.loadServiceGroups()
 
         if (params.serviceId > 0) {
-            props.findService(params.serviceId, handleFindServiceCallback)
+            props.findService(params.serviceId, handleFindService, null)
         }
     }, [])
 
@@ -116,6 +123,8 @@ const ServiceForm = (props) => {
                 breadCrumbParent2Link={ROUTE_SYSTEM_SERVICES}
                 breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
             />
+
+            <ToastShowcase />
 
             <Card>
                 <CardHeader>
@@ -317,9 +326,9 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     loadServiceGroups: () => dispatch(loadServiceGroups()),
-    createService: (payload, callback) => dispatch(createService(payload, callback)),
-    updateService: (payload, callback) => dispatch(updateService(payload, callback)),
-    findService: (payload, callback) => dispatch(findService(payload, callback)),
+    createService: (payload, successHandler, errorHandler) => dispatch(createService(payload, successHandler, errorHandler)),
+    updateService: (payload, successHandler, errorHandler) => dispatch(updateService(payload, successHandler, errorHandler)),
+    findService: (payload, successHandler, errorHandler) => dispatch(findService(payload, successHandler, errorHandler)),
     createToast: (payload) => dispatch(createToast(payload))
 })
 

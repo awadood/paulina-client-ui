@@ -31,7 +31,7 @@
 
     "//** ---------------------------------- Validation Messages": "",
 
-    "msg_duration": "The duration must be multiple of your configured time slot length",
+    "msg_duration": "The duration of service must be multiple of 5",
 
     "//** ---------------------------------- Toast and Alert Messages": "",
 

@@ -18,8 +18,12 @@ const serviceSlice = createSlice({
     },
 
     reducers: {
-        servicesRequested: (services, action) => {
+        loadingStarted: (services, action) => {
             services.loading = true
+        },
+
+        loadingCompleted: (services, action) => {
+            services.loading = false
         },
 
         servicesReceived: (services, action) => {
@@ -51,10 +55,6 @@ const serviceSlice = createSlice({
             services.loading = false
         },
 
-        serviceFound: (services, action) => {
-            services.loading = false
-        },
-
         serviceGroupsRequested: (services, action) => {
             services.groups.loading = true
         },
@@ -76,7 +76,8 @@ const serviceSlice = createSlice({
 export default serviceSlice.reducer
 
 export const {
-    servicesRequested,
+    loadingStarted,
+    loadingCompleted,
     servicesReceived,
     serviceCreated,
     serviceFound,
@@ -93,7 +94,7 @@ export const loadServices = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICES,
-            onStart: servicesRequested.type,
+            onStart: loadingStarted.type,
             onSuccess: { actions: [servicesReceived.type] },
             lastFetch: getState().services.lastFetch
         })
@@ -111,53 +112,53 @@ export const loadServiceGroups = () => (dispatch, getState) => {
     )
 }
 
-export const createService = (service, callback) => (dispatch, getState) => {
+export const createService = (service, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICES,
             method: "post",
             data: service,
-            onStart: servicesRequested.type,
-            onSuccess: { actions: [serviceCreated.type] },
-            callback
+            onStart: loadingStarted.type,
+            onSuccess: { actions: [serviceCreated.type], callback: successHandler },
+            onError: { actions: [loadingCompleted.type], callback: errorHandler }
         })
     )
 }
 
-export const findService = (serviceId, callback) => (dispatch, getState) => {
+export const findService = (serviceId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + serviceId, //eslint-disable-line
             method: "get",
-            onStart: servicesRequested.type,
-            onSuccess: { actions: [serviceFound.type] },
-            callback
+            onStart: loadingStarted.type,
+            onSuccess: { actions: [loadingCompleted.type], callback: successHandler },
+            onError: { actions: [loadingCompleted.type], callback: errorHandler }
         })
     )
 }
 
-export const updateService = (service, callback) => (dispatch, getState) => {
+export const updateService = (service, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + service.id, //eslint-disable-line
             method: "put",
             data: service,
-            onStart: servicesRequested.type,
-            onSuccess: { actions: [serviceUpdated.type] },
-            callback
+            onStart: loadingStarted.type,
+            onSuccess: { actions: [serviceUpdated.type], callback: successHandler },
+            onError: { actions: [loadingCompleted.type], callback: errorHandler }
         })
     )
 }
 
-export const deleteService = (serviceId, callback) => (dispatch, getState) => {
+export const deleteService = (serviceId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + serviceId, //eslint-disable-line
             method: "delete",
             data: serviceId,
-            onStart: servicesRequested.type,
-            onSuccess: { actions: [serviceDeleted.type] },
-            callback
+            onStart: loadingStarted.type,
+            onSuccess: { actions: [serviceDeleted.type], callback: successHandler },
+            onError: { actions: [loadingCompleted.type], callback: errorHandler }
         })
     )
 }

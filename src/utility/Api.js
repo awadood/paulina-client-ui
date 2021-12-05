@@ -47,22 +47,8 @@ const ServerErrorHandler = (response) => {
 }
 
 const MessagesHandler = (response) => {
-    try {
-        const messages = response.data
-        messages?.success?.forEach((message) => {
-            //toast.success(message)
-        })
-        messages?.info?.forEach((message) => {
-            //toast.info(message)
-        })
-        messages?.errors?.username.forEach((message) => {
-            //toast.error(message)
-        })
-        messages?.warning?.forEach((message) => {
-            //toast.warn(message)
-        })
-    } catch (error) {
-        console.error(error)
+    if (response.status === 422) {
+        // Unprocessable Entity
     }
 }
 
