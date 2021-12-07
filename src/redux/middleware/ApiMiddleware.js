@@ -1,6 +1,6 @@
 import moment from "moment"
 
-import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../action-creators"
+import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
 import { createToast } from "../toasts"
 import Api from "@src/utility/Api"
 import { TOAST_ERROR, TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
@@ -19,7 +19,11 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
     // do nothing if the data is already cached
     if (lastFetch) {
         const difference = moment().diff(moment(lastFetch), "minutes")
-        if (difference < parseInt(process.env.REACT_APP_CACHE_TIMEOUT ?? 0)) return next(action)
+        if (difference < parseInt(process.env.REACT_APP_CACHE_TIMEOUT ?? 0)) {
+            next(action)
+            dispatch(apiCallSuccess([]))
+            return
+        }
     }
 
     if (onStart) dispatch({ type: onStart })

@@ -134,11 +134,7 @@ const ServiceForm = (props) => {
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader
-                        blocking={props.services.loading}
-                        overlayColor={overlayColor}
-                        loader={<Spinner type="grow" color="primary" />}
-                    >
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
                         <Form onSubmit={formik.handleSubmit}>
                             <FormGroup row>
                                 <Label sm="3" for="name">
@@ -306,8 +302,8 @@ const ServiceForm = (props) => {
                             </FormGroup>
                             <FormGroup className="mb-0" row>
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.services.loading}>
-                                        {props.services.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
                                         <FormattedMessage id="btn_save" />
                                     </Button.Ripple>
                                 </Col>
@@ -321,7 +317,8 @@ const ServiceForm = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    services: state.services
+    services: state.services,
+    api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({

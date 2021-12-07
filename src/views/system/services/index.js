@@ -233,7 +233,7 @@ const Services = (props) => {
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
                         <UILoader
-                            blocking={props.services.loading}
+                            blocking={props.api.loading}
                             overlayColor={overlayColor}
                             loader={<Spinner type="grow" color="primary" size="lg" />}
                         >
@@ -250,7 +250,7 @@ const Services = (props) => {
                     </Col>
                 </Row>
 
-                <UILoader blocking={props.services.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
                     <DataTable
                         noHeader
                         pagination
@@ -277,7 +277,8 @@ const Services = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    services: state.services
+    services: state.services,
+    api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({
