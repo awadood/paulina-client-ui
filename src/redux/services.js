@@ -28,7 +28,6 @@ const serviceSlice = createSlice({
 
         servicesReceived: (services, action) => {
             services.data = action.payload.responseData
-            services.loading = false
             services.lastFetch = Date.now()
         },
 
@@ -55,20 +54,39 @@ const serviceSlice = createSlice({
             services.loading = false
         },
 
-        serviceGroupsRequested: (services, action) => {
-            services.groups.loading = true
+        loadingGroupsStarted: (services, action) => {
+            services.loading = true
+        },
+
+        loadingGroupsCompleted: (services, action) => {
+            services.loading = false
         },
 
         serviceGroupsReceived: (services, action) => {
             services.groups.data = action.payload.responseData
-            services.groups.loading = false
             services.groups.lastFetch = Date.now()
         },
 
         serviceGroupCreated: (services, action) => {
-            console.log(action)
-            services.data.push(action.payload.responseData)
-            services.loading = false
+            services.groups.data.splice(0, 0, action.payload.responseData)
+        },
+
+        serviceGroupUpdated: (services, action) => {
+            const index = services.groups.data.findIndex((serviceGroup) => {
+                return serviceGroup.id === action.payload.responseData.id
+            })
+
+            services.groups.data[index] = { ...action.payload.responseData }
+            services.groups.loading = false
+        },
+
+        serviceGroupDeleted: (services, action) => {
+            const index = services.groups.data.findIndex((serviceGroup) => {
+                return serviceGroup.id === action.payload.requestPayload
+            })
+
+            services.groups.data.splice(index, 1)
+            services.groups.loading = false
         }
     }
 })
@@ -83,9 +101,12 @@ export const {
     serviceFound,
     serviceUpdated,
     serviceDeleted,
-    serviceGroupsRequested,
+    loadingGroupsStarted,
+    loadingGroupsCompleted,
     serviceGroupsReceived,
-    serviceGroupCreated
+    serviceGroupCreated,
+    serviceGroupUpdated,
+    serviceGroupDeleted
 } = serviceSlice.actions
 
 //-- Action Creators
@@ -95,7 +116,7 @@ export const loadServices = () => (dispatch, getState) => {
         apiCallBegan({
             url: SERVICES,
             onStart: loadingStarted.type,
-            onSuccess: { actions: [servicesReceived.type] },
+            onSuccess: { actions: [servicesReceived.type, loadingCompleted.type] },
             lastFetch: getState().services.lastFetch
         })
     )
@@ -105,8 +126,8 @@ export const loadServiceGroups = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SERVICE_GROUPS,
-            onStart: serviceGroupsRequested.type,
-            onSuccess: { actions: [serviceGroupsReceived.type] },
+            onStart: loadingGroupsStarted.type,
+            onSuccess: { actions: [serviceGroupsReceived.type, loadingGroupsCompleted.type] },
             lastFetch: getState().services.groups.lastFetch
         })
     )
@@ -159,6 +180,45 @@ export const deleteService = (serviceId, successHandler, errorHandler) => (dispa
             onStart: loadingStarted.type,
             onSuccess: { actions: [serviceDeleted.type], callback: successHandler },
             onError: { actions: [loadingCompleted.type], callback: errorHandler }
+        })
+    )
+}
+
+export const createServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICE_GROUPS,
+            method: "post",
+            data: serviceGroup,
+            onStart: loadingGroupsStarted.type,
+            onSuccess: { actions: [serviceGroupCreated.type, loadingGroupsCompleted.type], callback: successHandler },
+            onError: { actions: [loadingGroupsCompleted.type], callback: errorHandler }
+        })
+    )
+}
+
+export const updateServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICE_GROUPS + "/" + serviceGroup.id, //eslint-disable-line
+            method: "put",
+            data: serviceGroup,
+            onStart: loadingGroupsStarted.type,
+            onSuccess: { actions: [serviceGroupUpdated.type], callback: successHandler },
+            onError: { actions: [loadingGroupsCompleted.type], callback: errorHandler }
+        })
+    )
+}
+
+export const deleteServiceGroup = (serviceGroupId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICE_GROUPS + "/" + serviceGroupId, //eslint-disable-line
+            method: "delete",
+            data: serviceGroupId,
+            onStart: loadingGroupsStarted.type,
+            onSuccess: { actions: [serviceGroupDeleted.type], callback: successHandler },
+            onError: { actions: [loadingGroupsCompleted.type], callback: errorHandler }
         })
     )
 }

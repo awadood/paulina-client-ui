@@ -25,6 +25,8 @@ import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
 
+const perPage = 10
+
 const Services = (props) => {
     // ** States
     const intl = useIntl()
@@ -36,7 +38,7 @@ const Services = (props) => {
         props.loadServices()
     }, [])
 
-    const handleDeleteServiceCallback = ({ payload, response }) => {
+    const handleDeleteService = ({ payload, response }) => {
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_service_deleted" })
     }
 
@@ -55,7 +57,7 @@ const Services = (props) => {
             buttonsStyling: false
         }).then(function (result) {
             if (result.value) {
-                props.deleteService(serviceId, handleDeleteServiceCallback)
+                props.deleteService(serviceId, handleDeleteService)
             }
         })
     }
@@ -65,13 +67,13 @@ const Services = (props) => {
             {
                 maxWidth: "50px",
                 cell: (row, index) => (
-                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * 10) + (index + 1)}</span>
+                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
                 )
             },
             {
                 minWidth: "250px",
                 name: <FormattedMessage id="dt_s_name" />,
-                selector: "name", //(row) => row.name,
+                selector: "name",
                 sortable: true,
                 cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
             },
@@ -131,7 +133,7 @@ const Services = (props) => {
                 sortable: true,
                 cell: (row) => {
                     return (
-                        <Badge color={"light-secondary"} pill>
+                        <Badge color={row.group_active ? "light-secondary" : "light-danger strikethrough"} pill>
                             {row.group_name}
                         </Badge>
                     )
@@ -151,10 +153,10 @@ const Services = (props) => {
                                 <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`ss_view_${row.id}`}>
-                                View or Edit
+                                <FormattedMessage id="tt_s_edit" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`ss_cancel_${row.id}`}>
-                                Delete or Disable
+                                <FormattedMessage id="tt_s_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
@@ -252,8 +254,9 @@ const Services = (props) => {
                     <DataTable
                         noHeader
                         pagination
+                        striped={true}
                         columns={getColumns()}
-                        paginationPerPage={10}
+                        paginationPerPage={perPage}
                         className="react-dataTable"
                         sortIcon={<ChevronDown size={10} />}
                         paginationDefaultPage={currentPage + 1}
@@ -261,7 +264,7 @@ const Services = (props) => {
                             <CustomPagination
                                 currentPage={currentPage}
                                 setCurrentPage={setCurrentPage}
-                                pageCount={searchValue.length ? filteredData.length / 10 : props.services.data.length / 10 || 1}
+                                pageCount={searchValue.length ? filteredData.length / perPage : props.services.data.length / perPage || 1}
                                 recordCount={searchValue.length ? filteredData.length : props.services.data.length}
                             />
                         )}

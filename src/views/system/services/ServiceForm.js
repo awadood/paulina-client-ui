@@ -1,3 +1,4 @@
+// ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
 import Select from "react-select"
@@ -7,6 +8,7 @@ import * as yup from "yup"
 import { FormattedMessage, useIntl } from "react-intl"
 import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, FormGroup, Input, Label, Spinner } from "reactstrap"
 
+// ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { createService, findService, updateService, loadServiceGroups } from "@store/services"
@@ -304,12 +306,10 @@ const ServiceForm = (props) => {
                             </FormGroup>
                             <FormGroup className="mb-0" row>
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <div className="mr-1">
-                                        <Button.Ripple color="primary" type="submit" disabled={props.services.loading}>
-                                            {props.services.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                            <FormattedMessage id="btn_save" />
-                                        </Button.Ripple>
-                                    </div>
+                                    <Button.Ripple color="primary" type="submit" disabled={props.services.loading}>
+                                        {props.services.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                        <FormattedMessage id="btn_save" />
+                                    </Button.Ripple>
                                 </Col>
                             </FormGroup>
                         </Form>

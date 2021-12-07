@@ -7,8 +7,7 @@ const options = [
     { value: "TEXT", label: "Text" }
 ]
 
-const QuestionModalForm = (props) => {
-    const { formModal, setFormModal, question } = props
+const QuestionModalForm = ({ formModal, setFormModal, question }) => {
     return (
         <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
             <ModalHeader toggle={() => setFormModal(!formModal)}>{question ? "Update" : "New"} Question Form</ModalHeader>
