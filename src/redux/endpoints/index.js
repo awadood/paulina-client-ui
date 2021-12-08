@@ -1,2 +1,6 @@
-export const SERVICES = "/services"
+export const CUSTOMER_GROUPS = "/customer/groups"
+export const CUSTOMERS = "/customers"
 export const SERVICE_GROUPS = "/service/groups"
+export const SERVICES = "/services"
+export const DISCOUNTS = "/discounts"
+export const EXPENSES = "/expenses"

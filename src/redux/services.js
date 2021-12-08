@@ -94,16 +94,6 @@ export const loadServices = () => (dispatch, getState) => {
     )
 }
 
-export const loadServiceGroups = () => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: SERVICE_GROUPS,
-            onSuccess: { actions: [serviceGroupsReceived.type] },
-            lastFetch: getState().services.groups.lastFetch
-        })
-    )
-}
-
 export const createService = (service, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
@@ -147,6 +137,16 @@ export const deleteService = (serviceId, successHandler, errorHandler) => (dispa
             data: serviceId,
             onSuccess: { actions: [serviceDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadServiceGroups = () => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SERVICE_GROUPS,
+            onSuccess: { actions: [serviceGroupsReceived.type] },
+            lastFetch: getState().services.groups.lastFetch
         })
     )
 }

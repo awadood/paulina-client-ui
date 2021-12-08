@@ -1,42 +1,28 @@
-const PROMOTIONS_FETCHED = "promotionsFetched"
+import { createSlice } from "@reduxjs/toolkit"
 
-// **  Initial State
-const initialState = {
-    data: [],
-    total: 1,
-    params: {},
-    allData: []
-}
+import { apiCallBegan } from "./api"
+import { DISCOUNTS } from "./endpoints"
 
-// -- ACTIONS
+const promotionSlice = createSlice({
+    name: "promotions",
 
-export const promotionsFetched = (params, data) => {
-    console.log(params)
-    return async (dispatch) => {
-        dispatch({
-            type: PROMOTIONS_FETCHED,
-            allData: data,
-            data: data.slice((params.page - 1) * params.perPage, params.page * params.perPage),
-            totalPages: data.length,
-            params
-        })
+    initialState: {
+        data: [],
+        lastFetch: null
+    },
+
+    reducers: {
+        promotionsReceived: (promotions, action) => {
+            promotions.data = action.payload.responseData
+            promotions.lastFetch = Date.now()
+        }
     }
-}
+})
 
-// -- Reducers
+export default promotionSlice.reducer
 
-const promotionReducer = (state = initialState, action) => {
-    switch (action.type) {
-        case PROMOTIONS_FETCHED:
-            return {
-                ...state,
-                allData: action.allData,
-                data: action.data,
-                total: action.totalPages,
-                params: action.params
-            }
-        default:
-            return { ...state }
-    }
-}
-export default promotionReducer
+export const { promotionsReceived } = promotionSlice.actions
+
+//-- Action Creators
+
+export const loadPromotions = () => (dispatch, getState) => {}

@@ -50,8 +50,8 @@ const GroupModalForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_s_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_s_active_discontinued" }) }
+        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
+        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
     ]
 
     return (

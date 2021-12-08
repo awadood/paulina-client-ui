@@ -6,7 +6,22 @@ import { useParams } from "react-router"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { FormattedMessage, useIntl } from "react-intl"
-import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, FormGroup, Input, Label, Spinner } from "reactstrap"
+import { HelpCircle } from "react-feather"
+import {
+    Button,
+    Card,
+    CardHeader,
+    CardTitle,
+    CardBody,
+    Col,
+    Form,
+    FormFeedback,
+    FormGroup,
+    Input,
+    Label,
+    Spinner,
+    UncontrolledTooltip
+} from "reactstrap"
 
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
@@ -95,8 +110,8 @@ const ServiceForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_s_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_s_active_discontinued" }) }
+        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
+        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
     ]
     const offeredBy = [
         { value: "SALON", label: intl.formatMessage({ id: "lb_s_income_source_code_salon" }) },
@@ -220,7 +235,11 @@ const ServiceForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="group_id">
-                                    <FormattedMessage id="lb_s_group_id" /> help or help icon
+                                    <FormattedMessage id="lb_s_group_id" />
+                                    <HelpCircle size={17} className="ml-1" id="service_group_help" />
+                                    <UncontrolledTooltip placement="top" target="service_group_help">
+                                        <FormattedMessage id="tt_service_group_help" />
+                                    </UncontrolledTooltip>
                                 </Label>
                                 <Col sm="9">
                                     <Select

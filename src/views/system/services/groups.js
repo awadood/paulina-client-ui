@@ -88,7 +88,7 @@ const ServiceGroups = (props) => {
                 cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
             },
             {
-                name: <FormattedMessage id="dt_sg_active" />,
+                name: <FormattedMessage id="dt_active" />,
                 selector: "active",
                 sortable: true,
                 cell: (row) => {

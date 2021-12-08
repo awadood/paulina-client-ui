@@ -27,7 +27,10 @@
     "lb_title": "Title",
     "lb_definition": "Definition",
     "lb_confirmation": "Are you sure?",
+    "lb_active_continued": "Continued",
+    "lb_active_discontinued": "Discontinued - No longer Available",
     "dt_actions": "Actions",
+    "dt_active": "Discontinued",
 
     "//** ---------------------------------- Validation Messages": "",
 
@@ -40,6 +43,7 @@
     "msg_deleted": "Deleted successfully",
     "msg_service_delete_alert": "This service will no longer be available for appointments. If there is any historical data, that will be retained.",
     "msg_service_group_delete_alert": "This service group will no longer be available but the associated services will exist however you will have to assign them another group.",
+    "msg_disocunt_delete_alert": "This discount will no longer be available for bills. If there is any historical data, that will be retained.",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -50,6 +54,24 @@
 
     "system_discounts": "Discounts",
     "system_discounts_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "btn_new_discount": "New Discount",
+    "dt_d_name": "Name",
+    "dt_d_amount": "Value",
+    "dt_d_type_code": "Type",
+    "dt_d_customer_group": "Customer Group",
+    "lb_d_type_fixed": "Fixed",
+    "lb_d_type_percentage": "Percentage",
+    "lb_d_type_new_price": "New Price",
+    "lb_d_info": "Discount Information",
+    "ph_d_name": "Type discount title",
+    "lb_d_amount": "Value",
+    "ph_d_amount": "Value",
+    "lb_d_discount_type_code": "Discount Type",
+    "lb_d_customer_group_id": "Customer Group",
+    "lb_d_active": "Status",
+    "tt_d_edit": "View or Edit Discount",
+    "tt_d_delete": "Delete or Disable Discount",
+    "tt_customer_group_help": "Discounts can be applied to a specific group of customer. Select customer group if needed",
 
     "//** ---------------------------------- System -> services": "",
 
@@ -66,9 +88,8 @@
     "dt_s_income_source_code": "Offered By",
     "dt_s_group_name": "Group",
     "dt_sg_name": "Name",
-    "dt_sg_active": "Discontinued",
     "lb_s_info": "Service Information",
-    "ph_s_name": "Type service name",
+    "ph_s_name": "Type service title",
     "lb_s_duration": "Duration",
     "ph_s_duration": "Service Duration",
     "lb_s_cost_price": "Cost Price",
@@ -84,13 +105,12 @@
     "lb_s_income_source_code_spa": "Spa",
     "lb_s_group_id": "Service Group",
     "lb_s_active": "Status",
-    "lb_s_active_continued": "Continued",
-    "lb_s_active_discontinued": "Discontinued - No longer offering",
     "ph_sg_name": "Type service group name",
     "tt_s_edit": "View or Edit Service",
     "tt_s_delete": "Delete or Disable Service",
     "tt_sg_edit": "Update Service Group",
     "tt_sg_delete": "Delete or Disable Service Group",
+    "tt_service_group_help": "You can group a set of services. e.g. A hair color can be a group for many services of hair color",
 
     "//** ---------------------------------- System -> inventory": "",
 

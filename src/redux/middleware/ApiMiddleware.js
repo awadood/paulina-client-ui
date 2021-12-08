@@ -3,7 +3,7 @@ import moment from "moment"
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
 import { createToast } from "../toasts"
 import Api from "@src/utility/Api"
-import { TOAST_ERROR, TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { TOAST_ERROR } from "@src/utility/toast-showcase/toast-types"
 
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {

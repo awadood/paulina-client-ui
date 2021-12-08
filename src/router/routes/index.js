@@ -18,7 +18,7 @@ export const ROUTE_SYSTEM_BUSINESS_HOURS_SCHEDULE = "/system/business-hours/sche
 export const ROUTE_SYSTEM_BUSINESS_HOURS = "/system/business-hours"
 export const ROUTE_SYSTEM_DATES = "/system/dates"
 export const ROUTE_SYSTEM_DOCUMENT_TYPES = "/system/document-types"
-export const ROUTE_SYSTEM_DISCOUNTS_CREATE = "/system/discounts/definition"
+export const ROUTE_SYSTEM_DISCOUNTS_DISCOUNT = "/system/discounts/:discountId"
 export const ROUTE_SYSTEM_DISCOUNTS = "/system/discounts"
 export const ROUTE_SYSTEM_EXPENSES = "/system/expenses"
 export const ROUTE_SYSTEM_INVENTORY_GROUPS = "/system/inventory/groups"
@@ -118,7 +118,7 @@ export const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
-        path: ROUTE_SYSTEM_DISCOUNTS_CREATE,
+        path: ROUTE_SYSTEM_DISCOUNTS_DISCOUNT,
         component: lazy(() => import("../../views/system/discounts/DiscountForm")),
         meta: { action: "system", resource: "system" }
     },

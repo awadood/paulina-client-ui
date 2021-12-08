@@ -6,7 +6,10 @@ import layout from "../reducers/layout"
 import navbar from "../reducers/navbar"
 import auth from "../auth"
 import api from "../api"
-//import promotions from "../promotions"
+import customers from "../customers"
+import discounts from "../discounts"
+import expenses from "../expenses"
+import promotions from "../promotions"
 import services from "../services"
 import toasts from "../toasts"
 
@@ -15,7 +18,10 @@ const rootReducer = combineReducers({
     layout,
     auth,
     api,
-    //promotions,
+    customers,
+    discounts,
+    expenses,
+    promotions,
     services,
     toasts
 })
