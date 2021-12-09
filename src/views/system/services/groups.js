@@ -147,13 +147,6 @@ const ServiceGroups = (props) => {
         }
     }
 
-    const oddRow = {
-        when: (row, index) => index % 2 === 1,
-        style: {
-            backgroundColor: "#fafafc"
-        }
-    }
-
     return (
         <Fragment>
             <Breadcrumbs

@@ -309,8 +309,8 @@ const ServiceForm = (props) => {
                                     <Input
                                         id="notes"
                                         type="textarea"
-                                        placeholder={intl.formatMessage({ id: "ph_s_notes" })}
                                         rows="3"
+                                        placeholder={intl.formatMessage({ id: "ph_s_notes" })}
                                         className={formik.errors && formik.errors.notes && "is-invalid"}
                                         {...formik.getFieldProps("notes")}
                                     />

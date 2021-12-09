@@ -60,7 +60,7 @@ const GroupModalForm = (props) => {
                 <ModalBody>
                     <FormGroup className="mt-1">
                         <Label for="name">
-                            <FormattedMessage id="lb_name" />
+                            <FormattedMessage id="lb_title" />
                         </Label>
                         <Input
                             id="name"

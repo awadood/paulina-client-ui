@@ -115,7 +115,7 @@ const Services = (props) => {
             },
             // {
             //     maxWidth: "130px",
-            //     name: "Discontinued",
+            //     name: <FormattedMessage id="dt_active" />,
             //     selector: "active",
             //     sortable: true,
             //     cell: (row) => {

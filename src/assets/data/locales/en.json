@@ -44,6 +44,7 @@
     "msg_service_delete_alert": "This service will no longer be available for appointments. If there is any historical data, that will be retained.",
     "msg_service_group_delete_alert": "This service group will no longer be available but the associated services will exist however you will have to assign them another group.",
     "msg_disocunt_delete_alert": "This discount will no longer be available for bills. If there is any historical data, that will be retained.",
+    "msg_expense_delete_alert": "This expense will no longer be available. If there is any historical data, that will be retained.",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -136,6 +137,15 @@
 
     "system_expenses": "Expenses",
     "system_expenses_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "btn_new_expense": "New Expense",
+    "dt_e_name": "Name",
+    "dt_e_description": "Description",
+    "ph_e_name": "Type expense name",
+    "lb_e_description": "Description",
+    "ph_e_description": "Describe the expense",
+    "lb_e_active": "Status",
+    "tt_e_edit": "View or Edit Discount",
+    "tt_e_delete": "Delete or Disable Discount",
 
     "//** ---------------------------------- System -> questionnaires": "",
 
