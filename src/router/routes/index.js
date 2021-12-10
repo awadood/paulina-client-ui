@@ -16,7 +16,7 @@ export const ROUTE_EMPLOYEES = "/employees"
 //export const ROUTE_SYSTEM_BUSINESS-HOURS/SCHEDULE/:SID = "/system/business-hours/schedule/:sid"
 export const ROUTE_SYSTEM_BUSINESS_HOURS_SCHEDULE = "/system/business-hours/schedule"
 export const ROUTE_SYSTEM_BUSINESS_HOURS = "/system/business-hours"
-export const ROUTE_SYSTEM_DATES = "/system/dates"
+export const ROUTE_SYSTEM_DATES = "/system/date-types"
 export const ROUTE_SYSTEM_DOCUMENT_TYPES = "/system/document-types"
 export const ROUTE_SYSTEM_DISCOUNTS_DISCOUNT = "/system/discounts/:discountId"
 export const ROUTE_SYSTEM_DISCOUNTS = "/system/discounts"
@@ -109,7 +109,7 @@ export const Routes = [
     },
     {
         path: ROUTE_SYSTEM_DATES,
-        component: lazy(() => import("../../views/system/dates")),
+        component: lazy(() => import("../../views/system/date-types")),
         meta: { action: "system", resource: "system" }
     },
     {

@@ -52,10 +52,10 @@ const SystemSettings = () => {
         },
         {
             id: 7,
-            category: "dates",
+            category: "date-types",
             img: require("@src/assets/images/illustration/email.svg").default,
-            title: <FormattedMessage id="system_important_dates" />,
-            desc: <FormattedMessage id="system_important_dates_desc" />
+            title: <FormattedMessage id="system_date_types" />,
+            desc: <FormattedMessage id="system_date_types_desc" />
         },
         {
             id: 8,

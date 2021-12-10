@@ -45,6 +45,7 @@
     "msg_service_group_delete_alert": "This service group will no longer be available but the associated services will exist however you will have to assign them another group.",
     "msg_disocunt_delete_alert": "This discount will no longer be available for bills. If there is any historical data, that will be retained.",
     "msg_expense_delete_alert": "This expense will no longer be available. If there is any historical data, that will be retained.",
+    "msg_date_type_delete_alert": "This date will no longer be available. If there is any historical data, that will be retained.",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -130,8 +131,14 @@
 
     "//** ---------------------------------- System -> dates": "",
 
-    "system_important_dates": "Dates",
-    "system_important_dates_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "system_date_types": "Dates",
+    "system_date_types_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "btn_new_date_type": "New Date",
+    "dt_date_title": "Title",
+    "ph_date_title": "Type title for the date",
+    "lb_date_active": "Status",
+    "tt_date_edit": "View or Edit Date",
+    "tt_date_delete": "Delete or Disable Date",
 
     "//** ---------------------------------- System -> expenses": "",
 

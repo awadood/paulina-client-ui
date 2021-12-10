@@ -8,7 +8,7 @@ import auth from "../auth"
 import api from "../api"
 import businessHours from "../business-hours"
 import customers from "../customers"
-import dates from "../dates"
+import dateTypes from "../date-types"
 import discounts from "../discounts"
 import documentTypes from "../document-types"
 import expenses from "../expenses"
@@ -28,7 +28,7 @@ const rootReducer = combineReducers({
     api,
     businessHours,
     customers,
-    dates,
+    dateTypes,
     discounts,
     documentTypes,
     expenses,

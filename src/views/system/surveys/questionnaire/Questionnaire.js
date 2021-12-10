@@ -1,7 +1,7 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 
-import { serviceFetchDiscounts } from "@src/service/discount.service"
+//import { serviceFetchDiscounts } from "@src/service/discount.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
@@ -70,7 +70,7 @@ const Questionnaire = () => {
     const dispatch = useDispatch()
 
     useEffect(() => {
-        serviceFetchDiscounts(dispatch)
+        //serviceFetchDiscounts(dispatch)
     }, [])
 
     return (
