@@ -9,7 +9,7 @@ import { Button, Card, Col, Input, Label, Row, UncontrolledTooltip } from "react
 import { Link, useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
 
-import { serviceFetchProducts } from "@src/service/inventory.service"
+//import { serviceFetchProducts } from "@src/service/inventory.service"
 
 import SummaryModalForm from "./SummaryModalForm"
 import DetailModalForm from "./DetailModalForm"
@@ -128,7 +128,7 @@ const ManualSurveys = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProducts(dispatch)
+        //serviceFetchProducts(dispatch)
     }, [])
 
     // ** Function to handle filter

@@ -5,7 +5,7 @@ import { Fragment, useEffect } from "react"
 import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, ListGroup, ListGroupItem, Row } from "reactstrap"
 import { useDispatch } from "react-redux"
 
-import { serviceFetchProjects } from "@src/service/marketing.service"
+//import { serviceFetchProjects } from "@src/service/marketing.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 const questionnaire = {
@@ -72,7 +72,7 @@ const questionnaire = {
 const Responses = () => {
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProjects(dispatch)
+        //serviceFetchProjects(dispatch)
     }, [])
 
     return (

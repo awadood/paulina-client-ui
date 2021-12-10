@@ -1,7 +1,7 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchProducts } from "@src/service/inventory.service"
+//import { serviceFetchProducts } from "@src/service/inventory.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
@@ -175,7 +175,7 @@ const Inventory = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProducts(dispatch)
+        //serviceFetchProducts(dispatch)
     }, [])
 
     // ** Function to handle filter

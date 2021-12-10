@@ -42,7 +42,7 @@ const DateTypes = (props) => {
     }, [])
 
     const handleDeletedDateType = ({ payload, response }) => {
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_date_typ_deleted" })
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_date_type_deleted" })
     }
 
     const MySwal = withReactContent(Swal)

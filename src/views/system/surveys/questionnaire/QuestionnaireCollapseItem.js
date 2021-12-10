@@ -6,14 +6,14 @@ import { Copy } from "react-feather"
 import { Button, Col, Row, UncontrolledTooltip } from "reactstrap"
 import { useDispatch } from "react-redux"
 
-import { serviceFetchProjects } from "@src/service/marketing.service"
+//import { serviceFetchProjects } from "@src/service/marketing.service"
 import { useHistory } from "react-router-dom"
 
 const QuestionnaireCollapseItem = (data) => {
     const history = useHistory()
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProjects(dispatch)
+        //serviceFetchProjects(dispatch)
     }, [])
 
     const openQuestionnaireForm = () => {

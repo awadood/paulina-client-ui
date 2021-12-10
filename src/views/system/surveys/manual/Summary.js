@@ -9,7 +9,7 @@ import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, Input, La
 import { useDispatch } from "react-redux"
 
 import Breadcrumbs from "@components/breadcrumbs"
-import { serviceFetchProjects } from "@src/service/marketing.service"
+//import { serviceFetchProjects } from "@src/service/marketing.service"
 
 import DetailModalForm from "./DetailModalForm"
 
@@ -101,7 +101,7 @@ const Summary = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProjects(dispatch)
+        //serviceFetchProjects(dispatch)
     }, [])
 
     // ** Function to handle filter

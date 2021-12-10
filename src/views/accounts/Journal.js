@@ -1,7 +1,7 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchProjects } from "@src/service/marketing.service"
+//import { serviceFetchProjects } from "@src/service/marketing.service"
 
 // ** Third Party Components
 import ReactPaginate from "react-paginate"
@@ -96,7 +96,7 @@ const Journal = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProjects(dispatch)
+        //serviceFetchProjects(dispatch)
     }, [])
 
     // ** Function to handle filter

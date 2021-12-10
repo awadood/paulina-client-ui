@@ -1,7 +1,7 @@
 // ** React Imports
 import { forwardRef, Fragment, useEffect, useState } from "react"
 
-import { serviceFetchProjects } from "@src/service/marketing.service"
+//import { serviceFetchProjects } from "@src/service/marketing.service"
 import DateModalForm from "./DateModalForm"
 
 // ** Third Party Components
@@ -97,7 +97,7 @@ const Documents = () => {
     const [filteredData, setFilteredData] = useState([])
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchProjects(dispatch)
+        //serviceFetchProjects(dispatch)
     }, [])
 
     // ** Function to handle filter
