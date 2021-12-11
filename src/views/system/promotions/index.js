@@ -8,7 +8,7 @@ import { useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
 
 import { data, columns } from "./data"
-import { serviceFetchPromotions } from "@src/service/promotion.service"
+//import { serviceFetchPromotions } from "@src/service/promotion.service"
 import Breadcrumbs from "@components/breadcrumbs"
 import { ROUTE_SYSTEM_PROMOTIONS_CREATE, ROUTE_SYSTEM } from "@src/router/routes"
 
@@ -28,7 +28,7 @@ const Promotions = () => {
     const history = useHistory()
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchPromotions(dispatch)
+        //serviceFetchPromotions(dispatch)
     }, [])
 
     // ** Function to handle filter

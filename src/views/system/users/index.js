@@ -8,7 +8,7 @@ import { Link, useHistory } from "react-router-dom"
 import { useDispatch } from "react-redux"
 
 import Breadcrumbs from "@components/breadcrumbs"
-import { serviceFetchUsers } from "@src/service/user.service"
+//import { serviceFetchUsers } from "@src/service/user.service"
 
 import UserModalForm from "./UserModalForm"
 
@@ -123,7 +123,7 @@ const Users = () => {
     const history = useHistory()
     const dispatch = useDispatch()
     useEffect(() => {
-        serviceFetchUsers(dispatch)
+        //serviceFetchUsers(dispatch)
     }, [])
 
     // ** Function to handle filter
