@@ -17,6 +17,7 @@ yup.setLocale(MESSAGES)
 //{ formModal, setFormModal, createToast, serviceGroup, serviceGroups, createServiceGroup, updateServiceGroup } = props
 const GroupModalForm = (props) => {
     const intl = useIntl()
+    let formikResetForm = null
 
     const handleCreateOrUpdateServiceGroup = ({ payload, response }) => {
         let messageId = "msg_created"
@@ -25,6 +26,7 @@ const GroupModalForm = (props) => {
         }
         props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
+        if (formikResetForm) formikResetForm()
     }
 
     /* prettier-ignore */
@@ -35,7 +37,8 @@ const GroupModalForm = (props) => {
         validationSchema: yup.object().shape({
             name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
         }),
-        onSubmit: (values, { setErrors }) => {
+        onSubmit: (values, { setErrors, resetForm }) => {
+            formikResetForm = resetForm
             const handleValidationErrors = ({ payload, error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }

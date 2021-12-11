@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan } from "./api"
-import { EXPENSES } from "./endpoints"
+import { DOCUMENT_TYPES } from "./endpoints"
 
 const documentTypeSlice = createSlice({
     name: "documentTypes",
@@ -12,65 +12,66 @@ const documentTypeSlice = createSlice({
     },
 
     reducers: {
-        expensesReceived: (expenses, action) => {
-            expenses.data = action.payload.responseData
-            expenses.lastFetch = Date.now()
+        documentTypesReceived: (documentTypes, action) => {
+            documentTypes.data = action.payload.responseData
+            documentTypes.lastFetch = Date.now()
         },
 
-        expenseCreated: (expenses, action) => {
-            expenses.data.splice(0, 0, action.payload.responseData)
+        documentTypeCreated: (documentTypes, action) => {
+            documentTypes.data.splice(0, 0, action.payload.responseData)
         },
 
-        expenseUpdated: (expenses, action) => {
-            const index = expenses.data.findIndex((expense) => {
-                return expense.id === action.payload.responseData.id
+        documentTypeUpdated: (documentTypes, action) => {
+            const index = documentTypes.data.findIndex((documentType) => {
+                return documentType.id === action.payload.responseData.id
             })
 
-            expenses.data[index] = { ...action.payload.responseData }
+            documentTypes.data[index] = { ...action.payload.responseData }
         },
 
-        expenseDeleted: (expenses, action) => {
-            const index = expenses.data.findIndex((expense) => {
-                return expense.id === action.payload.requestPayload
+        documentTypeDeleted: (documentTypes, action) => {
+            const index = documentTypes.data.findIndex((documentType) => {
+                return documentType.id === action.payload.requestPayload
             })
 
-            expenses.data.splice(index, 1)
+            documentTypes.data.splice(index, 1)
         }
     }
 })
 
 export default documentTypeSlice.reducer
 
-export const { expensesReceived, expenseCreated, expenseFound, expenseUpdated, expenseDeleted } = documentTypeSlice.actions
+export const { documentTypesReceived, documentTypeCreated, documentTypeFound, documentTypeUpdated, documentTypeDeleted } =
+    documentTypeSlice.actions
 
 //-- Action Creators
 
-export const loadExpenses = () => (dispatch, getState) => {
+export const loadDocumentTypes = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES,
-            onSuccess: { actions: [expensesReceived.type] },
-            lastFetch: getState().expenses.lastFetch
+            url: DOCUMENT_TYPES,
+            onSuccess: { actions: [documentTypesReceived.type] },
+            lastFetch: getState().documentTypes.lastFetch
         })
     )
 }
 
-export const createExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const createDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES,
+            url: DOCUMENT_TYPES,
             method: "post",
-            data: expense,
-            onSuccess: { actions: [expenseCreated.type], callback: successHandler },
+            data: documentType,
+            onSuccess: { actions: [documentTypeCreated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,25 +79,25 @@ export const findExpense = (expenseId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expense.id, //eslint-disable-line
+            url: DOCUMENT_TYPES + "/" + documentType.id, //eslint-disable-line
             method: "put",
-            data: expense,
-            onSuccess: { actions: [expenseUpdated.type], callback: successHandler },
+            data: documentType,
+            onSuccess: { actions: [documentTypeUpdated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line
             method: "delete",
-            data: expenseId,
-            onSuccess: { actions: [expenseDeleted.type], callback: successHandler },
+            data: documentTypeId,
+            onSuccess: { actions: [documentTypeDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

@@ -46,6 +46,7 @@
     "msg_disocunt_delete_alert": "This discount will no longer be available for bills. If there is any historical data, that will be retained.",
     "msg_expense_delete_alert": "This expense will no longer be available. If there is any historical data, that will be retained.",
     "msg_date_type_delete_alert": "This date will no longer be available. If there is any historical data, that will be retained.",
+    "msg_doc_type_delete_alert": "This document type will no longer be available. If there is any historical data, that will be retained.",
 
     "//** ---------------------------------- System -> promotions": "",
 
@@ -128,6 +129,12 @@
 
     "system_doc_types": "Document Types",
     "system_doc_types_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "btn_new_doc_type": "New Document Type",
+    "dt_doc_type_title": "Title",
+    "ph_doc_type_title": "Type title for the document type",
+    "lb_doc_type_active": "Status",
+    "tt_doc_type_edit": "View or Edit Document Type",
+    "tt_doc_type_delete": "Delete or Disable Document Type",
 
     "//** ---------------------------------- System -> dates": "",
 
