@@ -42,6 +42,7 @@ const Expenses = (props) => {
     }, [])
 
     const handleDeleteExpense = ({ payload, response }) => {
+        setSearchValue("")
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_expense_deleted" })
     }
 
@@ -173,7 +174,12 @@ const Expenses = (props) => {
                                     <FormattedMessage id="btn_new_expense" />
                                 </span>
                             </Button>
-                            <ExpenseModalForm formModal={formModal} setFormModal={setFormModal} expense={expense} />
+                            <ExpenseModalForm
+                                formModal={formModal}
+                                setFormModal={setFormModal}
+                                expense={expense}
+                                setSearchValue={setSearchValue}
+                            />
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">

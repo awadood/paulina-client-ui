@@ -42,11 +42,12 @@ const ServiceGroups = (props) => {
     }, [])
 
     const handleDeleteServiceGroup = ({ payload, response }) => {
+        setSearchValue("")
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_service_group_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = (serviceId) => {
+    const handleConfirmText = (serviceGroupId) => {
         return MySwal.fire({
             title: intl.formatMessage({ id: "lb_confirmation" }),
             text: intl.formatMessage({ id: "msg_service_group_delete_alert" }),
@@ -60,7 +61,7 @@ const ServiceGroups = (props) => {
             buttonsStyling: false
         }).then(function (result) {
             if (result.value) {
-                props.deleteServiceGroup(serviceId, handleDeleteServiceGroup)
+                props.deleteServiceGroup(serviceGroupId, handleDeleteServiceGroup)
             }
         })
     }
@@ -170,7 +171,12 @@ const ServiceGroups = (props) => {
                                     <FormattedMessage id="btn_new_service_group" />
                                 </span>
                             </Button>
-                            <GroupModalForm formModal={formModal} setFormModal={setFormModal} serviceGroup={serviceGroup} />
+                            <GroupModalForm
+                                formModal={formModal}
+                                setFormModal={setFormModal}
+                                serviceGroup={serviceGroup}
+                                setSearchValue={setSearchValue}
+                            />
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">

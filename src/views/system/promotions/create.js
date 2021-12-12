@@ -70,8 +70,8 @@ const HorizontalForm = () => {
                                         Submit
                                     </Button.Ripple>
                                 </div>
-                                <Button.Ripple outline color="secondary" type="reset">
-                                    Reset
+                                <Button.Ripple outline color="danger" type="reset">
+                                    Delete Promotion!
                                 </Button.Ripple>
                             </Col>
                         </FormGroup>

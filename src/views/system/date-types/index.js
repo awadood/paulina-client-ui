@@ -42,6 +42,7 @@ const DateTypes = (props) => {
     }, [])
 
     const handleDeletedDateType = ({ payload, response }) => {
+        setSearchValue("")
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_date_type_deleted" })
     }
 
@@ -168,7 +169,12 @@ const DateTypes = (props) => {
                                     <FormattedMessage id="btn_new_date_type" />
                                 </span>
                             </Button>
-                            <DateTypeModalForm formModal={formModal} setFormModal={setFormModal} dateType={dateType} />
+                            <DateTypeModalForm
+                                formModal={formModal}
+                                setFormModal={setFormModal}
+                                dateType={dateType}
+                                setSearchValue={setSearchValue}
+                            />
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">

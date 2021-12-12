@@ -42,6 +42,7 @@ const DocumentTypes = (props) => {
     }, [])
 
     const handleDeletedDocumentType = ({ payload, response }) => {
+        setSearchValue("")
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_doc_type_deleted" })
     }
 
@@ -168,7 +169,12 @@ const DocumentTypes = (props) => {
                                     <FormattedMessage id="btn_new_doc_type" />
                                 </span>
                             </Button>
-                            <DocumentTypeModalForm formModal={formModal} setFormModal={setFormModal} documentType={documentType} />
+                            <DocumentTypeModalForm
+                                formModal={formModal}
+                                setFormModal={setFormModal}
+                                documentType={documentType}
+                                setSearchValue={setSearchValue}
+                            />
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">

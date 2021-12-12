@@ -22,8 +22,8 @@ export const ROUTE_SYSTEM_DISCOUNTS_DISCOUNT = "/system/discounts/:discountId"
 export const ROUTE_SYSTEM_DISCOUNTS = "/system/discounts"
 export const ROUTE_SYSTEM_EXPENSES = "/system/expenses"
 export const ROUTE_SYSTEM_INVENTORY_GROUPS = "/system/inventory/groups"
-//export const ROUTE_SYSTEM_INVENTORY_PRODUCT/:PRODUCTID = "/system/inventory/product/:productId"
-export const ROUTE_SYSTEM_INVENTORY_PRODUCT = "/system/inventory/product"
+export const ROUTE_SYSTEM_INVENTORY_ITEMS = "/system/inventory/:productId/items"
+export const ROUTE_SYSTEM_INVENTORY_PRODUCT = "/system/inventory/:productId"
 export const ROUTE_SYSTEM_INVENTORY = "/system/inventory"
 export const ROUTE_SYSTEM_MARKETING = "/system/marketing"
 export const ROUTE_SYSTEM_PROMOTIONS_CREATE = "/system/promotions/definition"
@@ -138,7 +138,7 @@ export const Routes = [
         meta: { action: "system", resource: "system" }
     },
     {
-        path: "/system/inventory/product/:productId",
+        path: ROUTE_SYSTEM_INVENTORY_ITEMS,
         component: lazy(() => import("../../views/system/inventory/StockItemsForm")),
         meta: { action: "system", resource: "system" }
     },

@@ -1,5 +1,5 @@
 // ** Third Party Components
-import { Eye, RotateCw, X } from "react-feather"
+import { Eye, RotateCw, StopCircle, X } from "react-feather"
 import { Badge, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 
@@ -66,8 +66,8 @@ export const columns = [
                     <Link to={`/system/promotions/${row.id}`} id={`sp_renew_${row.id}`}>
                         <RotateCw size={17} className="ml-1" />
                     </Link>
-                    <Link to={`/system/promotions/${row.id}`} id={`sp_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
+                    <Link to={`/system/promotions/${row.id}`} id={`sp_stop_${row.id}`}>
+                        <StopCircle size={17} className="ml-1" />
                     </Link>
                     <UncontrolledTooltip placement="top" target={`sp_view_${row.id}`}>
                         View Promotion
@@ -75,8 +75,8 @@ export const columns = [
                     <UncontrolledTooltip placement="top" target={`sp_renew_${row.id}`}>
                         Renew Promotion
                     </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`sp_cancel_${row.id}`}>
-                        Cancel Promotion
+                    <UncontrolledTooltip placement="top" target={`sp_stop_${row.id}`}>
+                        Stop Promotion
                     </UncontrolledTooltip>
                 </div>
             )

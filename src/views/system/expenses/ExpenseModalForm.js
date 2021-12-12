@@ -14,7 +14,7 @@ import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 yup.setLocale(MESSAGES)
 
-//{ formModal, setFormModal, createToast, expense, expenses, createExpense, updateExpense } = props
+//{ formModal, setFormModal, createToast, expense, expenses, createExpense, updateExpense, setSearchValue } = props
 const ExpenseModalForm = (props) => {
     const intl = useIntl()
 
@@ -25,6 +25,8 @@ const ExpenseModalForm = (props) => {
         }
         props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
+        props.setSearchValue("")
+        if (formikResetForm) formikResetForm()
     }
 
     /* prettier-ignore */
