@@ -82,7 +82,6 @@ const DiscountForm = (props) => {
             discount_type_code: yup.string().required()
         }),
         onSubmit: (values, { setErrors }) => {
-            console.log('submitted')
             const handleValidationErrors = ({ payload, error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }

@@ -1,56 +1,62 @@
-// ** UseJWT import to get config
-import useJwt from "@src/auth/jwt/useJwt"
+import { createSlice } from "@reduxjs/toolkit"
 
-const USER_LOGGED_IN = "userLoggedIn"
-const USER_LOGGED_OUT = "userLoggedOut"
+import { apiCallBegan } from "./api"
+import { LOGIN, LOGOUT, USER_PROFILE } from "./endpoints"
 
-const config = useJwt.jwtConfig
+const authSlice = createSlice({
+    name: "auth",
 
-// **  Initial State
-const initialState = {
-    userData: {}
-}
+    initialState: {
+        user: {},
+        lastFetch: null
+    },
 
-// -- ACTIONS
+    reducers: {
+        userLoggedIn: (auth, action) => {
+            auth.user = action.payload.responseData.user
+        },
 
-export const userLoggedIn = (userData) => {
-    return {
-        type: USER_LOGGED_IN,
-        data: userData,
-        config
-        //[config.storageTokenKeyName]: data[config.storageTokenKeyName],
-        //[config.storageRefreshTokenKeyName]: data[config.storageRefreshTokenKeyName]
+        userLoggedOut: (auth, action) => {
+            auth.user = {}
+        }
     }
+})
+
+export default authSlice.reducer
+
+export const { userLoggedIn, userLoggedOut } = authSlice.actions
+
+//-- Action Creators
+
+export const login = (credentials, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: LOGIN,
+            method: "post",
+            data: credentials,
+            onSuccess: { actions: [userLoggedIn.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
 }
 
-export const userLoggedOut = () => {
-    return {
-        type: USER_LOGGED_OUT,
-        [config.storageTokenKeyName]: null,
-        [config.storageRefreshTokenKeyName]: null
-    }
+export const loadProfile = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: USER_PROFILE,
+            onSuccess: { actions: [userLoggedIn.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
 }
 
-// -- Reducers
-
-const authReducer = (state = initialState, action) => {
-    switch (action.type) {
-        case USER_LOGGED_IN:
-            return {
-                ...state,
-                userData: action.data,
-                [action.config.storageTokenKeyName]:
-                    action[action.config.storageTokenKeyName],
-                [action.config.storageRefreshTokenKeyName]:
-                    action[action.config.storageRefreshTokenKeyName]
-            }
-        case USER_LOGGED_OUT:
-            const obj = { ...action }
-            delete obj.type
-            return { ...state, userData: {}, ...obj }
-        default:
-            return state
-    }
+export const logout = () => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: LOGOUT,
+            method: "post",
+            onSuccess: { actions: [userLoggedOut.type] },
+            onError: { actions: [userLoggedOut.type] }
+        })
+    )
 }
-
-export default authReducer

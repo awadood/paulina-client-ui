@@ -13,7 +13,6 @@ const UserModalForm = (props) => {
     const [productUpdates, setProductUpdates] = useState("")
     const [newAnnouncements, setNewAnnouncements] = useState("")
     const [commentOnArticle, setCommentOnArticle] = useState("")
-    console.log(role)
 
     return (
         <Fragment>

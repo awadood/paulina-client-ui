@@ -1,14 +1,11 @@
 // ** Router Import
 import Router from "./router/Router"
-import { useDispatch } from "react-redux"
 import { useEffect, useContext } from "react"
 
-import { userLoggedIn } from "./redux/auth"
 import { AbilityContext } from "@src/utility/context/Can"
 import { getUserData } from "./utility/Utils"
 
 const App = (props) => {
-    const dispatch = useDispatch()
     const ability = useContext(AbilityContext)
 
     useEffect(() => {
@@ -30,8 +27,6 @@ const App = (props) => {
             permissions.push({ action: "employees", resource: "employees" })
             permissions.push({ action: "system", resource: "system" })
             ability.update(permissions)
-
-            dispatch(userLoggedIn(userData))
         }
     }, [])
     return <Router />

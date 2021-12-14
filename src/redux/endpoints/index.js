@@ -1,3 +1,18 @@
+export const LOGIN = "/login"
+export const USER_PROFILE = "/user/profile"
+export const LOGOUT = "/logout"
+
+export const CURRENCY = "/update/currency"
+export const FISCAL_YEAR_MONTH = "/update/fiscal/year/month"
+export const MONTH_CLOSING_DATE = "/update/month/closing/date"
+export const TIME_SLOT_LENGTH = "/update/time/slot/length"
+export const TIME_ZONE = "/update/time/zone"
+export const COLOR_CODE = "/update/color/code"
+export const SPAN_RATE_CC = "/update/span/rate/cc"
+export const SPAN_RATE_DC = "/update/span/rate/dc"
+export const GST_RATE = "/update/gst/rate"
+export const VAT_RATE = "/update/vat/rate"
+
 export const CUSTOMER_GROUPS = "/customer/groups"
 export const CUSTOMERS = "/customers"
 export const DATES = "/date/types"

@@ -20,7 +20,7 @@ const FeedbackForms = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="Customers Feedback"
+                breadCrumbTitle="Surveys"
                 breadCrumbParentTitle="System"
                 breadCrumbParentLink="/system"
                 breadCrumbActive="Customers Feedback"

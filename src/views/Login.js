@@ -1,38 +1,78 @@
+// ** React Imports
 import React, { useContext } from "react"
+import { connect } from "react-redux"
 import { Link, useHistory } from "react-router-dom"
-import { useDispatch } from "react-redux"
 import { useFormik } from "formik"
-import { Row, Col, CardTitle, CardText, Form, FormGroup, Label, Input, CustomInput, Button } from "reactstrap"
+import * as yup from "yup"
+import { FormattedMessage, useIntl } from "react-intl"
+import { Button, CardText, CardTitle, Col, Form, FormFeedback, FormGroup, Input, Label, Row, Spinner } from "reactstrap"
 
-import { useSkin } from "@hooks/useSkin"
+// ** Source Import
 import InputPasswordToggle from "@components/input-password-toggle"
+import { useSkin } from "@hooks/useSkin"
+import { login } from "@store/auth"
+import { createToast } from "@store/toasts"
 import { AbilityContext } from "@src/utility/context/Can"
+import ToastShowcase from "@src/utility/toast-showcase"
+import { setUserData } from "@utils"
+import { MESSAGES } from "@src/utility/validation"
 
 import "@styles/base/pages/page-auth.scss"
 
-import { serviceLogin } from "../service/login.service"
+yup.setLocale(MESSAGES)
 
-const Login = () => {
+const Login = (props) => {
     const [skin, setSkin] = useSkin()
-    const dispatch = useDispatch()
+    const intl = useIntl()
     const history = useHistory()
     const ability = useContext(AbilityContext)
 
     const illustration = skin === "dark" ? "login-v2-dark.svg" : "login-v2.svg",
         source = require(`@src/assets/images/pages/${illustration}`).default
 
+    const handleLogin = ({ payload, response }) => {
+        setUserData(response.data)
+
+        const permissions = []
+
+        //TODO finalize the way of adding permissions
+        permissions.push({ action: "dashboard", resource: "dashboard" })
+        permissions.push({ action: "agenda", resource: "agenda" })
+        permissions.push({ action: "sales", resource: "sales" })
+        permissions.push({ action: "attendance", resource: "attendance" })
+        permissions.push({ action: "expenses", resource: "expenses" })
+        permissions.push({ action: "reports", resource: "reports" })
+        permissions.push({ action: "calendar", resource: "calendar" })
+        permissions.push({ action: "accounts", resource: "accounts" })
+        permissions.push({ action: "employees", resource: "employees" })
+        permissions.push({ action: "system", resource: "system" })
+
+        ability.update(permissions)
+        history.push("/dashboard")
+    }
+
     const formik = useFormik({
         initialValues: {
             username: "",
             password: ""
         },
-        onSubmit: (values) => {
-            serviceLogin(values, dispatch, history, ability)
+        validationSchema: yup.object().shape({
+            username: yup.string().required().email(),
+            password: yup.string().required().min(6)
+        }),
+        onSubmit: (values, { setErrors }) => {
+            const handleValidationErrors = ({ payload, error }) => {
+                if (error.code === 422) setErrors(error.data.errors)
+            }
+
+            props.login(values, handleLogin, handleValidationErrors)
         }
     })
 
     return (
         <div className="auth-wrapper auth-v2">
+            <ToastShowcase />
+
             <Row className="auth-inner m-0">
                 <Link className="brand-logo" to="/">
                     <svg viewBox="0 0 139 95" version="1.1" height="28">
@@ -93,55 +133,63 @@ const Login = () => {
                 <Col className="d-flex align-items-center auth-bg px-2 p-lg-5" lg="4" sm="12">
                     <Col className="px-xl-2 mx-auto" sm="8" md="6" lg="12">
                         <CardTitle tag="h2" className="font-weight-bold mb-1">
-                            Welcome to Just Manage! 👋
+                            <FormattedMessage id="lb_welcome" />
                         </CardTitle>
-                        <CardText className="mb-2">Please sign-in to your account and just manage</CardText>
+                        <CardText className="mb-2">
+                            <FormattedMessage id="lb_welcome_desc" />
+                        </CardText>
 
                         <Form className="auth-login-form mt-2" onSubmit={formik.handleSubmit}>
                             <FormGroup>
-                                <Label className="form-label" for="login-email">
-                                    Email
+                                <Label className="form-label" for="username">
+                                    <FormattedMessage id="lb_email" />
                                 </Label>
                                 <Input
+                                    id="username"
                                     type="email"
-                                    id="login-email"
-                                    name="username"
-                                    value={formik.values.username}
-                                    onChange={formik.handleChange}
-                                    placeholder="john@example.com"
+                                    placeholder={intl.formatMessage({ id: "ph_email" })}
+                                    className={formik.errors && formik.errors.username && "is-invalid"}
+                                    {...formik.getFieldProps("username")}
                                     autoFocus
                                 />
+                                {formik.touched.username && formik.errors.username ? (
+                                    <FormFeedback>{formik.errors.username}</FormFeedback>
+                                ) : null}
                             </FormGroup>
                             <FormGroup>
                                 <div className="d-flex justify-content-between">
-                                    <Label className="form-label" for="login-password">
-                                        Password
+                                    <Label className="form-label" for="password">
+                                        <FormattedMessage id="lb_password" />
                                     </Label>
                                     <Link to="/">
-                                        <small>Forgot Password?</small>
+                                        <small>
+                                            <FormattedMessage id="lb_forgot_password" />
+                                        </small>
                                     </Link>
                                 </div>
                                 <InputPasswordToggle
+                                    id="password"
                                     className="input-group-merge"
-                                    id="login-password"
-                                    name="password"
-                                    value={formik.values.password}
-                                    onChange={formik.handleChange}
+                                    className={formik.errors && formik.errors.username && "is-invalid"}
+                                    {...formik.getFieldProps("password")}
                                 />
                             </FormGroup>
-                            <FormGroup>
-                                <CustomInput type="checkbox" className="custom-control-Primary" id="remember-me" label="Remember Me" />
-                            </FormGroup>
-                            <Button.Ripple type="submit" color="primary" block>
-                                Sign in
+
+                            <Button.Ripple color="primary" className="mt-1" type="submit" disabled={props.api.loading}>
+                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                <FormattedMessage id="lb_sign_in" />
                             </Button.Ripple>
                         </Form>
                         <div className="divider my-2">
-                            <div className="divider-text">or</div>
+                            <div className="divider-text">
+                                <FormattedMessage id="lb_or" />
+                            </div>
                         </div>
                         <p className="text-center mt-2">
                             <Link to="/">
-                                <span>Create an account</span>
+                                <span>
+                                    <FormattedMessage id="lb_sign_up" />
+                                </span>
                             </Link>
                         </p>
                     </Col>
@@ -151,4 +199,14 @@ const Login = () => {
     )
 }
 
-export default Login
+const mapStateToProps = (state) => ({
+    auth: state.auth,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler)),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Login)

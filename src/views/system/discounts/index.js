@@ -136,7 +136,6 @@ const Discounts = (props) => {
 
         if (value.length) {
             updatedData = props.discounts.data.filter((item) => {
-                console.log(item)
                 const startsWith =
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.amount.toString().toLowerCase().startsWith(value.toLowerCase()) ||

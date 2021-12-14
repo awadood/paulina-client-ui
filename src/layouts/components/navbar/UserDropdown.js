@@ -1,52 +1,52 @@
 // ** React Imports
-import { useEffect, useState } from "react"
-import { Link } from "react-router-dom"
-
-// ** Custom Components
-import Avatar from "@components/avatar"
-
-// ** Utils
-import { isUserLoggedIn } from "@utils"
-
-// ** Store & Actions
-import { useDispatch } from "react-redux"
-
-// ** Third Party Components
-import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
+import { useEffect } from "react"
+import { Link, useHistory } from "react-router-dom"
+import { connect } from "react-redux"
 import { Lock, Power } from "react-feather"
+import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
+
+// ** Source Import
+import Avatar from "@components/avatar"
+import { setUserData } from "@utils"
+import { loadProfile, logout } from "@store/auth"
 
 // ** Default Avatar Image
-import defaultAvatar from "@src/assets/images/portrait/small/avatar-s-11.jpg"
-import { serviceLogout } from "@src/service/login.service"
+import defaultAvatar from "@src/assets/images/avatars/avatar-blank.png"
 
-const UserDropdown = () => {
-    // ** Store Vars
-    const dispatch = useDispatch()
+const UserDropdown = (props) => {
+    const userAvatar = (props.auth.user && props.auth.user.avatar) || defaultAvatar
+    const history = useHistory()
 
-    // ** State
-    const [userData, setUserData] = useState(null)
+    const handleProfileRecieved = ({ payload, response }) => {
+        setUserData(response.data)
+    }
+    const handleProfileNotRecieved = ({ payload, response }) => {
+        console.log("i need to handle auto login and other errors")
+    }
 
-    //** ComponentDidMount
     useEffect(() => {
-        if (isUserLoggedIn() !== null) {
-            setUserData(JSON.parse(localStorage.getItem("userData")))
-        }
+        props.loadProfile(handleProfileRecieved, handleProfileNotRecieved)
     }, [])
-
-    //** Vars
-    const userAvatar = (userData && userData.avatar) || defaultAvatar
 
     return (
         <UncontrolledDropdown tag="li" className="dropdown-user nav-item">
             <DropdownToggle href="/" tag="a" className="nav-link dropdown-user-link" onClick={(e) => e.preventDefault()}>
                 <div className="user-nav d-sm-flex d-none">
-                    <span className="user-name font-weight-bold">{(userData && userData["username"]) || "John Doe"}</span>
-                    <span className="user-status">{(userData && userData.role) || "Admin"}</span>
+                    <span className="user-name font-weight-bold">{(props.auth.user && props.auth.user.name) || "-----"}</span>
+                    <span className="user-status">{(props.auth.user && props.auth.user.role_name) || "---"}</span>
                 </div>
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
             <DropdownMenu right>
-                <DropdownItem tag={Link} to="/" onClick={() => serviceLogout(dispatch)}>
+                <DropdownItem
+                    tag={Link}
+                    to="/"
+                    onClick={() => {
+                        localStorage.removeItem("userData")
+                        history.push("/")
+                        props.logout()
+                    }}
+                >
                     <Power size={14} className="mr-75" />
                     <span className="align-middle">Logout</span>
                 </DropdownItem>
@@ -60,4 +60,15 @@ const UserDropdown = () => {
     )
 }
 
-export default UserDropdown
+const mapStateToProps = (state) => ({
+    auth: state.auth,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler)),
+    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler)),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(UserDropdown)

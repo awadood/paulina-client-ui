@@ -1,5 +1,5 @@
 {
-    "//** ---------------------------------- Sidebar": "",
+    "//** ---------------------------------- Sidebar, Auth Pages, Navbar, Footer & Forgot Password": "",
 
     "dashboard": "Dashboard",
     "agenda": "Agenda",
@@ -11,6 +11,16 @@
     "accounts": "Accounts",
     "employees": "Employees",
     "system": "System",
+    "lb_welcome": "Welcome to Paulina! 👋",
+    "lb_welcome_desc": "Please sign-in to your account and Just Manage!",
+    "lb_forgot_password": "Forgot Password?",
+    "lb_sign_in": "Sign in",
+    "lb_sign_up": "Create an account",
+    "lb_remember_me": "Remember Me",
+    "lb_or": "or",
+    "": "",
+    "": "",
+    "": "",
 
     "//** ---------------------------------- Common Sentences": "",
 
@@ -21,6 +31,9 @@
     "btn_cancel": "Cancel",
     "btn_delete": "Yes, Delete it!",
 
+    "lb_email": "Email",
+    "ph_email": "john@example.com",
+    "lb_password": "Password",
     "lb_name": "Name",
     "lb_help": "Help!",
     "lb_search": "Search Here ...",
@@ -222,7 +235,7 @@
 
     "//** ---------------------------------- System -> questionnaires": "",
 
-    "system_questionnaires": "Questionnaires",
+    "system_questionnaires": "Surveys",
     "system_questionnaires_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
 
     "//** ---------------------------------- System -> users": "",

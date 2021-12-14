@@ -47,6 +47,7 @@ export const formatDateToMonthShort = (value, toTimeForCurrentDay = true) => {
  *  ? e.g. If you are using cookies to store the application please update this function
  */
 export const isUserLoggedIn = () => localStorage.getItem("userData")
+export const setUserData = (userData) => localStorage.setItem("userData", JSON.stringify(userData))
 export const getUserData = () => JSON.parse(localStorage.getItem("userData"))
 
 /**
