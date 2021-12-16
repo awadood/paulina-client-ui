@@ -1,7 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan } from "./api"
-import { EXPENSES } from "./endpoints"
+import {
+    CURRENCY,
+    FISCAL_YEAR_MONTH,
+    MONTH_CLOSING_DATE,
+    TIME_SLOT_LENGTH,
+    TIME_ZONE,
+    COLOR_CODE,
+    SPAN_RATE_CC,
+    SPAN_RATE_DC,
+    GST_RATE,
+    VAT_RATE
+} from "./endpoints"
 
 const setupSlice = createSlice({
     name: "setup",

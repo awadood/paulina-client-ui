@@ -1,7 +1,21 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan } from "./api"
-import { LOGIN, LOGOUT, USER_PROFILE } from "./endpoints"
+import {
+    LOGIN,
+    LOGOUT,
+    USER_PROFILE,
+    TIME_SLOT_LENGTH,
+    CREDIT_CARD_RATE,
+    DEBIT_CARD_RATE,
+    GST_RATE,
+    VAT_RATE,
+    MONTH_CLOSING_DATE,
+    FISCAL_YEAR_START_MONTH,
+    CURRENCY,
+    TIME_ZONE,
+    COLOR_CODE
+} from "./endpoints"
 
 const authSlice = createSlice({
     name: "auth",
@@ -14,6 +28,7 @@ const authSlice = createSlice({
     reducers: {
         userLoggedIn: (auth, action) => {
             auth.user = action.payload.responseData.user
+            auth.lastFetch = Date.now()
         },
 
         userLoggedOut: (auth, action) => {
@@ -57,6 +72,40 @@ export const logout = () => (dispatch, getState) => {
             method: "post",
             onSuccess: { actions: [userLoggedOut.type] },
             onError: { actions: [userLoggedOut.type] }
+        })
+    )
+}
+
+export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch, getState) => {
+    let endpoint = null
+    if (code === "time_slot_length") {
+        endpoint = TIME_SLOT_LENGTH
+    } else if (code === "credit_card_rate") {
+        endpoint = CREDIT_CARD_RATE
+    } else if (code === "debit_card_rate") {
+        endpoint = DEBIT_CARD_RATE
+    } else if (code === "gst_rate") {
+        endpoint = GST_RATE
+    } else if (code === "vat_rate") {
+        endpoint = VAT_RATE
+    } else if (code === "month_closing_date") {
+        endpoint = MONTH_CLOSING_DATE
+    } else if (code === "fiscal_year_start_month") {
+        endpoint = FISCAL_YEAR_START_MONTH
+    } else if (code === "currency") {
+        endpoint = CURRENCY
+    } else if (code === "time_zone") {
+        endpoint = TIME_ZONE
+    } else if (code === "color_code") {
+        endpoint = COLOR_CODE
+    }
+    dispatch(
+        apiCallBegan({
+            url: endpoint,
+            method: "post",
+            data: { config_code: code, config_value: value },
+            onSuccess: { actions: [], callback: successHandler },
+            onError: { callback: errorHandler }
         })
     )
 }

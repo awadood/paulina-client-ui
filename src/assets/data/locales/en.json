@@ -18,9 +18,6 @@
     "lb_sign_up": "Create an account",
     "lb_remember_me": "Remember Me",
     "lb_or": "or",
-    "": "",
-    "": "",
-    "": "",
 
     "//** ---------------------------------- Common Sentences": "",
 
@@ -251,5 +248,22 @@
     "//** ---------------------------------- System -> setup": "",
 
     "system_setup": "Setup",
-    "system_setup_desc": "There is perhaps no better demonstration of the folly of image of our tiny world."
+    "system_setup_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "lb_warning": "Warning!",
+    "lb_warning_desc": "Any change here effects the whole system so be careful before you make any change",
+    "lb_time_slot_length": "Time Slot Length (in minutes)",
+    "ph_time_slot_length": "Used in agenda page e.g 15",
+    "lb_credit_card_rate": "Credit Card Deduction Rate (Percentage)",
+    "ph_credit_card_rate": "Used in agenda page e.g 0.03 - do not inclue % sign",
+    "lb_debit_card_rate": "Debit Card Deduction Rate (Percentage)",
+    "ph_debit_card_rate": "Used in agenda page e.g 0.08 - do not inclue % sign",
+    "lb_gst_rate": "General Sales Tax (Percentage)",
+    "ph_gst_rate": "GST e.g 13 - do not inclue % sign",
+    "lb_vat_rate": "Value Added Tax (Percentage)",
+    "ph_vat_rate": "VAT e.g 6 - do not inclue % sign",
+    "lb_month_closing_date": "Month Closing Date",
+    "lb_fiscal_year_start_month": "Fiscal Year Start",
+    "lb_currency": "Currency",
+    "lb_time_zone": "Timezone",
+    "lb_color_code": "Color"
 }
