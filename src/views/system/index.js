@@ -80,10 +80,10 @@ const SystemSettings = () => {
         },
         {
             id: 11,
-            category: "business-hours",
+            category: "schedules",
             img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: <FormattedMessage id="system_business_hours" />,
-            desc: <FormattedMessage id="system_business_hours_desc" />
+            title: <FormattedMessage id="system_schedules" />,
+            desc: <FormattedMessage id="system_schedules_desc" />
         },
         {
             id: 12,

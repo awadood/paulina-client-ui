@@ -70,7 +70,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         //For general purpose for each successful api call
         dispatch(apiCallFailed(error.data.message))
 
-        if (error.code === 422) {
+        if (error.code === 422 || error.code === 423) {
             dispatch(createToast({ type: TOAST_ERROR, title: error.data.message, id: "msg_validation" }))
         }
 

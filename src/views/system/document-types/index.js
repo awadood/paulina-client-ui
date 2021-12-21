@@ -47,7 +47,7 @@ const DocumentTypes = (props) => {
     }
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = (serviceId) => {
+    const handleConfirmText = (documentTypeId) => {
         return MySwal.fire({
             title: intl.formatMessage({ id: "lb_confirmation" }),
             text: intl.formatMessage({ id: "msg_doc_type_delete_alert" }),
@@ -61,7 +61,7 @@ const DocumentTypes = (props) => {
             buttonsStyling: false
         }).then(function (result) {
             if (result.value) {
-                props.deleteDocumentType(serviceId, handleDeletedDocumentType)
+                props.deleteDocumentType(documentTypeId, handleDeletedDocumentType)
             }
         })
     }
@@ -231,7 +231,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     loadDocumentTypes: () => dispatch(loadDocumentTypes()),
-    deleteDocumentType: (serviceId, callback) => dispatch(deleteDocumentType(serviceId, callback)),
+    deleteDocumentType: (documentTypeId, callback) => dispatch(deleteDocumentType(documentTypeId, callback)),
     createToast: (payload) => dispatch(createToast(payload))
 })
 

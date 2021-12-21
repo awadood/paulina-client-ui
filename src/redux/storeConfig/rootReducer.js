@@ -6,7 +6,6 @@ import layout from "../reducers/layout"
 import navbar from "../reducers/navbar"
 import auth from "../auth"
 import api from "../api"
-import businessHours from "../business-hours"
 import customers from "../customers"
 import dateTypes from "../date-types"
 import discounts from "../discounts"
@@ -16,8 +15,8 @@ import inventory from "../inventory"
 import marketing from "../marketing"
 import promotions from "../promotions"
 import questionnaires from "../questionnaires"
+import schedules from "../schedules"
 import services from "../services"
-import setup from "../setup"
 import users from "../users"
 import toasts from "../toasts"
 
@@ -26,7 +25,6 @@ const rootReducer = combineReducers({
     layout,
     auth,
     api,
-    businessHours,
     customers,
     dateTypes,
     discounts,
@@ -36,8 +34,8 @@ const rootReducer = combineReducers({
     marketing,
     promotions,
     questionnaires,
+    schedules,
     services,
-    setup,
     users,
     toasts
 })

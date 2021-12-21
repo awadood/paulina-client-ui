@@ -13,9 +13,6 @@ export const ROUTE_REPORTS = "/reports"
 export const ROUTE_CALENDAR = "/calendar"
 export const ROUTE_ACCOUNTS = "/accounts"
 export const ROUTE_EMPLOYEES = "/employees"
-//export const ROUTE_SYSTEM_BUSINESS-HOURS/SCHEDULE/:SID = "/system/business-hours/schedule/:sid"
-export const ROUTE_SYSTEM_BUSINESS_HOURS_SCHEDULE = "/system/business-hours/schedule"
-export const ROUTE_SYSTEM_BUSINESS_HOURS = "/system/business-hours"
 export const ROUTE_SYSTEM_DATES = "/system/date-types"
 export const ROUTE_SYSTEM_DOCUMENT_TYPES = "/system/document-types"
 export const ROUTE_SYSTEM_DISCOUNTS_DISCOUNT = "/system/discounts/:discountId"
@@ -32,6 +29,8 @@ export const ROUTE_SYSTEM_QUESTIONNAIRES_SUMMARY = "/system/questionnaires/summa
 export const ROUTE_SYSTEM_QUESTIONNAIRES_RESPONSES = "/system/questionnaires/:questionnaireId/responses"
 export const ROUTE_SYSTEM_QUESTIONNAIRES_QUESTIONNAIRE = "/system/questionnaires/:questionnaireId"
 export const ROUTE_SYSTEM_QUESTIONNAIRES = "/system/questionnaires"
+export const ROUTE_SYSTEM_SCHEDULES_SCHEDULE = "/system/schedules/:scheduleId"
+export const ROUTE_SYSTEM_SCHEDULES = "/system/schedules"
 export const ROUTE_SYSTEM_SERVICES_GROUPS = "/system/services/groups"
 export const ROUTE_SYSTEM_SERVICES_SERVICE = "/system/services/:serviceId"
 export const ROUTE_SYSTEM_SERVICES = "/system/services"
@@ -92,18 +91,12 @@ export const Routes = [
         meta: { action: "employees", resource: "employees" }
     },
     {
-        path: "/system/business-hours/schedule/:sid",
-        component: lazy(() => import("../../views/system/business-hours/ScheduleFormEdit")),
-        meta: { action: "system", resource: "system", exact: true },
-        exact: true
-    },
-    {
-        path: ROUTE_SYSTEM_BUSINESS_HOURS_SCHEDULE,
+        path: ROUTE_SYSTEM_SCHEDULES_SCHEDULE,
         component: lazy(() => import("../../views/system/business-hours/ScheduleForm")),
         meta: { action: "system", resource: "system" }
     },
     {
-        path: ROUTE_SYSTEM_BUSINESS_HOURS,
+        path: ROUTE_SYSTEM_SCHEDULES,
         component: lazy(() => import("../../views/system/business-hours")),
         meta: { action: "system", resource: "system" }
     },

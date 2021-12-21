@@ -6,9 +6,9 @@ export const MESSAGES = {
     mixed: {
         default: "Invalid",
         required: "Required",
-        oneOf: "Must be one of the following values: ${values}",
-        notOneOf: "Must not be one of the following values: ${values}",
-        notType: "Must be one of the given options",
+        oneOf: "Must be one of the available values",
+        notOneOf: "Must not be one of the available values",
+        notType: "Incorrect value",
         defined: "Must be defined"
     },
     string: {
