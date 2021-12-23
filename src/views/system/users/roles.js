@@ -1,11 +1,12 @@
 import { Fragment } from "react"
-import { Card, Col, Row } from "reactstrap"
+import { Card, CardBody, Col, Row } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
 import AppCollapse from "@components/app-collapse"
 
 import RoleCollapseItem from "./RoleCollapseItem"
 import RoleModalForm from "./RoleModalForm"
+import { Link } from "react-router-dom"
 
 const roles = [
     {
@@ -260,6 +261,78 @@ const Questionnaires = () => {
                 </Row>
             </Card>
             <AppCollapse data={data} active={openCollapse()} />
+
+            <Row className="mt-3">
+                <Col xl="4" lg="6" md="6">
+                    <Card>
+                        <CardBody className="justify-content-end mx-0">
+                            <span>Total 4 users</span>
+                            <h4 className="mt-1 pt-25">Owner</h4>
+                            <Link href="">
+                                <small className="font-weight-bolder">Edit Role</small>
+                            </Link>
+                        </CardBody>
+                    </Card>
+                </Col>
+                <Col xl="4" lg="6" md="6">
+                    <Card>
+                        <CardBody className="justify-content-end mx-0">
+                            <span>Total 4 users</span>
+                            <h4 className="mt-1 pt-25">Manager</h4>
+                            <Link href="">
+                                <small className="font-weight-bolder">Edit Role</small>
+                            </Link>
+                        </CardBody>
+                    </Card>
+                </Col>
+                <Col xl="4" lg="6" md="6">
+                    <Card>
+                        <CardBody className="justify-content-end mx-0">
+                            <span>Total 4 users</span>
+                            <h4 className="mt-1 pt-25">Supervisor</h4>
+                            <Link href="">
+                                <small className="font-weight-bolder">Edit Role</small>
+                            </Link>
+                        </CardBody>
+                    </Card>
+                </Col>
+                <Col xl="4" lg="6" md="6">
+                    <Card>
+                        <CardBody className="justify-content-end mx-0">
+                            <span>Total 4 users</span>
+                            <h4 className="mt-1 pt-25">Consultant</h4>
+                            <Link href="">
+                                <small className="font-weight-bolder">Edit Role</small>
+                            </Link>
+                        </CardBody>
+                    </Card>
+                </Col>
+                <Col xl="4" lg="6" md="6">
+                    <Card>
+                        <CardBody className="justify-content-end mx-0 pb-0">
+                            <Row>
+                                <Col sm="5">
+                                    <div class="d-flex align-items-end justify-content-center h-100">
+                                        <img src={require("@src/assets/images/illustration/faq-illustrations.svg").default} width="85" />
+                                    </div>
+                                </Col>
+                                <Col sm="7">
+                                    <div className="d-flex flex-column align-items-end justify-content-end">
+                                        <div>
+                                            <Link href="#" className="stretched-link text-nowrap add-new-role">
+                                                <span class="btn btn-primary mb-1">Add New Role</span>
+                                            </Link>
+                                        </div>
+                                        <div>
+                                            <p className="mb-0">Add role, if it does not exist</p>
+                                        </div>
+                                    </div>
+                                </Col>
+                            </Row>
+                        </CardBody>
+                    </Card>
+                </Col>
+            </Row>
         </Fragment>
     )
 }

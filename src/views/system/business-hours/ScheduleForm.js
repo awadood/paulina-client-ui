@@ -114,11 +114,7 @@ const ScheduleForm = (props) => {
             const errors = {}
             const validationObject = {
                 title: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-                selector: yup.string().oneOf(SELECTORS).required(),
-                work_hours_0: yup.object().shape({
-                    start_time: yup.date().required(),
-                    end_time: yup.date().required()
-                })
+                selector: yup.string().oneOf(SELECTORS).required()
             }
             if (values.selector === "DAY") {
                 validationObject.day_name = yup.string().oneOf(DAYS).required()
@@ -126,18 +122,25 @@ const ScheduleForm = (props) => {
             if (values.selector === "DATE" || values.selector === "HOLIDAY") {
                 validationObject.effective = yup.array().min(2)
             }
-            if (values.work_hours_1.start_time || values.work_hours_1.end_time) {
-                validationObject.work_hours_1 = yup.object().shape({
+            if (values.selector !== "HOLIDAY") {
+                validationObject.work_hours_0 = yup.object().shape({
                     start_time: yup.date().required(),
                     end_time: yup.date().required()
                 })
+                if (values.work_hours_1.start_time || values.work_hours_1.end_time) {
+                    validationObject.work_hours_1 = yup.object().shape({
+                        start_time: yup.date().required(),
+                        end_time: yup.date().required()
+                    })
+                }
+                if (values.work_hours_2.start_time || values.work_hours_2.end_time) {
+                    validationObject.work_hours_2 = yup.object().shape({
+                        start_time: yup.date().required(),
+                        end_time: yup.date().required()
+                    })
+                }
             }
-            if (values.work_hours_2.start_time || values.work_hours_2.end_time) {
-                validationObject.work_hours_2 = yup.object().shape({
-                    start_time: yup.date().required(),
-                    end_time: yup.date().required()
-                })
-            }
+            console.log(values)
             const schema = yup.object(validationObject)
             try {
                 schema.validateSync(values, { abortEarly: false })
@@ -152,12 +155,14 @@ const ScheduleForm = (props) => {
         onSubmit: (values, { setErrors }) => {
             values.effective_from = moment(values.effective[0]).format("YYYY-MM-DD")
             values.effective_to = moment(values.effective[1]).format("YYYY-MM-DD")
-            values.work_hours = [
-                {
-                    start_time: moment(values.work_hours_0.start_time[0]).format("HH:mm:ss"),
-                    end_time: moment(values.work_hours_0.end_time[0]).format("HH:mm:ss")
-                }
-            ]
+            if (values.work_hours_0.start_time && values.work_hours_0.end_time) {
+                values.work_hours = [
+                    {
+                        start_time: moment(values.work_hours_0.start_time[0]).format("HH:mm:ss"),
+                        end_time: moment(values.work_hours_0.end_time[0]).format("HH:mm:ss")
+                    }
+                ]
+            }
             if (values.work_hours_1.start_time && values.work_hours_1.end_time) {
                 values.work_hours.push({
                     start_time: moment(values.work_hours_1.start_time[0]).format("HH:mm:ss"),
@@ -182,11 +187,6 @@ const ScheduleForm = (props) => {
         }
     })
     /* prettier-ignore-end */
-
-    const selectorOptions = []
-    SELECTORS.map(function (selector) {
-        selectorOptions.push({ value: selector, label: intl.formatMessage({ id: `lb_bh_selector_${selector.toLowerCase()}` }) })
-    })
 
     const dayOptions = []
     DAYS.map(function (day) {
@@ -240,19 +240,40 @@ const ScheduleForm = (props) => {
                     </Col>
 
                     <Col md={3}>
-                        {index > 0 && (
-                            <Button.Ripple
-                                color="flat-primary"
-                                onClick={() => formik.setFieldValue(`work_hours_${index}`, { start_time: "", end_time: "" })}
-                            >
-                                <FormattedMessage id="btn_clear" />
-                            </Button.Ripple>
-                        )}
+                        <Button.Ripple
+                            color="flat-primary"
+                            onClick={() => formik.setFieldValue(`work_hours_${index}`, { start_time: "", end_time: "" })}
+                        >
+                            <FormattedMessage id="btn_clear" />
+                        </Button.Ripple>
                     </Col>
                 </Row>
             </Col>
         </FormGroup>
     )
+
+    const Selector = ({ selector }) => {
+        const selectorOptions = []
+        if (selector === "DEFAULT") {
+            selectorOptions.push({ value: "DEFAULT", label: intl.formatMessage({ id: "lb_bh_selector_default" }) })
+        } else {
+            SELECTORS.map(function (selector) {
+                selectorOptions.push({ value: selector, label: intl.formatMessage({ id: `lb_bh_selector_${selector.toLowerCase()}` }) })
+            })
+        }
+
+        return (
+            <Select
+                id="selector"
+                className={`react-select ${formik.errors && formik.errors.selector && "is-invalid"}`}
+                classNamePrefix="select"
+                value={selectorOptions.find((option) => option.value === formik.values.selector)}
+                options={selectorOptions}
+                isClearable={false}
+                onChange={(selectorOption) => selectorOption && formik.setFieldValue("selector", selectorOption.value)}
+            />
+        )
+    }
 
     return (
         <Fragment>
@@ -294,15 +315,7 @@ const ScheduleForm = (props) => {
                                     <FormattedMessage id="lb_bh_selector" />
                                 </Label>
                                 <Col sm="9">
-                                    <Select
-                                        id="selector"
-                                        className={`react-select ${formik.errors && formik.errors.selector && "is-invalid"}`}
-                                        classNamePrefix="select"
-                                        value={selectorOptions.find((option) => option.value === formik.values.selector)}
-                                        options={selectorOptions}
-                                        isClearable={false}
-                                        onChange={(selectorOption) => selectorOption && formik.setFieldValue("selector", selectorOption.value)}
-                                    />
+                                    <Selector selector={formik.values.selector} />
                                     <FormFeedback>{formik.errors && formik.errors.selector}</FormFeedback>
                                 </Col>
                             </FormGroup>
