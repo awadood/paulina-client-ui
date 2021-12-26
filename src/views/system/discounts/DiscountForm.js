@@ -164,9 +164,7 @@ const DiscountForm = (props) => {
                                         className={formik.errors && formik.errors.amount && "is-invalid"}
                                         {...formik.getFieldProps("amount")}
                                     />
-                                    {formik.touched.amount && formik.errors.amount ? (
-                                        <FormFeedback>{formik.errors.amount}</FormFeedback>
-                                    ) : null}
+                                    {formik.touched.amount && formik.errors.amount ? <FormFeedback>{formik.errors.amount}</FormFeedback> : null}
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -194,7 +192,7 @@ const DiscountForm = (props) => {
                                     <FormattedMessage id="lb_d_customer_group_id" />
                                     <HelpCircle size={17} className="ml-1" id="customer_group_help" />
                                     <UncontrolledTooltip placement="top" target="customer_group_help">
-                                        <FormattedMessage id="tt_customer_group_help" />
+                                        <FormattedMessage id="tt_d_customer_group_help" />
                                     </UncontrolledTooltip>
                                 </Label>
                                 <Col sm="9">

@@ -1,76 +1,256 @@
-import { Button, Form, Input, Row, Col } from "reactstrap"
-import comingSoonImg from "@src/assets/images/pages/coming-soon.svg"
+// ** React Imports
+import { Fragment, useEffect, useState } from "react"
+import DataTable from "react-data-table-component"
+import { Link } from "react-router-dom"
+import { connect } from "react-redux"
+import { FormattedMessage, useIntl } from "react-intl"
+import { ChevronDown, Edit2, PhoneCall, Plus, X } from "react-feather"
+import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
-import "@styles/base/pages/page-misc.scss"
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
 
-const ComingSoon = () => {
+// ** Source Import
+import Breadcrumbs from "@components/breadcrumbs"
+import UILoader from "@components/ui-loader"
+import ToastShowcase from "@src/utility/toast-showcase"
+import CustomPagination from "@src/utility/datatable/CustomPagination"
+import { deleteEmployee, loadEmployees } from "@store/employees"
+import { createToast } from "@store/toasts"
+import { overlayColor } from "@utils"
+import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+
+// ** Style Imports
+import "@styles/react/libs/tables/react-dataTable-component.scss"
+
+const perPage = 25
+const colors = { SYSTEM_USER: "light-success", TERMINATED: "light-info", BLOCKED: "light-danger" }
+
+const Employees = (props) => {
+    // ** States
+    const intl = useIntl()
+    const [currentPage, setCurrentPage] = useState(0)
+    const [searchValue, setSearchValue] = useState("")
+    const [filteredData, setFilteredData] = useState([])
+
+    useEffect(() => {
+        props.loadEmployees()
+    }, [])
+
+    const handleDeleteEmployee = ({ payload, response }) => {
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_employee_deleted" })
+    }
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = (serviceId) => {
+        return MySwal.fire({
+            title: intl.formatMessage({ id: "lb_confirmation" }),
+            text: intl.formatMessage({ id: "msg_employee_delete_alert" }),
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            customClass: {
+                confirmButton: "btn btn-danger",
+                cancelButton: "btn btn-outline-success ml-1"
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteEmployee(serviceId, handleDeleteEmployee)
+            }
+        })
+    }
+
+    const getColumns = () => {
+        return [
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_emp_employee_number" />,
+                selector: "employee_number",
+                sortable: true
+            },
+            {
+                maxWidth: "400px",
+                name: <FormattedMessage id="dt_emp_name" />,
+                selector: "name",
+                sortable: true,
+                cell: (row) => (
+                    <div className="d-flex flex-column">
+                        <span>{row.name}</span>
+                        <span className="text-truncate text-primary mb-0 mt-25">
+                            <PhoneCall size="12" /> {row.contact_number}
+                        </span>
+                    </div>
+                )
+            },
+            {
+                maxWidth: "175px",
+                name: <FormattedMessage id="dt_emp_resident_id" />,
+                selector: "resident_id",
+                sortable: true
+            },
+            {
+                maxWidth: "125px",
+                name: <FormattedMessage id="dt_emp_joining_date" />,
+                selector: "joining_date",
+                sortable: true
+            },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_emp_user_status_code" />,
+                selector: "user_status_code",
+                sortable: true,
+                cell: (row) =>
+                    row.user_status_code && (
+                        <Badge color={colors[row.user_status_code]} pill>
+                            <FormattedMessage id={`lb_emp_us_${row.user_status_code.toLowerCase()}`} />
+                        </Badge>
+                    )
+            },
+            {
+                name: <FormattedMessage id="dt_emp_termination_reason" />,
+                selector: "termination_reason",
+                sortable: true
+            },
+            {
+                maxWidth: "150px",
+                name: <FormattedMessage id="dt_actions" />,
+                allowOverflow: true,
+                cell: (row) => {
+                    return (
+                        <div className="column-action d-flex align-items-center">
+                            <Link to={`${ROUTE_EMPLOYEES}/${row.id}`} id={`emp_view_${row.id}`}>
+                                <Edit2 size={17} className="" />
+                            </Link>
+                            <Link to="#" onClick={() => handleConfirmText(row.id)} id={`emp_cancel_${row.id}`}>
+                                <X size={17} className="ml-1" />
+                            </Link>
+                            <UncontrolledTooltip placement="top" target={`emp_view_${row.id}`}>
+                                <FormattedMessage id="tt_emp_edit" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`emp_cancel_${row.id}`}>
+                                <FormattedMessage id="tt_emp_delete" />
+                            </UncontrolledTooltip>
+                        </div>
+                    )
+                }
+            }
+        ]
+    }
+
+    // ** Function to handle filter
+    const handleFilter = (e) => {
+        const value = e.target.value
+        let updatedData = []
+        setSearchValue(value)
+
+        if (value.length) {
+            updatedData = props.employees.data.filter((item) => {
+                const startsWith =
+                    item.employee_number?.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.resident_id.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.contact_number.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.joining_date?.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.termination_reason?.toLowerCase().startsWith(value.toLowerCase())
+
+                const includes =
+                    item.employee_number?.toLowerCase().includes(value.toLowerCase()) ||
+                    item.name.toLowerCase().includes(value.toLowerCase()) ||
+                    item.contact_number.toLowerCase().includes(value.toLowerCase()) ||
+                    item.resident_id.toLowerCase().includes(value.toLowerCase()) ||
+                    item.joining_date?.toLowerCase().includes(value.toLowerCase()) ||
+                    item.termination_reason?.toLowerCase().includes(value.toLowerCase())
+
+                if (startsWith) {
+                    return startsWith
+                } else if (!startsWith && includes) {
+                    return includes
+                } else return null
+            })
+            setFilteredData(updatedData)
+            setSearchValue(value)
+        }
+    }
+
     return (
-        <div className="misc-wrapper">
-            <a className="brand-logo" href="/">
-                <svg viewBox="0 0 139 95" version="1.1" height="28">
-                    <defs>
-                        <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-                            <stop stopColor="#000000" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                        <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-                            <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%"></stop>
-                            <stop stopColor="#FFFFFF" offset="100%"></stop>
-                        </linearGradient>
-                    </defs>
-                    <g id="Page-1" stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
-                        <g id="Artboard" transform="translate(-400.000000, -178.000000)">
-                            <g id="Group" transform="translate(400.000000, 178.000000)">
-                                <path
-                                    d="M-5.68434189e-14,2.84217094e-14 L39.1816085,2.84217094e-14 L69.3453773,32.2519224 L101.428699,2.84217094e-14 L138.784583,2.84217094e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L6.71554594,44.4188507 C2.46876683,39.9813776 0.345377275,35.1089553 0.345377275,29.8015838 C0.345377275,24.4942122 0.230251516,14.560351 -5.68434189e-14,2.84217094e-14 Z"
-                                    id="Path"
-                                    className="text-primary"
-                                    style={{ fill: "currentColor" }}
-                                ></path>
-                                <path
-                                    d="M69.3453773,32.2519224 L101.428699,1.42108547e-14 L138.784583,1.42108547e-14 L138.784199,29.8015838 C137.958931,37.3510206 135.784352,42.5567762 132.260463,45.4188507 C128.736573,48.2809251 112.33867,64.5239941 83.0667527,94.1480575 L56.2750821,94.1480575 L32.8435758,70.5039241 L69.3453773,32.2519224 Z"
-                                    id="Path"
-                                    fill="url(#linearGradient-1)"
-                                    opacity="0.2"
-                                ></path>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.049999997"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 54.0490008 16.1851325"
-                                ></polygon>
-                                <polygon
-                                    id="Path-2"
-                                    fill="#000000"
-                                    opacity="0.099999994"
-                                    points="69.3922914 32.4202615 32.8435758 70.5039241 58.3683556 20.7402338"
-                                ></polygon>
-                                <polygon
-                                    id="Path-3"
-                                    fill="url(#linearGradient-2)"
-                                    opacity="0.099999994"
-                                    points="101.428699 0 83.0667527 94.1480575 130.378721 47.0740288"
-                                ></polygon>
-                            </g>
-                        </g>
-                    </g>
-                </svg>
-                <h2 className="brand-text text-primary ml-1">Vuexy</h2>
-            </a>
-            <div className="misc-inner p-2 p-sm-3">
-                <div className="w-100 text-center">
-                    <h2 className="mb-1">We are launching soon 🚀</h2>
-                    <p className="mb-3">We're creating something awesome. Please subscribe to get notified when it's ready!</p>
-                    <Form tag={Row} className="justify-content-center m-0 mb-2" inline onSubmit={(e) => e.preventDefault()}>
-                        <Col tag={Input} className="mb-1 mr-md-2" md="5" sm="12" placeholder="john@example.com" />
-                        <Button className="btn-sm-block mb-1" color="primary">
-                            Notify
-                        </Button>
-                    </Form>
-                    <img className="img-fluid" src={comingSoonImg} alt="Coming soon page" />
-                </div>
-            </div>
-        </div>
+        <Fragment>
+            <Breadcrumbs
+                breadCrumbTitle={intl.formatMessage({ id: "employees" })}
+                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbParentLink={ROUTE_SYSTEM}
+                breadCrumbActive={intl.formatMessage({ id: "employees" })}
+            />
+
+            <ToastShowcase />
+
+            <Card>
+                <Row className="justify-content-end mx-0">
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                        <div className="d-flex mt-md-0 mt-1">
+                            <Link to={`${ROUTE_EMPLOYEES}/${0}`} className="btn btn-primary">
+                                <Plus size={15} />
+                                <span className="align-middle ml-50">
+                                    <FormattedMessage id="btn_new_employee" />
+                                </span>
+                            </Link>
+                        </div>
+                    </Col>
+                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
+                        <UILoader
+                            blocking={props.api.loading}
+                            overlayColor={overlayColor}
+                            loader={<Spinner type="grow" color="primary" size="lg" />}
+                        >
+                            <Input
+                                className="dataTable-filter mb-50"
+                                type="text"
+                                bsSize="sm"
+                                id="search-input"
+                                value={searchValue}
+                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                onChange={handleFilter}
+                            />
+                        </UILoader>
+                    </Col>
+                </Row>
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <DataTable
+                        noHeader
+                        pagination
+                        striped={true}
+                        columns={getColumns()}
+                        paginationPerPage={perPage}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        paginationComponent={() => (
+                            <CustomPagination
+                                currentPage={currentPage}
+                                setCurrentPage={setCurrentPage}
+                                pageCount={searchValue.length ? filteredData.length / perPage : props.employees.data.length / perPage || 1}
+                                recordCount={searchValue.length ? filteredData.length : props.employees.data.length}
+                            />
+                        )}
+                        data={searchValue.length ? filteredData : props.employees.data}
+                    />
+                </UILoader>
+            </Card>
+        </Fragment>
     )
 }
-export default ComingSoon
+
+const mapStateToProps = (state) => ({
+    employees: state.employees,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadEmployees: () => dispatch(loadEmployees()),
+    deleteEmployee: (employeeId, callback) => dispatch(deleteEmployee(employeeId, callback)),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Employees)

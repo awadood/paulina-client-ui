@@ -12,6 +12,7 @@ export const ROUTE_EXPENSES = "/expenses"
 export const ROUTE_REPORTS = "/reports"
 export const ROUTE_CALENDAR = "/calendar"
 export const ROUTE_ACCOUNTS = "/accounts"
+export const ROUTE_EMPLOYEES_EMPLOYEE = "/employees/:employeeId"
 export const ROUTE_EMPLOYEES = "/employees"
 export const ROUTE_SYSTEM_DATES = "/system/date-types"
 export const ROUTE_SYSTEM_DOCUMENT_TYPES = "/system/document-types"
@@ -84,6 +85,11 @@ export const Routes = [
         path: ROUTE_ACCOUNTS,
         component: lazy(() => import("../../views/accounts")),
         meta: { action: "accounts", resource: "accounts" }
+    },
+    {
+        path: ROUTE_EMPLOYEES_EMPLOYEE,
+        component: lazy(() => import("../../views/employees/EmployeeForm")),
+        meta: { action: "employees", resource: "employees" }
     },
     {
         path: ROUTE_EMPLOYEES,

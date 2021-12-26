@@ -146,7 +146,7 @@ const ProductForm = (props) => {
                             <FormGroup row>
                                 <Label sm="3" for="name">
                                     <FormattedMessage id="lb_name" />
-                                    <span className="ml-25 mr-25 text-danger">*</span>
+                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                 </Label>
                                 <Col sm="9">
                                     <Input
@@ -161,7 +161,7 @@ const ProductForm = (props) => {
                             <FormGroup row>
                                 <Label sm="3" for="group_id">
                                     <FormattedMessage id="lb_p_group_id" />
-                                    <span className="ml-25 mr-25 text-danger">*</span>
+                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                     <HelpCircle size={17} className="ml-50" id="product_group_help" />
                                     <UncontrolledTooltip placement="top" target="product_group_help">
                                         <FormattedMessage id="tt_product_group_help" />
@@ -179,9 +179,7 @@ const ProductForm = (props) => {
                                             formik.setFieldValue("group_id", productGroup ? productGroup.value : null)
                                         }}
                                     />
-                                    {formik.touched.group_id && formik.errors.group_id ? (
-                                        <FormFeedback>{formik.errors.group_id}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.group_id && formik.errors.group_id}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -196,7 +194,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.size && "is-invalid"}
                                         {...formik.getFieldProps("size")}
                                     />
-                                    {formik.touched.size && formik.errors.size ? <FormFeedback>{formik.errors.size}</FormFeedback> : null}
+                                    <FormFeedback>{formik.touched.size && formik.errors.size}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -211,9 +209,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.barcode && "is-invalid"}
                                         {...formik.getFieldProps("barcode")}
                                     />
-                                    {formik.touched.barcode && formik.errors.barcode ? (
-                                        <FormFeedback>{formik.errors.barcode}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.barcode && formik.errors.barcode}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -228,9 +224,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.color && "is-invalid"}
                                         {...formik.getFieldProps("color")}
                                     />
-                                    {formik.touched.color && formik.errors.color ? (
-                                        <FormFeedback>{formik.errors.color}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.color && formik.errors.color}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -245,9 +239,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.company && "is-invalid"}
                                         {...formik.getFieldProps("company")}
                                     />
-                                    {formik.touched.company && formik.errors.company ? (
-                                        <FormFeedback>{formik.errors.company}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.company && formik.errors.company}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
@@ -262,9 +254,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.company_contact && "is-invalid"}
                                         {...formik.getFieldProps("company_contact")}
                                     />
-                                    {formik.touched.company_contact && formik.errors.company_contact ? (
-                                        <FormFeedback>{formik.errors.company_contact}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.company_contact && formik.errors.company_contact}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -302,9 +292,7 @@ const ProductForm = (props) => {
                                         className={formik.errors && formik.errors.notes && "is-invalid"}
                                         {...formik.getFieldProps("notes")}
                                     />
-                                    {formik.touched.notes && formik.errors.notes ? (
-                                        <FormFeedback>{formik.errors.notes}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.touched.notes && formik.errors.notes}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <FormGroup className="mb-0" row>

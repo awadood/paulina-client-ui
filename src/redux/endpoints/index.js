@@ -2,6 +2,8 @@ export const LOGIN = "/login"
 export const USER_PROFILE = "/user/profile"
 export const LOGOUT = "/logout"
 
+export const EMPLOYEES = "/employees"
+
 export const CURRENCY = "/update/currency"
 export const FISCAL_YEAR_START_MONTH = "/update/fiscal/year/month"
 export const MONTH_CLOSING_DATE = "/update/month/closing/date"

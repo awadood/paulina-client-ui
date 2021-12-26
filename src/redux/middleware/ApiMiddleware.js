@@ -67,6 +67,8 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         }
         
     } catch (error) {
+        //TODO handle error when code is null or type is NETWORK_ERROR)
+
         //For general purpose for each successful api call
         dispatch(apiCallFailed(error.data.message))
 

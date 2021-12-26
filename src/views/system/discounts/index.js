@@ -46,7 +46,7 @@ const Discounts = (props) => {
     const handleConfirmText = (serviceId) => {
         return MySwal.fire({
             title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_disocunt_delete_alert" }),
+            text: intl.formatMessage({ id: "msg_discount_delete_alert" }),
             icon: "warning",
             showCancelButton: true,
             confirmButtonText: intl.formatMessage({ id: "btn_delete" }),

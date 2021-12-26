@@ -11,6 +11,7 @@ import dateTypes from "../date-types"
 import discounts from "../discounts"
 import documentTypes from "../document-types"
 import expenses from "../expenses"
+import employees from "../employees"
 import inventory from "../inventory"
 import marketing from "../marketing"
 import promotions from "../promotions"
@@ -29,6 +30,7 @@ const rootReducer = combineReducers({
     dateTypes,
     discounts,
     documentTypes,
+    employees,
     expenses,
     inventory,
     marketing,

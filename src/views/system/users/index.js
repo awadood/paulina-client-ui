@@ -36,6 +36,11 @@ const columns = [
         sortable: true
     },
     {
+        name: "Role",
+        selector: "email",
+        sortable: true
+    },
+    {
         name: "Status",
         selector: "user_status.code",
         sortable: true,
@@ -86,8 +91,7 @@ const data = [
             code: "ACTIVE",
             name: "Active and can login"
         },
-        user_status_reason:
-            "Nuclear Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer"
+        user_status_reason: "Nuclear Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer"
     },
     {
         responsive_id: "",

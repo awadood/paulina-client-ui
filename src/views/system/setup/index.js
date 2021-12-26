@@ -16,7 +16,7 @@ import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { loadProfile, updateCoreConfig } from "@store/auth"
 import { overlayColor } from "@utils"
-import { monthOptions } from "./constants"
+import { MONTHS } from "../users/constants"
 import { MESSAGES } from "@src/utility/validation"
 import { ROUTE_SYSTEM } from "@src/router/routes"
 
@@ -109,6 +109,11 @@ const Setup = (props) => {
         dateOptions.push({ value: i.toString(), label: i })
     }
 
+    const monthOptions = []
+    MONTHS.map((month) => {
+        monthOptions.push({ value: month, label: intl.formatMessage({ id: `lb_month_${month}` }) })
+    })
+
     useEffect(() => {
         props.loadProfile(handleLoadProfile, null)
     }, [])
@@ -151,7 +156,7 @@ const Setup = (props) => {
                                             if (tsOption) updateConfigValue("time_slot_length", tsOption.value)
                                         }}
                                     />
-                                    {formik.errors.time_slot_length ? <FormFeedback>{formik.errors.time_slot_length}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.time_slot_length}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -168,7 +173,7 @@ const Setup = (props) => {
                                         {...formik.getFieldProps("credit_card_rate")}
                                         onBlur={() => updateConfigValue("credit_card_rate", formik.values.credit_card_rate)}
                                     />
-                                    {formik.errors.credit_card_rate ? <FormFeedback>{formik.errors.credit_card_rate}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.credit_card_rate}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -185,7 +190,7 @@ const Setup = (props) => {
                                         {...formik.getFieldProps("debit_card_rate")}
                                         onBlur={() => updateConfigValue("debit_card_rate", formik.values.debit_card_rate)}
                                     />
-                                    {formik.errors.debit_card_rate ? <FormFeedback>{formik.errors.debit_card_rate}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.debit_card_rate}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -202,7 +207,7 @@ const Setup = (props) => {
                                         {...formik.getFieldProps("gst_rate")}
                                         onBlur={() => updateConfigValue("gst_rate", formik.values.gst_rate)}
                                     />
-                                    {formik.errors.gst_rate ? <FormFeedback>{formik.errors.gst_rate}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.gst_rate}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -219,7 +224,7 @@ const Setup = (props) => {
                                         {...formik.getFieldProps("vat_rate")}
                                         onBlur={() => updateConfigValue("vat_rate", formik.values.vat_rate)}
                                     />
-                                    {formik.errors.vat_rate ? <FormFeedback>{formik.errors.vat_rate}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.vat_rate}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -240,9 +245,7 @@ const Setup = (props) => {
                                             if (dateOption) updateConfigValue("month_closing_date", dateOption.value)
                                         }}
                                     />
-                                    {formik.errors.month_closing_date ? (
-                                        <FormFeedback>{formik.errors.month_closing_date}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.errors.month_closing_date}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -263,9 +266,7 @@ const Setup = (props) => {
                                             if (month) updateConfigValue("fiscal_year_start_month", month.value)
                                         }}
                                     />
-                                    {formik.errors.fiscal_year_start_month ? (
-                                        <FormFeedback>{formik.errors.fiscal_year_start_month}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.errors.fiscal_year_start_month}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -275,9 +276,7 @@ const Setup = (props) => {
                                 </Label>
                                 <Col sm="9">
                                     <Input id="currency" disabled {...formik.getFieldProps("currency")} />
-                                    {formik.touched.currency && formik.errors.currency ? (
-                                        <FormFeedback>{formik.errors.currency}</FormFeedback>
-                                    ) : null}
+                                    <FormFeedback>{formik.errors.currency}</FormFeedback>
                                 </Col>
                             </FormGroup>
 
@@ -302,7 +301,7 @@ const Setup = (props) => {
                                         {...formik.getFieldProps("color_code")}
                                         onBlur={() => updateConfigValue("color_code", formik.values.color_code)}
                                     />
-                                    {formik.errors.color_code ? <FormFeedback>{formik.errors.color_code}</FormFeedback> : null}
+                                    <FormFeedback>{formik.errors.color_code}</FormFeedback>
                                 </Col>
                             </FormGroup>
                             <div className="mt-5 pb-5" />

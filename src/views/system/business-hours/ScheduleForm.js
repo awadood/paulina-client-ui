@@ -140,7 +140,6 @@ const ScheduleForm = (props) => {
                     })
                 }
             }
-            console.log(values)
             const schema = yup.object(validationObject)
             try {
                 schema.validateSync(values, { abortEarly: false })

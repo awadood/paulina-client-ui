@@ -116,13 +116,11 @@ const Inventory = (props) => {
                 sortable: true,
                 cell: (row) => {
                     return (
-                        <div className="d-flex justify-content-left align-items-center">
-                            <div className="d-flex flex-column">
-                                <span>{row.company}</span>
-                                <span className="text-truncate text-primary mb-0">
-                                    <PhoneCall size="12" /> {row.company_contact}
-                                </span>
-                            </div>
+                        <div className="d-flex flex-column">
+                            <span>{row.company}</span>
+                            <span className="text-truncate text-primary mb-0 mt-25">
+                                <PhoneCall size="12" /> {row.company_contact}
+                            </span>
                         </div>
                     )
                 }
