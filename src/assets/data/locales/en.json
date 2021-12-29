@@ -108,6 +108,7 @@
     "ph_emp_additional_info": "Additional Information if any",
     "lb_emp_photo": "",
     "lb_emp_specialist": "Does this employee provide services?",
+    "lb_emp_services": "Select services this employee can do",
     "lb_emp_gender": "Gender",
     "lb_emp_gender_female": "Female",
     "lb_emp_gender_male": "Male",

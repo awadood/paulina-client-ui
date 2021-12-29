@@ -69,9 +69,9 @@ export const selectThemeColors = (theme) => ({
     ...theme,
     colors: {
         ...theme.colors,
-        primary25: "#7367f01a", // for option hover bg-color
-        primary: "#7367f0", // for selected option bg-color
-        neutral10: "#7367f0", // for tags bg-color
+        primary25: "#ff5d8f1a", // for option hover bg-color
+        primary: "#ff5d8f", // for selected option bg-color
+        neutral10: "#ff5d8f", // for tags bg-color
         neutral20: "#ededed", // for input border-color
         neutral30: "#ededed" // for input hover border-color
     }

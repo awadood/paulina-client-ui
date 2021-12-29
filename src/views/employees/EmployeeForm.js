@@ -2,6 +2,7 @@
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
 import Select from "react-select"
+import makeAnimated from "react-select/animated"
 import { useParams } from "react-router"
 import Flatpickr from "react-flatpickr"
 import { useFormik } from "formik"
@@ -15,6 +16,7 @@ import {
     CardTitle,
     CardBody,
     Col,
+    CustomInput,
     Form,
     FormFeedback,
     FormGroup,
@@ -31,11 +33,11 @@ import moment from "moment"
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import {} from "@store/customers"
-import { createEmployee, findEmployee, updateEmployee, loadDepartments } from "@store/employees"
+import { createEmployee, findEmployee, updateEmployee } from "@store/employees"
+import { loadServices } from "@store/services"
 import { createToast } from "@store/toasts"
 import ToastShowcase from "@src/utility/toast-showcase"
-import { overlayColor } from "@utils"
+import { overlayColor, selectThemeColors } from "@utils"
 import { EDUCATION_LEVELS, GENDERS, USER_STATUSES, CURRENCIES } from "../system/users/constants"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes"
@@ -52,6 +54,7 @@ const valid = "form-control flatpickr-input"
 const EmployeeForm = (props) => {
     const intl = useIntl()
     const params = useParams()
+    const animatedComponents = makeAnimated()
     const [formikInitialValues, setFormikInitialValues] = useState({
         resident_id: "",
         legal_name: "",
@@ -72,6 +75,7 @@ const EmployeeForm = (props) => {
         additional_info: "",
         photo: "",
         specialist: "",
+        services: "",
         gender: "Female",
         department_id: "",
         education_level_id: 2, //high school
@@ -91,6 +95,10 @@ const EmployeeForm = (props) => {
     const handleFindEmployee = ({ response }) => {
         const employee = response.data
         if (employee) {
+            const services = []
+            employee.services.map(function (service) {
+                services.push({ value: service.id, label: service.name })
+            })
             setFormikInitialValues({
                 id: employee.id,
                 resident_id: employee.resident_id,
@@ -112,6 +120,7 @@ const EmployeeForm = (props) => {
                 additional_info: employee.additional_info || "",
                 photo: employee.photo || "",
                 specialist: employee.specialist,
+                services,
                 gender: employee.gender,
                 department_id: employee.department_id,
                 education_level_id: employee.education_level_id,
@@ -145,23 +154,31 @@ const EmployeeForm = (props) => {
             additional_info: yup.string().nullable(),
             photo: yup.string().nullable(),
             specialist: yup.boolean().required(),
+            services: yup.array().when("specialist", { is: true, then: yup.array().min(1).required()}),
             gender: yup.string().required(),
             department_id: yup.number().integer().required(),
             education_level_id: yup.number().integer().required(),
-            designation_id: yup.string().nullable()
+            designation_id: yup.string().required()
         }),
         onSubmit: (values, { setErrors }) => {
-            values.joining_date = moment(values.joining_date[0]).format("YYYY-MM-DD")
-            values.dob = moment(values.dob[0]).format("YYYY-MM-DD")
-            values.termination_date = moment(values.termination_date[0]).format("YYYY-MM-DD")
+            const formData = JSON.parse(JSON.stringify(values))
+            formData.joining_date = values.joining_date ? moment(values.joining_date[0]).format("YYYY-MM-DD") : ""
+            formData.dob = values.dob ? moment(values.dob[0]).format("YYYY-MM-DD") : ""
+            formData.termination_date = values.termination_date ? moment(values.termination_date[0]).format("YYYY-MM-DD") : ""
+            const selectedServices = []
+            values.services?.map(function(serviceOption) {
+                selectedServices.push(serviceOption.value)
+            })
+
+            formData.services = selectedServices
             const handleValidationErrors = ({ payload, error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
             if (params.employeeId > 0) {
-                props.updateEmployee(values, handleCreateOrUpdateEmployee, handleValidationErrors)
+                props.updateEmployee(formData, handleCreateOrUpdateEmployee, handleValidationErrors)
             } else {
-                props.createEmployee(values, handleCreateOrUpdateEmployee, handleValidationErrors)
+                props.createEmployee(formData, handleCreateOrUpdateEmployee, handleValidationErrors)
             }
         }
     })
@@ -195,10 +212,13 @@ const EmployeeForm = (props) => {
     props.designations?.map((designation) => {
         designations.push({ value: designation.id, label: designation.title })
     })
+    const services = []
+    props.services?.map((service) => {
+        services.push({ value: service.id, label: service.name })
+    })
 
     useEffect(() => {
-        props.loadDepartments()
-
+        props.loadServices()
         if (params.employeeId > 0) {
             props.findEmployee(params.employeeId, handleFindEmployee, null)
         }
@@ -293,11 +313,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="nationality"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.nationality && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={countryOptions.find((country) => country.value === formik.values.nationality)}
                                             options={countryOptions}
-                                            iearable={false}
+                                            isClearable={false}
                                             onChange={(countryOption) => {
                                                 formik.setFieldValue("nationality", countryOption.value)
                                             }}
@@ -313,11 +333,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="has_dependants"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.has_dependants && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={booleanOptions.find((option) => option.value === formik.values.has_dependants)}
                                             options={booleanOptions}
-                                            iearable={false}
+                                            isClearable={false}
                                             onChange={(booleanOption) => {
                                                 formik.setFieldValue("has_dependants", booleanOption.value)
                                             }}
@@ -333,11 +353,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="gender"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.gender && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={genderOptions.find((option) => option.value === formik.values.gender)}
                                             options={genderOptions}
-                                            isearable={false}
+                                            isClearable={false}
                                             onChange={(genderOption) => {
                                                 formik.setFieldValue("gender", genderOption.value)
                                             }}
@@ -353,7 +373,7 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="department_id"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.department_id && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={departments.find((option) => option.value === formik.values.department_id)}
                                             options={departments}
@@ -373,11 +393,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="education_level_id"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.education_level_id && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={educationLevels.find((option) => option.value === formik.values.education_level_id)}
                                             options={educationLevels}
-                                            earable={false}
+                                            isClearable={false}
                                             onChange={(educationLevel) => {
                                                 formik.setFieldValue("education_level_id", educationLevel.value)
                                             }}
@@ -393,11 +413,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="designation_id"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.designation_id && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={designations.find((option) => option.value === formik.values.designation_id)}
                                             options={designations}
-                                            earable={false}
+                                            isClearable={false}
                                             onChange={(designation) => {
                                                 formik.setFieldValue("designation_id", designation.value)
                                             }}
@@ -413,11 +433,11 @@ const EmployeeForm = (props) => {
                                         </Label>
                                         <Select
                                             id="specialist"
-                                            className="react-select"
+                                            className={`react-select ${formik.errors && formik.errors.specialist && "is-invalid"}`}
                                             classNamePrefix="select"
                                             value={booleanOptions.find((option) => option.value === formik.values.specialist)}
                                             options={booleanOptions}
-                                            iearable={false}
+                                            isClearable={false}
                                             onChange={(booleanOption) => {
                                                 formik.setFieldValue("specialist", booleanOption.value)
                                             }}
@@ -425,6 +445,32 @@ const EmployeeForm = (props) => {
                                         <FormFeedback>{formik.touched.specialist && formik.errors.specialist}</FormFeedback>
                                     </FormGroup>
                                 </Col>
+                                {formik.values.specialist && (
+                                    <Col xl="4" md="6" sm="12">
+                                        <FormGroup>
+                                            <Label for="services">
+                                                <FormattedMessage id="lb_emp_services" />
+                                                <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
+                                            </Label>
+                                            <Select
+                                                id="services"
+                                                className={`react-select ${formik.errors && formik.errors.services && "is-invalid"}`}
+                                                classNamePrefix="select"
+                                                theme={selectThemeColors}
+                                                closeMenuOnSelect={false}
+                                                components={animatedComponents}
+                                                isMulti
+                                                options={services}
+                                                defaultValue={formik.values.services}
+                                                isClearable={false}
+                                                onChange={(serviceOptions) => {
+                                                    formik.setFieldValue("services", serviceOptions)
+                                                }}
+                                            />
+                                            <FormFeedback>{formik.errors.services}</FormFeedback>
+                                        </FormGroup>
+                                    </Col>
+                                )}
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="legal_designation">
@@ -447,7 +493,7 @@ const EmployeeForm = (props) => {
                                         <Flatpickr
                                             id="dob"
                                             options={{ dateFormat: "F j, Y" }}
-                                            value={formik.values.dob ? formik.values.dob : ""}
+                                            value={formik.values.dob}
                                             onChange={(date) => date && formik.setFieldValue("dob", date)}
                                             className={formik.errors && formik.errors.dob ? invalid : valid}
                                         />
@@ -477,7 +523,7 @@ const EmployeeForm = (props) => {
                                         <Flatpickr
                                             id="joining_date"
                                             options={{ dateFormat: "F j, Y" }}
-                                            value={formik.values.joining_date ? formik.values.joining_date : ""}
+                                            value={formik.values.joining_date}
                                             onChange={(date) => date && formik.setFieldValue("joining_date", date)}
                                             className={formik.errors && formik.errors.joining_date ? invalid : valid}
                                         />
@@ -492,7 +538,7 @@ const EmployeeForm = (props) => {
                                         <Flatpickr
                                             id="termination_date"
                                             options={{ dateFormat: "F j, Y" }}
-                                            value={formik.values.termination_date ? formik.values.termination_date : ""}
+                                            value={formik.values.termination_date}
                                             onChange={(date) => date && formik.setFieldValue("termination_date", date)}
                                             className={formik.errors && formik.errors.termination_date ? invalid : valid}
                                         />
@@ -609,11 +655,12 @@ const EmployeeForm = (props) => {
 const mapStateToProps = (state) => ({
     designations: state.auth.user.designations,
     departments: state.auth.user.departments,
+    services: state.services.data,
     api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    loadDepartments: () => dispatch(loadDepartments()),
+    loadServices: () => dispatch(loadServices()),
     createEmployee: (payload, successHandler, errorHandler) => dispatch(createEmployee(payload, successHandler, errorHandler)),
     updateEmployee: (payload, successHandler, errorHandler) => dispatch(updateEmployee(payload, successHandler, errorHandler)),
     findEmployee: (payload, successHandler, errorHandler) => dispatch(findEmployee(payload, successHandler, errorHandler)),
