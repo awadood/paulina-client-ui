@@ -1,12 +1,30 @@
-import { Fragment } from "react"
-import { Card, CardBody, Col, Row } from "reactstrap"
+// ** React Imports
+import { Fragment, useEffect, useState } from "react"
+import DataTable from "react-data-table-component"
+import { Link } from "react-router-dom"
+import { connect } from "react-redux"
+import { FormattedMessage, useIntl } from "react-intl"
+import { ChevronDown, Edit2, Plus, X } from "react-feather"
+import { Button, Card, CardBody, Col, Input, Row } from "reactstrap"
 
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
+
+// ** Source Import
+import RoleModalForm from "./RoleModalForm"
 import Breadcrumbs from "@components/breadcrumbs"
 import AppCollapse from "@components/app-collapse"
+import UILoader from "@components/ui-loader"
+import ToastShowcase from "@src/utility/toast-showcase"
+import CustomPagination from "@src/utility/datatable/CustomPagination"
+import { deleteRole, loadRoles } from "@store/users"
+import { createToast } from "@store/toasts"
+import { overlayColor } from "@utils"
+import { ROUTE_SYSTEM_USERS, ROUTE_SYSTEM } from "@src/router/routes"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 import RoleCollapseItem from "./RoleCollapseItem"
-import RoleModalForm from "./RoleModalForm"
-import { Link } from "react-router-dom"
 
 const roles = [
     {
@@ -242,27 +260,93 @@ const openCollapse = () => {
     return accordions
 }
 
-const Questionnaires = () => {
+const Roles = (props) => {
+    // ** States
+    const intl = useIntl()
+    const [currentPage, setCurrentPage] = useState(0)
+    const [searchValue, setSearchValue] = useState("")
+    const [filteredData, setFilteredData] = useState([])
+    const [formModal, setFormModal] = useState(false)
+    const [role, setRole] = useState()
+
+    useEffect(() => {
+        props.loadRoles()
+    }, [])
+
+    const handleDeleteRole = ({ payload, response }) => {
+        setSearchValue("")
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_role_group_deleted" })
+    }
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = (roleId) => {
+        return MySwal.fire({
+            title: intl.formatMessage({ id: "lb_confirmation" }),
+            text: intl.formatMessage({ id: "msg_role_group_delete_alert" }),
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            customClass: {
+                confirmButton: "btn btn-danger",
+                cancelButton: "btn btn-outline-success ml-1"
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteRole(roleId, handleDeleteRole)
+            }
+        })
+    }
+
+    const displayModalForm = (roleId) => {
+        const index = props.roles.data.findIndex((group) => {
+            return group.id === roleId
+        })
+        setRole(index >= 0 ? props.roles.data[index] : null)
+        setFormModal(true)
+    }
+
+    const roleCols = props.roles.map((role) => {
+        return (
+            <Col xl="4" lg="6" md="6">
+                <Card>
+                    <CardBody className="justify-content-end mx-0">
+                        <span>Total 4 users</span>
+                        <h4 className="mt-1 pt-25">Owner</h4>
+                        <Link href="">
+                            <small className="font-weight-bolder">Edit Role</small>
+                        </Link>
+                    </CardBody>
+                </Card>
+            </Col>
+        )
+    })
+
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="User Roles"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbParent2Title="Users"
-                breadCrumbParent2Link="/system/users"
-                breadCrumbActive="User Roles"
+                breadCrumbTitle={intl.formatMessage({ id: "btn_role_groups" })}
+                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbParentLink={ROUTE_SYSTEM}
+                breadCrumbParent2Title={intl.formatMessage({ id: "users" })}
+                breadCrumbParent2Link={ROUTE_SYSTEM_USERS}
+                breadCrumbActive={intl.formatMessage({ id: "btn_role_groups" })}
             />
-            <Card className="mb-0 surveys-card">
-                <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" sm="12">
-                        <RoleModalForm />
-                    </Col>
-                </Row>
-            </Card>
-            <AppCollapse data={data} active={openCollapse()} />
 
-            <Row className="mt-3">
+            <ToastShowcase />
+
+            <Row className="justify-content-end mx-0">
+                <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                    <div className="d-flex mt-md-0 mt-1">
+                        <Button color="primary" onClick={() => displayModalForm()}>
+                            <Plus size={15} />
+                            <span className="align-middle ml-50">
+                                <FormattedMessage id="btn_new_role_group" />
+                            </span>
+                        </Button>
+                        <RoleModalForm formModal={formModal} setFormModal={setFormModal} role={role} setSearchValue={setSearchValue} />
+                    </div>
+                </Col>
                 <Col xl="4" lg="6" md="6">
                     <Card>
                         <CardBody className="justify-content-end mx-0">
@@ -274,67 +358,29 @@ const Questionnaires = () => {
                         </CardBody>
                     </Card>
                 </Col>
-                <Col xl="4" lg="6" md="6">
-                    <Card>
-                        <CardBody className="justify-content-end mx-0">
-                            <span>Total 4 users</span>
-                            <h4 className="mt-1 pt-25">Manager</h4>
-                            <Link href="">
-                                <small className="font-weight-bolder">Edit Role</small>
-                            </Link>
-                        </CardBody>
-                    </Card>
-                </Col>
-                <Col xl="4" lg="6" md="6">
-                    <Card>
-                        <CardBody className="justify-content-end mx-0">
-                            <span>Total 4 users</span>
-                            <h4 className="mt-1 pt-25">Supervisor</h4>
-                            <Link href="">
-                                <small className="font-weight-bolder">Edit Role</small>
-                            </Link>
-                        </CardBody>
-                    </Card>
-                </Col>
-                <Col xl="4" lg="6" md="6">
-                    <Card>
-                        <CardBody className="justify-content-end mx-0">
-                            <span>Total 4 users</span>
-                            <h4 className="mt-1 pt-25">Consultant</h4>
-                            <Link href="">
-                                <small className="font-weight-bolder">Edit Role</small>
-                            </Link>
-                        </CardBody>
-                    </Card>
-                </Col>
-                <Col xl="4" lg="6" md="6">
-                    <Card>
-                        <CardBody className="justify-content-end mx-0 pb-0">
-                            <Row>
-                                <Col sm="5">
-                                    <div class="d-flex align-items-end justify-content-center h-100">
-                                        <img src={require("@src/assets/images/illustration/faq-illustrations.svg").default} width="85" />
-                                    </div>
-                                </Col>
-                                <Col sm="7">
-                                    <div className="d-flex flex-column align-items-end justify-content-end">
-                                        <div>
-                                            <Link href="#" className="stretched-link text-nowrap add-new-role">
-                                                <span class="btn btn-primary mb-1">Add New Role</span>
-                                            </Link>
-                                        </div>
-                                        <div>
-                                            <p className="mb-0">Add role, if it does not exist</p>
-                                        </div>
-                                    </div>
-                                </Col>
-                            </Row>
-                        </CardBody>
-                    </Card>
-                </Col>
             </Row>
+
+            <Card className="mb-0 surveys-card">
+                <Row className="justify-content-end mx-0">
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" sm="12">
+                        <RoleModalForm />
+                    </Col>
+                </Row>
+            </Card>
+            <AppCollapse data={data} active={openCollapse()} />
         </Fragment>
     )
 }
 
-export default Questionnaires
+const mapStateToProps = (state) => ({
+    roles: state.users.roles,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadRoles: () => dispatch(loadRoles()),
+    deleteRole: (roleId, callback) => dispatch(deleteRole(roleId, callback)),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Roles)

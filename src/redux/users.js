@@ -1,76 +1,106 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan } from "./api"
-import { EXPENSES } from "./endpoints"
+import { USERS, USER_GROUPS } from "./endpoints"
 
 const userSlice = createSlice({
     name: "users",
 
     initialState: {
         data: [],
+        roles: {
+            data: [],
+            lastFetch: null
+        },
         lastFetch: null
     },
 
     reducers: {
-        expensesReceived: (expenses, action) => {
-            expenses.data = action.payload.responseData
-            expenses.lastFetch = Date.now()
+        usersReceived: (users, action) => {
+            users.data = action.payload.responseData
+            users.lastFetch = Date.now()
         },
 
-        expenseCreated: (expenses, action) => {
-            expenses.data.splice(0, 0, action.payload.responseData)
+        userCreated: (users, action) => {
+            users.data.splice(0, 0, action.payload.responseData)
         },
 
-        expenseUpdated: (expenses, action) => {
-            const index = expenses.data.findIndex((expense) => {
-                return expense.id === action.payload.responseData.id
+        userUpdated: (users, action) => {
+            const index = users.data.findIndex((user) => {
+                return user.id === action.payload.responseData.id
             })
 
-            expenses.data[index] = { ...action.payload.responseData }
+            users.data[index] = { ...action.payload.responseData }
         },
 
-        expenseDeleted: (expenses, action) => {
-            const index = expenses.data.findIndex((expense) => {
-                return expense.id === action.payload.requestPayload
+        userDeleted: (users, action) => {
+            const index = users.data.findIndex((user) => {
+                return user.id === action.payload.requestPayload
             })
 
-            expenses.data.splice(index, 1)
+            users.data.splice(index, 1)
+        },
+
+        rolesReceived: (users, action) => {
+            users.roles.data = action.payload.responseData
+            users.roles.lastFetch = Date.now()
+        },
+
+        roleCreated: (users, action) => {
+            users.roles.data.splice(0, 0, action.payload.responseData)
+        },
+
+        roleUpdated: (users, action) => {
+            const index = users.roles.data.findIndex((role) => {
+                return role.id === action.payload.responseData.id
+            })
+
+            users.roles.data[index] = { ...action.payload.responseData }
+        },
+
+        roleDeleted: (users, action) => {
+            const index = users.roles.data.findIndex((role) => {
+                return role.id === action.payload.requestPayload
+            })
+
+            users.roles.data.splice(index, 1)
         }
     }
 })
 
 export default userSlice.reducer
 
-export const { expensesReceived, expenseCreated, expenseFound, expenseUpdated, expenseDeleted } = userSlice.actions
+export const { usersReceived, userCreated, userFound, userUpdated, userDeleted, rolesReceived, roleCreated, roleUpdated, roleDeleted } =
+    userSlice.actions
 
 //-- Action Creators
 
-export const loadExpenses = () => (dispatch, getState) => {
+export const loadUsers = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES,
-            onSuccess: { actions: [expensesReceived.type] },
-            lastFetch: getState().expenses.lastFetch
+            url: USERS,
+            onSuccess: { actions: [usersReceived.type] },
+            lastFetch: getState().users.lastFetch
         })
     )
 }
 
-export const createExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const createUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES,
+            url: USERS,
             method: "post",
-            data: expense,
-            onSuccess: { actions: [expenseCreated.type], callback: successHandler },
+            data: user,
+            onSuccess: { actions: [userCreated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: USERS + "/" + userId, //eslint-disable-line
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,25 +108,71 @@ export const findExpense = (expenseId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expense.id, //eslint-disable-line
+            url: USERS + "/" + user.id, //eslint-disable-line
             method: "put",
-            data: expense,
-            onSuccess: { actions: [expenseUpdated.type], callback: successHandler },
+            data: user,
+            onSuccess: { actions: [userUpdated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: USERS + "/" + userId, //eslint-disable-line
             method: "delete",
-            data: expenseId,
-            onSuccess: { actions: [expenseDeleted.type], callback: successHandler },
+            data: userId,
+            onSuccess: { actions: [userDeleted.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadRoles = () => (dispatch, getState) => {
+    // dispatch(
+    //     apiCallBegan({
+    //         url: USER_GROUPS,
+    //         onSuccess: { actions: [rolesReceived.type] },
+    //         lastFetch: getState().users.roles.lastFetch
+    //     })
+    // )
+}
+
+export const createRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: USER_GROUPS,
+            method: "post",
+            data: role,
+            onSuccess: { actions: [roleCreated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const updateRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: USER_GROUPS + "/" + role.id, //eslint-disable-line
+            method: "put",
+            data: role,
+            onSuccess: { actions: [roleUpdated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: USER_GROUPS + "/" + roleId, //eslint-disable-line
+            method: "delete",
+            data: roleId,
+            onSuccess: { actions: [roleDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
