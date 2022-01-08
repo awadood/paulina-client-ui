@@ -1,134 +1,173 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
-import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
-import { ChevronDown, List, Slash, Sliders, Plus } from "react-feather"
-import { Card, Badge, Button, Input, Label, Row, Col, UncontrolledTooltip } from "reactstrap"
-import { Link, useHistory } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { Link } from "react-router-dom"
+import { connect } from "react-redux"
+import { FormattedMessage, useIntl } from "react-intl"
+import { ChevronDown, Sliders, X } from "react-feather"
+import { Badge, Button, Card, CardBody, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
-import Breadcrumbs from "@components/breadcrumbs"
-//import { serviceFetchUsers } from "@src/service/user.service"
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
 
+// ** Source Import
+import RoleModalForm from "./RoleModalForm"
 import UserModalForm from "./UserModalForm"
+import Breadcrumbs from "@components/breadcrumbs"
+import UILoader from "@components/ui-loader"
+import ToastShowcase from "@src/utility/toast-showcase"
+import CustomPagination from "@src/utility/datatable/CustomPagination"
+import { deleteRole, deleteUser, loadRoles, loadUsers } from "@store/users"
+import { createToast } from "@store/toasts"
+import { overlayColor } from "@utils"
+import { ROUTE_SYSTEM } from "@src/router/routes"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+
+// ** Style Imports
+import "@styles/react/libs/tables/react-dataTable-component.scss"
+
+const perPage = 25
 
 const status = {
-    ACTIVE: "light-success",
+    SYSTEM_USER: "light-success",
     TERMINATED: "light-secondary",
-    BLOCKED_BY_ADMIN: "light-danger",
-    BLOCKED_BY_CLIENT: "light-danger"
+    BLOCKED: "light-danger"
 }
 
-const columns = [
-    {
-        maxWidth: "50px",
-        cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
-    },
-    {
-        name: "Name",
-        selector: "name",
-        sortable: true,
-        cell: (row) => <span>{row.name}</span>
-    },
-    {
-        name: "Email",
-        selector: "email",
-        sortable: true
-    },
-    {
-        name: "Role",
-        selector: "email",
-        sortable: true
-    },
-    {
-        name: "Status",
-        selector: "user_status.code",
-        sortable: true,
-        cell: (row) => {
-            return (
-                <Badge color={status[row.user_status.code]} pill>
-                    {row.user_status.name}
-                </Badge>
-            )
-        }
-    },
-    {
-        name: "Status Reason",
-        selector: "user_status_reason",
-        sortable: true
-    },
-    {
-        name: "Actions",
-        allowOverflow: true,
-        cell: (row) => {
-            return (
-                <div className="column-action d-flex align-items-center">
-                    <Link id={`su_renew_${row.id}`}>
-                        <Sliders size={17} className="ml-1" />
-                    </Link>
-                    <Link id={`su_cancel_${row.id}`}>
-                        <Slash size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`su_renew_${row.id}`}>
-                        User Settings
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`su_cancel_${row.id}`}>
-                        Block or Unblock User
-                    </UncontrolledTooltip>
-                </div>
-            )
-        }
-    }
-]
-
-const data = [
-    {
-        responsive_id: "",
-        id: 1,
-        serial: 1,
-        name: "My employee 1",
-        user_status: {
-            code: "ACTIVE",
-            name: "Active and can login"
-        },
-        user_status_reason: "Nuclear Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer Power Engineer"
-    },
-    {
-        responsive_id: "",
-        id: 2,
-        serial: 2,
-        name: "VP Quality Control",
-        email: "hehehehe@gmail.com",
-        user_status: {
-            code: "TERMINATED",
-            name: "Account Terminated"
-        },
-        user_status_reason: "She is no longer working with us"
-    },
-    {
-        responsive_id: "",
-        id: 3,
-        serial: 3,
-        name: "Operator",
-        email: "sara@jugno.com",
-        user_status: {
-            code: "BLOCKED_BY_ADMIN",
-            name: "Blocked"
-        },
-        user_status_reason: null
-    }
-]
-
-const Users = () => {
+const Roles = (props) => {
     // ** States
+    const intl = useIntl()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const history = useHistory()
-    const dispatch = useDispatch()
+    const [roleFormModal, setRoleFormModal] = useState(false)
+    const [userFormModal, setUserFormModal] = useState(false)
+    const [role, setRole] = useState()
+    const [user, setUser] = useState()
+
+    const loader = <Spinner type="grow" color="primary" size="lg" />
+
     useEffect(() => {
-        //serviceFetchUsers(dispatch)
+        props.loadRoles()
+        props.loadUsers()
     }, [])
+
+    const handleDeleteRole = ({ payload, response }) => {
+        setSearchValue("")
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_role_deleted" })
+    }
+
+    const handleDeleteUser = ({ payload, response }) => {
+        setSearchValue("")
+        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_user_deleted" })
+    }
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = (roleId) => {
+        return MySwal.fire({
+            title: intl.formatMessage({ id: "lb_confirmation" }),
+            text: intl.formatMessage({ id: "msg_role_delete_alert" }),
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            customClass: {
+                confirmButton: "btn btn-danger",
+                cancelButton: "btn btn-outline-success ml-1"
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteRole(roleId, handleDeleteRole)
+            }
+        })
+    }
+
+    const displayRoleModalForm = (roleId) => {
+        const index = props.roles.findIndex((role) => {
+            return role.id === roleId
+        })
+        setRole(index >= 0 ? props.roles[index] : null)
+        setRoleFormModal(true)
+    }
+
+    const displayUserModalForm = (userId) => {
+        const index = props.users.findIndex((user) => {
+            return user.id === userId
+        })
+        setUser(index >= 0 ? props.users[index] : null)
+        setUserFormModal(true)
+    }
+
+    const getColumns = () => {
+        return [
+            {
+                maxWidth: "50px",
+                cell: (row, index) => (
+                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
+                )
+            },
+            {
+                name: <FormattedMessage id="dt_u_name" />,
+                selector: "name",
+                sortable: true,
+                cell: (row) => (
+                    <span className={row.status_code === intl.formatMessage({ id: "lb_us_terminated" }) ? "text-danger strikethrough" : ""}>
+                        {row.name}
+                    </span>
+                )
+            },
+            {
+                name: <FormattedMessage id="dt_u_email" />,
+                selector: "email",
+                sortable: true
+            },
+            {
+                name: <FormattedMessage id="dt_u_role_name" />,
+                selector: "role_name",
+                sortable: true
+            },
+            {
+                name: <FormattedMessage id="dt_status_code" />,
+                selector: "status_code",
+                sortable: true,
+                cell: (row) => {
+                    return (
+                        <Badge color={status[row.status_code]} pill>
+                            <FormattedMessage id={`lb_us_${row.status_code.toLowerCase()}`} />
+                        </Badge>
+                    )
+                }
+            },
+            // {
+            //     name: <FormattedMessage id="dt_status_reason" />,
+            //     selector: "status_reason",
+            //     sortable: true
+            // },
+            {
+                name: <FormattedMessage id="dt_actions" />,
+                allowOverflow: true,
+                cell: (row) => {
+                    return (
+                        <div className="column-action d-flex align-items-center">
+                            <Link to="#" onClick={() => displayUserModalForm(row.id)} id={`su_view_${row.id}`}>
+                                <Sliders size={17} className="" />
+                            </Link>
+                            <Link to="#" onClick={() => handleConfirmText(row.id)} id={`su_cancel_${row.id}`}>
+                                <X size={17} className="ml-1" />
+                            </Link>
+                            <UncontrolledTooltip placement="top" target={`su_view_${row.id}`}>
+                                <FormattedMessage id="tt_u_edit" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`su_cancel_${row.id}`}>
+                                <FormattedMessage id="tt_u_delete" />
+                            </UncontrolledTooltip>
+                        </div>
+                    )
+                }
+            }
+        ]
+    }
 
     // ** Function to handle filter
     const handleFilter = (e) => {
@@ -137,20 +176,21 @@ const Users = () => {
         setSearchValue(value)
 
         if (value.length) {
-            updatedData = data.filter((item) => {
+            updatedData = props.users.filter((item) => {
+                const statusTitle = intl.formatMessage({ id: `lb_us_${item.status_code.toLowerCase()}` })
                 const startsWith =
-                    item.id.toString().startsWith(value.toLowerCase()) ||
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.email.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.user_status.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.user_status_reason.toLowerCase().startsWith(value.toLowerCase())
+                    item.role_name.toLowerCase().startsWith(value.toLowerCase()) ||
+                    statusTitle.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.status_reason?.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
-                    item.id.toString().includes(value.toLowerCase()) ||
                     item.name.toLowerCase().includes(value.toLowerCase()) ||
                     item.email.toLowerCase().includes(value.toLowerCase()) ||
-                    item.user_status.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.user_status_reason.toLowerCase().includes(value.toLowerCase())
+                    item.role_name.toLowerCase().includes(value.toLowerCase()) ||
+                    statusTitle.toLowerCase().includes(value.toLowerCase()) ||
+                    item.status_reason?.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
                     return startsWith
@@ -163,79 +203,156 @@ const Users = () => {
         }
     }
 
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
-
     return (
         <Fragment>
-            <Breadcrumbs breadCrumbTitle="Users" breadCrumbParentTitle="System" breadCrumbParentLink="/system" breadCrumbActive="Users" />
+            <Breadcrumbs
+                breadCrumbTitle={intl.formatMessage({ id: "system_users" })}
+                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbParentLink={ROUTE_SYSTEM}
+                breadCrumbActive={intl.formatMessage({ id: "system_users" })}
+            />
+
+            <ToastShowcase />
+
+            <Row className="justify-content-start mx-0">
+                <Col className="p-0">
+                    <h3 className="mt-50">
+                        <FormattedMessage id="lb_roles" />
+                    </h3>
+                    <p className="mb-2 mt-1">
+                        <FormattedMessage id="lb_roles_description" />
+                    </p>
+                </Col>
+            </Row>
+            <Row className="justify-content-start mx-0">
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" size="lg" />} />
+
+                {props.roles.map((role, index) => (
+                    <Col key={`user_roles_${role}_${index}`} xl="3" lg="4" md="4" sm="6">
+                        <Card>
+                            <CardBody className="justify-content-end mx-0">
+                                <h4 className="pb-50 text-ellipsis">{role.name}</h4>
+                                <Link to="#" onClick={() => displayRoleModalForm(role.id)} id={`su_view_${role.id}`}>
+                                    <small className="font-weight-bolder">{intl.formatMessage({ id: "lb_edit_role" })}</small>
+                                </Link>
+                            </CardBody>
+                        </Card>
+                    </Col>
+                ))}
+
+                <Col xl="3" lg="6" md="6">
+                    <Card>
+                        <Row className="">
+                            <Col sm="4">
+                                <div className="d-flex align-items-end justify-content-center h-100">
+                                    <img src={require("@src/assets/images/illustration/faq-illustrations.svg").default} width="70" />
+                                </div>
+                            </Col>
+                            <Col sm="8">
+                                <div className="pr-1 pt-1">
+                                    <div className="d-flex align-items-end justify-content-end">
+                                        <Link to="#" className="stretched-link text-nowrap" onClick={() => displayRoleModalForm()}>
+                                            <span className="btn btn-primary mb-1">
+                                                <FormattedMessage id="btn_new_role" />
+                                            </span>
+                                        </Link>
+                                        <RoleModalForm
+                                            formModal={roleFormModal}
+                                            setFormModal={setRoleFormModal}
+                                            role={role}
+                                            setSearchValue={setSearchValue}
+                                        />
+                                    </div>
+                                    <div className="d-flex align-items-end justify-content-end pb-50">
+                                        <p className="mb-50">
+                                            <FormattedMessage id="lb_new_role_description" />
+                                        </p>
+                                    </div>
+                                </div>
+                            </Col>
+                        </Row>
+                    </Card>
+                </Col>
+            </Row>
+
+            <Row className="justify-content-start mx-0">
+                <Col className="p-0">
+                    <h3 className="mt-50">
+                        <FormattedMessage id="lb_users" />
+                    </h3>
+                    <p>
+                        <FormattedMessage id="lb_users_description" />
+                    </p>
+                </Col>
+            </Row>
+
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <Button color="primary" className="mr-2" onClick={() => history.push("/system/users/roles")}>
-                                <List size={17} />
-                                <span className="align-middle ml-50">User Roles</span>
+                            <Button color="primary" onClick={() => displayUserModalForm()}>
+                                <FormattedMessage id="btn_new_user" />
                             </Button>
-                            <UserModalForm />
+                            <UserModalForm
+                                formModal={userFormModal}
+                                setFormModal={setUserFormModal}
+                                user={user}
+                                setSearchValue={setSearchValue}
+                            />
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
-                            Search
-                        </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={loader}>
+                            <Input
+                                className="dataTable-filter mb-50"
+                                type="text"
+                                bsSize="sm"
+                                id="search-input"
+                                value={searchValue}
+                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                onChange={handleFilter}
+                            />
+                        </UILoader>
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={columns}
-                    paginationPerPage={10}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : data}
-                />
+
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={loader}>
+                    <DataTable
+                        noHeader
+                        pagination
+                        striped={true}
+                        columns={getColumns()}
+                        paginationPerPage={perPage}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        data={searchValue.length ? filteredData : props.users}
+                        paginationComponent={() => (
+                            <CustomPagination
+                                currentPage={currentPage}
+                                setCurrentPage={setCurrentPage}
+                                pageCount={searchValue.length ? filteredData.length / perPage : props.users.length / perPage || 1}
+                                recordCount={searchValue.length ? filteredData.length : props.users.length}
+                            />
+                        )}
+                    />
+                </UILoader>
             </Card>
         </Fragment>
     )
 }
 
-export default Users
+const mapStateToProps = (state) => ({
+    roles: state.users.roles.data,
+    users: state.users.data,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadRoles: () => dispatch(loadRoles()),
+    loadUsers: () => dispatch(loadUsers()),
+    deleteRole: (roleId, callback) => dispatch(deleteRole(roleId, callback)),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Roles)

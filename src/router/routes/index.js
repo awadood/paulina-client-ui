@@ -37,7 +37,6 @@ export const ROUTE_SYSTEM_SERVICES_SERVICE = "/system/services/:serviceId"
 export const ROUTE_SYSTEM_SERVICES = "/system/services"
 export const ROUTE_SYSTEM_SETUP = "/system/setup"
 export const ROUTE_SYSTEM_SURVEYS = "/system/surveys"
-export const ROUTE_SYSTEM_USERS_ROLES = "/system/users/roles"
 export const ROUTE_SYSTEM_USERS = "/system/users"
 export const ROUTE_SYSTEM = "/system"
 export const ROUTE_ERROR = "/error"
@@ -209,11 +208,6 @@ export const Routes = [
     {
         path: ROUTE_SYSTEM_SURVEYS,
         component: lazy(() => import("../../views/system/surveys")),
-        meta: { action: "system", resource: "system" }
-    },
-    {
-        path: ROUTE_SYSTEM_USERS_ROLES,
-        component: lazy(() => import("../../views/system/users/roles")),
         meta: { action: "system", resource: "system" }
     },
     {
