@@ -11,7 +11,7 @@ import NavbarAlarms from "./NavbarAlarms"
 import NavbarMessages from "./NavbarMessages"
 
 // ** Third Party Components
-import { Sun, Moon } from "react-feather"
+import { Sun, Menu, Moon } from "react-feather"
 import { NavItem, NavLink } from "reactstrap"
 
 const Navbar = (props) => {
@@ -30,13 +30,15 @@ const Navbar = (props) => {
     return (
         <Fragment>
             <div className="bookmark-wrapper d-flex align-items-center">
-                <ul className="nav navbar-nav align-items-center ml-auto">
-                    <NavItem className="d-none d-lg-block">
-                        <NavLink className="nav-link-style">
-                            <ThemeToggler />
+                <ul className="navbar-nav d-xl-none">
+                    <NavItem className="mobile-menu mr-auto">
+                        <NavLink className="nav-menu-main menu-toggle hidden-xs is-active" onClick={() => setMenuVisibility(true)}>
+                            <Menu className="ficon" />
                         </NavLink>
                     </NavItem>
-
+                </ul>
+                <ul className="nav navbar-nav align-items-center ml-auto">
+                    <ThemeToggler />
                     <IntlDropdown />
                 </ul>
             </div>
