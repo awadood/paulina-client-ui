@@ -253,10 +253,11 @@ const RoleModalForm = (props) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
+            const data = {permissions: [], ...values}
             if (props.role) {
-                props.updateRole(values, handleCreateOrUpdateRole, handleValidationErrors)
+                props.updateRole(data, handleCreateOrUpdateRole, handleValidationErrors)
             } else {
-                props.createRole(values, handleCreateOrUpdateRole, handleValidationErrors)
+                props.createRole(data, handleCreateOrUpdateRole, handleValidationErrors)
             }
         }
     })

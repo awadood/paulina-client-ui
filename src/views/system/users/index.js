@@ -232,7 +232,7 @@ const Roles = (props) => {
                         <Card>
                             <CardBody className="justify-content-end mx-0">
                                 <h4 className="pb-50 text-ellipsis">{role.name}</h4>
-                                <Link to="#" onClick={() => displayRoleModalForm(role.id)} id={`su_view_${role.id}`}>
+                                <Link to="#" onClick={() => displayRoleModalForm(role.id)} id={`sur_edit_${role.id}`}>
                                     <small className="font-weight-bolder">{intl.formatMessage({ id: "lb_edit_role" })}</small>
                                 </Link>
                             </CardBody>
