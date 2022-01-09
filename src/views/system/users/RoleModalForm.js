@@ -245,8 +245,7 @@ const RoleModalForm = (props) => {
         initialValues: props.role ? props.role : { name: "", description: "" },
 
         validationSchema: yup.object().shape({
-            name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-            description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
+            name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
         }),
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
@@ -308,7 +307,7 @@ const RoleModalForm = (props) => {
                             )
                         })}
                     </Row>
-
+                    <hr />
                     <FormGroup>
                         <Col className="d-flex justify-content-center mt-2">
                             <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
