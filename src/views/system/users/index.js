@@ -4,7 +4,7 @@ import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
 import { FormattedMessage, useIntl } from "react-intl"
-import { ChevronDown, Sliders, X } from "react-feather"
+import { ChevronDown, HelpCircle, Sliders, X } from "react-feather"
 import { Badge, Button, Card, CardBody, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
 // ** Extensions Imports
@@ -21,6 +21,7 @@ import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteRole, deleteUser, loadRoles, loadUsers } from "@store/users"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
+import Loader from "@src/utility/loader"
 import { ROUTE_SYSTEM } from "@src/router/routes"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
@@ -45,8 +46,6 @@ const Roles = (props) => {
     const [userFormModal, setUserFormModal] = useState(false)
     const [role, setRole] = useState()
     const [user, setUser] = useState()
-
-    const loader = <Spinner type="grow" color="primary" size="lg" />
 
     useEffect(() => {
         props.loadRoles()
@@ -218,6 +217,10 @@ const Roles = (props) => {
                 <Col className="p-0">
                     <h3 className="mt-50">
                         <FormattedMessage id="lb_roles" />
+                        <HelpCircle size={17} className="ml-1" id="roles_help" />
+                        <UncontrolledTooltip placement="top" target="roles_help">
+                            <FormattedMessage id="tt_u_roles_help" />
+                        </UncontrolledTooltip>
                     </h3>
                     <p className="mb-2 mt-1">
                         <FormattedMessage id="lb_roles_description" />
@@ -225,7 +228,7 @@ const Roles = (props) => {
                 </Col>
             </Row>
             <Row className="justify-content-start mx-0">
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" size="lg" />} />
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />} />
 
                 {props.roles.map((role, index) => (
                     <Col key={`user_roles_${role}_${index}`} xl="3" lg="4" md="4" sm="6">
@@ -279,6 +282,10 @@ const Roles = (props) => {
                 <Col className="p-0">
                     <h3 className="mt-50">
                         <FormattedMessage id="lb_users" />
+                        <HelpCircle size={17} className="ml-1" id="users_help" />
+                        <UncontrolledTooltip placement="top" target="users_help">
+                            <FormattedMessage id="tt_u_users_help" />
+                        </UncontrolledTooltip>
                     </h3>
                     <p>
                         <FormattedMessage id="lb_users_description" />
@@ -302,7 +309,7 @@ const Roles = (props) => {
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={loader}>
+                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
                             <Input
                                 className="dataTable-filter mb-50"
                                 type="text"
@@ -316,7 +323,7 @@ const Roles = (props) => {
                     </Col>
                 </Row>
 
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={loader}>
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
                     <DataTable
                         noHeader
                         pagination
@@ -351,7 +358,7 @@ const mapStateToProps = (state) => ({
 const mapDispatchToProps = (dispatch) => ({
     loadRoles: () => dispatch(loadRoles()),
     loadUsers: () => dispatch(loadUsers()),
-    deleteRole: (roleId, callback) => dispatch(deleteRole(roleId, callback)),
+    //deleteRole: (roleId, callback) => dispatch(deleteRole(roleId, callback)),
     createToast: (payload) => dispatch(createToast(payload))
 })
 

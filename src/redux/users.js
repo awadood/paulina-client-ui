@@ -88,7 +88,7 @@ export const loadUsers = () => (dispatch, getState) => {
 export const createUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS,
+            url: USERS + "/" + user.employee_id + "/" + user.role_id, //eslint-disable-line
             method: "post",
             data: user,
             onSuccess: { actions: [userCreated.type], callback: successHandler },

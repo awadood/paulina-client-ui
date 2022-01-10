@@ -292,7 +292,7 @@ const RoleModalForm = (props) => {
                                     <h6 className="section-label mx-1 mb-1">{group.name}</h6>
                                     {group.permissions.map((permission) => {
                                         return (
-                                            <Col sm="12" className="mb-25">
+                                            <Col key={`${roles[0].id}_${index}_${permission.id}_`} sm="12" className="mb-25">
                                                 <CustomInput
                                                     type="switch"
                                                     id={`${roles[0].id}_${index}_${permission.id}`}
