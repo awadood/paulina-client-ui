@@ -1,7 +1,6 @@
 // ** React Imports
 import { useState } from "react"
 import { connect } from "react-redux"
-import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { FormattedMessage, useIntl } from "react-intl"

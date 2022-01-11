@@ -4,8 +4,8 @@ import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
 import { FormattedMessage, useIntl } from "react-intl"
-import { ChevronDown, HelpCircle, Sliders, X } from "react-feather"
-import { Badge, Button, Card, CardBody, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
+import { ChevronDown, HelpCircle, Sliders } from "react-feather"
+import { Badge, Button, Card, CardBody, Col, CustomInput, Input, Row, UncontrolledTooltip } from "reactstrap"
 
 // ** Extensions Imports
 import Swal from "sweetalert2"
@@ -14,11 +14,12 @@ import withReactContent from "sweetalert2-react-content"
 // ** Source Import
 import RoleModalForm from "./RoleModalForm"
 import UserModalForm from "./UserModalForm"
+import UserSettingModalForm from "./UserSettingModalForm"
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import ToastShowcase from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
-import { deleteRole, deleteUser, loadRoles, loadUsers } from "@store/users"
+import { loadRoles, loadUsers } from "@store/users"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
 import Loader from "@src/utility/loader"
@@ -41,9 +42,11 @@ const Roles = (props) => {
     const intl = useIntl()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
+    const [showTerminated, setShowTerminated] = useState(false)
     const [filteredData, setFilteredData] = useState([])
     const [roleFormModal, setRoleFormModal] = useState(false)
     const [userFormModal, setUserFormModal] = useState(false)
+    const [userSettingFormModal, setUserSettingFormModal] = useState(false)
     const [role, setRole] = useState()
     const [user, setUser] = useState()
 
@@ -55,11 +58,6 @@ const Roles = (props) => {
     const handleDeleteRole = ({ payload, response }) => {
         setSearchValue("")
         props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_role_deleted" })
-    }
-
-    const handleDeleteUser = ({ payload, response }) => {
-        setSearchValue("")
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_user_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
@@ -98,6 +96,14 @@ const Roles = (props) => {
         setUserFormModal(true)
     }
 
+    const displayUserSettingModalForm = (userId) => {
+        const user = props.users.find((user) => {
+            return user.id === userId
+        })
+        setUser(user)
+        setUserSettingFormModal(true)
+    }
+
     const getColumns = () => {
         return [
             {
@@ -111,7 +117,7 @@ const Roles = (props) => {
                 selector: "name",
                 sortable: true,
                 cell: (row) => (
-                    <span className={row.status_code === intl.formatMessage({ id: "lb_us_terminated" }) ? "text-danger strikethrough" : ""}>
+                    <span className={row.user_status_code === intl.formatMessage({ id: "lb_us_terminated" }) ? "text-danger strikethrough" : ""}>
                         {row.name}
                     </span>
                 )
@@ -128,12 +134,12 @@ const Roles = (props) => {
             },
             {
                 name: <FormattedMessage id="dt_status_code" />,
-                selector: "status_code",
+                selector: "user_status_code",
                 sortable: true,
                 cell: (row) => {
                     return (
-                        <Badge color={status[row.status_code]} pill>
-                            <FormattedMessage id={`lb_us_${row.status_code.toLowerCase()}`} />
+                        <Badge color={status[row.user_status_code]} pill>
+                            <FormattedMessage id={`lb_us_${row.user_status_code.toLowerCase()}`} />
                         </Badge>
                     )
                 }
@@ -149,23 +155,28 @@ const Roles = (props) => {
                 cell: (row) => {
                     return (
                         <div className="column-action d-flex align-items-center">
-                            <Link to="#" onClick={() => displayUserModalForm(row.id)} id={`su_view_${row.id}`}>
+                            <Link to="#" onClick={() => displayUserSettingModalForm(row.id)} id={`su_view_${row.id}`}>
                                 <Sliders size={17} className="" />
-                            </Link>
-                            <Link to="#" onClick={() => handleConfirmText(row.id)} id={`su_cancel_${row.id}`}>
-                                <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`su_view_${row.id}`}>
                                 <FormattedMessage id="tt_u_edit" />
-                            </UncontrolledTooltip>
-                            <UncontrolledTooltip placement="top" target={`su_cancel_${row.id}`}>
-                                <FormattedMessage id="tt_u_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
                 }
             }
         ]
+    }
+
+    const handleTerminated = (displayTerminated) => {
+        const data = props.users.filter((user) => {
+            if (displayTerminated) return true
+            return user.user_status_code !== "TERMINATED"
+        })
+        console.log(data)
+        setShowTerminated(!showTerminated)
+        setFilteredData(data)
+        setSearchValue("")
     }
 
     // ** Function to handle filter
@@ -176,7 +187,7 @@ const Roles = (props) => {
 
         if (value.length) {
             updatedData = props.users.filter((item) => {
-                const statusTitle = intl.formatMessage({ id: `lb_us_${item.status_code.toLowerCase()}` })
+                const statusTitle = intl.formatMessage({ id: `lb_us_${item.user_status_code.toLowerCase()}` })
                 const startsWith =
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.email.toLowerCase().startsWith(value.toLowerCase()) ||
@@ -212,6 +223,13 @@ const Roles = (props) => {
             />
 
             <ToastShowcase />
+
+            <UserSettingModalForm
+                formModal={userSettingFormModal}
+                setFormModal={setUserSettingFormModal}
+                user={user}
+                setSearchValue={setSearchValue}
+            />
 
             <Row className="justify-content-start mx-0">
                 <Col className="p-0">
@@ -309,17 +327,28 @@ const Roles = (props) => {
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
-                            <Input
-                                className="dataTable-filter mb-50"
-                                type="text"
-                                bsSize="sm"
-                                id="search-input"
-                                value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
-                                onChange={handleFilter}
+                        <div className="d-flex">
+                            <CustomInput
+                                type="switch"
+                                id="terminated_accounts"
+                                className="mr-2"
+                                checked={showTerminated}
+                                onChange={(e) => handleTerminated(e.target.checked)}
+                                name="terminated_accounts"
+                                label={intl.formatMessage({ id: "lb_terminated_accounts" })}
                             />
-                        </UILoader>
+                            <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
+                                <Input
+                                    className="dataTable-filter mb-50"
+                                    type="text"
+                                    bsSize="sm"
+                                    id="search-input"
+                                    value={searchValue}
+                                    placeholder={intl.formatMessage({ id: "lb_search" })}
+                                    onChange={handleFilter}
+                                />
+                            </UILoader>
+                        </div>
                     </Col>
                 </Row>
 
@@ -333,7 +362,7 @@ const Roles = (props) => {
                         className="react-dataTable"
                         sortIcon={<ChevronDown size={10} />}
                         paginationDefaultPage={currentPage + 1}
-                        data={searchValue.length ? filteredData : props.users}
+                        data={searchValue.length || !showTerminated ? filteredData : props.users}
                         paginationComponent={() => (
                             <CustomPagination
                                 currentPage={currentPage}
