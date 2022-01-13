@@ -76,7 +76,7 @@ const Login = (props) => {
             <Row className="auth-inner m-0">
                 <Link className="brand-logo" to="/">
                     <img src={require("@src/assets/images/logo/logo.svg").default} height={28} />
-                    <h2 className="brand-text text-primary ml-1">Paulina</h2>
+                    <img className="ml-1" src={require("@src/assets/images/logo/paulina.svg").default} height={26} />
                 </Link>
                 <Col className="d-none d-lg-flex align-items-center p-5" lg="8" sm="12">
                     <div className="w-100 d-lg-flex align-items-center justify-content-center px-5">

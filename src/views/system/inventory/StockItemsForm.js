@@ -65,7 +65,7 @@ const StockItemsForm = (props) => {
                 retail_price: product.retail_price,
                 sales_commission: product.sales_commission,
                 notify_stock_quantity: product.notify_stock_quantity,
-                notes: ""
+                notes: product.notes || ""
             })
         }
     }
@@ -241,9 +241,7 @@ const StockItemsForm = (props) => {
                                         className={formik.errors && formik.errors.notes && "is-invalid"}
                                         {...formik.getFieldProps("notes")}
                                     />
-                                    {formik.touched.notes && formik.errors.notes ? (
-                                        <FormFeedback>{formik.errors.notes}</FormFeedback>
-                                    ) : null}
+                                    {formik.touched.notes && formik.errors.notes ? <FormFeedback>{formik.errors.notes}</FormFeedback> : null}
                                 </Col>
                             </FormGroup>
                             <FormGroup className="mb-0" row>

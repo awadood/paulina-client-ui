@@ -71,11 +71,7 @@ const inventorySlice = createSlice({
                 return product.id === action.payload.responseData.id
             })
 
-            products.data[index].notify_stock_quantity = action.payload.notify_stock_quantity
-            products.data[index].cost_price = action.payload.cost_price
-            products.data[index].retail_price = action.payload.retail_price
-            products.data[index].sales_commission = action.payload.sales_commission
-            products.data[index].notes = action.payload.notes
+            products.data[index] = { ...action.payload.responseData }
         }
     }
 })
@@ -200,13 +196,13 @@ export const deleteProductGroup = (productGroupId, successHandler, errorHandler)
     )
 }
 
-export const addItems = (productGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const addItems = (stockItems, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY_ITEMS,
             method: "post",
-            data: productGroup,
-            onSuccess: { actions: [productGroupCreated.type], callback: successHandler },
+            data: stockItems,
+            onSuccess: { actions: [itemsAdded.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

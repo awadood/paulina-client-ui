@@ -239,7 +239,7 @@ const EmployeeForm = (props) => {
 
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_d_info" })}</CardTitle>
+                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_emp_info" })}</CardTitle>
                 </CardHeader>
 
                 <CardBody>

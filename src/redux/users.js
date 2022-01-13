@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit"
 
 import { apiCallBegan } from "./api"
-import { USERS, USER_GROUPS } from "./endpoints"
+import { USERS, USER_ROLES } from "./endpoints"
 
 const userSlice = createSlice({
     name: "users",
@@ -88,7 +88,7 @@ export const loadUsers = () => (dispatch, getState) => {
 export const createUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS,
+            url: USERS + "/" + user.employee_id + "/" + user.role_id, //eslint-disable-line
             method: "post",
             data: user,
             onSuccess: { actions: [userCreated.type], callback: successHandler },
@@ -133,19 +133,19 @@ export const deleteUser = (userId, successHandler, errorHandler) => (dispatch, g
 }
 
 export const loadRoles = () => (dispatch, getState) => {
-    // dispatch(
-    //     apiCallBegan({
-    //         url: USER_GROUPS,
-    //         onSuccess: { actions: [rolesReceived.type] },
-    //         lastFetch: getState().users.roles.lastFetch
-    //     })
-    // )
+    dispatch(
+        apiCallBegan({
+            url: USER_ROLES,
+            onSuccess: { actions: [rolesReceived.type] },
+            lastFetch: getState().users.roles.lastFetch
+        })
+    )
 }
 
 export const createRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USER_GROUPS,
+            url: USER_ROLES,
             method: "post",
             data: role,
             onSuccess: { actions: [roleCreated.type], callback: successHandler },
@@ -157,7 +157,7 @@ export const createRole = (role, successHandler, errorHandler) => (dispatch, get
 export const updateRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USER_GROUPS + "/" + role.id, //eslint-disable-line
+            url: USER_ROLES + "/" + role.id, //eslint-disable-line
             method: "put",
             data: role,
             onSuccess: { actions: [roleUpdated.type], callback: successHandler },
@@ -169,7 +169,7 @@ export const updateRole = (role, successHandler, errorHandler) => (dispatch, get
 export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USER_GROUPS + "/" + roleId, //eslint-disable-line
+            url: USER_ROLES + "/" + roleId, //eslint-disable-line
             method: "delete",
             data: roleId,
             onSuccess: { actions: [roleDeleted.type], callback: successHandler },

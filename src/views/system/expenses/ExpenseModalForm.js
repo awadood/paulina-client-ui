@@ -17,6 +17,7 @@ yup.setLocale(MESSAGES)
 //{ formModal, setFormModal, createToast, expense, expenses, createExpense, updateExpense, setSearchValue } = props
 const ExpenseModalForm = (props) => {
     const intl = useIntl()
+    let formikResetForm = null
 
     const handleCreateOrUpdateExpense = ({ payload, response }) => {
         let messageId = "msg_created"
@@ -38,7 +39,8 @@ const ExpenseModalForm = (props) => {
             name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
         }),
-        onSubmit: (values, { setErrors }) => {
+        onSubmit: (values, {setErrors, resetForm}) => {
+            formikResetForm = resetForm
             const handleValidationErrors = ({ payload, error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
