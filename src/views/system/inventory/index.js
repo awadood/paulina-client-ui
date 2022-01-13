@@ -27,17 +27,6 @@ import "@styles/react/libs/tables/react-dataTable-component.scss"
 
 const perPage = 10
 
-const getStockColor = (status) => {
-    switch (status) {
-        case "IN_STOCK":
-            return "light-success"
-        case "LOW_STOCK":
-            return "light-warning"
-        default:
-            return "light-danger"
-    }
-}
-
 const Inventory = (props) => {
     // ** States
     const intl = useIntl()
@@ -192,6 +181,7 @@ const Inventory = (props) => {
 
         if (value.length) {
             updatedData = props.inventory.data.filter((item) => {
+                const status = intl.formatMessage({ id: `lb_${item.stock_status.toLowerCase()}` })
                 const startsWith =
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.size?.toLowerCase().startsWith(value.toLowerCase()) ||
@@ -199,7 +189,7 @@ const Inventory = (props) => {
                     item.company?.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.notes?.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.quantity.toString().startsWith(value.toLowerCase()) ||
-                    item.stock_status.toLowerCase().startsWith(value.toLowerCase()) ||
+                    status.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.notify_stock_quantity.toString().toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
@@ -209,7 +199,7 @@ const Inventory = (props) => {
                     item.company?.toLowerCase().includes(value.toLowerCase()) ||
                     item.notes?.toLowerCase().includes(value.toLowerCase()) ||
                     item.quantity.toString().includes(value.toLowerCase()) ||
-                    item.stock_status.toLowerCase().includes(value.toLowerCase()) ||
+                    status.toLowerCase().includes(value.toLowerCase()) ||
                     item.notify_stock_quantity.toString().toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
