@@ -34,3 +34,14 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.col-title {
+    top: -2rem !important;
+}
+
+.bill-amt {
+    border: 1px solid #d8d6de;
+    border-radius: 0%;
+    height: 1.8rem;
+    padding: 0 0.4rem 0;
+}

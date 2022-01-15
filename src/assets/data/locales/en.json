@@ -18,6 +18,9 @@
     "lb_sign_up": "Create an account",
     "lb_remember_me": "Remember Me",
     "lb_or": "or",
+    "lb_profile": "Profile",
+    "lb_reset_password": "Reset Password",
+    "lb_logout": "Logout",
 
     "//** ---------------------------------- Common Sentences": "",
 
@@ -62,6 +65,31 @@
     "msg_product_group_delete_alert": "This product group will no longer be available but the associated products will exist however you will have to assign them another group.",
     "msg_items_added": "Items added to inventory successfully",
     "msg_employee_delete_alert": "This employee with his/her information will be deleted permanently.",
+
+    "//** ---------------------------------- Agenda -> Bill": "",
+
+    "bill": "Bill",
+    "btn_create_bill": "Save",
+    "lb_invoice": "Invoice",
+    "lb_invoice_date": "Date",
+    "lb_item": "Item",
+    "lb_original_price": "Original Price",
+    "lb_new_price": "New Price",
+    "lb_price_on_bill": "Price on Bill",
+    "lb_apply_promotion": "Apply Promotion",
+    "lb_apply_discount": "Apply Discount",
+    "lb_comments": "Comments / Notes / Particular Products",
+    "lb_invoice_notes": "It was a pleasure serving you. We hope you like our services and will come again. Thank You!",
+    "lb_summary": "Summary",
+    "lb_subtotal": "Subtotal",
+    "lb_promotion": "Promotion",
+    "lb_discount": "Discount",
+    "lb_tax": "Tax",
+    "lb_total": "Total",
+    "lb_payment_via": "Payment Via",
+    "lb_cash": "Cash",
+    "lb_debit_card": "Debit Card",
+    "lb_credit_card": "Credit Card",
 
     "//** ---------------------------------- Employees": "",
 

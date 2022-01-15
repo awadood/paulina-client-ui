@@ -2,7 +2,8 @@
 import { useEffect } from "react"
 import { Link, useHistory } from "react-router-dom"
 import { connect } from "react-redux"
-import { Lock, Power } from "react-feather"
+import { Lock, Power, User } from "react-feather"
+import { FormattedMessage } from "react-intl"
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
 
 // ** Source Import
@@ -38,6 +39,19 @@ const UserDropdown = (props) => {
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
             <DropdownMenu right>
+                <DropdownItem tag={Link} to="#" onClick={(e) => history.push("")}>
+                    <User size={14} className="mr-75" />
+                    <span className="align-middle">
+                        <FormattedMessage id="lb_profile" />
+                    </span>
+                </DropdownItem>
+                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
+                    <Lock size={14} className="mr-75" />
+                    <span className="align-middle">
+                        <FormattedMessage id="lb_reset_password" />
+                    </span>
+                </DropdownItem>
+                <DropdownItem divider />
                 <DropdownItem
                     tag={Link}
                     to="/"
@@ -48,12 +62,9 @@ const UserDropdown = (props) => {
                     }}
                 >
                     <Power size={14} className="mr-75" />
-                    <span className="align-middle">Logout</span>
-                </DropdownItem>
-                <DropdownItem divider />
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <Lock size={14} className="mr-75" />
-                    <span className="align-middle">Reset Password</span>
+                    <span className="align-middle">
+                        <FormattedMessage id="lb_logout" />
+                    </span>
                 </DropdownItem>
             </DropdownMenu>
         </UncontrolledDropdown>

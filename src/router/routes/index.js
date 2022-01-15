@@ -5,6 +5,7 @@ export const TemplateTitle = "%s - Vuexy React Admin Template"
 
 // ** Routes
 export const ROUTE_DASHBOARD = "/dashboard"
+export const ROUTE_BILL = "/agenda/bill/:appointmentId"
 export const ROUTE_AGENDA = "/agenda"
 export const ROUTE_SALES = "/sales"
 export const ROUTE_ATTENDANCE = "/attendance"
@@ -49,6 +50,11 @@ export const Routes = [
         path: DefaultRoute,
         component: lazy(() => import("../../views/dashboard")),
         meta: { action: "dashboard", resource: "dashboard" }
+    },
+    {
+        path: ROUTE_BILL,
+        component: lazy(() => import("../../views/agenda/bill")),
+        meta: { action: "agenda", resource: "agenda" }
     },
     {
         path: ROUTE_AGENDA,
