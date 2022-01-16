@@ -15,6 +15,7 @@ import { createToast } from "@store/toasts"
 import { AbilityContext } from "@src/utility/context/Can"
 import ToastShowcase from "@src/utility/toast-showcase"
 import { setUserData } from "@utils"
+import { ROUTE_FORGOT_PASSWORD, ROUTE_REGISTER, ROUTE_PAULINA } from "@src/router/routes"
 import { MESSAGES } from "@src/utility/validation"
 
 import "@styles/base/pages/page-auth.scss"
@@ -74,7 +75,7 @@ const Login = (props) => {
             <ToastShowcase />
 
             <Row className="auth-inner m-0">
-                <Link className="brand-logo" to="/">
+                <Link className="brand-logo" to={{ pathname: ROUTE_PAULINA }} target="_blank">
                     <img src={require("@src/assets/images/logo/logo.svg").default} height={28} />
                     <img className="ml-1" src={require("@src/assets/images/logo/paulina.svg").default} height={26} />
                 </Link>
@@ -102,19 +103,17 @@ const Login = (props) => {
                                     type="email"
                                     placeholder={intl.formatMessage({ id: "ph_email" })}
                                     className={formik.errors && formik.errors.username && "is-invalid"}
-                                    {...formik.getFieldProps("username")}
+                                    onChange={formik.handleChange}
                                     autoFocus
                                 />
-                                {formik.touched.username && formik.errors.username ? (
-                                    <FormFeedback>{formik.errors.username}</FormFeedback>
-                                ) : null}
+                                <FormFeedback>{formik.errors && formik.errors.username}</FormFeedback>
                             </FormGroup>
                             <FormGroup>
                                 <div className="d-flex justify-content-between">
                                     <Label className="form-label" for="password">
                                         <FormattedMessage id="lb_password" />
                                     </Label>
-                                    <Link to="/">
+                                    <Link to={ROUTE_FORGOT_PASSWORD}>
                                         <small>
                                             <FormattedMessage id="lb_forgot_password" />
                                         </small>
@@ -139,11 +138,11 @@ const Login = (props) => {
                             </div>
                         </div>
                         <p className="text-center mt-2">
-                            <Link to="/">
+                            <a href={ROUTE_REGISTER}>
                                 <span>
                                     <FormattedMessage id="lb_sign_up" />
                                 </span>
-                            </Link>
+                            </a>
                         </p>
                     </Col>
                 </Col>

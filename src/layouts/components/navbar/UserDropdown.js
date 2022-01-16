@@ -2,7 +2,7 @@
 import { useEffect } from "react"
 import { Link, useHistory } from "react-router-dom"
 import { connect } from "react-redux"
-import { Lock, Power, User } from "react-feather"
+import { HelpCircle, Lock, Power, User } from "react-feather"
 import { FormattedMessage } from "react-intl"
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
 
@@ -13,6 +13,7 @@ import { loadProfile, logout } from "@store/auth"
 
 // ** Default Avatar Image
 import defaultAvatar from "@src/assets/images/avatars/avatar-blank.png"
+import { ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from "@src/router/routes"
 
 const UserDropdown = (props) => {
     const userAvatar = (props.auth.user && props.auth.user.avatar) || defaultAvatar
@@ -39,16 +40,22 @@ const UserDropdown = (props) => {
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
             <DropdownMenu right>
-                <DropdownItem tag={Link} to="#" onClick={(e) => history.push("")}>
+                <DropdownItem tag={Link} to={ROUTE_USER_PROFILE}>
                     <User size={14} className="mr-75" />
                     <span className="align-middle">
                         <FormattedMessage id="lb_profile" />
                     </span>
                 </DropdownItem>
-                <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
+                {/* <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
                     <Lock size={14} className="mr-75" />
                     <span className="align-middle">
                         <FormattedMessage id="lb_reset_password" />
+                    </span>
+                </DropdownItem> */}
+                <DropdownItem tag={Link} to={ROUTE_USER_GUIDE}>
+                    <HelpCircle size={14} className="mr-75" />
+                    <span className="align-middle">
+                        <FormattedMessage id="lb_user_guide" />
                     </span>
                 </DropdownItem>
                 <DropdownItem divider />
