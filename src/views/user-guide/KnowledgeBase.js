@@ -46,7 +46,7 @@ const KnowledgeBase = () => {
 
     return (
         <Fragment>
-            <Breadcrumbs breadCrumbTitle="Knowledge Base" breadCrumbParent="Pages" breadCrumbActive="Knowledge Base" />
+            <Breadcrumbs breadCrumbTitle="User Guide" breadCrumbParent="Pages" breadCrumbActive="User Guide" />
             <KnowledgeBaseHeader searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
             {data !== null ? (
                 <div id="knowledge-base-content">

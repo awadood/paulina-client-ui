@@ -1,10 +1,10 @@
 import Breadcrumbs from "@components/breadcrumbs"
 import Tabs from "./Tabs"
-import Balancesheet from "./Balancesheet"
-import Journal from "./Journal"
-import LatestTransactions from "./LatestTransactions"
-import Ledger from "./Ledger"
-import TrialBalance from "./TrialBalance"
+import GeneralInfo from "./GeneralInfo"
+import ChangePassword from "./ChangePassword"
+import Information from "./Information"
+import Subscription from "./Subscription"
+import Notification from "./Notification"
 import { Fragment, useState } from "react"
 import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
 
@@ -49,27 +49,27 @@ const Accounts = () => {
             <Breadcrumbs breadCrumbTitle="Accounts" breadCrumbParentTitle="System" breadCrumbParentLink="/system" breadCrumbActive="Accounts" />
             {data !== null ? (
                 <Row>
-                    <Col className="mb-2 mb-md-0" md="2">
+                    <Col className="mb-2 mb-md-0" md="3">
                         <Tabs activeTab={activeTab} toggleTab={toggleTab} />
                     </Col>
-                    <Col md="10">
+                    <Col md="9">
                         <Card>
                             <CardBody>
                                 <TabContent activeTab={activeTab}>
                                     <TabPane tabId="1">
-                                        <LatestTransactions />
+                                        <GeneralInfo />
                                     </TabPane>
                                     <TabPane tabId="2">
-                                        <Journal />
+                                        <ChangePassword />
                                     </TabPane>
                                     <TabPane tabId="3">
-                                        <Ledger />
+                                        <Information />
                                     </TabPane>
                                     <TabPane tabId="4">
-                                        <TrialBalance data={data.social} />
+                                        <Subscription data={data.social} />
                                     </TabPane>
                                     <TabPane tabId="5">
-                                        <Balancesheet data={data.social} />
+                                        <Notification data={data.social} />
                                     </TabPane>
                                 </TabContent>
                             </CardBody>
