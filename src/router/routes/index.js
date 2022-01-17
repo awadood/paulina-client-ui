@@ -1,10 +1,20 @@
 import { lazy } from "react"
 
-// ** Document title
-export const TemplateTitle = "%s - Vuexy React Admin Template"
+// ** Paulina Care
+export const ROUTE_PAULINA = "https://paulina.care"
+export const ROUTE_PRIVACY_POLICY = "/privacy-policy"
+export const ROUTE_TERMS_AND_CONDITIONS = "/terms-and-conditions"
 
 // ** Routes
+export const ROUTE_REGISTER = "/register"
+export const ROUTE_FORGOT_PASSWORD = "/forgot-password"
+export const ROUTE_RESET_PASSWORD = "/reset-password"
+export const ROUTE_USER_GUIDE_CATEGORY_QUESTION = "/user-guide/:category/:question"
+export const ROUTE_USER_GUIDE_CATEGORY = "/user-guide/:category"
+export const ROUTE_USER_GUIDE = "/user-guide"
+export const ROUTE_USER_PROFILE = "/profile"
 export const ROUTE_DASHBOARD = "/dashboard"
+export const ROUTE_BILL = "/agenda/bill/:appointmentId"
 export const ROUTE_AGENDA = "/agenda"
 export const ROUTE_SALES = "/sales"
 export const ROUTE_ATTENDANCE = "/attendance"
@@ -46,9 +56,53 @@ export const DefaultRoute = ROUTE_DASHBOARD
 // ** Merge Routes
 export const Routes = [
     {
+        path: ROUTE_USER_GUIDE_CATEGORY_QUESTION,
+        component: lazy(() => import("../../views/user-guide/KnowledgeBaseCategoryQuestion")),
+        meta: { navLink: "/user-guide", action: "dashboard", resource: "dashboard" }
+    },
+    {
+        path: ROUTE_USER_GUIDE_CATEGORY,
+        component: lazy(() => import("../../views/user-guide/KnowledgeBaseCategory")),
+        meta: { navLink: "/user-guide", action: "dashboard", resource: "dashboard" }
+    },
+    {
+        path: ROUTE_USER_GUIDE,
+        exact: true,
+        component: lazy(() => import("../../views/user-guide/KnowledgeBase")),
+        meta: { action: "dashboard", resource: "" }
+    },
+    {
+        path: ROUTE_REGISTER,
+        component: lazy(() => import("../../views/Register")),
+        layout: "BlankLayout",
+        meta: { authRoute: true, action: "dashboard", resource: "dashboard" }
+    },
+    {
+        path: ROUTE_FORGOT_PASSWORD,
+        component: lazy(() => import("../../views/ForgotPassword")),
+        layout: "BlankLayout",
+        meta: { authRoute: true }
+    },
+    {
+        path: ROUTE_RESET_PASSWORD,
+        component: lazy(() => import("../../views/ResetPassword")),
+        layout: "BlankLayout",
+        meta: { authRoute: true }
+    },
+    {
+        path: ROUTE_USER_PROFILE,
+        component: lazy(() => import("../../views/profile")),
+        meta: { action: "dashboard", resource: "dashboard" }
+    },
+    {
         path: DefaultRoute,
         component: lazy(() => import("../../views/dashboard")),
         meta: { action: "dashboard", resource: "dashboard" }
+    },
+    {
+        path: ROUTE_BILL,
+        component: lazy(() => import("../../views/agenda/bill")),
+        meta: { action: "agenda", resource: "agenda" }
     },
     {
         path: ROUTE_AGENDA,
