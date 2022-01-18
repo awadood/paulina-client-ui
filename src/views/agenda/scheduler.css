@@ -1,0 +1,12 @@
+.custom-event {
+    display: flex;
+}
+
+.custom-event div {
+    margin-right: 10px;
+}
+
+.event-delay {
+    background-color: red;
+    color: white;
+}
