@@ -4,7 +4,7 @@ const events = [
         exampleField: "Example Text 1",
         title: "Board meeting",
         end: new Date(),
-        start: new Date(2022, 0, 1, 13, 0, 0),
+        start: new Date(), //2022, 0, 1, 13, 0, 0),
         resourceId: 1
     },
     {
@@ -12,7 +12,7 @@ const events = [
         exampleField: "Example Text 2",
         title: "Squad meeting",
         end: new Date(),
-        start: new Date(2022, 0, 1, 11, 0, 0),
+        start: new Date(), // 2022, 0, 1, 11, 0, 0),
         resourceId: 2
     },
     {

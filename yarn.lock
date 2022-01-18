@@ -11214,10 +11214,10 @@ react-app-rewired@^2.1.6:
   dependencies:
     semver "^5.6.0"
 
-react-big-calendar@^0.38.2:
-  version "0.38.2"
-  resolved "https://registry.yarnpkg.com/react-big-calendar/-/react-big-calendar-0.38.2.tgz#f0e25800fb93d370e5ccdd4aba1e7c0fc45045e6"
-  integrity sha512-p8RYw7VxuXXxOXC3i/XHzALw/8GPkS69OsPEeivsA7hKa7JDE/J87kqcXaeSPEar124EaCCaP4/nbLtd6c0tlA==
+react-big-calendar@^0.38.5:
+  version "0.38.5"
+  resolved "https://registry.yarnpkg.com/react-big-calendar/-/react-big-calendar-0.38.5.tgz#79a12c6a22cae15292934f7ada033b322e64146b"
+  integrity sha512-aeAESc5xOpKkOA7lelJQlMOCDe8oqOrpDOtSgbVa2Iy8VeYuaoB4HdwHP8EItYFfOaa9Pxnc5ZnIniQ3YgdhDA==
   dependencies:
     "@babel/runtime" "^7.1.5"
     clsx "^1.0.4"

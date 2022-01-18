@@ -1,22 +1,22 @@
 // ** React Imports
+import { Calendar, Views, momentLocalizer } from "react-big-calendar"
+import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop"
 import { Fragment, useState, useEffect } from "react"
-
-// ** Third Party Components
 import { Row, Col } from "reactstrap"
-
-// ** Calendar App Component Imports
-import Scheduler from "./Scheduler"
-
-// ** Custom Hooks
-import { useRTL } from "@hooks/useRTL"
-
-// ** Store & Actions
 import { useSelector, useDispatch } from "react-redux"
+
+import { useRTL } from "@hooks/useRTL"
 import EventSidebar from "./EventSidebar"
 import eventsData from "./events"
+import moment from "moment"
+
+import resourceMap from "./resources"
+import MyEvent from "./Event"
 
 // ** Styles
 import "@styles/react/apps/app-calendar.scss"
+import "react-big-calendar/lib/css/react-big-calendar.css"
+import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
 import "./scheduler.css"
 
 // ** CalendarColors
@@ -28,20 +28,31 @@ const calendarsColor = {
     ETC: "info"
 }
 
-const CalendarComponent = () => {
-    // ** Variables
-    const dispatch = useDispatch()
-    const store = useSelector((state) => state.calendar)
+const Scheduler = withDragAndDrop(Calendar)
 
+const CalendarComponent = () => {
     // ** states
     const [events, setEvents] = useState(eventsData)
     const [selectedEvent, setSelectedEvent] = useState({})
     const [eventSidebarOpen, setEventSidebarOpen] = useState(false),
         // [leftSidebarOpen, setLeftSidebarOpen] = useState(false),
         [calendarApi, setCalendarApi] = useState(null)
-
     // ** Hooks
     const [isRtl, setIsRtl] = useRTL()
+
+    // ** Variables
+    const dispatch = useDispatch()
+    const store = useSelector((state) => state.calendar)
+
+    // ** using this to assign new class to event wrapper based on any prop
+    const getEventCustomProps = (event) => {
+        if (event.exampleField === "Example Text 1") {
+            return {
+                className: "event-delay"
+            }
+        }
+        return {}
+    }
 
     // ** Scroll to Current Timeline
     useEffect(() => {
@@ -160,36 +171,44 @@ const CalendarComponent = () => {
     }, [])
 
     return (
-        <Fragment>
-            <div className="app-calendar overflow-hidden border">
-                <Row noGutters>
-                    <Col className="position-relative">
-                        <Scheduler
-                            isRtl={isRtl}
-                            store={store}
-                            dispatch={dispatch}
-                            blankEvent={blankEvent}
-                            calendarApi={calendarApi}
-                            calendarsColor={calendarsColor}
-                            setCalendarApi={setCalendarApi}
-                            handleEventSidebar={handleEventSidebar}
-                            events={events}
-                            handleSlotSelect={handleSlotSelect}
-                            handleResizeAndDrop={handleResizeAndDrop}
-                            handleEventSelect={handleEventSelect}
-                        />
-                    </Col>
-                </Row>
-                <EventSidebar
-                    {...{
-                        open: eventSidebarOpen,
-                        handleEventSidebar,
-                        addEvent,
-                        editEvent,
-                        ...selectedEvent
-                    }}
-                />
-            </div>
+        <Fragment className="app-calendar overflow-hidden border">
+            <Row noGutters>
+                <Col className="position-relative">
+                    <Scheduler
+                        resizable
+                        selectable
+                        onEventResize={handleResizeAndDrop}
+                        onEventDrop={handleResizeAndDrop}
+                        onSelectSlot={handleSlotSelect}
+                        onSelectEvent={handleEventSelect}
+                        events={events}
+                        localizer={momentLocalizer(moment)}
+                        defaultView={Views.DAY}
+                        views={[Views.DAY, Views.AGENDA]}
+                        step={5}
+                        timeslots={3}
+                        defaultDate={new Date()}
+                        resources={resourceMap}
+                        resourceIdAccessor="resourceId"
+                        resourceTitleAccessor="resourceTitle"
+                        components={{
+                            event: MyEvent
+                        }}
+                        scrollToTime={new Date()}
+                        eventPropGetter={getEventCustomProps}
+                        showMultiDayTimes={true}
+                    />
+                </Col>
+            </Row>
+            <EventSidebar
+                {...{
+                    open: eventSidebarOpen,
+                    handleEventSidebar,
+                    addEvent,
+                    editEvent,
+                    ...selectedEvent
+                }}
+            />
         </Fragment>
     )
 }
