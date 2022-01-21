@@ -11,7 +11,7 @@ import eventsData from "./events"
 import moment from "moment"
 
 import resourceMap from "./resources"
-import MyEvent from "./Event"
+import Appointment from "./Appointment"
 
 // ** Styles
 import "@styles/react/apps/app-calendar.scss"
@@ -43,6 +43,7 @@ const CalendarComponent = () => {
     // ** Variables
     const dispatch = useDispatch()
     const store = useSelector((state) => state.calendar)
+    const now = moment().isAfter(moment("01:00", "hh:mm")) ? moment().subtract(1, "hours").toDate() : moment().startOf("hour").toDate()
 
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = (event) => {
@@ -55,19 +56,19 @@ const CalendarComponent = () => {
     }
 
     // ** Scroll to Current Timeline
-    useEffect(() => {
-        function scrollToCTLine() {
-            try {
-                const CTLine = document.querySelector(".rbc-current-time-indicator")
-                window.scrollTo(0, CTLine.offsetTop)
-            } catch (err) {
-                setTimeout(() => {
-                    scrollToCTLine()
-                }, 100)
-            }
-        }
-        scrollToCTLine()
-    }, [])
+    // useEffect(() => {
+    //     function scrollToCTLine() {
+    //         try {
+    //             const CTLine = document.querySelector(".rbc-current-time-indicator")
+    //             window.scrollTo(0, CTLine.offsetTop)
+    //         } catch (err) {
+    //             setTimeout(() => {
+    //                 scrollToCTLine()
+    //             }, 100)
+    //         }
+    //     }
+    //     scrollToCTLine()
+    // }, [])
 
     // ** AddEventSidebar Toggle Function
     const handleEventSidebar = () => {
@@ -90,10 +91,10 @@ const CalendarComponent = () => {
     }
 
     // ** add Event handler
-    const addEvent = (event) => {
+    const addEvent = (appointment) => {
         const newEvents = events.slice()
         newEvents.push({
-            ...event
+            ...appointment
         })
         setEvents(newEvents)
         handleEventSidebar()
@@ -171,35 +172,33 @@ const CalendarComponent = () => {
     }, [])
 
     return (
-        <Fragment className="app-calendar overflow-hidden border">
-            <Row noGutters>
-                <Col className="position-relative">
-                    <Scheduler
-                        resizable
-                        selectable
-                        onEventResize={handleResizeAndDrop}
-                        onEventDrop={handleResizeAndDrop}
-                        onSelectSlot={handleSlotSelect}
-                        onSelectEvent={handleEventSelect}
-                        events={events}
-                        localizer={momentLocalizer(moment)}
-                        defaultView={Views.DAY}
-                        views={[Views.DAY, Views.AGENDA]}
-                        step={5}
-                        timeslots={3}
-                        defaultDate={new Date()}
-                        resources={resourceMap}
-                        resourceIdAccessor="resourceId"
-                        resourceTitleAccessor="resourceTitle"
-                        components={{
-                            event: MyEvent
-                        }}
-                        scrollToTime={new Date()}
-                        eventPropGetter={getEventCustomProps}
-                        showMultiDayTimes={true}
-                    />
-                </Col>
-            </Row>
+        <Row noGutters className="app-calendar overflow-hidden border">
+            <Col className="position-relative sh">
+                <Scheduler
+                    resizable
+                    selectable
+                    onEventResize={handleResizeAndDrop}
+                    onEventDrop={handleResizeAndDrop}
+                    onSelectSlot={handleSlotSelect}
+                    onSelectEvent={handleEventSelect}
+                    events={events}
+                    localizer={momentLocalizer(moment)}
+                    defaultView={Views.DAY}
+                    views={[Views.DAY, Views.AGENDA]}
+                    step={5}
+                    timeslots={3}
+                    defaultDate={now}
+                    resources={resourceMap}
+                    resourceIdAccessor="resourceId"
+                    resourceTitleAccessor="resourceTitle"
+                    components={{
+                        event: Appointment
+                    }}
+                    scrollToTime={now}
+                    eventPropGetter={getEventCustomProps}
+                    showMultiDayTimes={false}
+                />
+            </Col>
             <EventSidebar
                 {...{
                     open: eventSidebarOpen,
@@ -209,7 +208,7 @@ const CalendarComponent = () => {
                     ...selectedEvent
                 }}
             />
-        </Fragment>
+        </Row>
     )
 }
 

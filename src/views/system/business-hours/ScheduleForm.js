@@ -112,9 +112,10 @@ const ScheduleForm = (props) => {
 
         validate: (values) => {
             const errors = {}
+            const selectors = [...SELECTORS, "DEFAULT"]
             const validationObject = {
                 title: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-                selector: yup.string().oneOf(SELECTORS).required()
+                selector: yup.string().oneOf(selectors).required()
             }
             if (values.selector === "DAY") {
                 validationObject.day_name = yup.string().oneOf(DAYS).required()

@@ -8,7 +8,7 @@ import { Editor } from "react-draft-wysiwyg"
 import { X, Star, Trash } from "react-feather"
 import Select, { components } from "react-select"
 import { EditorState, ContentState } from "draft-js"
-import { Modal, ModalBody, Button, Form, FormGroup, Input, Label, Media } from "reactstrap"
+import { Col, Modal, ModalBody, Button, Form, FormGroup, Input, Label, Media, Row } from "reactstrap"
 
 // ** Utils
 import { isObjEmpty, selectThemeColors } from "@utils"
@@ -102,7 +102,7 @@ const EventSidebar = (props) => {
 
     // ** Returns sidebar title
     const handleSidebarTitle = () => {
-        return action === "add" ? "Add Event" : "Edit Event"
+        return action === "add" ? "Add Appointment/Walk-in" : "Edit Appointment/Walk-in"
         // if (store && !isObjEmpty(store.selectedTask)) {
         //     return (
         //         <Button.Ripple outline size="sm" onClick={() => setCompleted(!completed)} color={completed === true ? "success" : "secondary"}>
@@ -264,7 +264,7 @@ const EventSidebar = (props) => {
         <Modal
             isOpen={open}
             toggle={handleEventSidebar}
-            className="sidebar-lg"
+            className="modal-lg"
             contentClassName="p-0"
             modalClassName="modal-slide-in sidebar-todo-modal"
         >
@@ -303,38 +303,45 @@ const EventSidebar = (props) => {
                                     onBlur={handleBlur}
                                 />
                             </FormGroup>
-                            <FormGroup>
-                                <Label className="form-label" for="task-title">
-                                    Start <span className="text-danger">*</span>
-                                </Label>
-                                <Input
-                                    type="time"
-                                    id="start"
-                                    value={getTimeValue(values.start)}
-                                    placeholder="Start Time"
-                                    className="new-todo-item-title"
-                                    onChange={(e) => {
-                                        handleTimeInputChange(e, setFieldValue, "start", values)
-                                    }}
-                                    onBlur={handleBlur}
-                                />
-                            </FormGroup>
-                            <FormGroup>
-                                <Label className="form-label" for="task-title">
-                                    End <span className="text-danger">*</span>
-                                </Label>
-                                <Input
-                                    type="time"
-                                    id="end"
-                                    value={getTimeValue(values.end)}
-                                    placeholder="End Time"
-                                    className="new-todo-item-title"
-                                    onChange={(e) => {
-                                        handleTimeInputChange(e, setFieldValue, "end", values)
-                                    }}
-                                    onBlur={handleBlur}
-                                />
-                            </FormGroup>
+                            <Row>
+                                <Col sm={6}>
+                                    <FormGroup>
+                                        <Label className="form-label" for="task-title">
+                                            Start <span className="text-danger">*</span>
+                                        </Label>
+                                        <Input
+                                            type="time"
+                                            id="start"
+                                            value={getTimeValue(values.start)}
+                                            placeholder="Start Time"
+                                            className="new-todo-item-title"
+                                            onChange={(e) => {
+                                                handleTimeInputChange(e, setFieldValue, "start", values)
+                                            }}
+                                            onBlur={handleBlur}
+                                        />
+                                    </FormGroup>
+                                </Col>
+                                <Col sm={6}>
+                                    <FormGroup>
+                                        <Label className="form-label" for="task-title">
+                                            End <span className="text-danger">*</span>
+                                        </Label>
+                                        <Input
+                                            type="time"
+                                            id="end"
+                                            value={getTimeValue(values.end)}
+                                            placeholder="End Time"
+                                            className="new-todo-item-title"
+                                            onChange={(e) => {
+                                                handleTimeInputChange(e, setFieldValue, "end", values)
+                                            }}
+                                            onBlur={handleBlur}
+                                        />
+                                    </FormGroup>
+                                </Col>
+                            </Row>
+
                             <FormGroup className="my-1">{renderFooterButtons(values)}</FormGroup>
                         </ModalBody>
                     </Form>
