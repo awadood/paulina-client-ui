@@ -2,7 +2,7 @@
     "//** ---------------------------------- Sidebar, Auth Pages, Navbar, Footer & Forgot Password": "",
 
     "dashboard": "Dashboard",
-    "agenda": "Agenda",
+    "roster": "Roster",
     "sales": "Sales",
     "attendance": "Attendance",
     "expenses": "Expenses",
@@ -76,6 +76,28 @@
     "msg_product_group_delete_alert": "This product group will no longer be available but the associated products will exist however you will have to assign them another group.",
     "msg_items_added": "Items added to inventory successfully",
     "msg_employee_delete_alert": "This employee with his/her information will be deleted permanently.",
+
+    "//** ---------------------------------- Agenda -> Scheduler": "",
+
+    "lb_r_customer_name": "Customer Name",
+    "ph_r_customer_name": "Customer Name",
+    "lb_r_start_time": "Start Time",
+    "lb_r_end_time": "End Time",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
+    "": "",
 
     "//** ---------------------------------- Agenda -> Bill": "",
 

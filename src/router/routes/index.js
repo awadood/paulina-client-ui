@@ -14,8 +14,8 @@ export const ROUTE_USER_GUIDE_CATEGORY = "/user-guide/:category"
 export const ROUTE_USER_GUIDE = "/user-guide"
 export const ROUTE_USER_PROFILE = "/profile"
 export const ROUTE_DASHBOARD = "/dashboard"
-export const ROUTE_BILL = "/agenda/bill/:appointmentId"
-export const ROUTE_AGENDA = "/agenda"
+export const ROUTE_BILL = "/roster/bill/:appointmentId"
+export const ROUTE_ROSTER = "/roster"
 export const ROUTE_SALES = "/sales"
 export const ROUTE_ATTENDANCE = "/attendance"
 export const ROUTE_EXPENSES = "/expenses"
@@ -101,13 +101,13 @@ export const Routes = [
     },
     {
         path: ROUTE_BILL,
-        component: lazy(() => import("../../views/agenda/bill")),
-        meta: { action: "agenda", resource: "agenda" }
+        component: lazy(() => import("../../views/roster/bill")),
+        meta: { action: "roster", resource: "roster" }
     },
     {
-        path: ROUTE_AGENDA,
-        component: lazy(() => import("../../views/agenda")),
-        meta: { action: "agenda", resource: "agenda" }
+        path: ROUTE_ROSTER,
+        component: lazy(() => import("../../views/roster")),
+        meta: { action: "roster", resource: "roster" }
     },
     {
         path: ROUTE_SALES,

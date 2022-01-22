@@ -21,3 +21,7 @@
 .rbc-time-view .rbc-header {
     border-bottom: none;
 }
+
+.flatpickr-calendar {
+    width: 150px;
+}

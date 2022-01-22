@@ -37,7 +37,7 @@ import { createToast } from "@store/toasts"
 import ToastShowcase from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_AGENDA } from "@src/router/routes"
+import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 // ** Styles
@@ -193,7 +193,7 @@ const BillForm = (props) => {
             <Breadcrumbs
                 breadCrumbTitle={intl.formatMessage({ id: "bill" })}
                 breadCrumbParentTitle={intl.formatMessage({ id: "agenda" })}
-                breadCrumbParentLink={ROUTE_AGENDA}
+                breadCrumbParentLink={ROUTE_ROSTER}
                 breadCrumbActive={intl.formatMessage({ id: "bill" })}
             />
 

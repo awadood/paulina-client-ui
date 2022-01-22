@@ -9,10 +9,10 @@ export default [
         navLink: "/dashboard"
     },
     {
-        id: "agenda",
-        title: <FormattedMessage id="agenda" />,
+        id: "roster",
+        title: <FormattedMessage id="roster" />,
         icon: <Activity size={20} />,
-        navLink: "/agenda"
+        navLink: "/roster"
     },
     {
         id: "sales",
