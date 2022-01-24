@@ -7,13 +7,17 @@ import Flatpickr from "react-flatpickr"
 import { Editor } from "react-draft-wysiwyg"
 import { X, Star, Trash } from "react-feather"
 import { EditorState, ContentState } from "draft-js"
+import AsyncCreatableSelect from "react-select/async-creatable"
+import axios from "axios"
 import * as yup from "yup"
 import { FormattedMessage, useIntl } from "react-intl"
 import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
+import { CUSTOMERS_SEARCH, SERVICES_SEARCH } from "@store/endpoints"
 import { createExpense, updateExpense } from "@store/expenses"
+import Api from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 import { isObjEmpty, selectThemeColors } from "@utils"
@@ -49,19 +53,66 @@ const EventSidebar = (props) => {
         initialValues: props.selectedEvent,
 
         validationSchema: yup.object().shape({
-            name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-            description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
+            customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+            start_time: yup.date().required(),
+            end_time: yup.date().required()
         }),
+        // validate: (values) => {
+        //     const errors = {}
+        //     const selectors = [...SELECTORS, "DEFAULT"]
+        //     const validationObject = {
+        //         title: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+        //         selector: yup.string().oneOf(selectors).required()
+        //     }
+        //     if (values.selector === "DAY") {
+        //         validationObject.day_name = yup.string().oneOf(DAYS).required()
+        //     }
+        //     if (values.selector === "DATE" || values.selector === "HOLIDAY") {
+        //         validationObject.effective = yup.array().min(2)
+        //     }
+        //     if (values.selector !== "HOLIDAY") {
+        //         validationObject.work_hours_0 = yup.object().shape({
+        //             start_time: yup.date().required(),
+        //             end_time: yup.date().required()
+        //         })
+        //         if (values.work_hours_1.start_time || values.work_hours_1.end_time) {
+        //             validationObject.work_hours_1 = yup.object().shape({
+        //                 start_time: yup.date().required(),
+        //                 end_time: yup.date().required()
+        //             })
+        //         }
+        //         if (values.work_hours_2.start_time || values.work_hours_2.end_time) {
+        //             validationObject.work_hours_2 = yup.object().shape({
+        //                 start_time: yup.date().required(),
+        //                 end_time: yup.date().required()
+        //             })
+        //         }
+        //     }
+        //     const schema = yup.object(validationObject)
+        //     try {
+        //         schema.validateSync(values, { abortEarly: false })
+        //     } catch (err) {
+        //         err.inner.forEach((er) => {
+        //             errors[er.path] = er.message
+        //         })
+        //     }
+        //     return errors
+        // },
         onSubmit: (values, { setErrors, resetForm }) => {
-            const handleValidationErrors = ({ payload, error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
-            }
+            console.log(values)
+            // const handleValidationErrors = ({ payload, error }) => {
+            //     if (error.code === 422) setErrors(error.data.errors)
+            // }
 
-            if (props.selectedEvent) {
-                props.updateExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
-            } else {
-                props.createExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
-            }
+            // if (!props.selectedEvent.id) {
+            //     //props.updateExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
+            //     console.log("adding")
+            //     props.addEvent(values)
+            // } else {
+            //     //props.createExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
+            //     console.log("editing")
+            //     props.editEvent(values)
+            // }
         }
     })
 
@@ -111,6 +162,63 @@ const EventSidebar = (props) => {
     //     dispatch(selectTask({}))
     // }
 
+    const customerOptions = async (input) => {
+        const rejected = Promise.reject("No Customer Found")
+        if (input.length > 3) {
+            return Api.get(CUSTOMERS_SEARCH, { contact_number: input }).then(
+                (response) => {
+                    if (response.data.length > 0) {
+                        const customers = []
+                        response.data.forEach((customer) => {
+                            customers.push({
+                                value: customer.id,
+                                label: customer.name + " (" + customer.contact_number + ")", //eslint-disable-line
+                                name: customer.name,
+                                contact_number: customer.contact_number,
+                                can_make_appointment: customer.can_make_appointment,
+                                skin_conditions: customer.skin_conditions,
+                                notes: customer.notes
+                            })
+                        })
+                        return Promise.resolve(customers)
+                    }
+
+                    return rejected
+                },
+                (error) => rejected
+            )
+        } else {
+            return rejected
+        }
+    }
+
+    const serviceOptions = async (input) => {
+        const rejected = Promise.reject("No Service Found")
+        if (input.length > 2) {
+            return Api.get(SERVICES_SEARCH, { name: input }).then(
+                (response) => {
+                    if (response.data.length > 0) {
+                        const services = []
+                        response.data.forEach((service) => {
+                            services.push({
+                                value: service.id,
+                                label: service.name + " (" + service.duration + " minutes)", //eslint-disable-line
+                                name: service.name,
+                                duration: service.duration
+                            })
+                        })
+                        return Promise.resolve(services)
+                    }
+
+                    return rejected
+                },
+                (error) => rejected
+            )
+        } else {
+            return rejected
+        }
+    }
+
     return (
         <Modal
             isOpen={props.formModal}
@@ -121,17 +229,95 @@ const EventSidebar = (props) => {
             <Form className="todo-modal" onSubmit={formik.handleSubmit}>
                 <ModalHeader>{"Appointment / Walk-in"}</ModalHeader>
                 <ModalBody className="flex-grow-1 pb-sm-0 pb-3">
-                    <FormGroup className="mt-1">
-                        <Label for="name">
-                            <FormattedMessage id="lb_r_customer_name" /> <span className="text-danger">*</span>
+                    <FormGroup>
+                        <Label for="customer_id">
+                            <FormattedMessage id="lb_r_customer" /> <span className="text-danger">*</span>
                         </Label>
+                        <AsyncCreatableSelect
+                            id="customer_id"
+                            className="react-select"
+                            classNamePrefix="select"
+                            cacheOptions
+                            defaultOptions
+                            loadOptions={customerOptions}
+                            isClearable={true}
+                            onC
+                            onChange={(customer) => {
+                                console.log(customer)
+                                if (customer?.__isNew__) {
+                                    formik.setFieldValue("customer_id", "")
+                                    formik.setFieldValue("contact_number", customer.value)
+                                    formik.setFieldValue("customer_name", "")
+                                } else {
+                                    formik.setFieldValue("customer_id", customer?.value || "")
+                                    formik.setFieldValue("contact_number", customer?.contact_number || "")
+                                    formik.setFieldValue("customer_name", customer?.name || "")
+                                }
+                            }}
+                        />
+                    </FormGroup>
+                    <FormGroup>
                         <Input
                             id="customer_name"
                             placeholder={intl.formatMessage({ id: "ph_r_customer_name" })}
                             className={formik.errors && formik.errors.customer_name && "is-invalid"}
                             {...formik.getFieldProps("customer_name")}
                         />
-                        <FormFeedback>{formik.touched.customer_name && formik.errors.customer_name}</FormFeedback>
+                        <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
+                    </FormGroup>
+                    <Row>
+                        <Col sm={6}>
+                            <FormGroup>
+                                <Input
+                                    id="profession"
+                                    placeholder={intl.formatMessage({ id: "ph_r_profession" })}
+                                    className={formik.errors && formik.errors.profession && "is-invalid"}
+                                    {...formik.getFieldProps("profession")}
+                                />
+                                <FormFeedback>{formik.errors && formik.errors.profession}</FormFeedback>
+                            </FormGroup>
+                        </Col>
+                        <Col sm={6}>
+                            <FormGroup>
+                                <Flatpickr
+                                    id="dob"
+                                    placeholder={intl.formatMessage({ id: "lb_r_dob" })}
+                                    value={formik.values.dob ? formik.values.dob : ""}
+                                    options={{ dateFormat: "Y-m-d", altFormat: "F j" }}
+                                    onChange={(dob) => dob && formik.setFieldValue("dob", dob)}
+                                    className={formik.errors && formik.errors.dob ? invalid : valid}
+                                />
+                                <FormFeedback>{formik.errors && formik.errors.dob}</FormFeedback>
+                            </FormGroup>
+                        </Col>
+                    </Row>
+                    <FormGroup>
+                        <Input
+                            id="conditions"
+                            placeholder={intl.formatMessage({ id: "ph_r_conditions" })}
+                            className={formik.errors && formik.errors.conditions && "is-invalid"}
+                            {...formik.getFieldProps("conditions")}
+                        />
+                        <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
+                    </FormGroup>
+                    <FormGroup>
+                        <Label for="service_id">
+                            <FormattedMessage id="lb_r_service" /> <span className="text-danger">*</span>
+                        </Label>
+                        <AsyncCreatableSelect
+                            id="service_id"
+                            className="react-select"
+                            classNamePrefix="select"
+                            cacheOptions
+                            defaultOptions
+                            loadOptions={serviceOptions}
+                            isClearable={true}
+                            onChange={(service) => {
+                                console.log(service)
+                                formik.setFieldValue("service_id", service?.id || "")
+                                formik.setFieldValue("duration", service?.duration || "")
+                            }}
+                        />
                     </FormGroup>
                     <Row>
                         <Col sm={6}>
@@ -144,7 +330,8 @@ const EventSidebar = (props) => {
                                     value={formik.values.start_time ? formik.values.start_time : ""}
                                     options={{ enableTime: true, noCalendar: true, dateFormat: "H:i", time_24hr: true }}
                                     onChange={(time) => time && formik.setFieldValue("start_time", time)}
-                                    className={formik.errors && formik.errors.start_time ? invalid : valid}
+                                    className="booking"
+                                    className={formik.errors && formik.errors.start_time ? invalid : `${valid} booking`}
                                 />
                                 <FormFeedback>{formik.errors && formik.errors.start_time}</FormFeedback>
                             </FormGroup>

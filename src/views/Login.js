@@ -38,7 +38,7 @@ const Login = (props) => {
 
         //TODO finalize the way of adding permissions
         permissions.push({ action: "dashboard", resource: "dashboard" })
-        permissions.push({ action: "agenda", resource: "agenda" })
+        permissions.push({ action: "roster", resource: "roster" })
         permissions.push({ action: "sales", resource: "sales" })
         permissions.push({ action: "attendance", resource: "attendance" })
         permissions.push({ action: "expenses", resource: "expenses" })

@@ -30,6 +30,19 @@ const calendarsColor = {
 
 const Scheduler = withDragAndDrop(Calendar)
 
+// ** Blank Event Object
+const blankAppointment = {
+    appointment_id: "",
+    customer_id: "",
+    customer_name: "",
+    contact_number: "",
+    conditions: "",
+    service_id: "",
+    reserved_duration: "",
+    start_time: "",
+    end_time: ""
+}
+
 const Roster = () => {
     // ** states
     const [events, setEvents] = useState(eventsData)
@@ -38,27 +51,17 @@ const Roster = () => {
 
     const now = moment().isAfter(moment("01:00", "hh:mm")) ? moment().subtract(45, "minutes").toDate() : moment().startOf("hour").toDate()
 
-    // ** Blank Event Object
-    const blankAppointment = {
-        appointment_id: "",
-        customer_id: "",
-        customer_name: "",
-        start_time: "",
-        end_time: ""
-    }
-
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = (event) => (event.employee_id === "Example Text 1" ? { className: "event-delay" } : {})
 
     // ** Set New On Slot Select
     const handleSlotSelect = (slotInfo) => {
-        //console.log(slotInfo)
+        console.log(slotInfo)
         const eventInfo = {
-            appointment_id: "",
-            customer_name: "",
+            ...blankAppointment,
             start_time: slotInfo.start,
             end_time: slotInfo.end,
-            employee_id: slotInfo.employee_id
+            employee_id: slotInfo.resourceId
         }
         setSelectedEvent(eventInfo)
         setFormModal(true)
@@ -66,14 +69,12 @@ const Roster = () => {
 
     // ** handle Event Select
     const handleEventSelect = (event) => {
-        console.log(event)
         setSelectedEvent({ ...event })
         setFormModal(true)
     }
 
     // ** handle resize and drop event
     const handleResizeAndDrop = (resizeAndDropEvent) => {
-        console.log(resizeAndDropEvent)
         const selectedEventId = resizeAndDropEvent.event.id
         const updatedEvents = events.map((event) => {
             if (event.id === selectedEventId) {
@@ -89,19 +90,6 @@ const Roster = () => {
         setEvents([...updatedEvents])
     }
 
-    //
-    //
-    //
-    //
-    //
-    //
-    //
-
-    // ** AddEventSidebar Toggle Function
-    const toggleSidebar = () => {
-        if (formModal) setSelectedEvent(blankAppointment)
-        setFormModal(!formModal)
-    }
     // ** add Event handler
     const addEvent = (appointment) => {
         const newEvents = events.slice()
@@ -109,7 +97,7 @@ const Roster = () => {
             ...appointment
         })
         setEvents(newEvents)
-        toggleSidebar()
+        setFormModal(false)
     }
 
     // ** edit event
@@ -125,14 +113,7 @@ const Roster = () => {
             return event
         })
         setEvents([...updatedEvents])
-        toggleSidebar()
-    }
-
-    // ** refetchEvents
-    const refetchEvents = () => {
-        if (calendarApi !== null) {
-            //calendarApi.refetchEvents()
-        }
+        setFormModal(false)
     }
 
     // ** Fetch Events On Mount
@@ -175,9 +156,9 @@ const Roster = () => {
                 {...{
                     formModal,
                     setFormModal,
+                    selectedEvent,
                     addEvent,
-                    editEvent,
-                    selectedEvent
+                    editEvent
                 }}
             />
         </Row>
