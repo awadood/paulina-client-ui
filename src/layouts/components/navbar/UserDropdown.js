@@ -2,7 +2,7 @@
 import { useEffect } from "react"
 import { Link, useHistory } from "react-router-dom"
 import { connect } from "react-redux"
-import { HelpCircle, Lock, Power, User } from "react-feather"
+import { HelpCircle, LogOut, User } from "react-feather"
 import { FormattedMessage } from "react-intl"
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
 
@@ -68,7 +68,7 @@ const UserDropdown = (props) => {
                         props.logout()
                     }}
                 >
-                    <Power size={14} className="mr-75" />
+                    <LogOut size={14} className="mr-75" />
                     <span className="align-middle">
                         <FormattedMessage id="lb_logout" />
                     </span>

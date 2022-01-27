@@ -1,5 +1,5 @@
 import { FormattedMessage } from "react-intl"
-import { Activity, BookOpen, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, Users } from "react-feather"
+import { Activity, BookOpen, Calendar, CheckCircle, DollarSign, FileText, Monitor, PieChart, Settings, Smile, Users } from "react-feather"
 
 export default [
     {
@@ -9,10 +9,10 @@ export default [
         navLink: "/dashboard"
     },
     {
-        id: "agenda",
-        title: <FormattedMessage id="agenda" />,
+        id: "roster",
+        title: <FormattedMessage id="roster" />,
         icon: <Activity size={20} />,
-        navLink: "/agenda"
+        navLink: "/roster"
     },
     {
         id: "sales",
@@ -51,9 +51,15 @@ export default [
         navLink: "/accounts"
     },
     {
+        id: "customers",
+        title: <FormattedMessage id="customers" />,
+        icon: <Users size={20} />,
+        navLink: "/customers"
+    },
+    {
         id: "employees",
         title: <FormattedMessage id="employees" />,
-        icon: <Users size={20} />,
+        icon: <Smile size={20} />,
         navLink: "/employees"
     },
     {

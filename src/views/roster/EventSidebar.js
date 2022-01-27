@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, Fragment } from "react"
+import { useEffect, useState, Fragment } from "react"
 import { connect } from "react-redux"
 import Select from "react-select"
 import { useFormik } from "formik"
@@ -7,15 +7,19 @@ import Flatpickr from "react-flatpickr"
 import { Editor } from "react-draft-wysiwyg"
 import { X, Star, Trash } from "react-feather"
 import { EditorState, ContentState } from "draft-js"
+import { Link } from "react-router-dom"
 import AsyncCreatableSelect from "react-select/async-creatable"
-import axios from "axios"
+import moment from "moment"
 import * as yup from "yup"
 import { FormattedMessage, useIntl } from "react-intl"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
+import { Button, Col, CustomInput, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
 // ** Source Import
+import NumberInput from "@components/number-input"
 import { createToast } from "@store/toasts"
 import { CUSTOMERS_SEARCH, SERVICES_SEARCH } from "@store/endpoints"
+import { loadEmployees } from "@store/employees"
+import { loadServices } from "@store/services"
 import { createExpense, updateExpense } from "@store/expenses"
 import Api from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
@@ -176,7 +180,9 @@ const EventSidebar = (props) => {
                                 name: customer.name,
                                 contact_number: customer.contact_number,
                                 can_make_appointment: customer.can_make_appointment,
-                                skin_conditions: customer.skin_conditions,
+                                conditions: customer.conditions,
+                                profession: customer.profession,
+                                dob: moment(customer.dob, "YYYY-MM-DD").toDate(),
                                 notes: customer.notes
                             })
                         })
@@ -192,43 +198,45 @@ const EventSidebar = (props) => {
         }
     }
 
-    const serviceOptions = async (input) => {
-        const rejected = Promise.reject("No Service Found")
-        if (input.length > 2) {
-            return Api.get(SERVICES_SEARCH, { name: input }).then(
-                (response) => {
-                    if (response.data.length > 0) {
-                        const services = []
-                        response.data.forEach((service) => {
-                            services.push({
-                                value: service.id,
-                                label: service.name + " (" + service.duration + " minutes)", //eslint-disable-line
-                                name: service.name,
-                                duration: service.duration
-                            })
-                        })
-                        return Promise.resolve(services)
-                    }
+    const serviceOptions = []
+    props.services.data.map((service) => {
+        serviceOptions.push({ value: service.id, label: service.name })
+    })
 
-                    return rejected
-                },
-                (error) => rejected
-            )
-        } else {
-            return rejected
-        }
-    }
+    const employeeOptions = []
+    props.employees.data.map((employee) => {
+        employeeOptions.push({ value: employee.id, label: employee.calling_name })
+    })
+
+    useEffect(() => {
+        props.loadEmployees()
+        props.loadServices()
+    }, [])
 
     return (
-        <Modal
-            isOpen={props.formModal}
-            toggle={() => props.setFormModal(!props.formModal)}
-            contentClassName="p-0"
-            modalClassName="modal-slide-in sidebar-todo-modal"
-        >
+        <Modal isOpen={props.formModal} contentClassName="p-0" modalClassName="modal-slide-in sidebar-todo-modal" backdrop="static">
             <Form className="todo-modal" onSubmit={formik.handleSubmit}>
                 <ModalHeader>{"Appointment / Walk-in"}</ModalHeader>
-                <ModalBody className="flex-grow-1 pb-sm-0 pb-3">
+                <ModalBody className="flex-grow-1 pb-sm-0 pb-3 pt-1">
+                    <FormGroup>
+                        <CustomInput
+                            inline
+                            type="checkbox"
+                            id="walked_in"
+                            label={intl.formatMessage({ id: "lb_r_walked_in" })}
+                            checked={formik.values.walked_in}
+                            onChange={(e) => formik.setFieldValue("walked_in", e.target.checked)}
+                        />
+                    </FormGroup>
+                    <FormGroup>
+                        <CustomInput
+                            type="checkbox"
+                            id="employee_preferred"
+                            label={intl.formatMessage({ id: "lb_r_employee_preferred" })}
+                            checked={formik.values.employee_preferred}
+                            onChange={(e) => formik.setFieldValue("employee_preferred", e.target.checked)}
+                        />
+                    </FormGroup>
                     <FormGroup>
                         <Label for="customer_id">
                             <FormattedMessage id="lb_r_customer" /> <span className="text-danger">*</span>
@@ -241,18 +249,37 @@ const EventSidebar = (props) => {
                             defaultOptions
                             loadOptions={customerOptions}
                             isClearable={true}
-                            onC
                             onChange={(customer) => {
                                 console.log(customer)
-                                if (customer?.__isNew__) {
+                                if (!customer) return
+                                if (customer.__isNew__) {
                                     formik.setFieldValue("customer_id", "")
                                     formik.setFieldValue("contact_number", customer.value)
                                     formik.setFieldValue("customer_name", "")
                                 } else {
-                                    formik.setFieldValue("customer_id", customer?.value || "")
-                                    formik.setFieldValue("contact_number", customer?.contact_number || "")
-                                    formik.setFieldValue("customer_name", customer?.name || "")
+                                    formik.setFieldValue("customer_id", customer.value || "")
+                                    formik.setFieldValue("contact_number", customer.contact_number || "")
+                                    formik.setFieldValue("customer_name", customer.name || "")
+                                    formik.setFieldValue("conditions", customer.conditions || "")
+                                    formik.setFieldValue("profession", customer.profession || "")
+                                    formik.setFieldValue("dob", customer.dob || "")
                                 }
+                            }}
+                        />
+                    </FormGroup>
+                    <FormGroup>
+                        <Label for="customer_group_id">
+                            <FormattedMessage id="lb_r_customer_group" /> <span className="text-danger">*</span>
+                        </Label>
+                        <Select
+                            id="customer_group_id"
+                            className="react-select"
+                            classNamePrefix="select"
+                            value={serviceOptions.find((option) => option.value === formik.values.customer_group_id)}
+                            options={serviceOptions}
+                            isClearable={false}
+                            onChange={(option) => {
+                                formik.setFieldValue("customer_group_id", option.value || "")
                             }}
                         />
                     </FormGroup>
@@ -264,6 +291,15 @@ const EventSidebar = (props) => {
                             {...formik.getFieldProps("customer_name")}
                         />
                         <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
+                    </FormGroup>
+                    <FormGroup>
+                        <Input
+                            id="email"
+                            placeholder={intl.formatMessage({ id: "ph_r_email" })}
+                            className={formik.errors && formik.errors.email && "is-invalid"}
+                            {...formik.getFieldProps("email")}
+                        />
+                        <FormFeedback>{formik.errors && formik.errors.email}</FormFeedback>
                     </FormGroup>
                     <Row>
                         <Col sm={6}>
@@ -301,23 +337,39 @@ const EventSidebar = (props) => {
                         <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
                     </FormGroup>
                     <FormGroup>
+                        <Input
+                            id="customer_notes"
+                            placeholder={intl.formatMessage({ id: "ph_r_customer_notes" })}
+                            className={formik.errors && formik.errors.customer_notes && "is-invalid"}
+                            {...formik.getFieldProps("customer_notes")}
+                        />
+                        <FormFeedback>{formik.errors && formik.errors.customer_notes}</FormFeedback>
+                    </FormGroup>
+                    <FormGroup>
                         <Label for="service_id">
                             <FormattedMessage id="lb_r_service" /> <span className="text-danger">*</span>
                         </Label>
-                        <AsyncCreatableSelect
+                        <Select
                             id="service_id"
                             className="react-select"
                             classNamePrefix="select"
-                            cacheOptions
-                            defaultOptions
-                            loadOptions={serviceOptions}
-                            isClearable={true}
-                            onChange={(service) => {
-                                console.log(service)
-                                formik.setFieldValue("service_id", service?.id || "")
-                                formik.setFieldValue("duration", service?.duration || "")
+                            value={serviceOptions.find((option) => option.value === formik.values.service_id)}
+                            options={serviceOptions}
+                            isClearable={false}
+                            onChange={(option) => {
+                                formik.setFieldValue("service_id", option.value || "")
                             }}
                         />
+                    </FormGroup>
+                    <FormGroup>
+                        <Link to="#">
+                            <FormattedMessage id="lb_r_new_service" />
+                        </Link>
+                    </FormGroup>
+                    <FormGroup>
+                        <Link to="#">
+                            <FormattedMessage id="Update Customer Info" />
+                        </Link>
                     </FormGroup>
                     <Row>
                         <Col sm={6}>
@@ -351,6 +403,11 @@ const EventSidebar = (props) => {
                                 <FormFeedback>{formik.errors && formik.errors.end_time}</FormFeedback>
                             </FormGroup>
                         </Col>
+                        <Col sm={6}>
+                            <FormGroup>
+                                <NumberInput className="w-100" step={5} value={15} />
+                            </FormGroup>
+                        </Col>
                     </Row>
 
                     <FormGroup className="my-1">
@@ -371,4 +428,16 @@ const EventSidebar = (props) => {
     )
 }
 
-export default EventSidebar
+const mapStateToProps = (state) => ({
+    services: state.services,
+    employees: state.employees,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadServices: () => dispatch(loadServices()),
+    loadEmployees: () => dispatch(loadEmployees()),
+    createToast: (payload) => dispatch(createToast(payload))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(EventSidebar)

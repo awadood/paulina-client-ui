@@ -33,11 +33,20 @@ const Scheduler = withDragAndDrop(Calendar)
 // ** Blank Event Object
 const blankAppointment = {
     appointment_id: "",
+    employee_id: "",
     customer_id: "",
     customer_name: "",
+    email: "",
+    customer_group_id: "",
+    customer_group_name: "",
     contact_number: "",
     conditions: "",
+    customer_notes: "",
+    profession: "",
+    dob: "",
     service_id: "",
+    walked_in: false,
+    employee_preferred: false,
     reserved_duration: "",
     start_time: "",
     end_time: ""
