@@ -95,10 +95,10 @@
     "lb_r_employee_preferred": "Employee is chosen by customer",
     "lb_r_customer_group": "Customer Group",
     "lb_r_new_service": "Add New Service",
+    "lb_r_email": "Email",
     "ph_r_email": "Email",
-    "": "",
-    "": "",
-    "": "",
+    "lb_r_customer_notes": "Customer Notes",
+    "ph_r_customer_notes": "Customer Notes",
     "": "",
 
     "//** ---------------------------------- Agenda -> Bill": "",

@@ -48,7 +48,9 @@ const VerticalMenuHeader = props => {
             <span className='brand-logo'>
               <img src={themeConfig.app.appLogoImage} alt='logo' height={22} />
             </span>
-            <h2 className='brand-text mb-0'>{themeConfig.app.appName}</h2>
+            <h2 className="brand-text mb-0">
+              <img src={require("@src/assets/images/logo/paulina.svg").default} alt="Paulina" />
+            </h2>
           </NavLink>
         </li>
         <li className='nav-item nav-toggle'>

@@ -2,6 +2,7 @@ import moment from "moment"
 
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
 import { createToast } from "../toasts"
+import { logout } from "../auth"
 import Api from "@src/utility/Api"
 import { TOAST_ERROR } from "@src/utility/toast-showcase/toast-types"
 
@@ -74,6 +75,13 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
 
         if (error.code === 422 || error.code === 423) {
             dispatch(createToast({ type: TOAST_ERROR, title: error.data.message, id: "msg_validation" }))
+        }
+
+        //logout and redirect to login. No need to display unauthorized page.
+        if (error.code === 401) {
+            localStorage.removeItem("userData")
+            window.location = "/"
+            dispatch(logout())
         }
 
         //in case onError is given
