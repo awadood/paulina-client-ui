@@ -19,12 +19,13 @@ import NumberInput from "@components/number-input"
 import { createToast } from "@store/toasts"
 import { CUSTOMERS_SEARCH, SERVICES_SEARCH } from "@store/endpoints"
 import { loadEmployees } from "@store/employees"
-import { loadServices } from "@store/services"
+import { loadServices, loadServiceGroups } from "@store/services"
+import { loadCustomerGroups } from "@store/customers"
 import { createExpense, updateExpense } from "@store/expenses"
 import Api from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
-import { isObjEmpty, selectThemeColors } from "@utils"
+import { isObjEmpty, selectThemeColors, getCurrency } from "@utils"
 
 // ** Styles Imports
 import "@styles/react/libs/editor/editor.scss"
@@ -40,6 +41,7 @@ const valid = "form-control flatpickr-input"
 const EventSidebar = (props) => {
     // ** Props
     //const { formModal, setFormModal, createToast, appointment, appointments, createAppointment, updateAppointment} = props
+    const [customerInfoNeeded, setCustomerInfoNeeded] = useState()
     const intl = useIntl()
 
     const handleCreateOrUpdateExpense = ({ payload, response }) => {
@@ -57,7 +59,7 @@ const EventSidebar = (props) => {
         initialValues: props.selectedEvent,
 
         validationSchema: yup.object().shape({
-            customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+            //customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             start_time: yup.date().required(),
             end_time: yup.date().required()
         }),
@@ -166,6 +168,27 @@ const EventSidebar = (props) => {
     //     dispatch(selectTask({}))
     // }
 
+    const handleCustomerSelected = (customer) => {
+        console.log(customer)
+        if (!customer) return
+
+        formik.setFieldValue("customer_id", customer.__isNew__ ? "" : customer.value || "")
+        formik.setFieldValue("contact_number", customer.__isNew__ ? "" : customer.contact_number || "")
+        formik.setFieldValue("customer_name", customer.__isNew__ ? "" : customer.name || "")
+
+        if (customer.__isNew__) return
+
+        formik.setFieldValue("conditions", customer.conditions || "")
+        formik.setFieldValue("profession", customer.profession || "")
+        formik.setFieldValue("dob", customer.dob || "")
+        formik.setFieldValue("email", customer.email || "")
+        formik.setFieldValue("customer_group_id", customer.group_id || "")
+        formik.setFieldValue("customer_group_name", customer.group_name || "")
+        formik.setFieldValue("customer_notes", customer.notes || "")
+
+        console.log(formik.errors)
+    }
+
     const customerOptions = async (input) => {
         const rejected = Promise.reject("No Customer Found")
         if (input.length > 3) {
@@ -183,7 +206,10 @@ const EventSidebar = (props) => {
                                 conditions: customer.conditions,
                                 profession: customer.profession,
                                 dob: moment(customer.dob, "YYYY-MM-DD").toDate(),
-                                notes: customer.notes
+                                email: customer.email,
+                                notes: customer.notes,
+                                group_id: customer.group_id,
+                                group_name: customer.group_name
                             })
                         })
                         return Promise.resolve(customers)
@@ -203,6 +229,11 @@ const EventSidebar = (props) => {
         serviceOptions.push({ value: service.id, label: service.name })
     })
 
+    const customerGroupOptions = []
+    props.customerGroups.data.map((group) => {
+        customerGroupOptions.push({ value: group.id, label: group.name })
+    })
+
     const employeeOptions = []
     props.employees.data.map((employee) => {
         employeeOptions.push({ value: employee.id, label: employee.calling_name })
@@ -211,6 +242,7 @@ const EventSidebar = (props) => {
     useEffect(() => {
         props.loadEmployees()
         props.loadServices()
+        props.loadCustomerGroups()
     }, [])
 
     return (
@@ -249,24 +281,37 @@ const EventSidebar = (props) => {
                             defaultOptions
                             loadOptions={customerOptions}
                             isClearable={true}
-                            onChange={(customer) => {
-                                console.log(customer)
-                                if (!customer) return
-                                if (customer.__isNew__) {
-                                    formik.setFieldValue("customer_id", "")
-                                    formik.setFieldValue("contact_number", customer.value)
-                                    formik.setFieldValue("customer_name", "")
-                                } else {
-                                    formik.setFieldValue("customer_id", customer.value || "")
-                                    formik.setFieldValue("contact_number", customer.contact_number || "")
-                                    formik.setFieldValue("customer_name", customer.name || "")
-                                    formik.setFieldValue("conditions", customer.conditions || "")
-                                    formik.setFieldValue("profession", customer.profession || "")
-                                    formik.setFieldValue("dob", customer.dob || "")
-                                }
-                            }}
+                            onChange={(customer) => handleCustomerSelected(customer)}
                         />
                     </FormGroup>
+
+                    {formik.values.amount_receivable && (
+                        <p className="text-primary">
+                            <FormattedMessage id="lb_r_amount_receivable" /> {getCurrency()}4500.
+                        </p>
+                    )}
+
+                    {formik.values.amount_payable && (
+                        <p className="text-primary">
+                            <FormattedMessage id="lb_r_amount_payable" /> {getCurrency()}4500.
+                        </p>
+                    )}
+
+                    {formik.values.customer_notes && (
+                        <FormGroup>
+                            <Label for="customer_notes">
+                                <FormattedMessage id="lb_r_customer_notes" />
+                            </Label>
+                            <Input
+                                id="customer_notes"
+                                placeholder={intl.formatMessage({ id: "ph_r_customer_notes" })}
+                                className={formik.errors && formik.errors.customer_notes && "is-invalid"}
+                                {...formik.getFieldProps("customer_notes")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.customer_notes}</FormFeedback>
+                        </FormGroup>
+                    )}
+
                     <FormGroup>
                         <Label for="customer_group_id">
                             <FormattedMessage id="lb_r_customer_group" /> <span className="text-danger">*</span>
@@ -275,80 +320,99 @@ const EventSidebar = (props) => {
                             id="customer_group_id"
                             className="react-select"
                             classNamePrefix="select"
-                            value={serviceOptions.find((option) => option.value === formik.values.customer_group_id)}
-                            options={serviceOptions}
+                            value={customerGroupOptions.find((option) => option.value === formik.values.customer_group_id)}
+                            options={customerGroupOptions}
                             isClearable={false}
                             onChange={(option) => {
                                 formik.setFieldValue("customer_group_id", option.value || "")
                             }}
                         />
                     </FormGroup>
-                    <FormGroup>
-                        <Input
-                            id="customer_name"
-                            placeholder={intl.formatMessage({ id: "ph_r_customer_name" })}
-                            className={formik.errors && formik.errors.customer_name && "is-invalid"}
-                            {...formik.getFieldProps("customer_name")}
-                        />
-                        <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
-                    </FormGroup>
-                    <FormGroup>
-                        <Input
-                            id="email"
-                            placeholder={intl.formatMessage({ id: "ph_r_email" })}
-                            className={formik.errors && formik.errors.email && "is-invalid"}
-                            {...formik.getFieldProps("email")}
-                        />
-                        <FormFeedback>{formik.errors && formik.errors.email}</FormFeedback>
-                    </FormGroup>
+
+                    {!formik.values.customer_id && (
+                        <FormGroup>
+                            <Input
+                                id="customer_name"
+                                placeholder={intl.formatMessage({ id: "ph_r_customer_name" })}
+                                className={formik.errors && formik.errors.customer_name && "is-invalid"}
+                                {...formik.getFieldProps("customer_name")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
+                        </FormGroup>
+                    )}
+
+                    {!formik.values.customer_id && (
+                        <FormGroup>
+                            <Input
+                                id="email"
+                                placeholder={intl.formatMessage({ id: "ph_r_email" })}
+                                className={formik.errors && formik.errors.email && "is-invalid"}
+                                {...formik.getFieldProps("email")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.email}</FormFeedback>
+                        </FormGroup>
+                    )}
                     <Row>
                         <Col sm={6}>
-                            <FormGroup>
-                                <Input
-                                    id="profession"
-                                    placeholder={intl.formatMessage({ id: "ph_r_profession" })}
-                                    className={formik.errors && formik.errors.profession && "is-invalid"}
-                                    {...formik.getFieldProps("profession")}
-                                />
-                                <FormFeedback>{formik.errors && formik.errors.profession}</FormFeedback>
-                            </FormGroup>
+                            {!formik.values.profession && (
+                                <FormGroup>
+                                    <Input
+                                        id="profession"
+                                        placeholder={intl.formatMessage({ id: "ph_r_profession" })}
+                                        className={formik.errors && formik.errors.profession && "is-invalid"}
+                                        {...formik.getFieldProps("profession")}
+                                    />
+                                    <FormFeedback>{formik.errors && formik.errors.profession}</FormFeedback>
+                                </FormGroup>
+                            )}
                         </Col>
                         <Col sm={6}>
-                            <FormGroup>
-                                <Flatpickr
-                                    id="dob"
-                                    placeholder={intl.formatMessage({ id: "lb_r_dob" })}
-                                    value={formik.values.dob ? formik.values.dob : ""}
-                                    options={{ dateFormat: "Y-m-d", altFormat: "F j" }}
-                                    onChange={(dob) => dob && formik.setFieldValue("dob", dob)}
-                                    className={formik.errors && formik.errors.dob ? invalid : valid}
-                                />
-                                <FormFeedback>{formik.errors && formik.errors.dob}</FormFeedback>
-                            </FormGroup>
+                            {!formik.values.dob && (
+                                <FormGroup>
+                                    <Flatpickr
+                                        id="dob"
+                                        placeholder={intl.formatMessage({ id: "lb_r_dob" })}
+                                        value={formik.values.dob ? formik.values.dob : ""}
+                                        options={{ dateFormat: "Y-m-d", altFormat: "F j" }}
+                                        onChange={(dob) => dob && formik.setFieldValue("dob", dob)}
+                                        className={formik.errors && formik.errors.dob ? invalid : valid}
+                                    />
+                                    <FormFeedback>{formik.errors && formik.errors.dob}</FormFeedback>
+                                </FormGroup>
+                            )}
                         </Col>
                     </Row>
+
+                    {formik.values.conditions && (
+                        <FormGroup>
+                            <Label for="conditions">
+                                <FormattedMessage id="lb_r_conditions" />
+                            </Label>
+                            <Input
+                                id="conditions"
+                                type="textarea"
+                                placeholder={intl.formatMessage({ id: "ph_r_conditions" })}
+                                className={formik.errors && formik.errors.conditions && "is-invalid"}
+                                {...formik.getFieldProps("conditions")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
+                        </FormGroup>
+                    )}
+
                     <FormGroup>
-                        <Input
-                            id="conditions"
-                            placeholder={intl.formatMessage({ id: "ph_r_conditions" })}
-                            className={formik.errors && formik.errors.conditions && "is-invalid"}
-                            {...formik.getFieldProps("conditions")}
-                        />
-                        <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
-                    </FormGroup>
-                    <FormGroup>
-                        <Input
-                            id="customer_notes"
-                            placeholder={intl.formatMessage({ id: "ph_r_customer_notes" })}
-                            className={formik.errors && formik.errors.customer_notes && "is-invalid"}
-                            {...formik.getFieldProps("customer_notes")}
-                        />
-                        <FormFeedback>{formik.errors && formik.errors.customer_notes}</FormFeedback>
-                    </FormGroup>
-                    <FormGroup>
-                        <Label for="service_id">
-                            <FormattedMessage id="lb_r_service" /> <span className="text-danger">*</span>
-                        </Label>
+                        <div className="d-flex justify-content-between">
+                            <div>
+                                <Label for="service_id">
+                                    <FormattedMessage id="lb_r_service" /> <span className="text-danger">*</span>
+                                </Label>
+                            </div>
+                            <div>
+                                <Link to="#" className="col-form-label-sm">
+                                    <FormattedMessage id="lb_r_new_service" />
+                                </Link>
+                            </div>
+                        </div>
+
                         <Select
                             id="service_id"
                             className="react-select"
@@ -360,16 +424,6 @@ const EventSidebar = (props) => {
                                 formik.setFieldValue("service_id", option.value || "")
                             }}
                         />
-                    </FormGroup>
-                    <FormGroup>
-                        <Link to="#">
-                            <FormattedMessage id="lb_r_new_service" />
-                        </Link>
-                    </FormGroup>
-                    <FormGroup>
-                        <Link to="#">
-                            <FormattedMessage id="Update Customer Info" />
-                        </Link>
                     </FormGroup>
                     <Row>
                         <Col sm={6}>
@@ -389,7 +443,7 @@ const EventSidebar = (props) => {
                             </FormGroup>
                         </Col>
                         <Col sm={6}>
-                            <FormGroup>
+                            {/* <FormGroup>
                                 <Label className="form-label" for="end_time">
                                     <FormattedMessage id="lb_r_end_time" /> <span className="text-danger">*</span>
                                 </Label>
@@ -401,13 +455,15 @@ const EventSidebar = (props) => {
                                     className={formik.errors && formik.errors.end_time ? invalid : valid}
                                 />
                                 <FormFeedback>{formik.errors && formik.errors.end_time}</FormFeedback>
-                            </FormGroup>
-                        </Col>
-                        <Col sm={6}>
+                            </FormGroup> */}
                             <FormGroup>
-                                <NumberInput className="w-100" step={5} value={15} />
+                                <Label className="form-label" for="duration">
+                                    <FormattedMessage id="lb_r_duration" /> <span className="text-danger">*</span>
+                                </Label>
+                                <NumberInput id="reserved_duration" className="w-100" min={5} step={5} value={formik.values.reserved_duration} />
                             </FormGroup>
                         </Col>
+                        <Col sm={6}></Col>
                     </Row>
 
                     <FormGroup className="my-1">
@@ -430,12 +486,14 @@ const EventSidebar = (props) => {
 
 const mapStateToProps = (state) => ({
     services: state.services,
+    customerGroups: state.customers.groups,
     employees: state.employees,
     api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({
     loadServices: () => dispatch(loadServices()),
+    loadCustomerGroups: () => dispatch(loadCustomerGroups()),
     loadEmployees: () => dispatch(loadEmployees()),
     createToast: (payload) => dispatch(createToast(payload))
 })
