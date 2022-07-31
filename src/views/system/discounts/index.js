@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { ChevronDown, Edit2, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
@@ -14,13 +14,12 @@ import withReactContent from "sweetalert2-react-content"
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteDiscount, loadDiscounts } from "@store/discounts"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
@@ -29,7 +28,7 @@ const perPage = 10
 
 const Discounts = (props) => {
     // ** States
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -38,18 +37,18 @@ const Discounts = (props) => {
         props.loadDiscounts()
     }, [])
 
-    const handleDeleteDiscount = ({ payload, response }) => {
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_discount_deleted" })
+    const handleDeleteDiscount = (/*{ payload, response }*/) => {
+        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_discount_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
     const handleConfirmText = (serviceId) => {
         return MySwal.fire({
-            title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_discount_delete_alert" }),
+            title: t("lb_confirmation"),
+            text: t("msg_discount_delete_alert"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
                 cancelButton: "btn btn-outline-success ml-1"
@@ -71,40 +70,40 @@ const Discounts = (props) => {
                 )
             },
             {
-                name: <FormattedMessage id="dt_d_name" />,
+                name: <Trans i18nKey="dt_d_name" />,
                 selector: "name",
                 sortable: true,
                 cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
             },
             {
-                name: <FormattedMessage id="dt_d_amount" />,
+                name: <Trans i18nKey="dt_d_amount" />,
                 selector: "amount",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_d_type_code" />,
+                name: <Trans i18nKey="dt_d_type_code" />,
                 selector: "discount_type_code",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_d_customer_group" />,
+                name: <Trans i18nKey="dt_d_customer_group" />,
                 selector: "customer_group_name",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_active" />,
+                name: <Trans i18nKey="dt_active" />,
                 selector: "active",
                 sortable: true,
                 cell: (row) => {
                     return (
                         <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <FormattedMessage id="btn_no" /> : <FormattedMessage id="btn_yes" />}
+                            {row.active ? <Trans i18nKey="btn_no" /> : <Trans i18nKey="btn_yes" />}
                         </Badge>
                     )
                 }
             },
             {
-                name: <FormattedMessage id="dt_actions" />,
+                name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
@@ -116,10 +115,10 @@ const Discounts = (props) => {
                                 <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`sd_view_${row.id}`}>
-                                <FormattedMessage id="tt_d_edit" />
+                                <Trans i18nKey="tt_d_edit" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`sd_cancel_${row.id}`}>
-                                <FormattedMessage id="tt_d_delete" />
+                                <Trans i18nKey="tt_d_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
@@ -162,10 +161,8 @@ const Discounts = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_discounts" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive={intl.formatMessage({ id: "system_discounts" })}
+                title={t("system_discounts")}
+                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_discounts") }]}
             />
 
             <ToastShowcase />
@@ -177,7 +174,7 @@ const Discounts = (props) => {
                             <Link to={`${ROUTE_SYSTEM_DISCOUNTS}/${0}`} className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_new_discount" />
+                                    <Trans i18nKey="btn_new_discount" />
                                 </span>
                             </Link>
                         </div>
@@ -194,7 +191,7 @@ const Discounts = (props) => {
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
                         </UILoader>

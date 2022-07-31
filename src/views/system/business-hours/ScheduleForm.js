@@ -6,7 +6,7 @@ import { useParams } from "react-router"
 import Flatpickr from "react-flatpickr"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle, X } from "react-feather"
 import {
     Button,
@@ -33,12 +33,11 @@ import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { createSchedule, findSchedule, updateSchedule } from "@store/schedules"
 import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
 import { DAYS, SELECTORS } from "./constants"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_SCHEDULES, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_SCHEDULES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "react-slidedown/lib/slidedown.css"
@@ -49,7 +48,7 @@ const invalid = "form-control is-invalid flatpickr-input"
 const valid = "form-control flatpickr-input"
 
 const ScheduleForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         title: "",
@@ -64,14 +63,14 @@ const ScheduleForm = (props) => {
         work_hours_2: { start_time: "", end_time: "" }
     })
 
-    const handleCreateOrUpdateSchedule = ({ payload, response }) => {
+    const handleCreateOrUpdateSchedule = (/*{ payload, response }*/) => {
         props.history.push(ROUTE_SYSTEM_SCHEDULES)
 
         let messageId = "msg_created"
         if (params.scheduleId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
     const handleFindSchedule = ({ response }) => {
@@ -175,7 +174,7 @@ const ScheduleForm = (props) => {
                     end_time: moment(values.work_hours_2.end_time[0]).format("HH:mm:ss")
                 })
             }
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -190,7 +189,7 @@ const ScheduleForm = (props) => {
 
     const dayOptions = []
     DAYS.map(function (day) {
-        dayOptions.push({ value: day, label: intl.formatMessage({ id: `lb_bh_${day.toLowerCase()}` }) })
+        dayOptions.push({ value: day, label: t(`lb_bh_${day.toLowerCase()}`) })
     })
 
     useEffect(() => {
@@ -202,10 +201,10 @@ const ScheduleForm = (props) => {
     const WorkingShift = ({ index }) => (
         <FormGroup className="mb-2" row>
             <Label sm="3">
-                <FormattedMessage id={`lb_bh_work_hours_${index + 1}`} />
+                <Trans i18nKey={`lb_bh_work_hours_${index + 1}`} />
                 {index > 0 && (
                     <small className="ml-50 mr-50 text-dark">
-                        <FormattedMessage id="lb_bh_work_hours_optional" />
+                        <Trans i18nKey="lb_bh_work_hours_optional" />
                     </small>
                 )}
             </Label>
@@ -224,7 +223,7 @@ const ScheduleForm = (props) => {
                     <Col md={1}>
                         <div className="d-flex justify-content-center">
                             <Label>
-                                <FormattedMessage id="lb_bh_work_hours_to" />
+                                <Trans i18nKey="lb_bh_work_hours_to" />
                             </Label>
                         </div>
                     </Col>
@@ -244,7 +243,7 @@ const ScheduleForm = (props) => {
                             color="flat-primary"
                             onClick={() => formik.setFieldValue(`work_hours_${index}`, { start_time: "", end_time: "" })}
                         >
-                            <FormattedMessage id="btn_clear" />
+                            <Trans i18nKey="btn_clear" />
                         </Button.Ripple>
                     </Col>
                 </Row>
@@ -255,10 +254,10 @@ const ScheduleForm = (props) => {
     const Selector = ({ selector }) => {
         const selectorOptions = []
         if (selector === "DEFAULT") {
-            selectorOptions.push({ value: "DEFAULT", label: intl.formatMessage({ id: "lb_bh_selector_default" }) })
+            selectorOptions.push({ value: "DEFAULT", label: t("lb_bh_selector_default") })
         } else {
             SELECTORS.map(function (selector) {
-                selectorOptions.push({ value: selector, label: intl.formatMessage({ id: `lb_bh_selector_${selector.toLowerCase()}` }) })
+                selectorOptions.push({ value: selector, label: t(`lb_bh_selector_${selector.toLowerCase()}`) })
             })
         }
 
@@ -278,19 +277,19 @@ const ScheduleForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_schedules" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={intl.formatMessage({ id: "system_schedules" })}
-                breadCrumbParent2Link={ROUTE_SYSTEM_SCHEDULES}
-                breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
+                title={t("system_schedules")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("system_schedules"), link: ROUTE_SYSTEM_SCHEDULES },
+                    { title: t("lb_definition") }
+                ]}
             />
 
             <ToastShowcase />
 
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_bh_info" })}</CardTitle>
+                    <CardTitle tag="h4">{t("lb_bh_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
@@ -298,12 +297,12 @@ const ScheduleForm = (props) => {
                         <Form onSubmit={formik.handleSubmit}>
                             <FormGroup row>
                                 <Label sm="3" for="title">
-                                    <FormattedMessage id="lb_bh_title" />
+                                    <Trans i18nKey="lb_bh_title" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="title"
-                                        placeholder={intl.formatMessage({ id: "lb_bh_title" })}
+                                        placeholder={t("lb_bh_title")}
                                         className={formik.errors && formik.errors.title && "is-invalid"}
                                         {...formik.getFieldProps("title")}
                                     />
@@ -312,7 +311,7 @@ const ScheduleForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="selector">
-                                    <FormattedMessage id="lb_bh_selector" />
+                                    <Trans i18nKey="lb_bh_selector" />
                                 </Label>
                                 <Col sm="9">
                                     <Selector selector={formik.values.selector} />
@@ -323,10 +322,10 @@ const ScheduleForm = (props) => {
                             {(formik.values.selector === "DATE" || formik.values.selector === "HOLIDAY") && (
                                 <FormGroup row>
                                     <Label sm="3" for="effective">
-                                        <FormattedMessage id="lb_bh_effective_from" />
+                                        <Trans i18nKey="lb_bh_effective_from" />
                                         <HelpCircle size={17} className="ml-1" id="effective_dates_help" />
                                         <UncontrolledTooltip placement="top" target="effective_dates_help">
-                                            <FormattedMessage id="tt_effective_dates_help" />
+                                            <Trans i18nKey="tt_effective_dates_help" />
                                         </UncontrolledTooltip>
                                     </Label>
                                     <Col sm="9">
@@ -345,7 +344,7 @@ const ScheduleForm = (props) => {
                             {formik.values.selector === "DAY" && (
                                 <FormGroup row>
                                     <Label sm="3" for="day_name">
-                                        <FormattedMessage id="lb_bh_day_name" />
+                                        <Trans i18nKey="lb_bh_day_name" />
                                     </Label>
                                     <Col sm="9">
                                         <Select
@@ -363,7 +362,7 @@ const ScheduleForm = (props) => {
                             )}
 
                             <CardTitle tag="h4" className="mt-3">
-                                {intl.formatMessage({ id: "lb_bh_timing" })}
+                                {t("lb_bh_timing")}
                             </CardTitle>
 
                             <WorkingShift index={0} />
@@ -374,7 +373,7 @@ const ScheduleForm = (props) => {
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
                                     <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                         {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                        <FormattedMessage id="btn_save" />
+                                        <Trans i18nKey="btn_save" />
                                     </Button.Ripple>
                                 </Col>
                             </FormGroup>

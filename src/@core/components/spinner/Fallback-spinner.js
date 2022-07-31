@@ -3,7 +3,7 @@ import logo from '@src/assets/images/logo/logo.png'
 
 const SpinnerComponent = () => {
   return (
-    <div className='fallback-spinner vh-100'>
+    <div className='fallback-spinner app-loader'>
       <img className='fallback-logo' src={logo} alt='logo' />
       <div className='loading'>
         <div className='effect-1 effects'></div>

@@ -1,11 +1,9 @@
 // ** React Imports
 import { Calendar, Views, momentLocalizer } from "react-big-calendar"
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop"
-import { Fragment, useState, useEffect } from "react"
+import { useState, useEffect } from "react"
 import { Row, Col } from "reactstrap"
-import { useSelector, useDispatch } from "react-redux"
 
-import { useRTL } from "@hooks/useRTL"
 import EventSidebar from "./EventSidebar"
 import eventsData from "./events"
 import moment from "moment"
@@ -20,13 +18,13 @@ import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
 import "./scheduler.css"
 
 // ** CalendarColors
-const calendarsColor = {
-    Business: "primary",
-    Holiday: "success",
-    Personal: "danger",
-    Family: "warning",
-    ETC: "info"
-}
+// const calendarsColor = {
+//     Business: "primary",
+//     Holiday: "success",
+//     Personal: "danger",
+//     Family: "warning",
+//     ETC: "info"
+// }
 
 const Scheduler = withDragAndDrop(Calendar)
 

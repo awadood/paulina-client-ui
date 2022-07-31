@@ -1,40 +1,47 @@
 // ** React Imports
-import { Fragment, useEffect } from 'react'
+import { Fragment, useEffect, memo } from 'react'
 
 // ** Third Party Components
 import classnames from 'classnames'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { handleContentWidth, handleMenuCollapsed, handleMenuHidden } from '@store/actions/layout'
+import { handleContentWidth, handleMenuCollapsed, handleMenuHidden } from '@store/layout'
+
+// ** ThemeConfig
+import themeConfig from '@configs/themeConfig'
 
 // ** Styles
 import 'animate.css/animate.css'
 
 const LayoutWrapper = props => {
   // ** Props
-  const { layout, children, appLayout, wrapperClass, transition, routeMeta } = props
+  const { children, routeMeta } = props
 
   // ** Store Vars
   const dispatch = useDispatch()
   const store = useSelector(state => state)
-  const navbarStore = store.navbar
-  const contentWidth = store.layout.contentWidth
 
+  const navbarStore = store.navbar
+  const layoutStored = store.layout.layout
+  const contentWidth = store.layout.contentWidth
   //** Vars
-  const Tag = layout === 'HorizontalLayout' && !appLayout ? 'div' : Fragment
+  const appLayoutCondition =
+    (layoutStored.layout === 'horizontal' && !routeMeta) ||
+    (layoutStored.layout === 'horizontal' && routeMeta && !routeMeta.appLayout)
+  const Tag = appLayoutCondition ? 'div' : Fragment
 
   // ** Clean Up Function
   const cleanUp = () => {
     if (routeMeta) {
-      if (routeMeta.contentWidth) {
-        dispatch(handleContentWidth('full'))
+      if (routeMeta.contentWidth && routeMeta.contentWidth === store.layout.contentWidth) {
+        dispatch(handleContentWidth(themeConfig.layout.contentWidth))
       }
-      if (routeMeta.menuCollapsed) {
-        dispatch(handleMenuCollapsed(!routeMeta.menuCollapsed))
+      if (routeMeta.menuCollapsed && routeMeta.menuCollapsed === store.layout.menuCollapsed) {
+        dispatch(handleMenuCollapsed(!store.layout.menuCollapsed))
       }
-      if (routeMeta.menuHidden) {
-        dispatch(handleMenuHidden(!routeMeta.menuHidden))
+      if (routeMeta.menuHidden && routeMeta.menuHidden === store.layout.menuHidden) {
+        dispatch(handleMenuHidden(!store.layout.menuHidden))
       }
     }
   }
@@ -53,12 +60,12 @@ const LayoutWrapper = props => {
       }
     }
     return () => cleanUp()
-  }, [])
+  }, [routeMeta])
 
   return (
     <div
       className={classnames('app-content content overflow-hidden', {
-        [wrapperClass]: wrapperClass,
+        [routeMeta ? routeMeta.className : '']: routeMeta && routeMeta.className,
         'show-overlay': navbarStore.query.length
       })}
     >
@@ -66,24 +73,15 @@ const LayoutWrapper = props => {
       <div className='header-navbar-shadow' />
       <div
         className={classnames({
-          'content-wrapper': !appLayout,
-          'content-area-wrapper': appLayout,
-          'container p-0': contentWidth === 'boxed',
-          [`animate__animated animate__${transition}`]: transition !== 'none' && transition.length
+          'content-wrapper': routeMeta && !routeMeta.appLayout,
+          'content-area-wrapper': routeMeta && routeMeta.appLayout,
+          'container-xxl p-0': contentWidth === 'boxed'
         })}
       >
-        <Tag
-          /*eslint-disable */
-          {...(layout === 'HorizontalLayout' && !appLayout
-            ? { className: classnames({ 'content-body': !appLayout }) }
-            : {})}
-          /*eslint-enable */
-        >
-          {children}
-        </Tag>
+        <Tag {...(appLayoutCondition ? { className: 'content-body' } : {})}>{children}</Tag>
       </div>
     </div>
   )
 }
 
-export default LayoutWrapper
+export default memo(LayoutWrapper)

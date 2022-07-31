@@ -1,20 +1,23 @@
 import { Fragment } from "react"
-import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, CustomInput, Label } from "reactstrap"
+import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, Label } from "reactstrap"
 
 import Breadcrumbs from "@components/breadcrumbs"
-import { ROUTE_SYSTEM_PROMOTIONS, ROUTE_SYSTEM } from "@src/router/routes"
+import { ROUTE_SYSTEM_PROMOTIONS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
+import { useTranslation } from "react-i18next"
 
 const HorizontalForm = () => {
+    const { t } = useTranslation()
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="New Promotion"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title="Promotions"
-                breadCrumbParent2Link={ROUTE_SYSTEM_PROMOTIONS}
-                breadCrumbActive="New Promotion"
+                title={t("New Promotion")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("Promotions"), link: ROUTE_SYSTEM_PROMOTIONS },
+                    { title: t("New Promotion") }
+                ]}
             />
+
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">Basic Information</CardTitle>
@@ -59,7 +62,7 @@ const HorizontalForm = () => {
 
                         <FormGroup row>
                             <Col md={{ size: 9, offset: 3 }}>
-                                <CustomInput type="checkbox" id="remember-me" label="Remember Me" defaultChecked={false} />
+                                <Input type="checkbox" id="remember-me" label="Remember Me" defaultChecked={false} />
                             </Col>
                         </FormGroup>
 

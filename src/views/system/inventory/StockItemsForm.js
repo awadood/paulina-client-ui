@@ -4,7 +4,7 @@ import { connect } from "react-redux"
 import { useParams } from "react-router"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
 import {
     Button,
@@ -29,16 +29,15 @@ import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { addItems, findProduct } from "@store/inventory"
 import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 yup.setLocale(MESSAGES)
 
 const StockItemsForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         quantity: "",
@@ -49,9 +48,9 @@ const StockItemsForm = (props) => {
         notes: ""
     })
 
-    const handleAddItems = ({ payload, response }) => {
+    const handleAddItems = (/*{ payload, response }*/) => {
         props.history.push(ROUTE_SYSTEM_INVENTORY)
-        props.createToast({ title: intl.formatMessage({ id: "msg_items_added" }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t("msg_items_added"), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
     const handleFindProduct = ({ response }) => {
@@ -83,7 +82,7 @@ const StockItemsForm = (props) => {
             notes: yup.string().max(STR_MAX_LENGTH)
         }),
         onSubmit: (values, { setErrors }) => {
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -98,19 +97,19 @@ const StockItemsForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "lb_add_item" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={intl.formatMessage({ id: "system_inventory" })}
-                breadCrumbParent2Link={ROUTE_SYSTEM_INVENTORY}
-                breadCrumbActive={intl.formatMessage({ id: "lb_add_item" })}
+                title={t("lb_add_item")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("system_inventory"), link: ROUTE_SYSTEM_INVENTORY },
+                    { title: t("lb_add_item") }
+                ]}
             />
 
             <ToastShowcase />
 
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_psi_info" })}</CardTitle>
+                    <CardTitle tag="h4">{t("lb_psi_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
@@ -118,7 +117,7 @@ const StockItemsForm = (props) => {
                         <Form onSubmit={formik.handleSubmit}>
                             <FormGroup row>
                                 <Label sm="3" for="name">
-                                    <FormattedMessage id="lb_psi_name" />
+                                    <Trans i18nKey="lb_psi_name" />
                                 </Label>
                                 <Label sm="9" className="font-weight-bolder">
                                     {formik.values.name}
@@ -126,14 +125,14 @@ const StockItemsForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="quantity">
-                                    <FormattedMessage id="lb_psi_quantity" />
+                                    <Trans i18nKey="lb_psi_quantity" />
                                     <HelpCircle size={17} className="ml-50" id="quantity_help" />
                                     <UncontrolledPopover placement="bottom" target="quantity_help">
                                         <PopoverHeader>
-                                            <FormattedMessage id="lb_help" />
+                                            <Trans i18nKey="lb_help" />
                                         </PopoverHeader>
                                         <PopoverBody>
-                                            <FormattedMessage id="tt_quantity_help" />
+                                            <Trans i18nKey="tt_quantity_help" />
                                         </PopoverBody>
                                     </UncontrolledPopover>
                                 </Label>
@@ -141,7 +140,7 @@ const StockItemsForm = (props) => {
                                     <Input
                                         id="quantity"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_quantity" })}
+                                        placeholder={t("ph_psi_quantity")}
                                         className={formik.errors && formik.errors.quantity && "is-invalid"}
                                         {...formik.getFieldProps("quantity")}
                                     />
@@ -152,13 +151,13 @@ const StockItemsForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="cost_price">
-                                    <FormattedMessage id="lb_psi_cost_price" />
+                                    <Trans i18nKey="lb_psi_cost_price" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="cost_price"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_cost_price" })}
+                                        placeholder={t("ph_psi_cost_price")}
                                         className={formik.errors && formik.errors.cost_price && "is-invalid"}
                                         {...formik.getFieldProps("cost_price")}
                                     />
@@ -169,13 +168,13 @@ const StockItemsForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="retail_price">
-                                    <FormattedMessage id="lb_psi_retail_price" />
+                                    <Trans i18nKey="lb_psi_retail_price" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="retail_price"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_retail_price" })}
+                                        placeholder={t("ph_psi_retail_price")}
                                         className={formik.errors && formik.errors.retail_price && "is-invalid"}
                                         {...formik.getFieldProps("retail_price")}
                                     />
@@ -186,13 +185,13 @@ const StockItemsForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="sales_commission">
-                                    <FormattedMessage id="lb_psi_sales_commission" />
+                                    <Trans i18nKey="lb_psi_sales_commission" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="sales_commission"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_sales_commission" })}
+                                        placeholder={t("ph_psi_sales_commission")}
                                         className={formik.errors && formik.errors.sales_commission && "is-invalid"}
                                         {...formik.getFieldProps("sales_commission")}
                                     />
@@ -203,14 +202,14 @@ const StockItemsForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="notify_stock_quantity">
-                                    <FormattedMessage id="lb_psi_notify_stock_quantity" />
+                                    <Trans i18nKey="lb_psi_notify_stock_quantity" />
                                     <HelpCircle size={17} className="ml-50" id="notify_quantity_help" />
                                     <UncontrolledPopover placement="bottom" target="notify_quantity_help">
                                         <PopoverHeader>
-                                            <FormattedMessage id="lb_help" />
+                                            <Trans i18nKey="lb_help" />
                                         </PopoverHeader>
                                         <PopoverBody>
-                                            <FormattedMessage id="tt_notify_quantity_help" />
+                                            <Trans i18nKey="tt_notify_quantity_help" />
                                         </PopoverBody>
                                     </UncontrolledPopover>
                                 </Label>
@@ -218,7 +217,7 @@ const StockItemsForm = (props) => {
                                     <Input
                                         id="notify_stock_quantity"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_notify_stock_quantity" })}
+                                        placeholder={t("ph_psi_notify_stock_quantity")}
                                         className={formik.errors && formik.errors.notify_stock_quantity && "is-invalid"}
                                         {...formik.getFieldProps("notify_stock_quantity")}
                                     />
@@ -230,14 +229,14 @@ const StockItemsForm = (props) => {
 
                             <FormGroup row>
                                 <Label sm="3" for="notes">
-                                    <FormattedMessage id="lb_psi_notes" />
+                                    <Trans i18nKey="lb_psi_notes" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="notes"
                                         type="textarea"
                                         rows="3"
-                                        placeholder={intl.formatMessage({ id: "ph_psi_notes" })}
+                                        placeholder={t("ph_psi_notes")}
                                         className={formik.errors && formik.errors.notes && "is-invalid"}
                                         {...formik.getFieldProps("notes")}
                                     />
@@ -248,7 +247,7 @@ const StockItemsForm = (props) => {
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
                                     <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                         {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                        <FormattedMessage id="btn_save" />
+                                        <Trans i18nKey="btn_save" />
                                     </Button.Ripple>
                                 </Col>
                             </FormGroup>

@@ -3,12 +3,12 @@ import { Button } from "reactstrap"
 
 import QuestionModalForm from "./QuestionModalForm"
 
-const AddQuestion = (props) => {
+const AddQuestion = (/*props*/) => {
     const [formModal, setFormModal] = useState(false)
 
     return (
         <Fragment>
-            <Button.Ripple color="primary" onClick={(e) => setFormModal(true)} outline>
+            <Button.Ripple color="primary" onClick={(/*e*/) => setFormModal(true)} outline>
                 Add Question
             </Button.Ripple>
 

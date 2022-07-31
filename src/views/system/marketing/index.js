@@ -8,12 +8,15 @@ import GiftCards from "./GiftCards"
 import SmsCampaigns from "./SmsCampaigns"
 import Projects from "./Projects"
 import { Fragment, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
+import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/react/pages/page-account-settings.scss"
 
 const Marketing = () => {
+    const { t } = useTranslation()
     const d = {
         social: {
             socialLinks: {
@@ -40,7 +43,7 @@ const Marketing = () => {
     }
 
     const [activeTab, setActiveTab] = useState("1"),
-        [data, setData] = useState(d)
+        [data] = useState(d)
 
     const toggleTab = (tab) => {
         setActiveTab(tab)
@@ -48,12 +51,7 @@ const Marketing = () => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle="Marketing"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbActive="Marketing"
-            />
+            <Breadcrumbs title={t("Marketing")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("Marketing") }]} />
             {data !== null ? (
                 <Row>
                     <Col className="mb-2 mb-md-0" md="2">

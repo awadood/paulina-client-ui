@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { ChevronDown, Edit2, List, PhoneCall, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
@@ -14,13 +14,12 @@ import withReactContent from "sweetalert2-react-content"
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteProduct, loadProducts } from "@store/inventory"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM_INVENTORY_GROUPS, ROUTE_SYSTEM_INVENTORY_ITEMS, ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_INVENTORY_GROUPS, ROUTE_SYSTEM_INVENTORY_ITEMS, ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
@@ -29,7 +28,7 @@ const perPage = 10
 
 const Inventory = (props) => {
     // ** States
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -38,19 +37,19 @@ const Inventory = (props) => {
         props.loadProducts()
     }, [])
 
-    const handleDeleteProduct = ({ payload, response }) => {
+    const handleDeleteProduct = (/*{ payload, response }*/) => {
         setSearchValue("")
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_product_deleted" })
+        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_product_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
     const handleConfirmText = (productId) => {
         return MySwal.fire({
-            title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_product_delete_alert" }),
+            title: t("lb_confirmation"),
+            text: t("msg_product_delete_alert"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
                 cancelButton: "btn btn-outline-success ml-1"
@@ -66,11 +65,11 @@ const Inventory = (props) => {
     const getStockStatus = (status) => {
         switch (status) {
             case "IN_STOCK":
-                return { label: intl.formatMessage({ id: "lb_in_stock" }), color: "light-success" }
+                return { label: t("lb_in_stock"), color: "light-success" }
             case "LOW_STOCK":
-                return { label: intl.formatMessage({ id: "lb_low_stock" }), color: "light-warning" }
+                return { label: t("lb_low_stock"), color: "light-warning" }
         }
-        return { label: intl.formatMessage({ id: "lb_out_of_stock" }), color: "light-danger" }
+        return { label: t("lb_out_of_stock"), color: "light-danger" }
     }
 
     const getColumns = () => {
@@ -83,24 +82,24 @@ const Inventory = (props) => {
             },
             {
                 minWidth: "250px",
-                name: <FormattedMessage id="dt_p_name" />,
+                name: <Trans i18nKey="dt_p_name" />,
                 selector: "name",
                 sortable: true,
                 cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
             },
             {
-                name: <FormattedMessage id="dt_p_size" />,
+                name: <Trans i18nKey="dt_p_size" />,
                 selector: "size",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_p_color" />,
+                name: <Trans i18nKey="dt_p_color" />,
                 selector: "color",
                 sortable: true
             },
             {
                 minWidth: "200px",
-                name: <FormattedMessage id="dt_p_company" />,
+                name: <Trans i18nKey="dt_p_company" />,
                 selector: "company",
                 sortable: true,
                 cell: (row) => {
@@ -115,22 +114,22 @@ const Inventory = (props) => {
                 }
             },
             {
-                name: <FormattedMessage id="dt_p_notes" />,
+                name: <Trans i18nKey="dt_p_notes" />,
                 selector: "notes",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_p_quantity" />,
+                name: <Trans i18nKey="dt_p_quantity" />,
                 selector: "quantity",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_p_notify_stock_quantity" />,
+                name: <Trans i18nKey="dt_p_notify_stock_quantity" />,
                 selector: "notify_stock_quantity",
                 sortable: true
             },
             {
-                name: <FormattedMessage id="dt_p_status" />,
+                name: <Trans i18nKey="dt_p_status" />,
                 selector: "stock_status",
                 sortable: true,
                 cell: (row) => {
@@ -143,7 +142,7 @@ const Inventory = (props) => {
                 }
             },
             {
-                name: <FormattedMessage id="dt_actions" />,
+                name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
@@ -158,13 +157,13 @@ const Inventory = (props) => {
                                 <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`pr_add_item_${row.id}`}>
-                                <FormattedMessage id="tt_p_add" />
+                                <Trans i18nKey="tt_p_add" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`pr_edit_${row.id}`}>
-                                <FormattedMessage id="tt_p_edit" />
+                                <Trans i18nKey="tt_p_edit" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`pr_cancel_${row.id}`}>
-                                <FormattedMessage id="tt_p_delete" />
+                                <Trans i18nKey="tt_p_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
@@ -181,7 +180,7 @@ const Inventory = (props) => {
 
         if (value.length) {
             updatedData = props.inventory.data.filter((item) => {
-                const status = intl.formatMessage({ id: `lb_${item.stock_status.toLowerCase()}` })
+                const status = t(`lb_${item.stock_status.toLowerCase()}`)
                 const startsWith =
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
                     item.size?.toLowerCase().startsWith(value.toLowerCase()) ||
@@ -216,10 +215,8 @@ const Inventory = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_inventory" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive={intl.formatMessage({ id: "system_inventory" })}
+                title={t("system_inventory")}
+                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_inventory") }]}
             />
 
             <ToastShowcase />
@@ -231,13 +228,13 @@ const Inventory = (props) => {
                             <Link to={ROUTE_SYSTEM_INVENTORY_GROUPS} className="btn btn-primary">
                                 <List size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_product_groups" />
+                                    <Trans i18nKey="btn_product_groups" />
                                 </span>
                             </Link>
                             <Link to={`${ROUTE_SYSTEM_INVENTORY}/${0}`} className="ml-2 btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_new_product" />
+                                    <Trans i18nKey="btn_new_product" />
                                 </span>
                             </Link>
                         </div>
@@ -254,7 +251,7 @@ const Inventory = (props) => {
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
                         </UILoader>

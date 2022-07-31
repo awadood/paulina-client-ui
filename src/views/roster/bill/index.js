@@ -3,42 +3,23 @@ import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
 import Select from "react-select"
 import { useParams } from "react-router"
-import { Link } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { SlideDown } from "react-slidedown"
 import Flatpickr from "react-flatpickr"
 import Repeater from "@components/repeater"
-import { Hash, Heart, HelpCircle, Plus, Star, X } from "react-feather"
-import {
-    Button,
-    Card,
-    CardText,
-    CardBody,
-    Col,
-    FormGroup,
-    Input,
-    InputGroup,
-    InputGroupAddon,
-    InputGroupText,
-    Label,
-    Row,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Hash, X } from "react-feather"
+import { Button, Card, CardText, CardBody, Col, FormGroup, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
-import UILoader from "@components/ui-loader"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
 import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
-import { overlayColor } from "@utils"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes/Modules"
 
 // ** Styles
 import "@styles/base/pages/app-invoice.scss"
@@ -48,10 +29,10 @@ import "@styles/base/pages/app-ecommerce.scss"
 yup.setLocale(MESSAGES)
 
 const BillForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const params = useParams()
-    const [dueDatepicker, setDueDatePicker] = useState(new Date())
-    const [count, setCount] = useState(3)
+    //const [dueDatepicker, setDueDatePicker] = useState(new Date())
+    const [count] = useState(3)
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
         amount: "",
@@ -59,14 +40,14 @@ const BillForm = (props) => {
         customer_group_id: ""
     })
 
-    const handleCreateOrUpdateDiscount = ({ payload, response }) => {
+    const handleCreateOrUpdateDiscount = (/*{ payload, response }*/) => {
         props.history.push(ROUTE_SYSTEM_DISCOUNTS)
 
         let messageId = "msg_created"
         if (params.discountId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
     const handleFindDiscount = ({ response }) => {
@@ -94,7 +75,7 @@ const BillForm = (props) => {
             discount_type_code: yup.string().required()
         }),
         onSubmit: (values, { setErrors }) => {
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -107,17 +88,17 @@ const BillForm = (props) => {
     })
     /* prettier-ignore-end */
 
-    const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
-    ]
-    const discountTypeOptions = [
-        { value: "FIXED", label: intl.formatMessage({ id: "lb_d_type_fixed" }) },
-        { value: "PERCENTAGE", label: intl.formatMessage({ id: "lb_d_type_percentage" }) },
-        { value: "NEW_PRICE", label: intl.formatMessage({ id: "lb_d_type_new_price" }) }
-    ]
+    // const statusOptions = [
+    //     { value: true, label: t("lb_active_continued") },
+    //     { value: false, label: t("lb_active_discontinued") }
+    // ]
+    // const discountTypeOptions = [
+    //     { value: "FIXED", label: t("lb_d_type_fixed") },
+    //     { value: "PERCENTAGE", label: t("lb_d_type_percentage") },
+    //     { value: "NEW_PRICE", label: t("lb_d_type_new_price") }
+    // ]
     const customerGroups = []
-    props.customerGroups.data.map((group, index) => {
+    props.customerGroups.data.map((group /*, index*/) => {
         customerGroups.push({ value: group.id, label: group.name })
     })
 
@@ -168,10 +149,10 @@ const BillForm = (props) => {
         }
     ]
 
-    const formatDate = (value, formatting = { month: "short", day: "numeric", year: "numeric" }) => {
-        if (!value) return value
-        return new Intl.DateTimeFormat("en-US", formatting).format(new Date(value))
-    }
+    // const formatDate = (value, formatting = { month: "short", day: "numeric", year: "numeric" }) => {
+    //     if (!value) return value
+    //     return new Date(value).toLocaleDateString("en-US")
+    // }
 
     const deleteForm = (e) => {
         e.preventDefault()
@@ -179,9 +160,9 @@ const BillForm = (props) => {
     }
 
     const discounts = [
-        { value: "FIXED", label: intl.formatMessage({ id: "lb_d_type_fixed" }) },
-        { value: "PERCENTAGE", label: intl.formatMessage({ id: "lb_d_type_percentage" }) },
-        { value: "NEW_PRICE", label: intl.formatMessage({ id: "lb_d_type_new_price" }) }
+        { value: "FIXED", label: t("lb_d_type_fixed") },
+        { value: "PERCENTAGE", label: t("lb_d_type_percentage") },
+        { value: "NEW_PRICE", label: t("lb_d_type_new_price") }
     ]
     const promotions = [
         { value: "FIXED", label: "Get free hair cut with any hair color" },
@@ -191,10 +172,10 @@ const BillForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "bill" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "agenda" })}
+                breadCrumbTitle={t("bill")}
+                breadCrumbParentTitle={t("agenda")}
                 breadCrumbParentLink={ROUTE_ROSTER}
-                breadCrumbActive={intl.formatMessage({ id: "bill" })}
+                breadCrumbActive={t("bill")}
             />
 
             <ToastShowcase />
@@ -216,20 +197,20 @@ const BillForm = (props) => {
                                 <div className="invoice-number-date mt-md-0 mt-2">
                                     <div className="d-flex align-items-center justify-content-md-end mb-1">
                                         <h4 className="invoice-title">
-                                            <FormattedMessage id="lb_invoice" />
+                                            <Trans i18nKey="lb_invoice" />
                                         </h4>
                                         <InputGroup className="input-group-merge invoice-edit-input-group disabled">
-                                            <InputGroupAddon addonType="prepend">
-                                                <InputGroupText>
-                                                    <Hash size={15} />
-                                                </InputGroupText>
-                                            </InputGroupAddon>
+                                            {/* <InputGroupAddon addonType="prepend"> */}
+                                            <InputGroupText>
+                                                <Hash size={15} />
+                                            </InputGroupText>
+                                            {/* </InputGroupAddon> */}
                                             <Input type="number" className="invoice-edit-input" value={3171} placeholder="53634" disabled />
                                         </InputGroup>
                                     </div>
                                     <div className="d-flex align-items-center mb-1">
                                         <span className="title">
-                                            <FormattedMessage id="lb_invoice_date" />
+                                            <Trans i18nKey="lb_invoice_date" />
                                         </span>
                                         <Flatpickr
                                             value={new Date()}
@@ -253,22 +234,22 @@ const BillForm = (props) => {
                                     <Row className="w-100 pr-lg-0 pr-1 font-weight-bolder">
                                         <Col className="" lg="6" sm="12">
                                             <CardText className="col-title">
-                                                <FormattedMessage id="lb_item" />
+                                                <Trans i18nKey="lb_item" />
                                             </CardText>
                                         </Col>
                                         <Col className="" lg="2" sm="12">
                                             <CardText className="col-title mb-0">
-                                                <FormattedMessage id="lb_original_price" />
+                                                <Trans i18nKey="lb_original_price" />
                                             </CardText>
                                         </Col>
                                         <Col className="" lg="2" sm="12">
                                             <CardText className="col-title mb-0">
-                                                <FormattedMessage id="lb_new_price" />
+                                                <Trans i18nKey="lb_new_price" />
                                             </CardText>
                                         </Col>
                                         <Col className="" lg="2" sm="12">
                                             <CardText className="col-title mb-0">
-                                                <FormattedMessage id="lb_price_on_bill" />
+                                                <Trans i18nKey="lb_price_on_bill" />
                                             </CardText>
                                         </Col>
                                     </Row>
@@ -312,7 +293,7 @@ const BillForm = (props) => {
                                 <Col md={6} sm={12}>
                                     <FormGroup>
                                         <Label className="card-textt">
-                                            <FormattedMessage id="lb_apply_promotion" />
+                                            <Trans i18nKey="lb_apply_promotion" />
                                         </Label>
                                         <Select
                                             id="discount_type_code"
@@ -330,7 +311,7 @@ const BillForm = (props) => {
                                 <Col md={6} sm={12}>
                                     <FormGroup>
                                         <Label className="card-text">
-                                            <FormattedMessage id="lb_apply_discount" />
+                                            <Trans i18nKey="lb_apply_discount" />
                                         </Label>
                                         <Select
                                             id="promotion_id"
@@ -352,7 +333,7 @@ const BillForm = (props) => {
                         <CardBody className="invoice-padding">
                             <Row className="invoice-sales-total-wrapper">
                                 <Col className="mt-md-0 mt-3" xs={{ size: 12, order: 2 }}>
-                                    <Input type="textarea" rows="1" placeholder={intl.formatMessage({ id: "lb_comments" })} />
+                                    <Input type="textarea" rows="1" placeholder={t("lb_comments")} />
                                 </Col>
                             </Row>
                         </CardBody>
@@ -366,7 +347,7 @@ const BillForm = (props) => {
                                 <Col>
                                     <FormGroup className="mb-2">
                                         <Label for="note" className="form-label font-weight-bold">
-                                            <FormattedMessage id="lb_invoice_notes" />
+                                            <Trans i18nKey="lb_invoice_notes" />
                                         </Label>
                                     </FormGroup>
                                 </Col>
@@ -379,31 +360,31 @@ const BillForm = (props) => {
                     <Card className="checkout-options">
                         <CardBody>
                             <label className="section-label mb-1">
-                                <FormattedMessage id="lb_summary" />
+                                <Trans i18nKey="lb_summary" />
                             </label>
                             <div className="price-details">
                                 <ul className="list-unstyled">
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_subtotal" />
+                                            <Trans i18nKey="lb_subtotal" />
                                         </div>
                                         <div className="detail-amt">598</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_promotion" />
+                                            <Trans i18nKey="lb_promotion" />
                                         </div>
                                         <div className="detail-amt discount-amt text-success">-25</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_discount" />
+                                            <Trans i18nKey="lb_discount" />
                                         </div>
                                         <div className="detail-amt text-success">-1.3</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_tax" />
+                                            <Trans i18nKey="lb_tax" />
                                         </div>
                                         <div className="detail-amt">1.3</div>
                                     </li>
@@ -413,7 +394,7 @@ const BillForm = (props) => {
                                 <ul className="list-unstyled">
                                     <li className="price-detail">
                                         <div className="detail-title detail-total">
-                                            <FormattedMessage id="lb_total" />
+                                            <Trans i18nKey="lb_total" />
                                         </div>
                                         <div className="detail-amt font-weight-bolder">PKR 574.6</div>
                                     </li>
@@ -422,12 +403,12 @@ const BillForm = (props) => {
                                 <hr />
 
                                 <label className="section-label mb-1">
-                                    <FormattedMessage id="lb_payment_via" />
+                                    <Trans i18nKey="lb_payment_via" />
                                 </label>
                                 <ul className="list-unstyled">
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_cash" />
+                                            <Trans i18nKey="lb_cash" />
                                         </div>
                                         <div className="detail-amt">
                                             <Input className="bill-amt" placeholder="0" />
@@ -435,7 +416,7 @@ const BillForm = (props) => {
                                     </li>
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_debit_card" />
+                                            <Trans i18nKey="lb_debit_card" />
                                         </div>
                                         <div className="detail-amt">
                                             <Input className="bill-amt" placeholder="0" />
@@ -443,7 +424,7 @@ const BillForm = (props) => {
                                     </li>
                                     <li className="price-detail">
                                         <div className="detail-title">
-                                            <FormattedMessage id="lb_credit_card" />
+                                            <Trans i18nKey="lb_credit_card" />
                                         </div>
                                         <div className="detail-amt">
                                             <Input className="bill-amt" placeholder="0" />
@@ -451,7 +432,7 @@ const BillForm = (props) => {
                                     </li>
                                 </ul>
                                 <Button.Ripple color="primary" className="mt-2" block disabled={!products.length}>
-                                    <FormattedMessage id="btn_create_bill" />
+                                    <Trans i18nKey="btn_create_bill" />
                                 </Button.Ripple>
                             </div>
                         </CardBody>

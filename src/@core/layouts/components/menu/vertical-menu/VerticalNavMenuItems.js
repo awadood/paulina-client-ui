@@ -4,21 +4,27 @@ import VerticalNavMenuGroup from './VerticalNavMenuGroup'
 import VerticalNavMenuSectionHeader from './VerticalNavMenuSectionHeader'
 
 // ** Utils
-import { resolveVerticalNavMenuItemComponent as resolveNavItemComponent } from '@layouts/utils'
+import {
+  canViewMenuItem,
+  canViewMenuGroup,
+  resolveVerticalNavMenuItemComponent as resolveNavItemComponent
+} from '@layouts/utils'
 
 const VerticalMenuNavItems = props => {
   // ** Components Object
   const Components = {
-    VerticalNavMenuSectionHeader,
+    VerticalNavMenuLink,
     VerticalNavMenuGroup,
-    VerticalNavMenuLink
+    VerticalNavMenuSectionHeader
   }
 
   // ** Render Nav Menu Items
   const RenderNavItems = props.items.map((item, index) => {
     const TagName = Components[resolveNavItemComponent(item)]
-
-    return <TagName key={item.id || item.header} item={item} {...props} />
+    if (item.children) {
+      return canViewMenuGroup(item) && <TagName item={item} index={index} key={item.id} {...props} />
+    }
+    return canViewMenuItem(item) && <TagName key={item.id || item.header} item={item} {...props} />
   })
 
   return RenderNavItems

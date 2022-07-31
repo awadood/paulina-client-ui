@@ -3,28 +3,28 @@ import { connect } from "react-redux"
 import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
 import { createDocumentType, updateDocumentType } from "@store/document-types"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 
 yup.setLocale(MESSAGES)
 
 //{ formModal, setFormModal, createToast, documentType, documentTypes, createDocumentType, updateDocumentType, setSearchValue } = props
 const DocumentTypeModalForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     let formikResetForm = null
 
-    const handleCreateOrUpdateDocumentType = ({ payload, response }) => {
+    const handleCreateOrUpdateDocumentType = (/*{ payload, response }*/) => {
         let messageId = "msg_created"
         if (props.documentType) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -40,7 +40,7 @@ const DocumentTypeModalForm = (props) => {
         }),
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -54,8 +54,8 @@ const DocumentTypeModalForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
+        { value: true, label: t("lb_active_continued") },
+        { value: false, label: t("lb_active_discontinued") }
     ]
 
     return (
@@ -64,11 +64,11 @@ const DocumentTypeModalForm = (props) => {
                 <ModalBody>
                     <FormGroup className="mt-1">
                         <Label for="name">
-                            <FormattedMessage id="lb_title" />
+                            <Trans i18nKey="lb_title" />
                         </Label>
                         <Input
                             id="title"
-                            placeholder={intl.formatMessage({ id: "ph_doc_type_title" })}
+                            placeholder={t("ph_doc_type_title")}
                             className={formik.errors && formik.errors.title && "is-invalid"}
                             {...formik.getFieldProps("title")}
                         />
@@ -78,7 +78,7 @@ const DocumentTypeModalForm = (props) => {
                     {props.documentType && (
                         <FormGroup>
                             <Label for="active">
-                                <FormattedMessage id="lb_doc_type_active" />
+                                <Trans i18nKey="lb_doc_type_active" />
                             </Label>
                             <Select
                                 id="active"
@@ -98,7 +98,7 @@ const DocumentTypeModalForm = (props) => {
                         <Col className="d-flex justify-content-center mt-2">
                             <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                 {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                <FormattedMessage id="btn_save" />
+                                <Trans i18nKey="btn_save" />
                             </Button.Ripple>
                         </Col>
                     </FormGroup>

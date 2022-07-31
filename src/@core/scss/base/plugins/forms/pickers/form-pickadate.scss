@@ -88,15 +88,16 @@
         tr {
           td {
             .picker__day {
-              &:not(.picker__day--highlighted){
-                color: $theme-dark-body-color;
-              }
+              color: $theme-dark-body-color;
               &.picker__day--selected {
                 color: $white;
                 // color: $theme-dark-body-color;
               }
               &.picker__day--outfocus {
                 opacity: 0.65;
+              }
+              &.picker__day--today{
+                color: $white;
               }
 
               &:not(.picker__day--today):not(.picker__day--highlighted):hover {
@@ -139,8 +140,7 @@
         background-color: $theme-dark-body-bg;
 
         .picker__list-item {
-          &.picker__list-item--selected,
-          &:hover {
+          &:not(.picker__list-item--selected):hover {
             background-color: $theme-dark-card-bg;
           }
 

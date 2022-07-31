@@ -3,14 +3,14 @@ import { useState } from "react"
 import { connect } from "react-redux"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
-import { Button, Col, CustomInput, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
+import { Trans, useTranslation } from "react-i18next"
+import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
 import { createRole, updateRole } from "@store/users"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 
 yup.setLocale(MESSAGES)
 
@@ -223,16 +223,20 @@ const roles = [
 
 //{ formModal, setFormModal, createToast, role, roles, createRole, updateRole, setSearchValue } = props
 const RoleModalForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [permissionOne, setPermissionOne] = useState(true)
     let formikResetForm = null
 
-    const handleCreateOrUpdateRole = ({ payload, response }) => {
+    const handleCreateOrUpdateRole = (
+        {
+            /*payload, response*/
+        }
+    ) => {
         let messageId = "msg_created"
         if (props.role) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -248,7 +252,7 @@ const RoleModalForm = (props) => {
         }),
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -262,10 +266,10 @@ const RoleModalForm = (props) => {
     })
     /* prettier-ignore-end */
 
-    const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
-    ]
+    // const statusOptions = [
+    //     { value: true, label: t("lb_active_continued") },
+    //     { value: false, label: t("lb_active_discontinued") }
+    // ]
 
     return (
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered modal-lg">
@@ -273,11 +277,11 @@ const RoleModalForm = (props) => {
                 <ModalBody>
                     <FormGroup className="mt-1">
                         <Label for="name">
-                            <FormattedMessage id="lb_role_name" />
+                            <Trans i18nKey="lb_role_name" />
                         </Label>
                         <Input
                             id="name"
-                            placeholder={intl.formatMessage({ id: "ph_role_name" })}
+                            placeholder={t("ph_role_name")}
                             className={formik.errors && formik.errors.name && "is-invalid"}
                             {...formik.getFieldProps("name")}
                         />
@@ -292,7 +296,7 @@ const RoleModalForm = (props) => {
                                     {group.permissions.map((permission) => {
                                         return (
                                             <Col key={`${roles[0].id}_${index}_${permission.id}_`} sm="12" className="mb-25">
-                                                <CustomInput
+                                                <Input
                                                     type="switch"
                                                     id={`${roles[0].id}_${index}_${permission.id}`}
                                                     checked={permissionOne}
@@ -312,7 +316,7 @@ const RoleModalForm = (props) => {
                         <Col className="d-flex justify-content-center mt-2">
                             <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                 {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                <FormattedMessage id="btn_save" />
+                                <Trans i18nKey="btn_save" />
                             </Button.Ripple>
                         </Col>
                     </FormGroup>

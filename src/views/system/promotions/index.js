@@ -4,13 +4,13 @@ import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus } from "react-feather"
 import { Card, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Input, Label, Row, Col } from "reactstrap"
-import { useHistory } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { useNavigate } from "react-router-dom"
+import { useTranslation } from "react-i18next"
 
 import { data, columns } from "./data"
 //import { serviceFetchPromotions } from "@src/service/promotion.service"
 import Breadcrumbs from "@components/breadcrumbs"
-import { ROUTE_SYSTEM_PROMOTIONS_CREATE, ROUTE_SYSTEM } from "@src/router/routes"
+import { ROUTE_SYSTEM_PROMOTIONS_CREATE, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -25,8 +25,8 @@ const Promotions = () => {
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const history = useHistory()
-    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    const { t } = useTranslation()
     useEffect(() => {
         //serviceFetchPromotions(dispatch)
     }, [])
@@ -91,8 +91,6 @@ const Promotions = () => {
             previousClassName="page-item prev"
             previousLinkClassName="page-link"
             pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
             containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
         />
     )
@@ -144,10 +142,8 @@ const Promotions = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="Promotions"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive="Promotions"
+                title={t("system_date_types")}
+                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_date_types") }]}
             />
 
             <Card>
@@ -182,7 +178,7 @@ const Promotions = () => {
                                     </DropdownItem>
                                 </DropdownMenu>
                             </UncontrolledButtonDropdown>
-                            <Button className="ml-2" color="primary" onClick={() => history.push(ROUTE_SYSTEM_PROMOTIONS_CREATE)}>
+                            <Button className="ml-2" color="primary" onClick={() => navigate(ROUTE_SYSTEM_PROMOTIONS_CREATE)}>
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">New Promotion</span>
                             </Button>

@@ -3,7 +3,7 @@ import { Fragment, useEffect } from "react"
 
 // ** Third Party Components
 import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, ListGroup, ListGroupItem, Row } from "reactstrap"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 
 //import { serviceFetchProjects } from "@src/service/marketing.service"
 import Breadcrumbs from "@components/breadcrumbs"
@@ -70,7 +70,7 @@ const questionnaire = {
 }
 
 const Responses = () => {
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
@@ -122,7 +122,7 @@ const Responses = () => {
             </Card>
 
             <div className="d-flex justify-content-center">
-                <Button.Ripple color="primary" className="round" onClick={(e) => setFormModal(true)} outline>
+                <Button.Ripple color="primary" className="round" onClick={() => setFormModal(true)} outline>
                     Load Older Round ...
                 </Button.Ripple>
             </div>

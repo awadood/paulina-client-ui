@@ -1,76 +1,83 @@
 // ** React Imports
-import { useEffect } from "react"
-import { Link, useHistory } from "react-router-dom"
-import { connect } from "react-redux"
-import { HelpCircle, LogOut, User } from "react-feather"
-import { FormattedMessage } from "react-intl"
+import { useEffect, useState } from "react"
+import { Trans } from "react-i18next"
+import { connect, useDispatch } from "react-redux"
+import { Link } from "react-router-dom"
+import { BookOpen, CreditCard, HelpCircle, Power, Settings } from "react-feather"
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
 
 // ** Source Import
 import Avatar from "@components/avatar"
-import { setUserData } from "@utils"
-import { loadProfile, logout } from "@store/auth"
-
-// ** Default Avatar Image
 import defaultAvatar from "@src/assets/images/avatars/avatar-blank.png"
-import { ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from "@src/router/routes"
+import { ROUTE_FAQ, ROUTE_LOGIN, ROUTE_PRICING, ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from "@src/router/routes/Modules"
+import { userLoggedOut } from "@store/auth"
+import { isUserLoggedIn } from "@utils"
 
-const UserDropdown = (props) => {
-    const userAvatar = (props.auth.user && props.auth.user.avatar) || defaultAvatar
-    const history = useHistory()
+// ** Styles
+import "@styles/react/pages/page-authentication.scss"
 
-    const handleProfileRecieved = ({ payload, response }) => {
-        setUserData(response.data)
-    }
-    const handleProfileNotRecieved = ({ payload, response }) => {
-        console.log("i need to handle auto login and other errors")
-    }
+const UserDropdown = () => {
+    // ** Store Vars
+    const dispatch = useDispatch()
+
+    // ** State
+    const [userData, setUserData] = useState(null)
 
     useEffect(() => {
-        props.loadProfile(handleProfileRecieved, handleProfileNotRecieved)
+        if (isUserLoggedIn() !== null) {
+            setUserData(JSON.parse(localStorage.getItem("userData")))
+        }
     }, [])
+
+    //** Vars
+    const userAvatar = (userData && userData.avatar) || defaultAvatar
 
     return (
         <UncontrolledDropdown tag="li" className="dropdown-user nav-item">
             <DropdownToggle href="/" tag="a" className="nav-link dropdown-user-link" onClick={(e) => e.preventDefault()}>
                 <div className="user-nav d-sm-flex d-none">
-                    <span className="user-name font-weight-bold">{(props.auth.user && props.auth.user.name) || "-----"}</span>
-                    <span className="user-status">{(props.auth.user && props.auth.user.role_name) || "---"}</span>
+                    <span className="user-name fw-bold">{(userData && userData.user.name) || "----"}</span>
+                    <span className="user-status">{(userData && userData.user.role_name) || "--"}</span>
                 </div>
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
-            <DropdownMenu right>
+            <DropdownMenu end>
                 <DropdownItem tag={Link} to={ROUTE_USER_PROFILE}>
-                    <User size={14} className="mr-75" />
+                    <Settings size={14} className="me-75" />
                     <span className="align-middle">
-                        <FormattedMessage id="lb_profile" />
+                        <Trans i18nKey="lb_profile" />
                     </span>
                 </DropdownItem>
-                {/* <DropdownItem tag={Link} to="#" onClick={(e) => e.preventDefault()}>
-                    <Lock size={14} className="mr-75" />
-                    <span className="align-middle">
-                        <FormattedMessage id="lb_reset_password" />
-                    </span>
-                </DropdownItem> */}
                 <DropdownItem tag={Link} to={ROUTE_USER_GUIDE}>
-                    <HelpCircle size={14} className="mr-75" />
+                    <BookOpen size={14} className="me-75" />
                     <span className="align-middle">
-                        <FormattedMessage id="lb_user_guide" />
+                        <Trans i18nKey="lb_user_guide" />
+                    </span>
+                </DropdownItem>
+                <DropdownItem tag={Link} to={ROUTE_FAQ}>
+                    <HelpCircle size={14} className="me-75" />
+                    <span className="align-middle">
+                        <Trans i18nKey="lb_faq" />
+                    </span>
+                </DropdownItem>
+                <DropdownItem tag={Link} to={ROUTE_PRICING}>
+                    <CreditCard size={14} className="me-75" />
+                    <span className="align-middle">
+                        <Trans i18nKey="lb_pricing" />
                     </span>
                 </DropdownItem>
                 <DropdownItem divider />
                 <DropdownItem
                     tag={Link}
-                    to="/"
+                    to={ROUTE_LOGIN}
                     onClick={() => {
                         localStorage.removeItem("userData")
-                        history.push("/")
-                        props.logout()
+                        dispatch(userLoggedOut())
                     }}
                 >
-                    <LogOut size={14} className="mr-75" />
+                    <Power size={14} className="me-75" />
                     <span className="align-middle">
-                        <FormattedMessage id="lb_logout" />
+                        <Trans i18nKey="lb_logout" />
                     </span>
                 </DropdownItem>
             </DropdownMenu>
@@ -79,14 +86,11 @@ const UserDropdown = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    auth: state.auth,
-    api: state.api
+    auth: state.auth
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler)),
-    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(UserDropdown)

@@ -1,17 +1,20 @@
 // ** React Imports
+import { Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
 // ** Custom Hooks
 import { useSkin } from '@hooks/useSkin'
 
-const BlankLayout = ({ children, ...rest }) => {
-  // ** Hooks
-  const [skin, setSkin] = useSkin()
+// ** Third Party Components
+import classnames from 'classnames'
 
+const BlankLayout = () => {
   // ** States
   const [isMounted, setIsMounted] = useState(false)
 
-  //** ComponentDidMount
+  // ** Hooks
+  const { skin } = useSkin()
+
   useEffect(() => {
     setIsMounted(true)
     return () => setIsMounted(false)
@@ -22,10 +25,16 @@ const BlankLayout = ({ children, ...rest }) => {
   }
 
   return (
-    <div className='blank-page'>
+    <div
+      className={classnames('blank-page', {
+        'dark-layout': skin === 'dark'
+      })}
+    >
       <div className='app-content content'>
         <div className='content-wrapper'>
-          <div className='content-body'>{children}</div>
+          <div className='content-body'>
+            <Outlet />
+          </div>
         </div>
       </div>
     </div>

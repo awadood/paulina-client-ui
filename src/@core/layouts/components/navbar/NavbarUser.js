@@ -1,15 +1,19 @@
 // ** Dropdowns Imports
-import { Fragment } from 'react'
-
+import IntlDropdown from './IntlDropdown'
+import CartDropdown from './CartDropdown'
 import UserDropdown from './UserDropdown'
+import NavbarSearch from './NavbarSearch'
+import NotificationDropdown from './NotificationDropdown'
 
 // ** Third Party Components
-import { Sun, Moon, Menu } from 'react-feather'
+import { Sun, Moon } from 'react-feather'
+
+// ** Reactstrap Imports
 import { NavItem, NavLink } from 'reactstrap'
 
 const NavbarUser = props => {
   // ** Props
-  const { skin, setSkin, setMenuVisibility } = props
+  const { skin, setSkin } = props
 
   // ** Function to toggle Theme (Light/Dark)
   const ThemeToggler = () => {
@@ -21,25 +25,18 @@ const NavbarUser = props => {
   }
 
   return (
-    <Fragment>
-      <ul className='navbar-nav d-xl-none d-flex align-items-center'>
-        <NavItem className='mobile-menu mr-auto'>
-          <NavLink className='nav-menu-main menu-toggle hidden-xs is-active' onClick={() => setMenuVisibility(true)}>
-            <Menu className='ficon' />
-          </NavLink>
-        </NavItem>
-      </ul>
-      <div className='bookmark-wrapper d-flex align-items-center'>
-        <NavItem className='d-none d-lg-block'>
-          <NavLink className='nav-link-style'>
-            <ThemeToggler />
-          </NavLink>
-        </NavItem>
-      </div>
-      <ul className='nav navbar-nav align-items-center ml-auto'>
-        <UserDropdown />
-      </ul>
-    </Fragment>
+    <ul className='nav navbar-nav align-items-center ms-auto'>
+      <IntlDropdown />
+      <NavItem className='d-none d-lg-block'>
+        <NavLink className='nav-link-style'>
+          <ThemeToggler />
+        </NavLink>
+      </NavItem>
+      <NavbarSearch />
+      <CartDropdown />
+      <NotificationDropdown />
+      <UserDropdown />
+    </ul>
   )
 }
 export default NavbarUser

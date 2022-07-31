@@ -3,28 +3,28 @@ import { connect } from "react-redux"
 import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
 import { createExpense, updateExpense } from "@store/expenses"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 
 yup.setLocale(MESSAGES)
 
 //{ formModal, setFormModal, createToast, expense, expenses, createExpense, updateExpense, setSearchValue } = props
 const ExpenseModalForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     let formikResetForm = null
 
-    const handleCreateOrUpdateExpense = ({ payload, response }) => {
+    const handleCreateOrUpdateExpense = (/*{ payload, response }*/) => {
         let messageId = "msg_created"
         if (props.expense) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -41,7 +41,7 @@ const ExpenseModalForm = (props) => {
         }),
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -55,8 +55,8 @@ const ExpenseModalForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
+        { value: true, label: t("lb_active_continued") },
+        { value: false, label: t("lb_active_discontinued") }
     ]
 
     return (
@@ -65,11 +65,11 @@ const ExpenseModalForm = (props) => {
                 <ModalBody>
                     <FormGroup className="mt-1">
                         <Label for="name">
-                            <FormattedMessage id="lb_title" />
+                            <Trans i18nKey="lb_title" />
                         </Label>
                         <Input
                             id="name"
-                            placeholder={intl.formatMessage({ id: "ph_e_name" })}
+                            placeholder={t("ph_e_name")}
                             className={formik.errors && formik.errors.name && "is-invalid"}
                             {...formik.getFieldProps("name")}
                         />
@@ -78,13 +78,13 @@ const ExpenseModalForm = (props) => {
 
                     <FormGroup className="mt-1">
                         <Label for="description">
-                            <FormattedMessage id="lb_e_description" />
+                            <Trans i18nKey="lb_e_description" />
                         </Label>
                         <Input
                             id="description"
                             type="textarea"
                             rows="3"
-                            placeholder={intl.formatMessage({ id: "ph_e_description" })}
+                            placeholder={t("ph_e_description")}
                             className={formik.errors && formik.errors.description && "is-invalid"}
                             {...formik.getFieldProps("description")}
                         />
@@ -96,7 +96,7 @@ const ExpenseModalForm = (props) => {
                     {props.expense && (
                         <FormGroup>
                             <Label for="active">
-                                <FormattedMessage id="lb_e_active" />
+                                <Trans i18nKey="lb_e_active" />
                             </Label>
                             <Select
                                 id="active"
@@ -116,7 +116,7 @@ const ExpenseModalForm = (props) => {
                         <Col className="d-flex justify-content-center mt-2">
                             <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                 {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                <FormattedMessage id="btn_save" />
+                                <Trans i18nKey="btn_save" />
                             </Button.Ripple>
                         </Col>
                     </FormGroup>

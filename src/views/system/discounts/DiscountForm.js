@@ -5,7 +5,7 @@ import Select from "react-select"
 import { useParams } from "react-router"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
 import {
     Button,
@@ -29,16 +29,15 @@ import UILoader from "@components/ui-loader"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
 import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 yup.setLocale(MESSAGES)
 
 const DiscountForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
@@ -47,14 +46,14 @@ const DiscountForm = (props) => {
         customer_group_id: ""
     })
 
-    const handleCreateOrUpdateDiscount = ({ payload, response }) => {
+    const handleCreateOrUpdateDiscount = (/*{ payload, response }*/) => {
         props.history.push(ROUTE_SYSTEM_DISCOUNTS)
 
         let messageId = "msg_created"
         if (params.discountId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
     const handleFindDiscount = ({ response }) => {
@@ -82,7 +81,7 @@ const DiscountForm = (props) => {
             discount_type_code: yup.string().required()
         }),
         onSubmit: (values, { setErrors }) => {
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -96,16 +95,16 @@ const DiscountForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
+        { value: true, label: t("lb_active_continued") },
+        { value: false, label: t("lb_active_discontinued") }
     ]
     const discountTypeOptions = [
-        { value: "FIXED", label: intl.formatMessage({ id: "lb_d_type_fixed" }) },
-        { value: "PERCENTAGE", label: intl.formatMessage({ id: "lb_d_type_percentage" }) },
-        { value: "NEW_PRICE", label: intl.formatMessage({ id: "lb_d_type_new_price" }) }
+        { value: "FIXED", label: t("lb_d_type_fixed") },
+        { value: "PERCENTAGE", label: t("lb_d_type_percentage") },
+        { value: "NEW_PRICE", label: t("lb_d_type_new_price") }
     ]
     const customerGroups = []
-    props.customerGroups.data.map((group, index) => {
+    props.customerGroups.data.map((group /*, index*/) => {
         customerGroups.push({ value: group.id, label: group.name })
     })
 
@@ -120,19 +119,19 @@ const DiscountForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_discounts" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={intl.formatMessage({ id: "system_discounts" })}
-                breadCrumbParent2Link={ROUTE_SYSTEM_DISCOUNTS}
-                breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
+                title={t("system_discounts")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("system_discounts"), link: ROUTE_SYSTEM_DISCOUNTS },
+                    { title: t("lb_definition") }
+                ]}
             />
 
             <ToastShowcase />
 
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_d_info" })}</CardTitle>
+                    <CardTitle tag="h4">{t("lb_d_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
@@ -140,12 +139,12 @@ const DiscountForm = (props) => {
                         <Form onSubmit={formik.handleSubmit}>
                             <FormGroup row>
                                 <Label sm="3" for="name">
-                                    <FormattedMessage id="lb_title" />
+                                    <Trans i18nKey="lb_title" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="name"
-                                        placeholder={intl.formatMessage({ id: "ph_d_name" })}
+                                        placeholder={t("ph_d_name")}
                                         className={formik.errors && formik.errors.name && "is-invalid"}
                                         {...formik.getFieldProps("name")}
                                     />
@@ -154,22 +153,24 @@ const DiscountForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="amount">
-                                    <FormattedMessage id="lb_d_amount" />
+                                    <Trans i18nKey="lb_d_amount" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="amount"
                                         type="number"
-                                        placeholder={intl.formatMessage({ id: "ph_d_amount" })}
+                                        placeholder={t("ph_d_amount")}
                                         className={formik.errors && formik.errors.amount && "is-invalid"}
                                         {...formik.getFieldProps("amount")}
                                     />
-                                    {formik.touched.amount && formik.errors.amount ? <FormFeedback>{formik.errors.amount}</FormFeedback> : null}
+                                    {formik.touched.amount && formik.errors.amount ? (
+                                        <FormFeedback>{formik.errors.amount}</FormFeedback>
+                                    ) : null}
                                 </Col>
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="discount_type_code">
-                                    <FormattedMessage id="lb_d_discount_type_code" />
+                                    <Trans i18nKey="lb_d_discount_type_code" />
                                 </Label>
                                 <Col sm="9">
                                     <Select
@@ -189,10 +190,10 @@ const DiscountForm = (props) => {
                             </FormGroup>
                             <FormGroup row>
                                 <Label sm="3" for="customer_group_id">
-                                    <FormattedMessage id="lb_d_customer_group_id" />
+                                    <Trans i18nKey="lb_d_customer_group_id" />
                                     <HelpCircle size={17} className="ml-1" id="customer_group_help" />
                                     <UncontrolledTooltip placement="top" target="customer_group_help">
-                                        <FormattedMessage id="tt_d_customer_group_help" />
+                                        <Trans i18nKey="tt_d_customer_group_help" />
                                     </UncontrolledTooltip>
                                 </Label>
                                 <Col sm="9">
@@ -216,7 +217,7 @@ const DiscountForm = (props) => {
                             {params.discountId > 0 && (
                                 <FormGroup row>
                                     <Label sm="3" for="active">
-                                        <FormattedMessage id="lb_d_active" />
+                                        <Trans i18nKey="lb_d_active" />
                                     </Label>
                                     <Col sm="9">
                                         <Select
@@ -238,7 +239,7 @@ const DiscountForm = (props) => {
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
                                     <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                         {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                        <FormattedMessage id="btn_save" />
+                                        <Trans i18nKey="btn_save" />
                                     </Button.Ripple>
                                 </Col>
                             </FormGroup>

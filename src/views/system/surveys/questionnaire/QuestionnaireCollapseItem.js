@@ -1,27 +1,27 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect } from "react"
 
 // ** Third Party Components
 import { Copy } from "react-feather"
 import { Button, Col, Row, UncontrolledTooltip } from "reactstrap"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 
 //import { serviceFetchProjects } from "@src/service/marketing.service"
-import { useHistory } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 const QuestionnaireCollapseItem = (data) => {
-    const history = useHistory()
-    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
 
     const openQuestionnaireForm = () => {
-        history.push("/system/questionnaires/1")
+        navigate("/system/questionnaires/1")
     }
 
     const renderResponses = () => {
-        history.push("/system/questionnaires/1/responses")
+        navigate("/system/questionnaires/1/responses")
     }
 
     const deleteQuestionnaire = (e) => {

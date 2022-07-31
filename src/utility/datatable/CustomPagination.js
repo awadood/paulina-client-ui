@@ -32,8 +32,6 @@ const CustomPagination = ({ currentPage, setCurrentPage, pageCount, recordCount 
                 previousClassName="page-item prev"
                 previousLinkClassName="page-link"
                 pageLinkClassName="page-link"
-                breakClassName="page-item"
-                breakLinkClassName="page-link"
                 containerClassName="pagination react-paginate pagination-md justify-content-end pr-1 mt-1"
             />
         </div>

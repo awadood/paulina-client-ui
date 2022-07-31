@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { ChevronDown, Edit2, PhoneCall, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
@@ -14,13 +14,12 @@ import withReactContent from "sweetalert2-react-content"
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteEmployee, loadEmployees } from "@store/employees"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
@@ -30,7 +29,7 @@ const colors = { SYSTEM_USER: "light-success", TERMINATED: "light-info", BLOCKED
 
 const Employees = (props) => {
     // ** States
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -39,18 +38,22 @@ const Employees = (props) => {
         props.loadEmployees()
     }, [])
 
-    const handleDeleteEmployee = ({ payload, response }) => {
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_employee_deleted" })
+    const handleDeleteEmployee = (
+        {
+            /*payload, response*/
+        }
+    ) => {
+        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_employee_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
     const handleConfirmText = (serviceId) => {
         return MySwal.fire({
-            title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_employee_delete_alert" }),
+            title: t("lb_confirmation"),
+            text: t("msg_employee_delete_alert"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
                 cancelButton: "btn btn-outline-success ml-1"
@@ -67,13 +70,13 @@ const Employees = (props) => {
         return [
             {
                 maxWidth: "150px",
-                name: <FormattedMessage id="dt_emp_employee_number" />,
+                name: <Trans i18nKey="dt_emp_employee_number" />,
                 selector: "employee_number",
                 sortable: true
             },
             {
                 maxWidth: "400px",
-                name: <FormattedMessage id="dt_emp_name" />,
+                name: <Trans i18nKey="dt_emp_name" />,
                 selector: "name",
                 sortable: true,
                 cell: (row) => (
@@ -87,36 +90,39 @@ const Employees = (props) => {
             },
             {
                 maxWidth: "175px",
-                name: <FormattedMessage id="dt_emp_resident_id" />,
+                name: <Trans i18nKey="dt_emp_resident_id" />,
                 selector: "resident_id",
                 sortable: true
             },
             {
                 maxWidth: "125px",
-                name: <FormattedMessage id="dt_emp_joining_date" />,
+                name: <Trans i18nKey="dt_emp_joining_date" />,
                 selector: "joining_date",
                 sortable: true
             },
             {
                 maxWidth: "150px",
-                name: <FormattedMessage id="dt_emp_user_status_code" />,
+                name: <Trans i18nKey="dt_emp_user_status_code" />,
                 selector: "user_status_code",
                 sortable: true,
-                cell: (row) =>
-                    row.user_status_code && (
-                        <Badge color={colors[row.user_status_code]} pill>
-                            <FormattedMessage id={`lb_emp_us_${row.user_status_code.toLowerCase()}`} />
-                        </Badge>
+                cell: (row) => {
+                    return (
+                        row.user_status_code && (
+                            <Badge color={colors[row.user_status_code]} pill>
+                                <Trans i18nKey={`lb_emp_us_${row.user_status_code.toLowerCase()}`} />
+                            </Badge>
+                        )
                     )
+                }
             },
             {
-                name: <FormattedMessage id="dt_emp_termination_reason" />,
+                name: <Trans i18nKey="dt_emp_termination_reason" />,
                 selector: "termination_reason",
                 sortable: true
             },
             {
                 maxWidth: "150px",
-                name: <FormattedMessage id="dt_actions" />,
+                name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
@@ -128,10 +134,10 @@ const Employees = (props) => {
                                 <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`emp_view_${row.id}`}>
-                                <FormattedMessage id="tt_emp_edit" />
+                                <Trans i18nKey="tt_emp_edit" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`emp_cancel_${row.id}`}>
-                                <FormattedMessage id="tt_emp_delete" />
+                                <Trans i18nKey="tt_emp_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
@@ -177,12 +183,7 @@ const Employees = (props) => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "employees" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive={intl.formatMessage({ id: "employees" })}
-            />
+            <Breadcrumbs title={t("employees")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("employees") }]} />
 
             <ToastShowcase />
 
@@ -193,7 +194,7 @@ const Employees = (props) => {
                             <Link to={`${ROUTE_EMPLOYEES}/${0}`} className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_new_employee" />
+                                    <Trans i18nKey="btn_new_employee" />
                                 </span>
                             </Link>
                         </div>
@@ -210,7 +211,7 @@ const Employees = (props) => {
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
                         </UILoader>

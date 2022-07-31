@@ -6,8 +6,8 @@ import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, Eye, Plus, X } from "react-feather"
 import { Button, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { Link, useHistory } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { useNavigate } from "react-router-dom"
+// import { useDispatch } from "react-redux"
 
 //import { serviceFetchProducts } from "@src/service/inventory.service"
 
@@ -53,7 +53,7 @@ const columns = [
         name: "Actions",
         allowOverflow: true,
         cell: (row) => {
-            const history = useHistory()
+            const navigate = useNavigate()
             const [detailModal, setDetailModal] = useState(false)
 
             return (
@@ -74,7 +74,7 @@ const columns = [
                         id={`ssd_edit_${row.id}`}
                         className="btn-icon"
                         color="flat-secondary"
-                        onClick={() => history.push(`/system/questionnaires/summaries/${row.id}`)}
+                        onClick={() => navigate(`/system/questionnaires/summaries/${row.id}`)}
                     >
                         <Eye size={17} />
                     </Button.Ripple>
@@ -126,7 +126,7 @@ const ManualSurveys = () => {
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProducts(dispatch)
     }, [])
@@ -193,8 +193,6 @@ const ManualSurveys = () => {
             previousClassName="page-item prev"
             previousLinkClassName="page-link"
             pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
             containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
         />
     )

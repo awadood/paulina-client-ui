@@ -1,12 +1,12 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect } from "react"
 
 //import { serviceFetchDiscounts } from "@src/service/discount.service"
 import Breadcrumbs from "@components/breadcrumbs"
 
 // ** Third Party Components
 import { Edit3 } from "react-feather"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 import {
     Button,
     Card,
@@ -67,7 +67,7 @@ const questionnaire = {
 }
 
 const Questionnaire = () => {
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
 
     useEffect(() => {
         //serviceFetchDiscounts(dispatch)

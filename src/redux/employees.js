@@ -45,7 +45,7 @@ export const { employeesReceived, employeeCreated, employeeFound, employeeUpdate
 
 //-- Action Creators
 
-export const loadDepartments = () => (dispatch, getState) => {
+export const loadDepartments = () => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EMPLOYEES,
@@ -65,7 +65,7 @@ export const loadEmployees = () => (dispatch, getState) => {
     )
 }
 
-export const createEmployee = (employee, successHandler, errorHandler) => (dispatch, getState) => {
+export const createEmployee = (employee, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EMPLOYEES,
@@ -77,7 +77,7 @@ export const createEmployee = (employee, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findEmployee = (employeeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findEmployee = (employeeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EMPLOYEES + "/" + employeeId, //eslint-disable-line
@@ -88,7 +88,7 @@ export const findEmployee = (employeeId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateEmployee = (employee, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateEmployee = (employee, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EMPLOYEES + "/" + employee.id, //eslint-disable-line
@@ -100,7 +100,7 @@ export const updateEmployee = (employee, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteEmployee = (employeeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteEmployee = (employeeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EMPLOYEES + "/" + employeeId, //eslint-disable-line

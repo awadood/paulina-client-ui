@@ -1,22 +1,21 @@
-import React from "react"
+// ** React Import
+import { useEffect } from "react"
 import { connect } from "react-redux"
-import { toast } from "react-toastify"
+import toast from "react-hot-toast"
 
+// ** Source Import
 import { removeToast } from "@store/toasts"
-import SimpleToast from "./SimpleToast"
-import { TOAST_SUCCESS, TOAST_ERROR, TOAST_WARNING } from "./toast-types"
 
 const ToastShowcase = (props) => {
-    return props.toasts.map((toastData) => {
-        const simpleToast = <SimpleToast key={toastData.id} {...toastData} />
-
-        if (toastData.type === TOAST_SUCCESS) {
-            toast.success(simpleToast, { toastId: toastData.id, onClose: ({ id }) => props.removeToast(id) })
-        } else if (toastData.type === TOAST_ERROR) {
-            toast.error(simpleToast, { toastId: toastData.id, onClose: ({ id }) => props.removeToast(id) })
-        } else if (toastData.type === TOAST_WARNING) {
-            toast.warning(simpleToast, { toastId: toastData.id, onClose: ({ id }) => props.removeToast(id) })
-        }
+    useEffect(() => {
+        props.toasts.map((toastData) => {
+            if (toastData.type === "error") {
+                toast.error(toastData.message)
+            } else {
+                toast.success(toastData.message)
+            }
+            props.removeToast(toastData.id)
+        })
     })
 }
 
@@ -29,3 +28,7 @@ const mapDispatchToProps = (dispatch) => ({
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(ToastShowcase)
+
+export const TOAST_SUCCESS = "success"
+export const TOAST_ERROR = "error"
+export const TOAST_WARNING = "warning"

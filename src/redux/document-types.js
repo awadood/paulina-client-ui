@@ -56,7 +56,7 @@ export const loadDocumentTypes = () => (dispatch, getState) => {
     )
 }
 
-export const createDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
+export const createDocumentType = (documentType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DOCUMENT_TYPES,
@@ -68,7 +68,7 @@ export const createDocumentType = (documentType, successHandler, errorHandler) =
     )
 }
 
-export const findDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line
@@ -79,7 +79,7 @@ export const findDocumentType = (documentTypeId, successHandler, errorHandler) =
     )
 }
 
-export const updateDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateDocumentType = (documentType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DOCUMENT_TYPES + "/" + documentType.id, //eslint-disable-line
@@ -91,7 +91,7 @@ export const updateDocumentType = (documentType, successHandler, errorHandler) =
     )
 }
 
-export const deleteDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line

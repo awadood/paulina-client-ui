@@ -55,7 +55,7 @@ export const loadDiscounts = () => (dispatch, getState) => {
     )
 }
 
-export const createDiscount = (discount, successHandler, errorHandler) => (dispatch, getState) => {
+export const createDiscount = (discount, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DISCOUNTS,
@@ -67,7 +67,7 @@ export const createDiscount = (discount, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findDiscount = (discountId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findDiscount = (discountId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DISCOUNTS + "/" + discountId, //eslint-disable-line
@@ -78,7 +78,7 @@ export const findDiscount = (discountId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateDiscount = (discount, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateDiscount = (discount, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DISCOUNTS + "/" + discount.id, //eslint-disable-line
@@ -90,7 +90,7 @@ export const updateDiscount = (discount, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteDiscount = (discountId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteDiscount = (discountId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DISCOUNTS + "/" + discountId, //eslint-disable-line

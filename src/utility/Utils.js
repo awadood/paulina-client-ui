@@ -1,3 +1,5 @@
+import { ROUTE_DASHBOARD } from "../router/routes/Modules"
+
 // ** Checks if an object is empty (returns boolean)
 export const isObjEmpty = (obj) => Object.keys(obj).length === 0
 
@@ -12,7 +14,11 @@ const isToday = (date) => {
     const today = new Date()
     return (
         /* eslint-disable operator-linebreak */
-        date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear()
+        /*prettier-ignore */
+        date.getDate() === today.getDate() && 
+        date.getMonth() === today.getMonth() && 
+        date.getFullYear() === today.getFullYear()
+        /*prettier-ignore-end */
         /* eslint-enable */
     )
 }
@@ -49,6 +55,7 @@ export const formatDateToMonthShort = (value, toTimeForCurrentDay = true) => {
 export const isUserLoggedIn = () => localStorage.getItem("userData")
 export const setUserData = (userData) => localStorage.setItem("userData", JSON.stringify(userData))
 export const getUserData = () => JSON.parse(localStorage.getItem("userData"))
+export const getCurrency = () => JSON.parse(localStorage.getItem("userData")).config.CURRENCY
 
 /**
  ** This function is used for demo purpose route navigation
@@ -59,9 +66,10 @@ export const getUserData = () => JSON.parse(localStorage.getItem("userData"))
  * @param {String} userRole Role of user
  */
 export const getHomeRouteForLoggedInUser = (userRole) => {
-    if (userRole === "admin") return "/"
-    if (userRole === "client") return "/access-control"
-    return "/login"
+    // role based page can be handled here. userRole value is changed intentionally changed.
+    if (userRole === "adminn") return ROUTE_DASHBOARD //default route
+    if (userRole === "clientt") return "/access-control"
+    return ROUTE_DASHBOARD
 }
 
 // ** React Select Theme Colors
@@ -69,9 +77,9 @@ export const selectThemeColors = (theme) => ({
     ...theme,
     colors: {
         ...theme.colors,
-        primary25: "#ff5d8f1a", // for option hover bg-color
-        primary: "#ff5d8f", // for selected option bg-color
-        neutral10: "#ff5d8f", // for tags bg-color
+        primary25: "#7367f01a", // for option hover bg-color
+        primary: "#7367f0", // for selected option bg-color
+        neutral10: "#7367f0", // for tags bg-color
         neutral20: "#ededed", // for input border-color
         neutral30: "#ededed" // for input hover border-color
     }

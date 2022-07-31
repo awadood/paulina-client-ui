@@ -1,35 +1,29 @@
-// ** Router Import
-import Router from "./router/Router"
-import { useEffect, useContext } from "react"
+// ** React Import
+import React, { Suspense, useContext, useEffect } from "react"
 
+// ** Source Import
 import { AbilityContext } from "@src/utility/context/Can"
+import Router from "./router/Router"
 import { getUserData } from "./utility/Utils"
 
-const App = (props) => {
+const App = () => {
     const ability = useContext(AbilityContext)
 
+    // TODO I should fetch the permissions or user profile from the server
     useEffect(() => {
         const userData = getUserData()
         if (userData) {
             const permissions = []
-            // userData.user.permissions.map((permission) => {
-            //     permissions.push({ action: permission[0] })
-            // })
-
-            permissions.push({ action: "dashboard", resource: "dashboard" })
-            permissions.push({ action: "roster", resource: "roster" })
-            permissions.push({ action: "sales", resource: "sales" })
-            permissions.push({ action: "attendance", resource: "attendance" })
-            permissions.push({ action: "expenses", resource: "expenses" })
-            permissions.push({ action: "reports", resource: "reports" })
-            permissions.push({ action: "calendar", resource: "calendar" })
-            permissions.push({ action: "accounts", resource: "accounts" })
-            permissions.push({ action: "employees", resource: "employees" })
-            permissions.push({ action: "system", resource: "system" })
+            userData.user.ability.map((permission) => permissions.push(permission))
             ability.update(permissions)
         }
     }, [])
-    return <Router />
+
+    return (
+        <Suspense fallback={null}>
+            <Router />
+        </Suspense>
+    )
 }
 
 export default App

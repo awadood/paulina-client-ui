@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { ArrowRightCircle, ChevronDown, Edit2, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, ListGroup, ListGroupItem, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
@@ -14,13 +14,12 @@ import withReactContent from "sweetalert2-react-content"
 // ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteSchedule, loadSchedules } from "@store/schedules"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from "@src/router/routes/Modules"
 
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
@@ -51,7 +50,7 @@ const ExpandableTable = ({ data }) => {
 
 const BusinessHours = (props) => {
     // ** States
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -60,19 +59,19 @@ const BusinessHours = (props) => {
         props.loadSchedules()
     }, [])
 
-    const handleDeletedSchedule = ({ payload, response }) => {
+    const handleDeletedSchedule = (/*{ payload, response }*/) => {
         setSearchValue("")
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_doc_type_deleted" })
+        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_doc_type_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
     const handleConfirmText = (scheduleId) => {
         return MySwal.fire({
-            title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_doc_type_delete_alert" }),
+            title: t("lb_confirmation"),
+            text: t("msg_doc_type_delete_alert"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
                 cancelButton: "btn btn-outline-success ml-1"
@@ -88,7 +87,7 @@ const BusinessHours = (props) => {
     const getColumns = () => {
         return [
             {
-                name: <FormattedMessage id="dt_bh_title" />,
+                name: <Trans i18nKey="dt_bh_title" />,
                 selector: "title",
                 sortable: true,
                 minWidth: "250px",
@@ -96,39 +95,39 @@ const BusinessHours = (props) => {
             },
             {
                 minWidth: "110px",
-                name: <FormattedMessage id="dt_bh_effective_from" />,
+                name: <Trans i18nKey="dt_bh_effective_from" />,
                 selector: "effective_from"
             },
             {
                 minWidth: "110px",
-                name: <FormattedMessage id="dt_bh_effective_to" />,
+                name: <Trans i18nKey="dt_bh_effective_to" />,
                 selector: "effective_to"
             },
             {
-                name: <FormattedMessage id="dt_bh_day_name" />,
+                name: <Trans i18nKey="dt_bh_day_name" />,
                 selector: "day_name"
             },
             {
                 minWidth: "110px",
-                name: <FormattedMessage id="dt_bh_selector" />,
+                name: <Trans i18nKey="dt_bh_selector" />,
                 selector: "selector",
-                cell: (row) => <FormattedMessage id={`lb_bh_selector_${row.selector.toLowerCase()}`} />
+                cell: (row) => <Trans i18nKey={`lb_bh_selector_${row.selector.toLowerCase()}`} />
             },
             {
-                name: <FormattedMessage id="dt_bh_active" />,
+                name: <Trans i18nKey="dt_bh_active" />,
                 selector: "active",
                 sortable: true,
                 minWidth: "150px",
                 cell: (row) => {
                     return (
                         <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <FormattedMessage id="dt_bh_active_true" /> : <FormattedMessage id="dt_bh_active_false" />}
+                            {row.active ? <Trans i18nKey="dt_bh_active_true" /> : <Trans i18nKey="dt_bh_active_false" />}
                         </Badge>
                     )
                 }
             },
             {
-                name: <FormattedMessage id="dt_actions" />,
+                name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
@@ -137,7 +136,7 @@ const BusinessHours = (props) => {
                                 <Edit2 size={17} className="" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`sbh_edit_${row.id}`}>
-                                <FormattedMessage id="tt_bh_edit" />
+                                <Trans i18nKey="tt_bh_edit" />
                             </UncontrolledTooltip>
 
                             {row.selector !== "DEFAULT" && (
@@ -146,7 +145,7 @@ const BusinessHours = (props) => {
                                         <X size={17} className="ml-1" />
                                     </Link>
                                     <UncontrolledTooltip placement="top" target={`sbh_cancel_${row.id}`}>
-                                        <FormattedMessage id="tt_bh_delete" />
+                                        <Trans i18nKey="tt_bh_delete" />
                                     </UncontrolledTooltip>
                                 </>
                             )}
@@ -194,10 +193,8 @@ const BusinessHours = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_schedules" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive={intl.formatMessage({ id: "system_schedules" })}
+                title={t("system_schedules")}
+                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_schedules") }]}
             />
 
             <ToastShowcase />
@@ -209,20 +206,24 @@ const BusinessHours = (props) => {
                             <Link to={`${ROUTE_SYSTEM_SCHEDULES}/${0}`} className="btn btn-primary">
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_new_schedule" />
+                                    <Trans i18nKey="btn_new_schedule" />
                                 </span>
                             </Link>
                         </div>
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" size="lg" />}>
+                        <UILoader
+                            blocking={props.api.loading}
+                            overlayColor={overlayColor}
+                            loader={<Spinner type="grow" color="primary" size="lg" />}
+                        >
                             <Input
                                 className="dataTable-filter mb-50"
                                 type="text"
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
                         </UILoader>

@@ -55,7 +55,7 @@ export const loadDateTypes = () => (dispatch, getState) => {
     )
 }
 
-export const createDateType = (dateType, successHandler, errorHandler) => (dispatch, getState) => {
+export const createDateType = (dateType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DATES,
@@ -67,7 +67,7 @@ export const createDateType = (dateType, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DATES + "/" + dateTypeId, //eslint-disable-line
@@ -78,7 +78,7 @@ export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateDateType = (dateType, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateDateType = (dateType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DATES + "/" + dateType.id, //eslint-disable-line
@@ -90,7 +90,7 @@ export const updateDateType = (dateType, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteDateType = (dateTypeId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteDateType = (dateTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: DATES + "/" + dateTypeId, //eslint-disable-line

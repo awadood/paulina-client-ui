@@ -1,3 +1,9 @@
+// ** React Imports
+import { Fragment, useState } from "react"
+// import { Link } from "react-router-dom"
+import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
+
+// ** Source Import
 import Breadcrumbs from "@components/breadcrumbs"
 import Tabs from "./Tabs"
 import Balancesheet from "./Balancesheet"
@@ -6,9 +12,8 @@ import Journal from "./Journal"
 import LatestTransactions from "./LatestTransactions"
 import Ledger from "./Ledger"
 import TrialBalance from "./TrialBalance"
-import { Fragment, useState } from "react"
-import { Row, Col, TabContent, TabPane, Card, CardBody } from "reactstrap"
 
+// ** Styles
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/react/pages/page-account-settings.scss"
 
@@ -39,7 +44,7 @@ const Accounts = () => {
     }
 
     const [activeTab, setActiveTab] = useState("2"),
-        [data, setData] = useState(d)
+        [data] /*, setData]*/ = useState(d)
 
     const toggleTab = (tab) => {
         setActiveTab(tab)
@@ -47,12 +52,8 @@ const Accounts = () => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle="Accounts"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbActive="Accounts"
-            />
+            <Breadcrumbs title="Accounts" data={[{ title: "System", link: "/system" }, { title: "Accounts" }]} />
+
             {data !== null ? (
                 <Row>
                     <Col className="mb-2 mb-md-0" md="2">

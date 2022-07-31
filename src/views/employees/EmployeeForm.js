@@ -7,25 +7,8 @@ import { useParams } from "react-router"
 import Flatpickr from "react-flatpickr"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
-import { HelpCircle } from "react-feather"
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardBody,
-    Col,
-    CustomInput,
-    Form,
-    FormFeedback,
-    FormGroup,
-    Input,
-    Label,
-    Row,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Trans, useTranslation } from "react-i18next"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, FormGroup, Input, Label, Row, Spinner } from "reactstrap"
 
 // ** Extensions Imports
 import moment from "moment"
@@ -36,12 +19,11 @@ import UILoader from "@components/ui-loader"
 import { createEmployee, findEmployee, updateEmployee } from "@store/employees"
 import { loadServices } from "@store/services"
 import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { overlayColor, selectThemeColors } from "@utils"
 import { EDUCATION_LEVELS, GENDERS, USER_STATUSES, CURRENCIES } from "../system/users/constants"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "react-slidedown/lib/slidedown.css"
@@ -52,7 +34,7 @@ const invalid = "form-control is-invalid flatpickr-input"
 const valid = "form-control flatpickr-input"
 
 const EmployeeForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     const params = useParams()
     const animatedComponents = makeAnimated()
     const [formikInitialValues, setFormikInitialValues] = useState({
@@ -82,14 +64,18 @@ const EmployeeForm = (props) => {
         designation_id: ""
     })
 
-    const handleCreateOrUpdateEmployee = ({ payload, response }) => {
+    const handleCreateOrUpdateEmployee = (
+        {
+            /*payload, response*/
+        }
+    ) => {
         props.history.push(ROUTE_EMPLOYEES)
 
         let messageId = "msg_created"
         if (params.employeeId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
     }
 
     const handleFindEmployee = ({ response }) => {
@@ -171,7 +157,7 @@ const EmployeeForm = (props) => {
             })
 
             formData.services = selectedServices
-            const handleValidationErrors = ({ payload, error }) => {
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.code === 422) setErrors(error.data.errors)
             }
 
@@ -186,11 +172,11 @@ const EmployeeForm = (props) => {
 
     const genderOptions = []
     GENDERS.map((gender) => {
-        genderOptions.push({ value: gender, label: intl.formatMessage({ id: `lb_emp_gender_${gender.toLowerCase()}` }) })
+        genderOptions.push({ value: gender, label: t(`lb_emp_gender_${gender.toLowerCase()}`) })
     })
     const userStatusOptions = []
     USER_STATUSES.map((status) => {
-        userStatusOptions.push({ value: status, label: intl.formatMessage({ id: `lb_emp_us_${status.toLowerCase()}` }) })
+        userStatusOptions.push({ value: status, label: t(`lb_emp_us_${status.toLowerCase()}`) })
     })
     const countryOptions = []
     CURRENCIES.map((currency) => {
@@ -198,11 +184,11 @@ const EmployeeForm = (props) => {
     })
     const educationLevels = []
     EDUCATION_LEVELS.map((level) => {
-        educationLevels.push({ value: level.id, label: intl.formatMessage({ id: `lb_emp_education_level_id_${level.id}` }) })
+        educationLevels.push({ value: level.id, label: t(`lb_emp_education_level_id_${level.id}`) })
     })
     const booleanOptions = [
-        { value: true, label: intl.formatMessage({ id: `btn_yes` }) },
-        { value: false, label: intl.formatMessage({ id: `btn_no` }) }
+        { value: true, label: t(`btn_yes`) },
+        { value: false, label: t(`btn_no`) }
     ]
     const departments = []
     props.departments?.map((department) => {
@@ -227,19 +213,19 @@ const EmployeeForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "employees" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
+                breadCrumbTitle={t("employees")}
+                breadCrumbParentTitle={t("system")}
                 breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={intl.formatMessage({ id: "employees" })}
+                breadCrumbParent2Title={t("employees")}
                 breadCrumbParent2Link={ROUTE_EMPLOYEES}
-                breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
+                breadCrumbActive={t("lb_definition")}
             />
 
             <ToastShowcase />
 
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_emp_info" })}</CardTitle>
+                    <CardTitle tag="h4">{t("lb_emp_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
@@ -249,12 +235,12 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="legal_name">
-                                            <FormattedMessage id="lb_emp_legal_name" />
+                                            <Trans i18nKey="lb_emp_legal_name" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Input
                                             id="legal_name"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_legal_name" })}
+                                            placeholder={t("ph_emp_legal_name")}
                                             className={formik.errors && formik.errors.legal_name && "is-invalid"}
                                             {...formik.getFieldProps("legal_name")}
                                         />
@@ -264,11 +250,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="calling_name">
-                                            <FormattedMessage id="lb_emp_calling_name" />
+                                            <Trans i18nKey="lb_emp_calling_name" />
                                         </Label>
                                         <Input
                                             id="calling_name"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_calling_name" })}
+                                            placeholder={t("ph_emp_calling_name")}
                                             className={formik.errors && formik.errors.calling_name && "is-invalid"}
                                             {...formik.getFieldProps("calling_name")}
                                         />
@@ -278,12 +264,12 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="resident_id">
-                                            <FormattedMessage id="lb_emp_resident_id" />
+                                            <Trans i18nKey="lb_emp_resident_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Input
                                             id="resident_id"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_resident_id" })}
+                                            placeholder={t("ph_emp_resident_id")}
                                             className={formik.errors && formik.errors.resident_id && "is-invalid"}
                                             {...formik.getFieldProps("resident_id")}
                                         />
@@ -293,12 +279,12 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="contact_number">
-                                            <FormattedMessage id="lb_emp_contact_number" />
+                                            <Trans i18nKey="lb_emp_contact_number" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Input
                                             id="contact_number"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_contact_number" })}
+                                            placeholder={t("ph_emp_contact_number")}
                                             className={formik.errors && formik.errors.contact_number && "is-invalid"}
                                             {...formik.getFieldProps("contact_number")}
                                         />
@@ -308,7 +294,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="nationality">
-                                            <FormattedMessage id="lb_emp_nationality" />
+                                            <Trans i18nKey="lb_emp_nationality" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -328,7 +314,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="has_dependants">
-                                            <FormattedMessage id="lb_emp_has_dependants" />
+                                            <Trans i18nKey="lb_emp_has_dependants" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -348,7 +334,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="gender">
-                                            <FormattedMessage id="lb_emp_gender" />
+                                            <Trans i18nKey="lb_emp_gender" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -368,7 +354,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="department_id">
-                                            <FormattedMessage id="lb_emp_department_id" />
+                                            <Trans i18nKey="lb_emp_department_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -388,7 +374,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="education_level_id">
-                                            <FormattedMessage id="lb_emp_education_level_id" />
+                                            <Trans i18nKey="lb_emp_education_level_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -408,7 +394,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="designation_id">
-                                            <FormattedMessage id="lb_emp_designation_id" />
+                                            <Trans i18nKey="lb_emp_designation_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -428,7 +414,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="specialist">
-                                            <FormattedMessage id="lb_emp_specialist" />
+                                            <Trans i18nKey="lb_emp_specialist" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                         </Label>
                                         <Select
@@ -449,7 +435,7 @@ const EmployeeForm = (props) => {
                                     <Col xl="4" md="6" sm="12">
                                         <FormGroup>
                                             <Label for="services">
-                                                <FormattedMessage id="lb_emp_services" />
+                                                <Trans i18nKey="lb_emp_services" />
                                                 <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
                                             </Label>
                                             <Select
@@ -474,11 +460,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="legal_designation">
-                                            <FormattedMessage id="lb_emp_legal_designation" />
+                                            <Trans i18nKey="lb_emp_legal_designation" />
                                         </Label>
                                         <Input
                                             id="legal_designation"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_legal_designation" })}
+                                            placeholder={t("ph_emp_legal_designation")}
                                             className={formik.errors && formik.errors.legal_designation && "is-invalid"}
                                             {...formik.getFieldProps("legal_designation")}
                                         />
@@ -488,7 +474,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="dob">
-                                            <FormattedMessage id="lb_emp_dob" />
+                                            <Trans i18nKey="lb_emp_dob" />
                                         </Label>
                                         <Flatpickr
                                             id="dob"
@@ -503,12 +489,12 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="email">
-                                            <FormattedMessage id="lb_emp_email" />
+                                            <Trans i18nKey="lb_emp_email" />
                                         </Label>
                                         <Input
                                             id="email"
                                             type="email"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_email" })}
+                                            placeholder={t("ph_emp_email")}
                                             className={formik.errors && formik.errors.email && "is-invalid"}
                                             {...formik.getFieldProps("email")}
                                         />
@@ -518,7 +504,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="joining_date">
-                                            <FormattedMessage id="lb_emp_joining_date" />
+                                            <Trans i18nKey="lb_emp_joining_date" />
                                         </Label>
                                         <Flatpickr
                                             id="joining_date"
@@ -533,7 +519,7 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="termination_date">
-                                            <FormattedMessage id="lb_emp_termination_date" />
+                                            <Trans i18nKey="lb_emp_termination_date" />
                                         </Label>
                                         <Flatpickr
                                             id="termination_date"
@@ -548,11 +534,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="termination_reason">
-                                            <FormattedMessage id="lb_emp_termination_reason" />
+                                            <Trans i18nKey="lb_emp_termination_reason" />
                                         </Label>
                                         <Input
                                             id="termination_reason"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_termination_reason" })}
+                                            placeholder={t("ph_emp_termination_reason")}
                                             className={formik.errors && formik.errors.termination_reason && "is-invalid"}
                                             {...formik.getFieldProps("termination_reason")}
                                         />
@@ -562,11 +548,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="employee_number">
-                                            <FormattedMessage id="lb_emp_employee_number" />
+                                            <Trans i18nKey="lb_emp_employee_number" />
                                         </Label>
                                         <Input
                                             id="employee_number"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_employee_number" })}
+                                            placeholder={t("ph_emp_employee_number")}
                                             className={formik.errors && formik.errors.employee_number && "is-invalid"}
                                             {...formik.getFieldProps("employee_number")}
                                         />
@@ -576,11 +562,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="address">
-                                            <FormattedMessage id="lb_emp_address" />
+                                            <Trans i18nKey="lb_emp_address" />
                                         </Label>
                                         <Input
                                             id="address"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_address" })}
+                                            placeholder={t("ph_emp_address")}
                                             className={formik.errors && formik.errors.address && "is-invalid"}
                                             {...formik.getFieldProps("address")}
                                         />
@@ -590,11 +576,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="emergency_contact_person">
-                                            <FormattedMessage id="lb_emp_emergency_contact_person" />
+                                            <Trans i18nKey="lb_emp_emergency_contact_person" />
                                         </Label>
                                         <Input
                                             id="emergency_contact_person"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_emergency_contact_person" })}
+                                            placeholder={t("ph_emp_emergency_contact_person")}
                                             className={formik.errors && formik.errors.emergency_contact_person && "is-invalid"}
                                             {...formik.getFieldProps("emergency_contact_person")}
                                         />
@@ -606,11 +592,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="emergency_contact_number">
-                                            <FormattedMessage id="lb_emp_emergency_contact_number" />
+                                            <Trans i18nKey="lb_emp_emergency_contact_number" />
                                         </Label>
                                         <Input
                                             id="emergency_contact_number"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_emergency_contact_number" })}
+                                            placeholder={t("ph_emp_emergency_contact_number")}
                                             className={formik.errors && formik.errors.emergency_contact_number && "is-invalid"}
                                             {...formik.getFieldProps("emergency_contact_number")}
                                         />
@@ -622,11 +608,11 @@ const EmployeeForm = (props) => {
                                 <Col xl="4" md="6" sm="12">
                                     <FormGroup>
                                         <Label for="additional_info">
-                                            <FormattedMessage id="lb_emp_additional_info" />
+                                            <Trans i18nKey="lb_emp_additional_info" />
                                         </Label>
                                         <Input
                                             id="additional_info"
-                                            placeholder={intl.formatMessage({ id: "ph_emp_additional_info" })}
+                                            placeholder={t("ph_emp_additional_info")}
                                             className={formik.errors && formik.errors.additional_info && "is-invalid"}
                                             {...formik.getFieldProps("additional_info")}
                                         />
@@ -640,7 +626,7 @@ const EmployeeForm = (props) => {
                                 <Col className="d-flex justify-content-center">
                                     <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
                                         {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                        <FormattedMessage id="btn_save" />
+                                        <Trans i18nKey="btn_save" />
                                     </Button.Ripple>
                                 </Col>
                             </FormGroup>

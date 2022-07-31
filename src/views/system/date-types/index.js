@@ -3,7 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { ChevronDown, Edit2, Plus, X } from "react-feather"
 import { Badge, Button, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
 
@@ -15,13 +15,12 @@ import withReactContent from "sweetalert2-react-content"
 import DateTypeModalForm from "./DateTypeModalForm"
 import Breadcrumbs from "@components/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import CustomPagination from "@src/utility/datatable/CustomPagination"
 import { deleteDateType, loadDateTypes } from "@store/date-types"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
@@ -30,7 +29,7 @@ const perPage = 25
 
 const DateTypes = (props) => {
     // ** States
-    const intl = useIntl()
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
@@ -41,19 +40,19 @@ const DateTypes = (props) => {
         props.loadDateTypes()
     }, [])
 
-    const handleDeletedDateType = ({ payload, response }) => {
+    const handleDeletedDateType = (/*{ payload, response }*/) => {
         setSearchValue("")
-        props.createToast({ title: intl.formatMessage({ id: "msg_deleted" }), type: TOAST_SUCCESS, id: "msg_date_type_deleted" })
+        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_date_type_deleted" })
     }
 
     const MySwal = withReactContent(Swal)
     const handleConfirmText = (serviceId) => {
         return MySwal.fire({
-            title: intl.formatMessage({ id: "lb_confirmation" }),
-            text: intl.formatMessage({ id: "msg_date_type_delete_alert" }),
+            title: t("lb_confirmation"),
+            text: t("msg_date_type_delete_alert"),
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: intl.formatMessage({ id: "btn_delete" }),
+            confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
                 cancelButton: "btn btn-outline-success ml-1"
@@ -78,30 +77,30 @@ const DateTypes = (props) => {
         return [
             {
                 maxWidth: "50px",
-                cell: (row, index) => (
+                cell: (index) => (
                     <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
                 )
             },
             {
-                name: <FormattedMessage id="dt_date_title" />,
+                name: <Trans i18nKey="dt_date_title" />,
                 selector: "title",
                 sortable: true,
                 cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.title}</span>
             },
             {
-                name: <FormattedMessage id="dt_active" />,
+                name: <Trans i18nKey="dt_active" />,
                 selector: "active",
                 sortable: true,
                 cell: (row) => {
                     return (
                         <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <FormattedMessage id="btn_no" /> : <FormattedMessage id="btn_yes" />}
+                            {row.active ? <Trans i18nKey="btn_no" /> : <Trans i18nKey="btn_yes" />}
                         </Badge>
                     )
                 }
             },
             {
-                name: <FormattedMessage id="dt_actions" />,
+                name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
@@ -113,10 +112,10 @@ const DateTypes = (props) => {
                                 <X size={17} className="ml-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`sd_view_${row.id}`}>
-                                <FormattedMessage id="tt_date_edit" />
+                                <Trans i18nKey="tt_date_edit" />
                             </UncontrolledTooltip>
                             <UncontrolledTooltip placement="top" target={`sd_cancel_${row.id}`}>
-                                <FormattedMessage id="tt_date_delete" />
+                                <Trans i18nKey="tt_date_delete" />
                             </UncontrolledTooltip>
                         </div>
                     )
@@ -151,10 +150,8 @@ const DateTypes = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_date_types" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive={intl.formatMessage({ id: "system_date_types" })}
+                title={t("system_date_types")}
+                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_date_types") }]}
             />
 
             <ToastShowcase />
@@ -166,7 +163,7 @@ const DateTypes = (props) => {
                             <Button color="primary" onClick={() => displayModalForm()}>
                                 <Plus size={15} />
                                 <span className="align-middle ml-50">
-                                    <FormattedMessage id="btn_new_date_type" />
+                                    <Trans i18nKey="btn_new_date_type" />
                                 </span>
                             </Button>
                             <DateTypeModalForm
@@ -189,7 +186,7 @@ const DateTypes = (props) => {
                                 bsSize="sm"
                                 id="search-input"
                                 value={searchValue}
-                                placeholder={intl.formatMessage({ id: "lb_search" })}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
                         </UILoader>
