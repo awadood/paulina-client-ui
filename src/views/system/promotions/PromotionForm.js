@@ -1,7 +1,7 @@
 import { Fragment } from "react"
 import { Card, CardHeader, CardTitle, CardBody, FormGroup, Col, Input, Form, Button, Label } from "reactstrap"
 
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import { ROUTE_SYSTEM_PROMOTIONS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 import { useTranslation } from "react-i18next"
 
@@ -62,20 +62,23 @@ const HorizontalForm = () => {
 
                         <FormGroup row>
                             <Col md={{ size: 9, offset: 3 }}>
-                                <Input type="checkbox" id="remember-me" label="Remember Me" defaultChecked={false} />
+                                <div className="form-check form-check-inline">
+                                    <Input type="checkbox" defaultChecked id="basic-cb-checked" />
+                                    <Label for="basic-cb-checked" className="form-check-label">
+                                        Remember Me
+                                    </Label>
+                                </div>
                             </Col>
                         </FormGroup>
 
                         <FormGroup className="mb-0" row>
                             <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                <div className="mr-1">
-                                    <Button.Ripple color="primary" type="submit" onClick={(e) => e.preventDefault()}>
-                                        Submit
-                                    </Button.Ripple>
-                                </div>
-                                <Button.Ripple outline color="danger" type="reset">
+                                <Button color="primary" type="submit" className="me-1" onClick={(e) => e.preventDefault()}>
+                                    Submit
+                                </Button>
+                                <Button outline color="danger" type="reset">
                                     Delete Promotion!
-                                </Button.Ripple>
+                                </Button>
                             </Col>
                         </FormGroup>
                     </Form>

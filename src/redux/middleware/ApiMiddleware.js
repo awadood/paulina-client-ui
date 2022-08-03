@@ -4,7 +4,7 @@ import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
 import { createToast } from "../toasts"
 import { logout } from "../auth"
 import httpClient from "@src/utility/Api"
-import { TOAST_ERROR } from "@src/utility/toast-showcase"
+import { TOAST_ERROR } from "@src/views/util/toast-showcase"
 
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {

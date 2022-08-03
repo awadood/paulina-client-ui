@@ -17,7 +17,7 @@ import Breadcrumbs from "@components/breadcrumbs"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
 import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes/Modules"
 

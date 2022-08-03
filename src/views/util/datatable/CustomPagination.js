@@ -2,13 +2,13 @@
 import ReactPaginate from "react-paginate"
 
 const CustomPagination = ({ currentPage, setCurrentPage, pageCount, recordCount }) => (
-    <div className="d-flex align-items-center justify-content-between" md="12" sm="12">
+    <div className="d-flex align-items-center justify-content-between ps-1 pe-1" md="12" sm="12">
         <div>
             <ul className="pagination react-paginate pagination-md mt-1 pl-1">
                 <li className="page-item">
                     <span className="page-link text-dark">Total Records</span>
                 </li>
-                <li className="page-item text-dark font-weight-bold">
+                <li className="page-item text-dark fw-bolder">
                     <span className="page-link text-dark">{recordCount}</span>
                 </li>
             </ul>
@@ -28,8 +28,8 @@ const CustomPagination = ({ currentPage, setCurrentPage, pageCount, recordCount 
                 breakClassName="page-item"
                 breakLinkClassName="page-link"
                 nextLinkClassName="page-link"
-                nextClassName="page-item next"
-                previousClassName="page-item prev"
+                nextClassName="page-item next-item"
+                previousClassName="page-item prev-item"
                 previousLinkClassName="page-link"
                 pageLinkClassName="page-link"
                 containerClassName="pagination react-paginate pagination-md justify-content-end pr-1 mt-1"

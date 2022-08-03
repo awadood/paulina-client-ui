@@ -12,7 +12,7 @@ import { createToast } from "@store/toasts"
 import { createUser, loadRoles } from "@store/users"
 import { loadEmployees } from "@store/employees"
 import { MESSAGES } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
+import { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 
 yup.setLocale(MESSAGES)
 

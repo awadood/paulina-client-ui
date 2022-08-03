@@ -34,7 +34,7 @@ const StockItemsForm = lazy(() => import("../../views/system/inventory/StockItem
 const ProductForm = lazy(() => import("../../views/system/inventory/ProductForm"))
 const Inventory = lazy(() => import("../../views/system/inventory"))
 const Marketing = lazy(() => import("../../views/system/marketing"))
-const PromotionForm = lazy(() => import("../../views/system/promotions/create"))
+const PromotionForm = lazy(() => import("../../views/system/promotions/PromotionForm"))
 const Promotions = lazy(() => import("../../views/system/promotions"))
 const SurveySummary = lazy(() => import("../../views/system/surveys/manual/Summary"))
 const SurveyResponses = lazy(() => import("../../views/system/surveys/questionnaire/Responses"))
@@ -86,7 +86,7 @@ export const ROUTE_SYSTEM_INVENTORY_ITEMS = "/system/inventory/:productId/items"
 export const ROUTE_SYSTEM_INVENTORY_PRODUCT = "/system/inventory/:productId"
 export const ROUTE_SYSTEM_INVENTORY = "/system/inventory"
 export const ROUTE_SYSTEM_MARKETING = "/system/marketing"
-export const ROUTE_SYSTEM_PROMOTIONS_CREATE = "/system/promotions/definition"
+export const ROUTE_SYSTEM_PROMOTIONS_PROMOTION = "/system/promotions/:promotionId"
 export const ROUTE_SYSTEM_PROMOTIONS = "/system/promotions"
 export const ROUTE_SYSTEM_QUESTIONNAIRES_SUMMARY = "/system/questionnaires/summaries/:summaryId"
 export const ROUTE_SYSTEM_QUESTIONNAIRES_RESPONSES = "/system/questionnaires/:questionnaireId/responses"
@@ -270,7 +270,7 @@ export const PaulinaRoutes = [
         meta: { action: "system", resource: "system" }
     },
     {
-        path: ROUTE_SYSTEM_PROMOTIONS_CREATE,
+        path: ROUTE_SYSTEM_PROMOTIONS_PROMOTION,
         element: <PromotionForm />,
         meta: { action: "system", resource: "system" }
     },

@@ -10,7 +10,7 @@ import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalB
 import { createToast } from "@store/toasts"
 import { createDateType, updateDateType } from "@store/date-types"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
+import { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 
 yup.setLocale(MESSAGES)
 

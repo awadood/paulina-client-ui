@@ -1,5 +1,5 @@
 // ** Third Party Components
-import { Eye, RotateCw, StopCircle, X } from "react-feather"
+import { Eye, RotateCw, StopCircle } from "react-feather"
 import { Badge, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 
@@ -17,35 +17,33 @@ export const columns = [
     },
     {
         name: "Description",
-        selector: "description",
         sortable: true,
         minWidth: "400px",
         cell: (row) => <span>{row.description}</span>
     },
     {
         name: "Start",
-        selector: "from",
+        selector: (row) => row.from,
         sortable: true,
-        minWidth: "150px"
+        minWidth: "130px"
     },
     {
         name: "End",
-        selector: "to",
+        selector: (row) => row.to,
         sortable: true,
-        minWidth: "150px"
+        minWidth: "130px"
     },
 
     {
         name: "Times Used",
-        selector: "times_used",
+        selector: (row) => row.times_used,
         sortable: true,
-        minWidth: "50px"
+        minWidth: "150px"
     },
     {
         name: "Status",
-        selector: "status",
         sortable: true,
-        minWidth: "150px",
+        minWidth: "130px",
         cell: (row) => {
             return (
                 <Badge color={status[row.status]} pill>
@@ -59,15 +57,15 @@ export const columns = [
         allowOverflow: true,
         cell: (row) => {
             return (
-                <div className="column-action d-flex align-items-center">
+                <div className="column-action d-flex">
                     <Link to={`/system/promotions/${row.id}`} id={`sp_view_${row.id}`}>
-                        <Eye size={17} className="" />
+                        <Eye size={17} className="me-1" />
                     </Link>
                     <Link to={`/system/promotions/${row.id}`} id={`sp_renew_${row.id}`}>
-                        <RotateCw size={17} className="ml-1" />
+                        <RotateCw size={17} className="me-1" />
                     </Link>
                     <Link to={`/system/promotions/${row.id}`} id={`sp_stop_${row.id}`}>
-                        <StopCircle size={17} className="ml-1" />
+                        <StopCircle size={17} className="me-1" />
                     </Link>
                     <UncontrolledTooltip placement="top" target={`sp_view_${row.id}`}>
                         View Promotion

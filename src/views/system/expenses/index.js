@@ -13,10 +13,10 @@ import withReactContent from "sweetalert2-react-content"
 
 // ** Source Import
 import ExpenseModalForm from "./ExpenseModalForm"
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/utility/toast-showcase"
-import CustomPagination from "@src/utility/datatable/CustomPagination"
+import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
+import CustomPagination from "@src/views/util/datatable/CustomPagination"
 import { deleteExpense, loadExpenses } from "@store/expenses"
 import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
@@ -196,25 +196,27 @@ const Expenses = (props) => {
                 </Row>
 
                 <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
-                    <DataTable
-                        noHeader
-                        pagination
-                        striped={true}
-                        columns={getColumns()}
-                        paginationPerPage={perPage}
-                        className="react-dataTable"
-                        sortIcon={<ChevronDown size={10} />}
-                        paginationDefaultPage={currentPage + 1}
-                        data={searchValue.length ? filteredData : props.expenses.data}
-                        paginationComponent={() => (
-                            <CustomPagination
-                                currentPage={currentPage}
-                                setCurrentPage={setCurrentPage}
-                                pageCount={searchValue.length ? filteredData.length / perPage : props.expenses.data.length / perPage || 1}
-                                recordCount={searchValue.length ? filteredData.length : props.expenses.data.length}
-                            />
-                        )}
-                    />
+                    <div className="react-dataTable">
+                        <DataTable
+                            noHeader
+                            pagination
+                            striped={true}
+                            columns={getColumns()}
+                            paginationPerPage={perPage}
+                            className="react-dataTable"
+                            sortIcon={<ChevronDown size={10} />}
+                            paginationDefaultPage={currentPage + 1}
+                            data={searchValue.length ? filteredData : props.expenses.data}
+                            paginationComponent={() => (
+                                <CustomPagination
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={searchValue.length ? filteredData.length / perPage : props.expenses.data.length / perPage || 1}
+                                    recordCount={searchValue.length ? filteredData.length : props.expenses.data.length}
+                                />
+                            )}
+                        />
+                    </div>
                 </UILoader>
             </Card>
         </Fragment>

@@ -20,7 +20,6 @@ import { loadServices } from "@store/services"
 import { loadCustomerGroups } from "@store/customers"
 import Api from "@src/utility/Api"
 import { MESSAGES } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase"
 import { getCurrency } from "@utils"
 
 // ** Styles Imports
