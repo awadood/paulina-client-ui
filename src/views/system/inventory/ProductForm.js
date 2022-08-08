@@ -1,34 +1,21 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardBody,
-    Col,
-    Form,
-    FormFeedback,
-    FormGroup,
-    Input,
-    Label,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Row, Input, Label, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { createProduct, findProduct, updateProduct, loadProductGroups } from "@store/inventory"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes/Modules"
@@ -37,6 +24,7 @@ yup.setLocale(MESSAGES)
 
 const ProductForm = (props) => {
     const { t } = useTranslation()
+    const navigate = useNavigate()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
@@ -50,13 +38,13 @@ const ProductForm = (props) => {
     })
 
     const handleCreateOrUpdateProduct = (/*{ payload, response }*/) => {
-        props.history.push(ROUTE_SYSTEM_INVENTORY)
+        navigate(ROUTE_SYSTEM_INVENTORY)
 
         let messageId = "msg_created"
         if (params.productId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindProduct = ({ response }) => {
@@ -93,7 +81,11 @@ const ProductForm = (props) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) {
+                    console.log("setting errors")
+                    setErrors(error.data.errors)
+                    console.log(error.data.errors)
+                }
             }
 
             if (params.productId > 0) {
@@ -131,21 +123,20 @@ const ProductForm = (props) => {
                     { title: t("lb_definition") }
                 ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{t("lb_p_info")}</CardTitle>
+                    <CardTitle tag="h4">
+                        <Trans i18nKey="lb_p_info" />
+                    </CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="name">
                                     <Trans i18nKey="lb_name" />
-                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
+                                    <span className="ms-25 me-25 text-danger font-weight-bold">*</span>
                                 </Label>
                                 <Col sm="9">
                                     <Input
@@ -156,12 +147,12 @@ const ProductForm = (props) => {
                                     />
                                     {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="group_id">
                                     <Trans i18nKey="lb_p_group_id" />
-                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
-                                    <HelpCircle size={17} className="ml-50" id="product_group_help" />
+                                    <span className="ms-25 me-25 text-danger font-weight-bold">*</span>
+                                    <HelpCircle size={17} className="ms-50" id="product_group_help" />
                                     <UncontrolledTooltip placement="top" target="product_group_help">
                                         <Trans i18nKey="tt_product_group_help" />
                                     </UncontrolledTooltip>
@@ -180,8 +171,8 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.group_id && formik.errors.group_id}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="size">
                                     <Trans i18nKey="lb_p_size" />
                                 </Label>
@@ -195,8 +186,8 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.size && formik.errors.size}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="barcode">
                                     <Trans i18nKey="lb_p_barcode" />
                                 </Label>
@@ -210,8 +201,8 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.barcode && formik.errors.barcode}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="color">
                                     <Trans i18nKey="lb_p_color" />
                                 </Label>
@@ -225,8 +216,8 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.color && formik.errors.color}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="company">
                                     <Trans i18nKey="lb_p_company" />
                                 </Label>
@@ -240,8 +231,8 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.company && formik.errors.company}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="company_contact">
                                     <Trans i18nKey="lb_p_company_contact" />
                                 </Label>
@@ -255,10 +246,10 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.company_contact && formik.errors.company_contact}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
                             {params.productId > 0 && (
-                                <FormGroup row>
+                                <Row className="mb-1">
                                     <Label sm="3" for="active">
                                         <Trans i18nKey="lb_p_active" />
                                     </Label>
@@ -275,10 +266,10 @@ const ProductForm = (props) => {
                                             }}
                                         />
                                     </Col>
-                                </FormGroup>
+                                </Row>
                             )}
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="notes">
                                     <Trans i18nKey="lb_p_notes" />
                                 </Label>
@@ -293,15 +284,15 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.notes && formik.errors.notes}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup className="mb-0" row>
+                            </Row>
+                            <Row className="mb-0">
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                    <Button color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <SmallSpinner />}
                                         <Trans i18nKey="btn_save" />
-                                    </Button.Ripple>
+                                    </Button>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                         </Form>
                     </UILoader>
                 </CardBody>

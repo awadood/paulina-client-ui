@@ -81,7 +81,7 @@ const CustomHeader = ({ plan, handlePlanChange, handlePerPage, rowsPerPage, hand
 const Table = () => {
   // ** Store Vars
   const dispatch = useDispatch()
-  const store = useSelector(state => state.users)
+  const store = useSelector(state => state.user)
 
   // ** States
   const [plan, setPlan] = useState('')

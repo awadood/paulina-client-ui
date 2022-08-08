@@ -102,7 +102,7 @@ const EventSidebar = (props) => {
         onSubmit: (values /*, { setErrors, resetForm }*/) => {
             console.log(values)
             // const handleValidationErrors = ({ payload, error }) => {
-            //     if (error.code === 422) setErrors(error.data.errors)
+            //     if (error.status === 422) setErrors(error.data.errors)
             // }
 
             // if (!props.selectedEvent.id) {
@@ -242,6 +242,7 @@ const EventSidebar = (props) => {
 
     return (
         <Modal isOpen={props.formModal} contentClassName="p-0" modalClassName="modal-slide-in sidebar-todo-modal" backdrop="static">
+            {/* <Modal className="sidebar-lg"> */}
             <Form className="todo-modal" onSubmit={formik.handleSubmit}>
                 <ModalHeader>{"Appointment / Walk-in"}</ModalHeader>
                 <ModalBody className="flex-grow-1 pb-sm-0 pb-3 pt-1">

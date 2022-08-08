@@ -1,4 +1,4 @@
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import Tabs from "./Tabs"
 import Coupons from "./Coupons"
 import Dates from "./Dates"

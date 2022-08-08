@@ -2,7 +2,7 @@
 // import { isObjEmpty } from "@utils"
 // import Avatar from "@components/avatar"
 import comingSoonImg from "@src/assets/images/pages/coming-soon.svg"
-// import { Form, Label, Input, Button, Row, Col, FormGroup } from "reactstrap"
+// import { Form, Label, Input, Button, Row, Col, Row } from "reactstrap"
 
 const EmailCampaigns = (/*{ data }*/) => {
     // const [twitter, setTwitter] = useState(data.socialLinks.twitter ? data.socialLinks.twitter : "")
@@ -25,9 +25,9 @@ const EmailCampaigns = (/*{ data }*/) => {
     //         )
     //     } else {
     //         return (
-    //             <Button.Ripple color="primary" outline>
+    //             <Button color="primary" outline>
     //                 Connect
-    //             </Button.Ripple>
+    //             </Button>
     //         )
     //     }
     // }
@@ -45,9 +45,9 @@ const EmailCampaigns = (/*{ data }*/) => {
     //         )
     //     } else {
     //         return (
-    //             <Button.Ripple color="primary" outline>
+    //             <Button color="primary" outline>
     //                 Connect
-    //             </Button.Ripple>
+    //             </Button>
     //         )
     //     }
     // }
@@ -65,9 +65,9 @@ const EmailCampaigns = (/*{ data }*/) => {
     //         )
     //     } else {
     //         return (
-    //             <Button.Ripple color="primary" outline>
+    //             <Button color="primary" outline>
     //                 Connect
-    //             </Button.Ripple>
+    //             </Button>
     //         )
     //     }
     // }
@@ -85,9 +85,9 @@ const EmailCampaigns = (/*{ data }*/) => {
     //         )
     //     } else {
     //         return (
-    //             <Button.Ripple color="primary" outline>
+    //             <Button color="primary" outline>
     //                 Connect
-    //             </Button.Ripple>
+    //             </Button>
     //         )
     //     }
     // }

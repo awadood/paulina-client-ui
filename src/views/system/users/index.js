@@ -3,26 +3,27 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import { Trans, useTranslation } from "react-i18next"
-import { ChevronDown, HelpCircle, Sliders } from "react-feather"
-import { Badge, Button, Card, CardBody, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
+import { Copy, ChevronDown, HelpCircle, Info, Sliders } from "react-feather"
+import { Badge, Button, Card, CardBody, Col, Input, Label, Modal, ModalBody, ModalHeader, Row, Table, UncontrolledTooltip } from "reactstrap"
 
 // ** Extensions Imports
 // import Swal from "sweetalert2"
 // import withReactContent from "sweetalert2-react-content"
-
+import illustration from "@src/assets/images/illustration/faq-illustrations.svg"
+import { useForm, Controller } from "react-hook-form"
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import AvatarGroup from "@components/avatar-group"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import RoleModalForm from "./RoleModalForm"
 import UserModalForm from "./UserModalForm"
 import UserSettingModalForm from "./UserSettingModalForm"
 import UILoader from "@components/ui-loader"
-import ToastShowcase from "@src/views/util/toast-showcase"
+import { GrowSpinner } from "@src/views/util/spinner"
 import CustomPagination from "@src/views/util/datatable/CustomPagination"
 import { loadRoles, loadUsers } from "@store/users"
-import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
-import Loader from "@src/views/util/loader"
 import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 // ** Style Imports
@@ -34,6 +35,176 @@ const status = {
     SYSTEM_USER: "light-success",
     TERMINATED: "light-secondary",
     BLOCKED: "light-danger"
+}
+
+const data = [
+    {
+        totalUsers: 4,
+        title: "Administrator",
+        users: [
+            {
+                size: "sm",
+                title: "Vinnie Mostowy",
+                img: require("@src/assets/images/avatars/2.png").default
+            },
+            {
+                size: "sm",
+                title: "Allen Rieske",
+                img: require("@src/assets/images/avatars/12.png").default
+            },
+            {
+                size: "sm",
+                title: "Julee Rossignol",
+                img: require("@src/assets/images/avatars/6.png").default
+            },
+            {
+                size: "sm",
+                title: "Kaith Dsouza",
+                img: require("@src/assets/images/avatars/11.png").default
+            }
+        ]
+    },
+    {
+        totalUsers: 7,
+        title: "Manager",
+        users: [
+            {
+                size: "sm",
+                title: "Jimmy Ressula",
+                img: require("@src/assets/images/avatars/4.png").default
+            },
+            {
+                size: "sm",
+                title: "John Doe",
+                img: require("@src/assets/images/avatars/1.png").default
+            },
+            {
+                size: "sm",
+                title: "Kristi Lawker",
+                img: require("@src/assets/images/avatars/2.png").default
+            },
+            {
+                size: "sm",
+                title: "Kaith D",
+                img: require("@src/assets/images/avatars/5.png").default
+            },
+            {
+                size: "sm",
+                title: "Danny Paul",
+                img: require("@src/assets/images/avatars/7.png").default
+            }
+        ]
+    },
+    {
+        totalUsers: 5,
+        title: "Users",
+        users: [
+            {
+                size: "sm",
+                title: "Andrew Tye",
+                img: require("@src/assets/images/avatars/6.png").default
+            },
+            {
+                size: "sm",
+                title: "Rishi Swaat",
+                img: require("@src/assets/images/avatars/9.png").default
+            },
+            {
+                size: "sm",
+                title: "Rossie Kim",
+                img: require("@src/assets/images/avatars/2.png").default
+            },
+            {
+                size: "sm",
+                title: "Kim Merchent",
+                img: require("@src/assets/images/avatars/10.png").default
+            },
+            {
+                size: "sm",
+                title: "Sam Dsouza",
+                img: require("@src/assets/images/avatars/8.png").default
+            }
+        ]
+    },
+    {
+        totalUsers: 3,
+        title: "Support",
+        users: [
+            {
+                size: "sm",
+                title: "Kim Karlos",
+                img: require("@src/assets/images/avatars/3.png").default
+            },
+            {
+                size: "sm",
+                title: "Katy Turner",
+                img: require("@src/assets/images/avatars/9.png").default
+            },
+            {
+                size: "sm",
+                title: "Peter Adward",
+                img: require("@src/assets/images/avatars/12.png").default
+            },
+            {
+                size: "sm",
+                title: "Kaith Dsouza",
+                img: require("@src/assets/images/avatars/10.png").default
+            },
+            {
+                size: "sm",
+                title: "John Parker",
+                img: require("@src/assets/images/avatars/11.png").default
+            }
+        ]
+    },
+    {
+        totalUsers: 2,
+        title: "Restricted User",
+        users: [
+            {
+                size: "sm",
+                title: "Kim Merchent",
+                img: require("@src/assets/images/avatars/10.png").default
+            },
+            {
+                size: "sm",
+                title: "Sam Dsouza",
+                img: require("@src/assets/images/avatars/6.png").default
+            },
+            {
+                size: "sm",
+                title: "Nurvi Karlos",
+                img: require("@src/assets/images/avatars/3.png").default
+            },
+            {
+                size: "sm",
+                title: "Andrew Tye",
+                img: require("@src/assets/images/avatars/8.png").default
+            },
+            {
+                size: "sm",
+                title: "Rossie Kim",
+                img: require("@src/assets/images/avatars/9.png").default
+            }
+        ]
+    }
+]
+
+const rolesArr = [
+    "User Management",
+    "Content Management",
+    "Disputes Management",
+    "Database Management",
+    "Financial Management",
+    "Reporting",
+    "API Control",
+    "Repository Management",
+    "Payroll"
+]
+
+const onReset = () => {
+    setShow(false)
+    reset({ roleName: "" })
 }
 
 const Roles = (props) => {
@@ -48,6 +219,8 @@ const Roles = (props) => {
     const [userSettingFormModal, setUserSettingFormModal] = useState(false)
     const [role, setRole] = useState()
     const [user, setUser] = useState()
+    const [show, setShow] = useState(false)
+    const [modalType, setModalType] = useState("Add New")
 
     useEffect(() => {
         props.loadRoles()
@@ -56,7 +229,7 @@ const Roles = (props) => {
 
     // const handleDeleteRole = ({ payload, response }) => {
     //     setSearchValue("")
-    //     props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_role_deleted" })
+    //     props.createToast({ message: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_role_deleted" })
     // }
 
     // const MySwal = withReactContent(Swal)
@@ -69,7 +242,7 @@ const Roles = (props) => {
     //         confirmButtonText: t("btn_delete"),
     //         customClass: {
     //             confirmButton: "btn btn-danger",
-    //             cancelButton: "btn btn-outline-success ml-1"
+    //             cancelButton: "btn btn-outline-success ms-1"
     //         },
     //         buttonsStyling: false
     //     }).then(function (result) {
@@ -107,13 +280,13 @@ const Roles = (props) => {
         return [
             {
                 maxWidth: "50px",
-                cell: (/*row,*/ index) => (
+                cell: (row, index) => (
                     <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
                 )
             },
             {
                 name: <Trans i18nKey="dt_u_name" />,
-                selector: "name",
+                selector: (row) => row.name,
                 sortable: true,
                 cell: (row) => (
                     <span className={row.user_status_code === t("lb_us_terminated") ? "text-danger strikethrough" : ""}>{row.name}</span>
@@ -121,17 +294,17 @@ const Roles = (props) => {
             },
             {
                 name: <Trans i18nKey="dt_u_email" />,
-                selector: "email",
+                selector: (row) => row.email,
                 sortable: true
             },
             {
                 name: <Trans i18nKey="dt_u_role_name" />,
-                selector: "role_name",
+                selector: (row) => row.role_name,
                 sortable: true
             },
             {
                 name: <Trans i18nKey="dt_status_code" />,
-                selector: "user_status_code",
+                selector: (row) => row.user_status_code,
                 sortable: true,
                 cell: (row) => {
                     return (
@@ -143,7 +316,7 @@ const Roles = (props) => {
             },
             // {
             //     name: <Trans i18nKey="dt_status_reason" />,
-            //     selector: "status_reason",
+            //     selector: (row) => row.status_reason",
             //     sortable: true
             // },
             {
@@ -151,10 +324,15 @@ const Roles = (props) => {
                 allowOverflow: true,
                 cell: (row) => {
                     return (
-                        <div className="column-action d-flex align-items-center">
-                            <Link to="#" onClick={() => displayUserSettingModalForm(row.id)} id={`su_view_${row.id}`}>
-                                <Sliders size={17} className="" />
-                            </Link>
+                        <div className="column-action d-flex">
+                            <Button
+                                color="flat-none"
+                                onClick={() => displayUserSettingModalForm(row.id)}
+                                id={`su_view_${row.id}`}
+                                className="btn-icon"
+                            >
+                                <Sliders size={17} />
+                            </Button>
                             <UncontrolledTooltip placement="top" target={`su_view_${row.id}`}>
                                 <Trans i18nKey="tt_u_edit" />
                             </UncontrolledTooltip>
@@ -210,11 +388,177 @@ const Roles = (props) => {
         }
     }
 
+    const {
+        reset,
+        control,
+        setError,
+        setValue,
+        handleSubmit,
+        formState: { errors }
+    } = useForm({ defaultValues: { roleName: "" } })
+
+    const handleModalClosed = () => {
+        setModalType("Add New")
+        setValue("roleName")
+    }
+
     return (
         <Fragment>
-            <Breadcrumbs title={t("system_users")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_users") }]} />
+            <h3>Roles List</h3>
+            <p className="mb-2">
+                A role provides access to predefined menus and features depending on the assigned role to an administrator that can have
+                access to what he needs.
+            </p>
+            <Row>
+                {data.map((item, index) => {
+                    return (
+                        <Col key={index} xl={3} md={6}>
+                            <Card>
+                                <CardBody>
+                                    <div className="d-flex justify-content-between">
+                                        <span>{`Total ${item.totalUsers} users`}</span>
+                                        {/* <AvatarGroup data={item.users} /> */}
+                                    </div>
+                                    <div className="d-flex justify-content-between align-items-end mt-1 pt-25">
+                                        <div className="role-heading">
+                                            <h4 className="fw-bolder">{item.title}</h4>
+                                            <Link
+                                                to="/"
+                                                className="role-edit-modal"
+                                                onClick={(e) => {
+                                                    e.preventDefault()
+                                                    setModalType("Edit")
+                                                    setShow(true)
+                                                }}
+                                            >
+                                                <small className="fw-bolder">Edit Role</small>
+                                            </Link>
+                                        </div>
+                                        {/* <Link to="" className="text-body" onClick={(e) => e.preventDefault()}>
+                                            <Copy className="font-medium-5" />
+                                        </Link> */}
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        </Col>
+                    )
+                })}
+                <Col xl={4} md={6}>
+                    <Card>
+                        <Row>
+                            <Col sm={5}>
+                                <div className="d-flex align-items-end justify-content-center h-100 mb-25">
+                                    <img className="img-fluid mt-2" src={illustration} alt="Image" width={85} />
+                                </div>
+                            </Col>
+                            <Col sm={7}>
+                                <CardBody className="text-sm-end text-center ps-sm-0">
+                                    <Button
+                                        color="primary"
+                                        className="text-nowrap mb-1"
+                                        onClick={() => {
+                                            setModalType("Add New")
+                                            setShow(true)
+                                        }}
+                                    >
+                                        Add New Role
+                                    </Button>
+                                    {/* <p className="mb-0">Add a new role, if it does not exist</p> */}
+                                </CardBody>
+                            </Col>
+                        </Row>
+                    </Card>
+                </Col>
+            </Row>
+            <Modal isOpen={show} onClosed={handleModalClosed} toggle={() => setShow(!show)} className="modal-dialog-centered modal-lg">
+                <ModalHeader className="bg-transparent" toggle={() => setShow(!show)}></ModalHeader>
+                <ModalBody className="px-5 pb-5">
+                    <div className="text-center mb-4">
+                        <h1>{modalType} Role</h1>
+                        <p>Set role permissions</p>
+                    </div>
+                    <Row tag="form">
+                        <Col xs={12}>
+                            <Label className="form-label" for="roleName">
+                                Role Name
+                            </Label>
+                            <Controller
+                                name="roleName"
+                                control={control}
+                                render={({ field }) => (
+                                    <Input {...field} id="roleName" placeholder="Enter role name" invalid={errors.roleName && true} />
+                                )}
+                            />
+                            {errors.roleName && <FormFeedback>Please enter a valid role name</FormFeedback>}
+                        </Col>
+                        <Col xs={12}>
+                            <h4 className="mt-2 pt-50">Role Permissions</h4>
+                            <Table className="table-flush-spacing" responsive>
+                                <tbody>
+                                    <tr>
+                                        <td className="text-nowrap fw-bolder">
+                                            <span className="me-50"> Administrator Access</span>
+                                            <Info size={14} id="info-tooltip" />
+                                            <UncontrolledTooltip placement="top" target="info-tooltip">
+                                                Allows a full access to the system
+                                            </UncontrolledTooltip>
+                                        </td>
+                                        <td>
+                                            <div className="form-check">
+                                                <Input type="checkbox" id="select-all" />
+                                                <Label className="form-check-label" for="select-all">
+                                                    Select All
+                                                </Label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {rolesArr.map((role, index) => {
+                                        return (
+                                            <tr key={index}>
+                                                <td className="text-nowrap fw-bolder">{role}</td>
+                                                <td>
+                                                    <div className="d-flex">
+                                                        <div className="form-check me-3 me-lg-5">
+                                                            <Input type="checkbox" id={`read-${role}`} />
+                                                            <Label className="form-check-label" for={`read-${role}`}>
+                                                                Read
+                                                            </Label>
+                                                        </div>
+                                                        <div className="form-check me-3 me-lg-5">
+                                                            <Input type="checkbox" id={`write-${role}`} />
+                                                            <Label className="form-check-label" for={`write-${role}`}>
+                                                                Write
+                                                            </Label>
+                                                        </div>
+                                                        <div className="form-check">
+                                                            <Input type="checkbox" id={`create-${role}`} />
+                                                            <Label className="form-check-label" for={`create-${role}`}>
+                                                                Create
+                                                            </Label>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        )
+                                    })}
+                                </tbody>
+                            </Table>
+                        </Col>
+                        <Col className="text-center mt-2" xs={12}>
+                            <Button type="submit" color="primary" className="me-1">
+                                Submit
+                            </Button>
+                            <Button type="reset" outline onClick={onReset}>
+                                Discard
+                            </Button>
+                        </Col>
+                    </Row>
+                </ModalBody>
+            </Modal>
+            <h3 className="mt-50">Total users with their roles</h3>
+            <p className="mb-2">Find all of your company’s administrator accounts and their associate roles.</p>
 
-            <ToastShowcase />
+            <Breadcrumbs title={t("system_users")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_users") }]} />
 
             <UserSettingModalForm
                 formModal={userSettingFormModal}
@@ -227,7 +571,7 @@ const Roles = (props) => {
                 <Col className="p-0">
                     <h3 className="mt-50">
                         <Trans i18nKey="lb_roles" />
-                        <HelpCircle size={17} className="ml-1" id="roles_help" />
+                        <HelpCircle size={17} className="ms-1" id="roles_help" />
                         <UncontrolledTooltip placement="top" target="roles_help">
                             <Trans i18nKey="tt_u_roles_help" />
                         </UncontrolledTooltip>
@@ -238,7 +582,7 @@ const Roles = (props) => {
                 </Col>
             </Row>
             <Row className="justify-content-start mx-0">
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />} />
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />} />
 
                 {props.roles.map((role, index) => (
                     <Col key={`user_roles_${role}_${index}`} xl="3" lg="4" md="4" sm="6">
@@ -255,7 +599,7 @@ const Roles = (props) => {
 
                 <Col xl="3" lg="6" md="6">
                     <Card>
-                        <Row className="">
+                        <Row>
                             <Col sm="4">
                                 <div className="d-flex align-items-end justify-content-center h-100">
                                     <img src={require("@src/assets/images/illustration/faq-illustrations.svg").default} width="70" />
@@ -292,7 +636,7 @@ const Roles = (props) => {
                 <Col className="p-0">
                     <h3 className="mt-50">
                         <Trans i18nKey="lb_users" />
-                        <HelpCircle size={17} className="ml-1" id="users_help" />
+                        <HelpCircle size={17} className="ms-1" id="users_help" />
                         <UncontrolledTooltip placement="top" target="users_help">
                             <Trans i18nKey="tt_u_users_help" />
                         </UncontrolledTooltip>
@@ -323,13 +667,13 @@ const Roles = (props) => {
                             <Input
                                 type="switch"
                                 id="terminated_accounts"
-                                className="mr-2"
+                                className="me-2"
                                 checked={showTerminated}
                                 onChange={(e) => handleTerminated(e.target.checked)}
                                 name="terminated_accounts"
                                 label={t("lb_terminated_accounts")}
                             />
-                            <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
+                            <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                                 <Input
                                     className="dataTable-filter mb-50"
                                     type="text"
@@ -344,26 +688,28 @@ const Roles = (props) => {
                     </Col>
                 </Row>
 
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Loader />}>
-                    <DataTable
-                        noHeader
-                        pagination
-                        striped={true}
-                        columns={getColumns()}
-                        paginationPerPage={perPage}
-                        className="react-dataTable"
-                        sortIcon={<ChevronDown size={10} />}
-                        paginationDefaultPage={currentPage + 1}
-                        data={searchValue.length || !showTerminated ? filteredData : props.users}
-                        paginationComponent={() => (
-                            <CustomPagination
-                                currentPage={currentPage}
-                                setCurrentPage={setCurrentPage}
-                                pageCount={searchValue.length ? filteredData.length / perPage : props.users.length / perPage || 1}
-                                recordCount={searchValue.length ? filteredData.length : props.users.length}
-                            />
-                        )}
-                    />
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
+                    <div className="react-dataTable">
+                        <DataTable
+                            noHeader
+                            pagination
+                            striped={true}
+                            columns={getColumns()}
+                            paginationPerPage={perPage}
+                            className="react-dataTable"
+                            sortIcon={<ChevronDown size={10} />}
+                            paginationDefaultPage={currentPage + 1}
+                            data={searchValue.length || !showTerminated ? filteredData : props.users}
+                            paginationComponent={() => (
+                                <CustomPagination
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={searchValue.length ? filteredData.length / perPage : props.users.length / perPage || 1}
+                                    recordCount={searchValue.length ? filteredData.length : props.users.length}
+                                />
+                            )}
+                        />
+                    </div>
                 </UILoader>
             </Card>
         </Fragment>

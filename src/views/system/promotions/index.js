@@ -1,19 +1,31 @@
 // ** React Imports
 import { Fragment, useState, useEffect } from "react"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus } from "react-feather"
-import { Card, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Input, Row, Col } from "reactstrap"
+import { ChevronDown, Eye, Plus, RotateCw, StopCircle } from "react-feather"
+import { Badge, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
 import { Link, useNavigate } from "react-router-dom"
 import { Trans, useTranslation } from "react-i18next"
 
-import { data, columns } from "./data"
+// ** Source Imports
+import { data } from "./data"
+import UILoader from "@components/ui-loader"
+import { GrowSpinner } from "@src/views/util/spinner"
 //import { serviceFetchPromotions } from "@src/service/promotion.service"
 import Breadcrumbs from "@src/views/util/breadcrumbs"
 import CustomPagination from "@src/views/util/datatable/CustomPagination"
 import { ROUTE_SYSTEM_PROMOTIONS_PROMOTION, ROUTE_SYSTEM } from "@src/router/routes/Modules"
+import { overlayColor } from "@utils"
+
 // ** Style Imports
 import "@styles/react/libs/tables/react-dataTable-component.scss"
+
 const perPage = 25
+const status = {
+    Scheduled: "light-warning",
+    Ongoing: "light-info",
+    Completed: "light-success",
+    Canceled: "light-danger"
+}
 
 const Promotions = (props) => {
     // ** States
@@ -26,6 +38,80 @@ const Promotions = (props) => {
     useEffect(() => {
         //serviceFetchPromotions(dispatch)
     }, [])
+
+    const getColumns = () => {
+        return [
+            {
+                maxWidth: "50px",
+                cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
+            },
+            {
+                name: "Description",
+                sortable: true,
+                minWidth: "400px",
+                cell: (row) => <span>{row.description}</span>
+            },
+            {
+                name: <Trans i18nKey="Start" />,
+                selector: (row) => row.from,
+                sortable: true,
+                minWidth: "130px"
+            },
+            {
+                name: <Trans i18nKey="End" />,
+                selector: (row) => row.to,
+                sortable: true,
+                minWidth: "130px"
+            },
+
+            {
+                name: <Trans i18nKey="Times Used" />,
+                selector: (row) => row.times_used,
+                sortable: true,
+                minWidth: "150px"
+            },
+            {
+                name: <Trans i18nKey="Status" />,
+                sortable: true,
+                minWidth: "130px",
+                cell: (row) => {
+                    return (
+                        <Badge color={status[row.status]} pill>
+                            {row.status}
+                        </Badge>
+                    )
+                }
+            },
+            {
+                name: <Trans i18nKey="Actions" />,
+                allowOverflow: true,
+                cell: (row) => {
+                    return (
+                        <div className="column-action d-flex">
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_view_${row.id}`}>
+                                <Eye size={17} className="me-1" />
+                            </Link>
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_renew_${row.id}`}>
+                                <RotateCw size={17} className="me-1" />
+                            </Link>
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_stop_${row.id}`}>
+                                <StopCircle size={17} className="me-1" />
+                            </Link>
+                            <UncontrolledTooltip placement="top" target={`sp_view_${row.id}`}>
+                                <Trans i18nKey="tt_pr_view" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`sp_renew_${row.id}`}>
+                                <Trans i18nKey="tt_pr_renew" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`sp_stop_${row.id}`}>
+                                <Trans i18nKey="tt_pr_stop" />
+                            </UncontrolledTooltip>
+                        </div>
+                    )
+                }
+            }
+        ]
+    }
 
     // ** Function to handle filter
     const handleFilter = (e) => {
@@ -62,50 +148,6 @@ const Promotions = (props) => {
         }
     }
 
-    // ** Converts table to CSV
-    function convertArrayOfObjectsToCSV(array) {
-        let result
-
-        const columnDelimiter = ","
-        const lineDelimiter = "\n"
-        const keys = Object.keys(data[0])
-
-        result = ""
-        result += keys.join(columnDelimiter)
-        result += lineDelimiter
-
-        array.forEach((item) => {
-            let ctr = 0
-            keys.forEach((key) => {
-                if (ctr > 0) result += columnDelimiter
-
-                result += item[key]
-
-                ctr++
-            })
-            result += lineDelimiter
-        })
-
-        return result
-    }
-
-    // ** Downloads CSV
-    function downloadCSV(array) {
-        const link = document.createElement("a")
-        let csv = convertArrayOfObjectsToCSV(array)
-        if (csv === null) return
-
-        const filename = "export.csv"
-
-        if (!csv.match(/^data:text\/csv/i)) {
-            csv = `data:text/csv;charset=utf-8,${csv}`
-        }
-
-        link.setAttribute("href", encodeURI(csv))
-        link.setAttribute("download", filename)
-        link.click()
-    }
-
     return (
         <Fragment>
             <Breadcrumbs title={t("Promotions")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("Promotions") }]} />
@@ -114,52 +156,26 @@ const Promotions = (props) => {
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <UncontrolledButtonDropdown>
-                                <DropdownToggle color="secondary" caret outline>
-                                    <Share size={15} />
-                                    <span className="align-middle ms-50">Export</span>
-                                </DropdownToggle>
-                                <DropdownMenu>
-                                    <DropdownItem className="w-100">
-                                        <Printer size={15} />
-                                        <span className="align-middle ms-50">Print</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100" onClick={() => downloadCSV(data)}>
-                                        <FileText size={15} />
-                                        <span className="align-middle ms-50">CSV</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Grid size={15} />
-                                        <span className="align-middle ms-50">Excel</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <File size={15} />
-                                        <span className="align-middle ms-50">PDF</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Copy size={15} />
-                                        <span className="align-middle ms-50">Copy</span>
-                                    </DropdownItem>
-                                </DropdownMenu>
-                            </UncontrolledButtonDropdown>
-                            <Link className="ms-2 btn btn-primary" to={`${ROUTE_SYSTEM_PROMOTIONS_PROMOTION}/0`}>
+                            <Link to={`${ROUTE_SYSTEM_PROMOTIONS_PROMOTION}/0`} className="btn btn-primary">
                                 <Plus size={15} />
-                                <span className="align-middle ms-50">{t("btn_new_promotion")}</span>
+                                <span className="align-middle ms-50">
+                                    <Trans i18nKey="btn_new_promotion" />
+                                </span>
                             </Link>
                         </div>
                     </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <div className="d-flex mt-md-0 mt-1">
+                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
+                        <UILoader blocking={false /*props.api.loading*/} overlayColor={overlayColor} loader={<GrowSpinner />}>
                             <Input
-                                className="dataTable-filter mb-50"
+                                className="dataTable-filter"
                                 type="text"
                                 bsSize="sm"
                                 id="search-input"
-                                placeholder={t("lb_search")}
                                 value={searchValue}
+                                placeholder={t("lb_search")}
                                 onChange={handleFilter}
                             />
-                        </div>
+                        </UILoader>
                     </Col>
                 </Row>
 
@@ -168,7 +184,7 @@ const Promotions = (props) => {
                         noHeader
                         pagination
                         striped={true}
-                        columns={columns}
+                        columns={getColumns()}
                         paginationPerPage={perPage}
                         className="react-dataTable"
                         sortIcon={<ChevronDown size={10} />}

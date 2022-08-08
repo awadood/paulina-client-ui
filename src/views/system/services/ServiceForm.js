@@ -1,34 +1,21 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardBody,
-    Col,
-    Form,
-    FormFeedback,
-    FormGroup,
-    Input,
-    Label,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Row, Input, Label, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { createService, findService, updateService, loadServiceGroups } from "@store/services"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
@@ -37,6 +24,7 @@ yup.setLocale(MESSAGES)
 
 const ServiceForm = (props) => {
     const { t } = useTranslation()
+    const navigate = useNavigate()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
@@ -50,13 +38,13 @@ const ServiceForm = (props) => {
     })
 
     const handleCreateOrUpdateService = (/*{ payload, response }*/) => {
-        props.history.push(ROUTE_SYSTEM_SERVICES)
+        navigate(ROUTE_SYSTEM_SERVICES)
 
         let messageId = "msg_created"
         if (params.serviceId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindService = ({ response }) => {
@@ -96,7 +84,7 @@ const ServiceForm = (props) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (params.serviceId > 0) {
@@ -139,18 +127,15 @@ const ServiceForm = (props) => {
                     { title: t("lb_definition") }
                 ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">{t("lb_s_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="name">
                                     <Trans i18nKey="lb_name" />
                                 </Label>
@@ -163,8 +148,8 @@ const ServiceForm = (props) => {
                                     />
                                     {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="duration">
                                     <Trans i18nKey="lb_s_duration" />
                                 </Label>
@@ -180,8 +165,8 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.duration}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="cost_price">
                                     <Trans i18nKey="lb_s_cost_price" />
                                 </Label>
@@ -197,8 +182,8 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.cost_price}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="commission">
                                     <Trans i18nKey="lb_s_commission" />
                                 </Label>
@@ -214,8 +199,8 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.commission}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="retail_price">
                                     <Trans i18nKey="lb_s_retail_price" />
                                 </Label>
@@ -231,11 +216,11 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.retail_price}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="group_id">
                                     <Trans i18nKey="lb_s_group_id" />
-                                    <HelpCircle size={17} className="ml-1" id="service_group_help" />
+                                    <HelpCircle size={17} className="ms-1" id="service_group_help" />
                                     <UncontrolledTooltip placement="top" target="service_group_help">
                                         <Trans i18nKey="tt_service_group_help" />
                                     </UncontrolledTooltip>
@@ -256,8 +241,8 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.group_id}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="income_source_code">
                                     <Trans i18nKey="lb_s_income_source_code" />
                                 </Label>
@@ -277,10 +262,10 @@ const ServiceForm = (props) => {
                                         <FormFeedback>{formik.errors.income_source_code}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
                             {params.serviceId > 0 && (
-                                <FormGroup row>
+                                <Row className="mb-1">
                                     <Label sm="3" for="active">
                                         <Trans i18nKey="lb_s_active" />
                                     </Label>
@@ -297,10 +282,10 @@ const ServiceForm = (props) => {
                                             }}
                                         />
                                     </Col>
-                                </FormGroup>
+                                </Row>
                             )}
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="notes">
                                     <Trans i18nKey="lb_s_notes" />
                                 </Label>
@@ -315,15 +300,15 @@ const ServiceForm = (props) => {
                                     />
                                     {formik.touched.notes && formik.errors.notes ? <FormFeedback>{formik.errors.notes}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup className="mb-0" row>
+                            </Row>
+                            <Row className="mb-0">
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                    <Button color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <SmallSpinner />}
                                         <Trans i18nKey="btn_save" />
-                                    </Button.Ripple>
+                                    </Button>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                         </Form>
                     </UILoader>
                 </CardBody>
@@ -341,8 +326,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadServiceGroups: () => dispatch(loadServiceGroups()),
     createService: (payload, successHandler, errorHandler) => dispatch(createService(payload, successHandler, errorHandler)),
     updateService: (payload, successHandler, errorHandler) => dispatch(updateService(payload, successHandler, errorHandler)),
-    findService: (payload, successHandler, errorHandler) => dispatch(findService(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    findService: (payload, successHandler, errorHandler) => dispatch(findService(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(ServiceForm)

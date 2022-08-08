@@ -2,7 +2,7 @@
 import { Fragment, useEffect } from "react"
 
 //import { serviceFetchDiscounts } from "@src/service/discount.service"
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 
 // ** Third Party Components
 import { Edit3 } from "react-feather"
@@ -15,11 +15,11 @@ import {
     CardHeader,
     CardTitle,
     Col,
-    FormGroup,
     Input,
     Label,
     ListGroup,
     ListGroupItem,
+    Row,
     UncontrolledTooltip
 } from "reactstrap"
 
@@ -76,18 +76,18 @@ const Questionnaire = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="Modify Questionnaire"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbParent2Title="Customers Feedback"
-                breadCrumbParent2Link="/system/questionnaires"
-                breadCrumbActive="Modify Questionnaire"
+                title={"Modify Questionnaire"}
+                data={[
+                    { title: "system", link: "/system" },
+                    { title: "Customers Feedback", link: "/system/questionnaires" },
+                    { title: "Modify Questionnaire" }
+                ]}
             />
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">
                         {questionnaire.title}
-                        <Edit3 size={17} className="ml-1" />
+                        <Edit3 size={17} className="ms-1" />
                         {/* TODO how to reuse QuestionnaireModalForm */}
                     </CardTitle>
                 </CardHeader>
@@ -104,23 +104,23 @@ const Questionnaire = () => {
                         </CardHeader>
 
                         <CardBody>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="question_type">
                                     Question Type
                                 </Label>
                                 <Col sm="9">
                                     <Input type="text" id="question_type" placeholder="Question Type" disabled />
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="sequential_order">
                                     Sequential Order
                                 </Label>
                                 <Col sm="9">
                                     <Input type="text" id="sequential_order" placeholder="Sequential Order" disabled />
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
                             <CardTitle tag="h4" className="mt-3">
                                 Choices
@@ -138,9 +138,9 @@ const Questionnaire = () => {
                         <CardFooter>
                             <UpdateQuestion question={question} />
 
-                            <Button.Ripple color="flat-danger" className="text-nowrap px-1">
+                            <Button color="flat-danger" className="text-nowrap px-1">
                                 <span>Delete</span>
-                            </Button.Ripple>
+                            </Button>
                         </CardFooter>
                     </Card>
                 )

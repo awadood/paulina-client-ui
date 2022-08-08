@@ -4,7 +4,7 @@ import Select from "react-select"
 import { connect } from "react-redux"
 import { Trans, useTranslation } from "react-i18next"
 import { useFormik } from "formik"
-import { Alert, Card, CardBody, FormFeedback, FormGroup, Col, Input, Form, Label, Spinner } from "reactstrap"
+import { Alert, Card, CardBody, FormFeedback, Row, Col, Input, Form, Label } from "reactstrap"
 import * as yup from "yup"
 
 // ** Extensions Imports
@@ -12,8 +12,9 @@ import Swal from "sweetalert2"
 import withReactContent from "sweetalert2-react-content"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner } from "@src/views/util/spinner"
 import { loadProfile, updateCoreConfig } from "@store/auth"
 import { overlayColor } from "@utils"
 import { MONTHS } from "../users/constants"
@@ -76,7 +77,7 @@ const Setup = (props) => {
     /* prettier-ignore-end */
 
     const handleValidationErrors = ({ payload, error }) => {
-        if (error.code === 422) formik.setErrors({ [payload.config_code]: error.data.errors.config_value })
+        if (error.status === 422) formik.setErrors({ [payload.config_code]: error.data.errors.config_value })
     }
 
     const MySwal = withReactContent(Swal)
@@ -85,8 +86,9 @@ const Setup = (props) => {
             title: t("msg_updated"),
             icon: "success",
             customClass: {
-                confirmButton: "btn btn-primary"
-            }
+                confirmButton: "btn btn-success"
+            },
+            buttonsStyling: false
         })
     }
 
@@ -106,7 +108,7 @@ const Setup = (props) => {
 
     const dateOptions = []
     for (let i = 1; i <= 30; i++) {
-        dateOptions.push({ value: i.toString(), label: i })
+        dateOptions.push({ value: i.toLocaleString("en-US", { minimumIntegerDigits: 2 }), label: i })
     }
 
     const monthOptions = []
@@ -120,6 +122,8 @@ const Setup = (props) => {
 
     return (
         <Fragment>
+            <Breadcrumbs title={t("system_setup")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_setup") }]} />
+
             <Card>
                 <CardBody>
                     <Alert color="warning">
@@ -131,9 +135,9 @@ const Setup = (props) => {
                         </div>
                     </Alert>
 
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="time_slot_length">
                                     <Trans i18nKey="lb_time_slot_length" />
                                 </Label>
@@ -152,9 +156,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.time_slot_length}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="credit_card_rate">
                                     <Trans i18nKey="lb_credit_card_rate" />
                                 </Label>
@@ -169,9 +173,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.credit_card_rate}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="debit_card_rate">
                                     <Trans i18nKey="lb_debit_card_rate" />
                                 </Label>
@@ -186,9 +190,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.debit_card_rate}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="gst_rate">
                                     <Trans i18nKey="lb_gst_rate" />
                                 </Label>
@@ -203,9 +207,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.gst_rate}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="vat_rate">
                                     <Trans i18nKey="lb_vat_rate" />
                                 </Label>
@@ -220,16 +224,16 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.vat_rate}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="month_closing_date">
                                     <Trans i18nKey="lb_month_closing_date" />
                                 </Label>
                                 <Col sm="9">
                                     <Select
                                         id="month_closing_date"
-                                        className="react-select"
+                                        className={`react-select ${formik.errors && formik.errors.month_closing_date && "is-invalid"}`}
                                         classNamePrefix="select"
                                         value={dateOptions.find((dateOption) => dateOption.value === formik.values.month_closing_date)}
                                         options={dateOptions}
@@ -241,9 +245,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.month_closing_date}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="fiscal_year_start_month">
                                     <Trans i18nKey="lb_fiscal_year_start_month" />
                                 </Label>
@@ -262,9 +266,9 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.fiscal_year_start_month}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="currency">
                                     <Trans i18nKey="lb_currency" />
                                 </Label>
@@ -272,18 +276,18 @@ const Setup = (props) => {
                                     <Input id="currency" disabled {...formik.getFieldProps("currency")} />
                                     <FormFeedback>{formik.errors.currency}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="time_zone">
                                     <Trans i18nKey="lb_time_zone" />
                                 </Label>
                                 <Col sm="9">
                                     <Input id="time_zone" disabled {...formik.getFieldProps("time_zone")} />
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="color_code">
                                     <Trans i18nKey="lb_color_code" />
                                 </Label>
@@ -297,7 +301,7 @@ const Setup = (props) => {
                                     />
                                     <FormFeedback>{formik.errors.color_code}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                             <div className="mt-5 pb-5" />
                         </Form>
                     </UILoader>

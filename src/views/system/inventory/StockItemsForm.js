@@ -1,7 +1,9 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
@@ -15,21 +17,19 @@ import {
     Col,
     Form,
     FormFeedback,
-    FormGroup,
+    Row,
     Input,
     Label,
     PopoverBody,
     PopoverHeader,
-    Spinner,
     UncontrolledPopover
 } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { addItems, findProduct } from "@store/inventory"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes/Modules"
@@ -38,6 +38,7 @@ yup.setLocale(MESSAGES)
 
 const StockItemsForm = (props) => {
     const { t } = useTranslation()
+    const navigate = useNavigate()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         quantity: "",
@@ -49,8 +50,8 @@ const StockItemsForm = (props) => {
     })
 
     const handleAddItems = (/*{ payload, response }*/) => {
-        props.history.push(ROUTE_SYSTEM_INVENTORY)
-        props.createToast({ title: t("msg_items_added"), type: TOAST_SUCCESS, id: "msg_created" })
+        navigate(ROUTE_SYSTEM_INVENTORY)
+        toast.success(t("msg_items_added"))
     }
 
     const handleFindProduct = ({ response }) => {
@@ -77,13 +78,13 @@ const StockItemsForm = (props) => {
             quantity: yup.number().positive().required(),
             cost_price: yup.number().positive().required(),
             retail_price: yup.number().positive().required(),
-            sales_commission: yup.number().positive().required(),
+            sales_commission: yup.number().min(0).required(),
             notify_stock_quantity: yup.number().positive().required(),
             notes: yup.string().max(STR_MAX_LENGTH)
         }),
         onSubmit: (values, { setErrors }) => {
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             props.addItems(values, handleAddItems, handleValidationErrors)
@@ -104,29 +105,26 @@ const StockItemsForm = (props) => {
                     { title: t("lb_add_item") }
                 ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">{t("lb_psi_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="name">
                                     <Trans i18nKey="lb_psi_name" />
                                 </Label>
                                 <Label sm="9" className="font-weight-bolder">
                                     {formik.values.name}
                                 </Label>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="quantity">
                                     <Trans i18nKey="lb_psi_quantity" />
-                                    <HelpCircle size={17} className="ml-50" id="quantity_help" />
+                                    <HelpCircle size={17} className="ms-50" id="quantity_help" />
                                     <UncontrolledPopover placement="bottom" target="quantity_help">
                                         <PopoverHeader>
                                             <Trans i18nKey="lb_help" />
@@ -148,8 +146,8 @@ const StockItemsForm = (props) => {
                                         <FormFeedback>{formik.errors.quantity}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="cost_price">
                                     <Trans i18nKey="lb_psi_cost_price" />
                                 </Label>
@@ -165,8 +163,8 @@ const StockItemsForm = (props) => {
                                         <FormFeedback>{formik.errors.cost_price}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="retail_price">
                                     <Trans i18nKey="lb_psi_retail_price" />
                                 </Label>
@@ -182,8 +180,8 @@ const StockItemsForm = (props) => {
                                         <FormFeedback>{formik.errors.retail_price}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="sales_commission">
                                     <Trans i18nKey="lb_psi_sales_commission" />
                                 </Label>
@@ -199,11 +197,11 @@ const StockItemsForm = (props) => {
                                         <FormFeedback>{formik.errors.sales_commission}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="notify_stock_quantity">
                                     <Trans i18nKey="lb_psi_notify_stock_quantity" />
-                                    <HelpCircle size={17} className="ml-50" id="notify_quantity_help" />
+                                    <HelpCircle size={17} className="ms-50" id="notify_quantity_help" />
                                     <UncontrolledPopover placement="bottom" target="notify_quantity_help">
                                         <PopoverHeader>
                                             <Trans i18nKey="lb_help" />
@@ -225,9 +223,9 @@ const StockItemsForm = (props) => {
                                         <FormFeedback>{formik.errors.notify_stock_quantity}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="notes">
                                     <Trans i18nKey="lb_psi_notes" />
                                 </Label>
@@ -242,15 +240,15 @@ const StockItemsForm = (props) => {
                                     />
                                     {formik.touched.notes && formik.errors.notes ? <FormFeedback>{formik.errors.notes}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup className="mb-0" row>
+                            </Row>
+                            <Row className="mb-0">
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                    <Button color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <SmallSpinner />}
                                         <Trans i18nKey="btn_save" />
-                                    </Button.Ripple>
+                                    </Button>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                         </Form>
                     </UILoader>
                 </CardBody>
@@ -266,8 +264,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     findProduct: (payload, successHandler, errorHandler) => dispatch(findProduct(payload, successHandler, errorHandler)),
-    addItems: (payload, successHandler, errorHandler) => dispatch(addItems(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    addItems: (payload, successHandler, errorHandler) => dispatch(addItems(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(StockItemsForm)

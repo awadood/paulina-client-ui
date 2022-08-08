@@ -34,25 +34,20 @@ const QuestionnaireCollapseItem = (data) => {
             <a target="_blank" href="https://paulina.care/1/1/slug-is-here">
                 https://paulina.care/1/1/slug-is-here
             </a>
-            <Copy size={15} className="ml-2 mr-25" />
+            <Copy size={15} className="ms-2 me-25" />
             <span>Copy Link</span>
 
             <Row>
                 <Col className="d-flex mt-2">
-                    <Button.Ripple color="flat-success" className="text-nowrap px-1" onClick={() => openQuestionnaireForm()}>
+                    <Button color="flat-success" className="text-nowrap px-1" onClick={() => openQuestionnaireForm()}>
                         <span>Modify</span>
-                    </Button.Ripple>
-                    <Button.Ripple color="flat-success" className="text-nowrap px-1" onClick={renderResponses}>
+                    </Button>
+                    <Button color="flat-success" className="text-nowrap px-1" onClick={renderResponses}>
                         <span>View Responses</span>
-                    </Button.Ripple>
-                    <Button.Ripple
-                        id={`q_${data.questionnaire_id}`}
-                        color="flat-danger"
-                        className="text-nowrap px-1"
-                        onClick={deleteQuestionnaire}
-                    >
+                    </Button>
+                    <Button id={`q_${data.questionnaire_id}`} color="flat-danger" className="text-nowrap px-1" onClick={deleteQuestionnaire}>
                         <span>Delete</span>
-                    </Button.Ripple>
+                    </Button>
                     <UncontrolledTooltip placement="top" target={`q_${data.questionnaire_id}`}>
                         All the responses data of this form will be lost.
                     </UncontrolledTooltip>

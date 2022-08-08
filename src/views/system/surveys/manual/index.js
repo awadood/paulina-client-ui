@@ -17,33 +17,33 @@ import DetailModalForm from "./DetailModalForm"
 const columns = [
     {
         name: "Date",
-        selector: "date",
+        selector: (row) => row.date,
         sortable: true
     },
     {
         name: "Summary",
-        selector: "summary",
+        selector: (row) => row.summary,
         sortable: true,
         minWidth: "350px"
     },
     {
         name: "Positive Comments",
-        selector: "positive_comments",
+        selector: (row) => row.positive_comments,
         sortable: true
     },
     {
         name: "Complaints",
-        selector: "complaints",
+        selector: (row) => row.complaints,
         sortable: true
     },
     {
         name: "Suggestions",
-        selector: "suggestions",
+        selector: (row) => row.suggestions,
         sortable: true
     },
     {
         name: "Unattended Actions",
-        selector: "unattended_actions",
+        selector: (row) => row.unattended_actions,
         sortable: true,
         cell: (row) => {
             return <span className={row.unattended_actions > 0 ? "text-danger font-weight-bolder" : ""}>{row.unattended_actions}</span>
@@ -57,30 +57,25 @@ const columns = [
             const [detailModal, setDetailModal] = useState(false)
 
             return (
-                <div className="column-action d-flex align-items-center">
+                <div className="column-action d-flex">
                     <Fragment>
-                        <Button.Ripple
-                            id={`ssd_add_${row.id}`}
-                            className="btn-icon"
-                            color="flat-secondary"
-                            onClick={() => setDetailModal(true)}
-                        >
+                        <Button id={`ssd_add_${row.id}`} className="btn-icon" color="flat-secondary" onClick={() => setDetailModal(true)}>
                             <Plus size={17} />
-                        </Button.Ripple>
+                        </Button>
 
                         <DetailModalForm formModal={detailModal} setFormModal={setDetailModal} />
                     </Fragment>
-                    <Button.Ripple
+                    <Button
                         id={`ssd_edit_${row.id}`}
                         className="btn-icon"
                         color="flat-secondary"
                         onClick={() => navigate(`/system/questionnaires/summaries/${row.id}`)}
                     >
                         <Eye size={17} />
-                    </Button.Ripple>
-                    <Button.Ripple id={`ssd_cancel_${row.id}`} className="btn-icon" color="flat-danger">
+                    </Button>
+                    <Button id={`ssd_cancel_${row.id}`} className="btn-icon" color="flat-danger">
                         <X size={17} />
-                    </Button.Ripple>
+                    </Button>
                     <UncontrolledTooltip placement="top" target={`ssd_add_${row.id}`}>
                         Add Detail to the summary
                     </UncontrolledTooltip>
@@ -204,7 +199,7 @@ const ManualSurveys = () => {
                     <SummaryModalForm />
                 </Col>
                 <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                    <Label className="mr-1" for="search-input">
+                    <Label className="me-1" for="search-input">
                         Search
                     </Label>
                     <Input

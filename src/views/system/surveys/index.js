@@ -2,7 +2,7 @@ import { Fragment, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Row, Col, TabContent, TabPane } from "reactstrap"
 
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 
 import Tabs from "./Tabs"
 import ManualSurveys from "./manual"

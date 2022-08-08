@@ -1,5 +1,5 @@
 import Select from "react-select"
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, FormGroup, Input } from "reactstrap"
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, Row, Input } from "reactstrap"
 
 const detailTypes = [
     { value: "COMPLAINT", label: "Complaint" },
@@ -19,7 +19,7 @@ const DetailModalForm = (props) => {
         <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
             <ModalHeader toggle={() => setFormModal(!formModal)}>Summary Detail Form</ModalHeader>
             <ModalBody>
-                <FormGroup>
+                <Row>
                     <Label for="type">Type</Label>
                     <Select
                         id="type"
@@ -29,16 +29,16 @@ const DetailModalForm = (props) => {
                         options={detailTypes}
                         isClearable={false}
                     />
-                </FormGroup>
-                <FormGroup>
+                </Row>
+                <Row>
                     <Label for="description">Description</Label>
                     <Input type="text" name="description" id="description" rows="3" placeholder="Description" />
-                </FormGroup>
-                <FormGroup>
+                </Row>
+                <Row>
                     <Label for="action_plan">Action Plan</Label>
                     <Input type="textarea" name="action_plan" id="action_plan" rows="3" placeholder="Write your action plan if any" />
-                </FormGroup>
-                <FormGroup>
+                </Row>
+                <Row>
                     <Label for="action_plan_status">Action Plan Status</Label>
                     <Select
                         id="action_plan_status"
@@ -48,7 +48,7 @@ const DetailModalForm = (props) => {
                         options={actionStatuses}
                         isClearable={false}
                     />
-                </FormGroup>
+                </Row>
             </ModalBody>
             <ModalFooter>
                 <Button color="primary" onClick={() => setFormModal(!formModal)}>

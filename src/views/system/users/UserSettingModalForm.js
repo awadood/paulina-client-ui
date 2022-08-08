@@ -5,7 +5,7 @@ import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
@@ -30,7 +30,7 @@ const UserSettingModalForm = (props) => {
         if (props.user) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ message: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -55,7 +55,7 @@ const UserSettingModalForm = (props) => {
             console.log(values)
             formikResetForm = resetForm
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             props.updateUser(values, handleSaveChanges, handleValidationErrors)
@@ -82,7 +82,7 @@ const UserSettingModalForm = (props) => {
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered">
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup>
+                    <Row>
                         <Label for="user_status_code">
                             <Trans i18nKey="lb_u_change_status" />
                         </Label>
@@ -95,8 +95,8 @@ const UserSettingModalForm = (props) => {
                             isClearable={false}
                             onChange={(option) => formik.setFieldValue("user_status_code", option.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
+                    </Row>
+                    <Row>
                         <Label for="role_id">
                             <Trans i18nKey="lb_u_roles" />
                         </Label>
@@ -109,8 +109,8 @@ const UserSettingModalForm = (props) => {
                             isClearable={false}
                             onChange={(role) => formik.setFieldValue("role_id", role.value)}
                         />
-                    </FormGroup>
-                    <FormGroup className="mt-1">
+                    </Row>
+                    <Row className="mt-1">
                         <Label for="password">
                             <Trans i18nKey="lb_u_reset_password" />
                         </Label>
@@ -122,15 +122,15 @@ const UserSettingModalForm = (props) => {
                             {...formik.getFieldProps("password")}
                         />
                         {formik.errors ? <FormFeedback>{formik.errors.password}</FormFeedback> : null}
-                    </FormGroup>
-                    <FormGroup>
+                    </Row>
+                    <Row>
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading} className="mr-1">
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                            <Button color="primary" type="submit" disabled={props.api.loading} className="me-1">
+                                {props.api.loading && <Spinner color="white" size="sm" className="me-50" />}
                                 <Trans i18nKey="btn_save" />
-                            </Button.Ripple>
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </Row>
                 </ModalBody>
             </Form>
         </Modal>

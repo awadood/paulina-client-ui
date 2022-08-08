@@ -6,7 +6,7 @@ import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, ListGroup
 // import { useDispatch } from "react-redux"
 
 //import { serviceFetchProjects } from "@src/service/marketing.service"
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 
 const questionnaire = {
     id: 1,
@@ -78,12 +78,12 @@ const Responses = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="View Responses"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbParent2Title="Customers Feedback"
-                breadCrumbParent2Link="/system/questionnaires"
-                breadCrumbActive="View Responses"
+                title={"Modify Questionnaire"}
+                data={[
+                    { title: "system", link: "/system" },
+                    { title: "Customers Feedback", link: "/system/questionnaires" },
+                    { title: "Modify Questionnaire" }
+                ]}
             />
             <Card>
                 <CardHeader>
@@ -105,7 +105,7 @@ const Responses = () => {
                                                     <ListGroupItem key={"qc".concat(choice.id)}>
                                                         <div className="d-flex justify-content-between">
                                                             <div>{choice.title}</div>
-                                                            <div className="ml-2">
+                                                            <div className="ms-2">
                                                                 <b>{choice.response}</b>
                                                             </div>
                                                         </div>
@@ -122,9 +122,9 @@ const Responses = () => {
             </Card>
 
             <div className="d-flex justify-content-center">
-                <Button.Ripple color="primary" className="round" onClick={() => setFormModal(true)} outline>
+                <Button color="primary" className="round" onClick={() => setFormModal(true)} outline>
                     Load Older Round ...
-                </Button.Ripple>
+                </Button>
             </div>
         </Fragment>
     )

@@ -4,7 +4,7 @@ import { connect } from "react-redux"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
@@ -236,7 +236,7 @@ const RoleModalForm = (props) => {
         if (props.role) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ message: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -253,7 +253,7 @@ const RoleModalForm = (props) => {
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             const data = {permissions: [], ...values}
@@ -275,7 +275,7 @@ const RoleModalForm = (props) => {
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered modal-lg">
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup className="mt-1">
+                    <Row className="mt-1">
                         <Label for="name">
                             <Trans i18nKey="lb_role_name" />
                         </Label>
@@ -286,7 +286,7 @@ const RoleModalForm = (props) => {
                             {...formik.getFieldProps("name")}
                         />
                         {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
-                    </FormGroup>
+                    </Row>
 
                     <Row>
                         {roles[0].groups.map((group, index) => {
@@ -312,14 +312,14 @@ const RoleModalForm = (props) => {
                         })}
                     </Row>
                     <hr />
-                    <FormGroup>
+                    <Row>
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                            <Button color="primary" type="submit" disabled={props.api.loading}>
+                                {props.api.loading && <Spinner color="white" size="sm" className="me-50" />}
                                 <Trans i18nKey="btn_save" />
-                            </Button.Ripple>
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </Row>
                 </ModalBody>
             </Form>
         </Modal>

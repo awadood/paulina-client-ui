@@ -76,7 +76,7 @@ const BillForm = (props) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (params.discountId > 0) {

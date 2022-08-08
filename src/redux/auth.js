@@ -28,7 +28,6 @@ const authSlice = createSlice({
     reducers: {
         userLoggedIn: (auth, action) => {
             auth.user = action.payload.responseData.user
-            auth.lastFetch = Date.now()
         },
 
         userLoggedOut: (auth) => {

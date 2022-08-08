@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react"
 import { Link } from "react-router-dom"
-import { Row, Col, Card, CardBody, CardImg } from "reactstrap"
+import { Col, Card, CardBody, CardImg, Row } from "reactstrap"
 import { Trans } from "react-i18next"
 
 // ** Styles
@@ -96,7 +96,7 @@ const SystemSettings = () => {
     const [data] = useState(settings)
 
     const Content = ({ item }) => (
-        <Col className="kb-search-content" key={item.id} md="3" sm="6">
+        <Col className="kb-search-content" key={item.id} lg="3" md="4" sm="6">
             <Card className="system-category">
                 <Link to={`/system/${item.category}`}>
                     <CardBody className="text-center">

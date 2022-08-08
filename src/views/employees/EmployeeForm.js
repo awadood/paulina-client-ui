@@ -158,7 +158,7 @@ const EmployeeForm = (props) => {
 
             formData.services = selectedServices
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (params.employeeId > 0) {

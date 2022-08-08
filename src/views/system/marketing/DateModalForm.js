@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react"
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Form, FormGroup, Input, Label } from "reactstrap"
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Form, Row, Input, Label } from "reactstrap"
 import Select from "react-select"
 import Flatpickr from "react-flatpickr"
 import { Plus } from "react-feather"
@@ -17,13 +17,13 @@ const DateModalForm = () => {
         <Fragment>
             <Button color="primary" onClick={() => setFormModal(true)}>
                 <Plus size={15} />
-                <span className="align-middle ml-50">New Date</span>
+                <span className="align-middle ms-50">New Date</span>
             </Button>
             <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
                 <ModalHeader toggle={() => setFormModal(!formModal)}>Date Form</ModalHeader>
                 <ModalBody>
                     <Form onSubmit={(e) => e.preventDefault()}>
-                        <FormGroup>
+                        <Row>
                             <Label for="marketingDate">Date:</Label>
                             <Input
                                 tag={Flatpickr}
@@ -34,8 +34,8 @@ const DateModalForm = () => {
                                 id="marketingDate"
                                 placeholder="Project Date"
                             />
-                        </FormGroup>
-                        <FormGroup>
+                        </Row>
+                        <Row>
                             <Label for="dates">Date Type:</Label>
                             <Select
                                 id="dates"
@@ -45,11 +45,11 @@ const DateModalForm = () => {
                                 options={importantDates}
                                 isClearable={false}
                             />
-                        </FormGroup>
-                        <FormGroup>
+                        </Row>
+                        <Row>
                             <Label for="date">Description:</Label>
                             <Input type="textarea" name="" id="" placeholder="Write description here" />
-                        </FormGroup>
+                        </Row>
                     </Form>
                 </ModalBody>
                 <ModalFooter>

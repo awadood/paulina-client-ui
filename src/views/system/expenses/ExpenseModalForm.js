@@ -1,16 +1,16 @@
 // ** React Imports
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody } from "reactstrap"
 
 // ** Source Import
-import { createToast } from "@store/toasts"
+import { SmallSpinner } from "@src/views/util/spinner"
 import { createExpense, updateExpense } from "@store/expenses"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 
 yup.setLocale(MESSAGES)
 
@@ -24,7 +24,7 @@ const ExpenseModalForm = (props) => {
         if (props.expense) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -42,7 +42,7 @@ const ExpenseModalForm = (props) => {
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (props.expense) {
@@ -63,7 +63,7 @@ const ExpenseModalForm = (props) => {
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered">
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup className="mt-1">
+                    <div className="mb-2">
                         <Label for="name">
                             <Trans i18nKey="lb_title" />
                         </Label>
@@ -74,9 +74,9 @@ const ExpenseModalForm = (props) => {
                             {...formik.getFieldProps("name")}
                         />
                         {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
-                    </FormGroup>
+                    </div>
 
-                    <FormGroup className="mt-1">
+                    <div className="mb-2">
                         <Label for="description">
                             <Trans i18nKey="lb_e_description" />
                         </Label>
@@ -91,10 +91,10 @@ const ExpenseModalForm = (props) => {
                         {formik.touched.description && formik.errors.description ? (
                             <FormFeedback>{formik.errors.description}</FormFeedback>
                         ) : null}
-                    </FormGroup>
+                    </div>
 
                     {props.expense && (
-                        <FormGroup>
+                        <div>
                             <Label for="active">
                                 <Trans i18nKey="lb_e_active" />
                             </Label>
@@ -109,17 +109,17 @@ const ExpenseModalForm = (props) => {
                                     formik.setFieldValue("active", active.value)
                                 }}
                             />
-                        </FormGroup>
+                        </div>
                     )}
 
-                    <FormGroup>
+                    <div>
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                            <Button color="primary" type="submit" disabled={props.api.loading}>
+                                {props.api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_save" />
-                            </Button.Ripple>
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </div>
                 </ModalBody>
             </Form>
         </Modal>
@@ -133,8 +133,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     createExpense: (payload, successHandler, errorHandler) => dispatch(createExpense(payload, successHandler, errorHandler)),
-    updateExpense: (payload, successHandler, errorHandler) => dispatch(updateExpense(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    updateExpense: (payload, successHandler, errorHandler) => dispatch(updateExpense(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(ExpenseModalForm)

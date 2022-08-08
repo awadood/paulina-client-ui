@@ -54,6 +54,7 @@
     "lb_help": "Help!",
     "lb_search": "Search Here ...",
     "lb_select": "Select ...",
+    "lb_loading_wait": "Please Wait ...",
     "lb_title": "Title",
     "lb_definition": "Definition",
     "lb_confirmation": "Are you sure?",
@@ -332,6 +333,18 @@
 
     "system_marketing": "Marketing",
     "system_marketing_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "dt_smp_prj_name": "Project Name",
+    "dt_smp_prj_date": "Date",
+    "dt_smp_prj_total_expense": "Total Expense",
+    "dt_smp_prj_notes": "Notes",
+    "lb_marketing_project": "Projects",
+    "lb_marketing_document": "Documents",
+    "lb_marketing_date": "Dates",
+    "lb_marketing_gift_card": "Gift Cards",
+    "lb_marketing_coupon": "Coupons",
+    "lb_marketing_sms": "SMS Campaigns",
+    "lb_marketing_email": "Email Campaigns",
+    "btn_new_m_project": "New Project",
 
     "//** ---------------------------------- System -> document-types": "",
 

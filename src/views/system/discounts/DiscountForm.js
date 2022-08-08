@@ -1,35 +1,22 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardBody,
-    Col,
-    Form,
-    FormFeedback,
-    FormGroup,
-    Input,
-    Label,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner } from "@src/views/util/spinner"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
@@ -38,6 +25,7 @@ yup.setLocale(MESSAGES)
 
 const DiscountForm = (props) => {
     const { t } = useTranslation()
+    const navigate = useNavigate()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
@@ -47,13 +35,13 @@ const DiscountForm = (props) => {
     })
 
     const handleCreateOrUpdateDiscount = (/*{ payload, response }*/) => {
-        props.history.push(ROUTE_SYSTEM_DISCOUNTS)
+        navigate(ROUTE_SYSTEM_DISCOUNTS)
 
         let messageId = "msg_created"
         if (params.discountId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindDiscount = ({ response }) => {
@@ -82,7 +70,7 @@ const DiscountForm = (props) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (params.discountId > 0) {
@@ -126,18 +114,15 @@ const DiscountForm = (props) => {
                     { title: t("lb_definition") }
                 ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">{t("lb_d_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="name">
                                     <Trans i18nKey="lb_title" />
                                 </Label>
@@ -150,8 +135,8 @@ const DiscountForm = (props) => {
                                     />
                                     {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="amount">
                                     <Trans i18nKey="lb_d_amount" />
                                 </Label>
@@ -167,8 +152,8 @@ const DiscountForm = (props) => {
                                         <FormFeedback>{formik.errors.amount}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="discount_type_code">
                                     <Trans i18nKey="lb_d_discount_type_code" />
                                 </Label>
@@ -187,11 +172,11 @@ const DiscountForm = (props) => {
                                         }}
                                     />
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="customer_group_id">
                                     <Trans i18nKey="lb_d_customer_group_id" />
-                                    <HelpCircle size={17} className="ml-1" id="customer_group_help" />
+                                    <HelpCircle size={17} className="ms-1" id="customer_group_help" />
                                     <UncontrolledTooltip placement="top" target="customer_group_help">
                                         <Trans i18nKey="tt_d_customer_group_help" />
                                     </UncontrolledTooltip>
@@ -212,10 +197,10 @@ const DiscountForm = (props) => {
                                         <FormFeedback>{formik.errors.customer_group_id}</FormFeedback>
                                     ) : null}
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
                             {params.discountId > 0 && (
-                                <FormGroup row>
+                                <Row className="mb-1">
                                     <Label sm="3" for="active">
                                         <Trans i18nKey="lb_d_active" />
                                     </Label>
@@ -232,17 +217,17 @@ const DiscountForm = (props) => {
                                             }}
                                         />
                                     </Col>
-                                </FormGroup>
+                                </Row>
                             )}
 
-                            <FormGroup className="mb-0" row>
+                            <Row className="mb-0">
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                    <Button color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <GrowSpinner />}
                                         <Trans i18nKey="btn_save" />
-                                    </Button.Ripple>
+                                    </Button>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                         </Form>
                     </UILoader>
                 </CardBody>
@@ -261,8 +246,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadCustomerGroups: () => dispatch(loadCustomerGroups()),
     createDiscount: (payload, successHandler, errorHandler) => dispatch(createDiscount(payload, successHandler, errorHandler)),
     updateDiscount: (payload, successHandler, errorHandler) => dispatch(updateDiscount(payload, successHandler, errorHandler)),
-    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(DiscountForm)

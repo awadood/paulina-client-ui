@@ -19,7 +19,7 @@ const CustomPagination = ({ currentPage, setCurrentPage, pageCount, recordCount 
                 nextLabel=""
                 forcePage={currentPage}
                 onPageChange={(page) => setCurrentPage(page.selected)}
-                pageCount={pageCount}
+                pageCount={Math.ceil(pageCount)}
                 breakLabel="..."
                 pageRangeDisplayed={2}
                 marginPagesDisplayed={2}

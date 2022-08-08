@@ -5,7 +5,7 @@ import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, Row, Spinner } from "reactstrap"
 
 // ** Source Import
 import { createToast } from "@store/toasts"
@@ -28,7 +28,7 @@ const UserModalForm = (props) => {
             messageId = "msg_updated"
         }
         console.log(response)
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        props.createToast({ message: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -48,7 +48,7 @@ const UserModalForm = (props) => {
         onSubmit: (values, {setErrors, resetForm}) => {
             formikResetForm = resetForm
             const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (props.user) {
@@ -83,7 +83,7 @@ const UserModalForm = (props) => {
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered">
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup>
+                    <Row>
                         <Label for="employee_id">
                             <Trans i18nKey="lb_u_employees" />
                         </Label>
@@ -100,9 +100,9 @@ const UserModalForm = (props) => {
                                 setEmailRequired(!employee.email && true)
                             }}
                         />
-                    </FormGroup>
+                    </Row>
                     {emailRequired && (
-                        <FormGroup className="mt-1">
+                        <Row className="mt-1">
                             <Label for="email">
                                 <Trans i18nKey="lb_email" />
                             </Label>
@@ -113,9 +113,9 @@ const UserModalForm = (props) => {
                                 {...formik.getFieldProps("email")}
                             />
                             {formik.touched.email && formik.errors.email ? <FormFeedback>{formik.errors.email}</FormFeedback> : null}
-                        </FormGroup>
+                        </Row>
                     )}
-                    <FormGroup>
+                    <Row>
                         <Label for="role_id">
                             <Trans i18nKey="lb_u_roles" />
                         </Label>
@@ -130,8 +130,8 @@ const UserModalForm = (props) => {
                                 formik.setFieldValue("role_id", role.value)
                             }}
                         />
-                    </FormGroup>
-                    <FormGroup className="mt-1">
+                    </Row>
+                    <Row className="mt-1">
                         <Label for="password">
                             <Trans i18nKey="lb_password" />
                         </Label>
@@ -143,18 +143,18 @@ const UserModalForm = (props) => {
                             {...formik.getFieldProps("password")}
                         />
                         {formik.touched.password && formik.errors.password ? <FormFeedback>{formik.errors.password}</FormFeedback> : null}
-                    </FormGroup>
-                    <FormGroup>
+                    </Row>
+                    <Row>
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading} className="mr-1">
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                            <Button color="primary" type="submit" disabled={props.api.loading} className="me-1">
+                                {props.api.loading && <Spinner color="white" size="sm" className="me-50" />}
                                 <Trans i18nKey="btn_add_user" />
-                            </Button.Ripple>
-                            <Button.Ripple color="secondary" onClick={() => props.setFormModal(!props.formModal)} outline>
+                            </Button>
+                            <Button color="secondary" onClick={() => props.setFormModal(!props.formModal)} outline>
                                 <Trans i18nKey="btn_cancel" />
-                            </Button.Ripple>
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </Row>
                 </ModalBody>
             </Form>
         </Modal>

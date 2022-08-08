@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react"
 import Select from "react-select"
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, FormGroup, Input } from "reactstrap"
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter, Label, Row, Input } from "reactstrap"
 import { Plus } from "react-feather"
 
 const documentTypes = [
@@ -22,23 +22,23 @@ const DocumentModalForm = () => {
         <Fragment>
             <Button color="primary" onClick={() => setFormModal(true)}>
                 <Plus size={15} />
-                <span className="align-middle ml-50">New Document</span>
+                <span className="align-middle ms-50">New Document</span>
             </Button>
             <Modal isOpen={formModal} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered">
                 <ModalHeader toggle={() => setFormModal(!formModal)}>Document Form</ModalHeader>
                 <ModalBody>
-                    <FormGroup>
+                    <Row>
                         <Label for="name">Document Name:</Label>
                         <Input type="text" name="name" id="name" placeholder="Document Name" />
-                    </FormGroup>
-                    <FormGroup>
+                    </Row>
+                    <Row>
                         <Label for="date">Upload Document:</Label>
-                        <Button.Ripple tag={Label} className="ml-2 mr-75" size="sm" color="primary">
+                        <Button tag={Label} className="ms-2 me-75" size="sm" color="primary">
                             Browse
                             <Input type="file" onChange={onChange} hidden accept="image/*" />
-                        </Button.Ripple>
-                    </FormGroup>
-                    <FormGroup>
+                        </Button>
+                    </Row>
+                    <Row>
                         <Label for="documentType">Document Type:</Label>
                         <Select
                             id="documentType"
@@ -48,7 +48,7 @@ const DocumentModalForm = () => {
                             options={documentTypes}
                             isClearable={false}
                         />
-                    </FormGroup>
+                    </Row>
                 </ModalBody>
                 <ModalFooter>
                     <Button color="primary" onClick={() => setFormModal(!formModal)}>
