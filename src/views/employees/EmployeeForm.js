@@ -1,6 +1,7 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import makeAnimated from "react-select/animated"
 import { useParams } from "react-router"
@@ -8,20 +9,19 @@ import Flatpickr from "react-flatpickr"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, FormGroup, Input, Label, Row, Spinner } from "reactstrap"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Input, Label, Row } from "reactstrap"
 
 // ** Extensions Imports
 import moment from "moment"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { createEmployee, findEmployee, updateEmployee } from "@store/employees"
 import { loadServices } from "@store/services"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { overlayColor, selectThemeColors } from "@utils"
-import { EDUCATION_LEVELS, GENDERS, USER_STATUSES, CURRENCIES } from "../system/users/constants"
+import { EDUCATION_LEVELS, GENDERS, USER_STATUSES, CURRENCIES } from "@src/views/system/users/constants"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
@@ -75,7 +75,7 @@ const EmployeeForm = (props) => {
         if (params.employeeId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindEmployee = ({ response }) => {
@@ -213,27 +213,24 @@ const EmployeeForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={t("employees")}
-                breadCrumbParentTitle={t("system")}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={t("employees")}
-                breadCrumbParent2Link={ROUTE_EMPLOYEES}
-                breadCrumbActive={t("lb_definition")}
+                title={t("employees")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("employees"), link: ROUTE_EMPLOYEES },
+                    { title: t("lb_definition") }
+                ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
                     <CardTitle tag="h4">{t("lb_emp_info")}</CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
                             <Row>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="legal_name">
                                             <Trans i18nKey="lb_emp_legal_name" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -245,10 +242,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("legal_name")}
                                         />
                                         <FormFeedback>{formik.touched.legal_name && formik.errors.legal_name}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="calling_name">
                                             <Trans i18nKey="lb_emp_calling_name" />
                                         </Label>
@@ -259,10 +256,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("calling_name")}
                                         />
                                         <FormFeedback>{formik.touched.calling_name && formik.errors.calling_name}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="resident_id">
                                             <Trans i18nKey="lb_emp_resident_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -274,10 +271,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("resident_id")}
                                         />
                                         <FormFeedback>{formik.touched.resident_id && formik.errors.resident_id}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="contact_number">
                                             <Trans i18nKey="lb_emp_contact_number" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -289,10 +286,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("contact_number")}
                                         />
                                         <FormFeedback>{formik.touched.contact_number && formik.errors.contact_number}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="nationality">
                                             <Trans i18nKey="lb_emp_nationality" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -309,10 +306,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.nationality && formik.errors.nationality}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="has_dependants">
                                             <Trans i18nKey="lb_emp_has_dependants" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -329,10 +326,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.has_dependants && formik.errors.has_dependants}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="gender">
                                             <Trans i18nKey="lb_emp_gender" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -349,10 +346,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.gender && formik.errors.gender}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="department_id">
                                             <Trans i18nKey="lb_emp_department_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -369,10 +366,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.department_id && formik.errors.department_id}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="education_level_id">
                                             <Trans i18nKey="lb_emp_education_level_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -389,10 +386,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.education_level_id && formik.errors.education_level_id}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="designation_id">
                                             <Trans i18nKey="lb_emp_designation_id" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -409,10 +406,10 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.designation_id && formik.errors.designation_id}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="specialist">
                                             <Trans i18nKey="lb_emp_specialist" />
                                             <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -429,11 +426,11 @@ const EmployeeForm = (props) => {
                                             }}
                                         />
                                         <FormFeedback>{formik.touched.specialist && formik.errors.specialist}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 {formik.values.specialist && (
                                     <Col xl="4" md="6" sm="12">
-                                        <FormGroup>
+                                        <div className="mb-2">
                                             <Label for="services">
                                                 <Trans i18nKey="lb_emp_services" />
                                                 <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
@@ -454,11 +451,11 @@ const EmployeeForm = (props) => {
                                                 }}
                                             />
                                             <FormFeedback>{formik.errors.services}</FormFeedback>
-                                        </FormGroup>
+                                        </div>
                                     </Col>
                                 )}
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="legal_designation">
                                             <Trans i18nKey="lb_emp_legal_designation" />
                                         </Label>
@@ -469,10 +466,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("legal_designation")}
                                         />
                                         <FormFeedback>{formik.touched.legal_designation && formik.errors.legal_designation}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="dob">
                                             <Trans i18nKey="lb_emp_dob" />
                                         </Label>
@@ -484,10 +481,10 @@ const EmployeeForm = (props) => {
                                             className={formik.errors && formik.errors.dob ? invalid : valid}
                                         />
                                         <FormFeedback>{formik.touched.dob && formik.errors.dob}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="email">
                                             <Trans i18nKey="lb_emp_email" />
                                         </Label>
@@ -499,10 +496,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("email")}
                                         />
                                         <FormFeedback>{formik.touched.email && formik.errors.email}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="joining_date">
                                             <Trans i18nKey="lb_emp_joining_date" />
                                         </Label>
@@ -514,10 +511,10 @@ const EmployeeForm = (props) => {
                                             className={formik.errors && formik.errors.joining_date ? invalid : valid}
                                         />
                                         <FormFeedback>{formik.touched.joining_date && formik.errors.joining_date}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="termination_date">
                                             <Trans i18nKey="lb_emp_termination_date" />
                                         </Label>
@@ -529,10 +526,10 @@ const EmployeeForm = (props) => {
                                             className={formik.errors && formik.errors.termination_date ? invalid : valid}
                                         />
                                         <FormFeedback>{formik.touched.termination_date && formik.errors.termination_date}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="termination_reason">
                                             <Trans i18nKey="lb_emp_termination_reason" />
                                         </Label>
@@ -543,10 +540,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("termination_reason")}
                                         />
                                         <FormFeedback>{formik.touched.termination_reason && formik.errors.termination_reason}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="employee_number">
                                             <Trans i18nKey="lb_emp_employee_number" />
                                         </Label>
@@ -557,10 +554,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("employee_number")}
                                         />
                                         <FormFeedback>{formik.touched.employee_number && formik.errors.employee_number}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="address">
                                             <Trans i18nKey="lb_emp_address" />
                                         </Label>
@@ -571,10 +568,10 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("address")}
                                         />
                                         <FormFeedback>{formik.touched.address && formik.errors.address}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="emergency_contact_person">
                                             <Trans i18nKey="lb_emp_emergency_contact_person" />
                                         </Label>
@@ -587,10 +584,10 @@ const EmployeeForm = (props) => {
                                         <FormFeedback>
                                             {formik.touched.emergency_contact_person && formik.errors.emergency_contact_person}
                                         </FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="emergency_contact_number">
                                             <Trans i18nKey="lb_emp_emergency_contact_number" />
                                         </Label>
@@ -603,10 +600,10 @@ const EmployeeForm = (props) => {
                                         <FormFeedback>
                                             {formik.touched.emergency_contact_number && formik.errors.emergency_contact_number}
                                         </FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                                 <Col xl="4" md="6" sm="12">
-                                    <FormGroup>
+                                    <div className="mb-2">
                                         <Label for="additional_info">
                                             <Trans i18nKey="lb_emp_additional_info" />
                                         </Label>
@@ -617,19 +614,19 @@ const EmployeeForm = (props) => {
                                             {...formik.getFieldProps("additional_info")}
                                         />
                                         <FormFeedback>{formik.touched.additional_info && formik.errors.additional_info}</FormFeedback>
-                                    </FormGroup>
+                                    </div>
                                 </Col>
                             </Row>
-                            <hr className="mb-2 mt-3" />
 
-                            <FormGroup className="mb-5" row>
+                            <hr />
+                            <div className="mb-5">
                                 <Col className="d-flex justify-content-center">
                                     <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                        {props.api.loading && <SmallSpinner />}
                                         <Trans i18nKey="btn_save" />
                                     </Button.Ripple>
                                 </Col>
-                            </FormGroup>
+                            </div>
                         </Form>
                     </UILoader>
                 </CardBody>
@@ -649,8 +646,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadServices: () => dispatch(loadServices()),
     createEmployee: (payload, successHandler, errorHandler) => dispatch(createEmployee(payload, successHandler, errorHandler)),
     updateEmployee: (payload, successHandler, errorHandler) => dispatch(updateEmployee(payload, successHandler, errorHandler)),
-    findEmployee: (payload, successHandler, errorHandler) => dispatch(findEmployee(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    findEmployee: (payload, successHandler, errorHandler) => dispatch(findEmployee(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(EmployeeForm)

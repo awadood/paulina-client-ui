@@ -5,7 +5,7 @@ import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, Row, Input, Label, Modal, ModalBody } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Row, Input, Label, Modal, ModalBody, ModalHeader } from "reactstrap"
 
 // ** Source Import
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -60,6 +60,9 @@ const GroupModalForm = (props) => {
 
     return (
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered modal-sm">
+            <ModalHeader toggle={() => props.setFormModal(!props.formModal)}>
+                {props.productGroup ? t("lb_update") : t("lb_new")} {t("lb_product_group")}
+            </ModalHeader>
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
                     <Row className="mt-1">

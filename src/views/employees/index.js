@@ -3,6 +3,7 @@ import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
 import { Link } from "react-router-dom"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import { Trans, useTranslation } from "react-i18next"
 import { ChevronDown, Edit2, PhoneCall, Plus, X } from "react-feather"
 import { Badge, Card, Col, Input, Row, Spinner, UncontrolledTooltip } from "reactstrap"
@@ -12,12 +13,11 @@ import Swal from "sweetalert2"
 import withReactContent from "sweetalert2-react-content"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
+import { GrowSpinner } from "@src/views/util/spinner"
 import CustomPagination from "@src/views/util/datatable/CustomPagination"
 import { deleteEmployee, loadEmployees } from "@store/employees"
-import { createToast } from "@store/toasts"
 import { overlayColor } from "@utils"
 import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
@@ -38,12 +38,8 @@ const Employees = (props) => {
         props.loadEmployees()
     }, [])
 
-    const handleDeleteEmployee = (
-        {
-            /*payload, response*/
-        }
-    ) => {
-        props.createToast({ title: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_employee_deleted" })
+    const handleDeleteEmployee = (/* {payload, response} */) => {
+        toast.success(t("msg_deleted"))
     }
 
     const MySwal = withReactContent(Swal)
@@ -56,7 +52,7 @@ const Employees = (props) => {
             confirmButtonText: t("btn_delete"),
             customClass: {
                 confirmButton: "btn btn-danger",
-                cancelButton: "btn btn-outline-success ml-1"
+                cancelButton: "btn btn-outline-success ms-1"
             },
             buttonsStyling: false
         }).then(function (result) {
@@ -71,13 +67,13 @@ const Employees = (props) => {
             {
                 maxWidth: "150px",
                 name: <Trans i18nKey="dt_emp_employee_number" />,
-                selector: "employee_number",
+                selector: (row) => row.employee_number,
                 sortable: true
             },
             {
                 maxWidth: "400px",
                 name: <Trans i18nKey="dt_emp_name" />,
-                selector: "name",
+                selector: (row) => row.name,
                 sortable: true,
                 cell: (row) => (
                     <div className="d-flex flex-column">
@@ -91,19 +87,19 @@ const Employees = (props) => {
             {
                 maxWidth: "175px",
                 name: <Trans i18nKey="dt_emp_resident_id" />,
-                selector: "resident_id",
+                selector: (row) => row.resident_id,
                 sortable: true
             },
             {
                 maxWidth: "125px",
                 name: <Trans i18nKey="dt_emp_joining_date" />,
-                selector: "joining_date",
+                selector: (row) => row.joining_date,
                 sortable: true
             },
             {
                 maxWidth: "150px",
                 name: <Trans i18nKey="dt_emp_user_status_code" />,
-                selector: "user_status_code",
+                selector: (row) => row.user_status_code,
                 sortable: true,
                 cell: (row) => {
                     return (
@@ -117,21 +113,24 @@ const Employees = (props) => {
             },
             {
                 name: <Trans i18nKey="dt_emp_termination_reason" />,
-                selector: "termination_reason",
+                selector: (row) => row.termination_reason,
                 sortable: true
             },
             {
-                maxWidth: "150px",
+                maxWidth: "100px",
                 name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
                     return (
                         <div className="column-action d-flex align-items-center">
                             <Link to={`${ROUTE_EMPLOYEES}/${row.id}`} id={`emp_view_${row.id}`}>
-                                <Edit2 size={17} className="" />
+                                <Edit2 size={17} />
+                            </Link>
+                            <Link to={`${ROUTE_EMPLOYEES}/profile/1`} id={`emp_view_${row.id}`}>
+                                <Edit2 size={17} />
                             </Link>
                             <Link to="#" onClick={() => handleConfirmText(row.id)} id={`emp_cancel_${row.id}`}>
-                                <X size={17} className="ml-1" />
+                                <X size={17} className="ms-1" />
                             </Link>
                             <UncontrolledTooltip placement="top" target={`emp_view_${row.id}`}>
                                 <Trans i18nKey="tt_emp_edit" />
@@ -185,28 +184,22 @@ const Employees = (props) => {
         <Fragment>
             <Breadcrumbs title={t("employees")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("employees") }]} />
 
-            <ToastShowcase />
-
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
                             <Link to={`${ROUTE_EMPLOYEES}/${0}`} className="btn btn-primary">
                                 <Plus size={15} />
-                                <span className="align-middle ml-50">
+                                <span className="align-middle ms-50">
                                     <Trans i18nKey="btn_new_employee" />
                                 </span>
                             </Link>
                         </div>
                     </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader
-                            blocking={props.api.loading}
-                            overlayColor={overlayColor}
-                            loader={<Spinner type="grow" color="primary" size="lg" />}
-                        >
+                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
+                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                             <Input
-                                className="dataTable-filter mb-50"
+                                className="dataTable-filter"
                                 type="text"
                                 bsSize="sm"
                                 id="search-input"
@@ -217,26 +210,30 @@ const Employees = (props) => {
                         </UILoader>
                     </Col>
                 </Row>
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
-                    <DataTable
-                        noHeader
-                        pagination
-                        striped={true}
-                        columns={getColumns()}
-                        paginationPerPage={perPage}
-                        className="react-dataTable"
-                        sortIcon={<ChevronDown size={10} />}
-                        paginationDefaultPage={currentPage + 1}
-                        paginationComponent={() => (
-                            <CustomPagination
-                                currentPage={currentPage}
-                                setCurrentPage={setCurrentPage}
-                                pageCount={searchValue.length ? filteredData.length / perPage : props.employees.data.length / perPage || 1}
-                                recordCount={searchValue.length ? filteredData.length : props.employees.data.length}
-                            />
-                        )}
-                        data={searchValue.length ? filteredData : props.employees.data}
-                    />
+                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
+                    <div className="react-dataTable">
+                        <DataTable
+                            noHeader
+                            pagination
+                            striped={true}
+                            columns={getColumns()}
+                            paginationPerPage={perPage}
+                            className="react-dataTable"
+                            sortIcon={<ChevronDown size={10} />}
+                            paginationDefaultPage={currentPage + 1}
+                            paginationComponent={() => (
+                                <CustomPagination
+                                    currentPage={currentPage}
+                                    setCurrentPage={setCurrentPage}
+                                    pageCount={
+                                        searchValue.length ? filteredData.length / perPage : props.employees.data.length / perPage || 1
+                                    }
+                                    recordCount={searchValue.length ? filteredData.length : props.employees.data.length}
+                                />
+                            )}
+                            data={searchValue.length ? filteredData : props.employees.data}
+                        />
+                    </div>
                 </UILoader>
             </Card>
         </Fragment>
@@ -250,8 +247,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     loadEmployees: () => dispatch(loadEmployees()),
-    deleteEmployee: (employeeId, callback) => dispatch(deleteEmployee(employeeId, callback)),
-    createToast: (payload) => dispatch(createToast(payload))
+    deleteEmployee: (employeeId, callback) => dispatch(deleteEmployee(employeeId, callback))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Employees)

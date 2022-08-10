@@ -1,6 +1,7 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useParams } from "react-router"
 import { useFormik } from "formik"
@@ -16,8 +17,6 @@ import { Button, Card, CardText, CardBody, Col, FormGroup, Input, InputGroup, In
 import Breadcrumbs from "@components/breadcrumbs"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
-import { createToast } from "@store/toasts"
-import ToastShowcase, { TOAST_SUCCESS } from "@src/views/util/toast-showcase"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes/Modules"
 
@@ -47,7 +46,7 @@ const BillForm = (props) => {
         if (params.discountId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: t(messageId), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindDiscount = ({ response }) => {
@@ -177,9 +176,6 @@ const BillForm = (props) => {
                 breadCrumbParentLink={ROUTE_ROSTER}
                 breadCrumbActive={t("bill")}
             />
-
-            <ToastShowcase />
-
             <Row className="invoice-add">
                 <Col xl={8} lg={7} md={12}>
                     <Card className="invoice-preview-card mb-0">
@@ -453,8 +449,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadCustomerGroups: () => dispatch(loadCustomerGroups()),
     createDiscount: (payload, successHandler, errorHandler) => dispatch(createDiscount(payload, successHandler, errorHandler)),
     updateDiscount: (payload, successHandler, errorHandler) => dispatch(updateDiscount(payload, successHandler, errorHandler)),
-    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(BillForm)

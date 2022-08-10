@@ -1,6 +1,7 @@
 // ** React Imports
 import { useEffect } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useFormik } from "formik"
 import Flatpickr from "react-flatpickr"
@@ -13,7 +14,6 @@ import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalB
 
 // ** Source Import
 //import NumberInput from "@components/number-input"
-import { createToast } from "@store/toasts"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
 import { loadEmployees } from "@store/employees"
 import { loadServices } from "@store/services"
@@ -489,8 +489,7 @@ const mapStateToProps = (state) => ({
 const mapDispatchToProps = (dispatch) => ({
     loadServices: () => dispatch(loadServices()),
     loadCustomerGroups: () => dispatch(loadCustomerGroups()),
-    loadEmployees: () => dispatch(loadEmployees()),
-    createToast: (payload) => dispatch(createToast(payload))
+    loadEmployees: () => dispatch(loadEmployees())
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventSidebar)

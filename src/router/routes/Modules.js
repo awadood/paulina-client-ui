@@ -21,6 +21,7 @@ const Calendar = lazy(() => import("../../views/calendar"))
 const Accounts = lazy(() => import("../../views/accounts"))
 const Customers = lazy(() => import("../../views/customers"))
 const EmployeeForm = lazy(() => import("../../views/employees/EmployeeForm"))
+const EmployeeProfile = lazy(() => import("../../views/employees/EmployeeProfile"))
 const Employees = lazy(() => import("../../views/employees"))
 const ScheduleForm = lazy(() => import("../../views/system/business-hours/ScheduleForm"))
 const BusinessHours = lazy(() => import("../../views/system/business-hours"))
@@ -75,6 +76,7 @@ export const ROUTE_CALENDAR = "/calendar"
 export const ROUTE_ACCOUNTS = "/accounts"
 export const ROUTE_CUSTOMERS = "/customers"
 export const ROUTE_EMPLOYEES_EMPLOYEE = "/employees/:employeeId"
+export const ROUTE_EMPLOYEES_PROFILE = "/employees/profile/:id"
 export const ROUTE_EMPLOYEES = "/employees"
 export const ROUTE_SYSTEM_DATES = "/system/date-types"
 export const ROUTE_SYSTEM_DOCUMENT_TYPES = "/system/document-types"
@@ -198,6 +200,11 @@ export const PaulinaRoutes = [
         path: ROUTE_CUSTOMERS,
         element: <Customers />,
         meta: { action: "customers", resource: "customers" }
+    },
+    {
+        path: ROUTE_EMPLOYEES_PROFILE,
+        element: <EmployeeProfile />,
+        meta: { action: "employees", resource: "employees" }
     },
     {
         path: ROUTE_EMPLOYEES_EMPLOYEE,

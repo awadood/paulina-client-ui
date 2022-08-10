@@ -13,7 +13,6 @@ import InputPasswordToggle from "@components/input-password-toggle"
 import { useSkin } from "@hooks/useSkin"
 import { ROUTE_DASHBOARD, ROUTE_FORGOT_PASSWORD, ROUTE_PAULINA, ROUTE_REGISTER } from "@src/router/routes/Modules"
 import { AbilityContext } from "@src/utility/context/Can"
-import ToastShowcase from "@src/views/util/toast-showcase"
 import { MESSAGES } from "@src/utility/validation"
 import { login } from "@store/auth"
 import { setUserData } from "@utils"
@@ -60,8 +59,6 @@ const Login = (props) => {
 
     return (
         <div className="auth-wrapper auth-cover">
-            <ToastShowcase />
-
             <Row className="auth-inner m-0">
                 <a className="brand-logo" href={ROUTE_PAULINA} target="_blank">
                     <img className="ml-1" src={require("@src/assets/images/logo/paulina.svg").default} height={26} />

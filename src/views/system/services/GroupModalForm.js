@@ -5,7 +5,7 @@ import toast from "react-hot-toast"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader } from "reactstrap"
 
 // ** Source Import
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -60,6 +60,9 @@ const GroupModalForm = (props) => {
 
     return (
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered modal-sm">
+            <ModalHeader toggle={() => props.setFormModal(!props.formModal)}>
+                {props.serviceGroup ? t("lb_update") : t("lb_new")} {t("lb_service_group")}
+            </ModalHeader>
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
                     <div className="mb-2">

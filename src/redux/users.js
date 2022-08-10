@@ -75,11 +75,11 @@ export const { usersReceived, userCreated, userFound, userUpdated, userDeleted, 
 
 //-- Action Creators
 
-export const loadUsers = () => (dispatch, getState) => {
+export const loadUsers = (successHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: USERS,
-            onSuccess: { actions: [usersReceived.type] },
+            onSuccess: { actions: [usersReceived.type], callback: successHandler },
             lastFetch: getState().users.lastFetch
         })
     )

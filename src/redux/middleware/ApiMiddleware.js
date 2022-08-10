@@ -1,10 +1,9 @@
 import moment from "moment"
+import toast from "react-hot-toast"
 
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
-import { createToast } from "../toasts"
 import { logout } from "../auth"
 import httpClient from "@src/utility/Api"
-import { TOAST_ERROR } from "@src/views/util/toast-showcase"
 
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
@@ -74,7 +73,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         dispatch(apiCallFailed(error.response.data?.message))
 
         if (error.response.status === 422 || error.response.status === 423) {
-            dispatch(createToast({ type: TOAST_ERROR, message: error.response.data.message, id: "msg_validation" }))
+            toast.error(error.response.data.message)
         }
 
         //logout and redirect to login. No need to display unauthorized page.

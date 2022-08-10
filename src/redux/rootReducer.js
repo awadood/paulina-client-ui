@@ -1,6 +1,4 @@
 // ** Reducers Imports
-import navbar from "./navbar"
-import layout from "./layout"
 import todo from "@src/views/apps/todo/store"
 import chat from "@src/views/apps/chat/store"
 import user from "@src/views/apps/user/store"
@@ -11,8 +9,10 @@ import calendar from "@src/views/apps/calendar/store"
 import ecommerce from "@src/views/apps/ecommerce/store"
 import dataTables from "@src/views/tables/data-tables/store"
 import permissions from "@src/views/apps/roles-permissions/store"
-import auth from "./auth"
+import navbar from "./navbar"
+import layout from "./layout"
 import api from "./api"
+import auth from "./auth"
 import customers from "./customers"
 import dateTypes from "./date-types"
 import discounts from "./discounts"
@@ -26,7 +26,6 @@ import questionnaires from "./questionnaires"
 import schedules from "./schedules"
 import services from "./services"
 import users from "./users"
-import toasts from "./toasts"
 
 const rootReducer = {
     todo,
@@ -34,15 +33,15 @@ const rootReducer = {
     email,
     user,
     kanban,
-    navbar,
-    layout,
     invoice,
     calendar,
     ecommerce,
     dataTables,
     permissions,
-    auth,
+    navbar,
+    layout,
     api,
+    auth,
     customers,
     dateTypes,
     discounts,
@@ -55,8 +54,7 @@ const rootReducer = {
     questionnaires,
     schedules,
     services,
-    users,
-    toasts
+    users
 }
 
 export default rootReducer
