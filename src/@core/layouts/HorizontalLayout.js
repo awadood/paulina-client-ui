@@ -1,22 +1,25 @@
 // ** React Imports
-import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 
 // ** Store & Actions
 import { useSelector, useDispatch } from 'react-redux'
-import { handleMenuHidden, handleContentWidth } from '@store/actions/layout'
+import { handleMenuHidden, handleContentWidth } from '@store/layout'
 
 // ** Third Party Components
 import classnames from 'classnames'
 import { ArrowUp } from 'react-feather'
-import ScrollToTop from 'react-scroll-up'
+
+// ** Reactstrap Imports
 import { Navbar, NavItem, Button } from 'reactstrap'
 
 // ** Configs
 import themeConfig from '@configs/themeConfig'
 
 // ** Custom Components
+
 import Customizer from '@components/customizer'
+import ScrollToTop from '@components/scrolltop'
 import NavbarComponent from './components/navbar'
 import FooterComponent from './components/footer'
 import MenuComponent from './components/menu/horizontal-menu'
@@ -24,6 +27,7 @@ import MenuComponent from './components/menu/horizontal-menu'
 // ** Custom Hooks
 import { useRTL } from '@hooks/useRTL'
 import { useSkin } from '@hooks/useSkin'
+import { useLayout } from '@hooks/useLayout'
 import { useNavbarType } from '@hooks/useNavbarType'
 import { useFooterType } from '@hooks/useFooterType'
 import { useNavbarColor } from '@hooks/useNavbarColor'
@@ -33,14 +37,15 @@ import '@styles/base/core/menu/menu-types/horizontal-menu.scss'
 
 const HorizontalLayout = props => {
   // ** Props
-  const { children, navbar, footer, menu, currentActiveItem, routerProps } = props
+  const { navbar, menuData, footer, children, menu } = props
 
   // ** Hooks
-  const [skin, setSkin] = useSkin()
+  const { skin, setSkin } = useSkin()
   const [isRtl, setIsRtl] = useRTL()
-  const [navbarType, setNavbarType] = useNavbarType()
-  const [footerType, setFooterType] = useFooterType()
-  const [navbarColor, setNavbarColor] = useNavbarColor()
+  const { navbarType, setNavbarType } = useNavbarType()
+  const { footerType, setFooterType } = useFooterType()
+  const { navbarColor, setNavbarColor } = useNavbarColor()
+  const { layout, setLayout, setLastLayout } = useLayout()
 
   // ** States
   const [isMounted, setIsMounted] = useState(false)
@@ -94,7 +99,7 @@ const HorizontalLayout = props => {
   }
 
   const navbarClasses = {
-    floating: 'floating-nav',
+    floating: contentWidth === 'boxed' ? 'floating-nav container-xxl' : 'floating-nav',
     sticky: 'fixed-top'
   }
 
@@ -115,6 +120,7 @@ const HorizontalLayout = props => {
     >
       <Navbar
         expand='lg'
+        container={false}
         className={classnames('header-navbar navbar-fixed align-items-center navbar-shadow navbar-brand-center', {
           'navbar-scrolled': navbarScrolled
         })}
@@ -125,7 +131,7 @@ const HorizontalLayout = props => {
               <NavItem>
                 <Link to='/' className='navbar-brand'>
                   <span className='brand-logo'>
-                    <img src={themeConfig.app.appLogoImage} alt='logo' height={22} />
+                    <img src={themeConfig.app.appLogoImage} alt='logo' />
                   </span>
                   <h2 className='brand-text mb-0'>{themeConfig.app.appName}</h2>
                 </Link>
@@ -150,11 +156,7 @@ const HorizontalLayout = props => {
               'floating-nav': (!navbarClasses[navbarType] && navbarType !== 'static') || navbarType === 'floating'
             })}
           >
-            {menu ? (
-              menu({ routerProps, currentActiveItem })
-            ) : (
-              <MenuComponent routerProps={routerProps} currentActiveItem={currentActiveItem} />
-            )}
+            {menu ? menu({ menuData, routerProps, currentActiveItem }) : <MenuComponent menuData={menuData} />}
           </Navbar>
         </div>
       ) : null}
@@ -163,24 +165,23 @@ const HorizontalLayout = props => {
       {themeConfig.layout.customizer === true ? (
         <Customizer
           skin={skin}
-          setSkin={setSkin}
-          footerType={footerType}
-          setFooterType={setFooterType}
-          navbarType={navbarType}
-          setNavbarType={setNavbarType}
-          navbarColor={navbarColor}
-          setNavbarColor={setNavbarColor}
           isRtl={isRtl}
+          layout={layout}
+          setSkin={setSkin}
           setIsRtl={setIsRtl}
-          layout={props.layout}
-          setLayout={props.setLayout}
           isHidden={isHidden}
+          setLayout={setLayout}
+          footerType={footerType}
+          navbarType={navbarType}
           setIsHidden={setIsHidden}
-          contentWidth={contentWidth}
-          setContentWidth={setContentWidth}
-          transition={props.transition}
-          setTransition={props.setTransition}
           themeConfig={themeConfig}
+          navbarColor={navbarColor}
+          contentWidth={contentWidth}
+          setFooterType={setFooterType}
+          setNavbarType={setNavbarType}
+          setLastLayout={setLastLayout}
+          setNavbarColor={setNavbarColor}
+          setContentWidth={setContentWidth}
         />
       ) : null}
       <footer
@@ -188,16 +189,13 @@ const HorizontalLayout = props => {
           'd-none': footerType === 'hidden'
         })}
       >
-        {footer ? (
-          footer({ footerType, footerClasses })
-        ) : (
-          <FooterComponent footerType={footerType} footerClasses={footerClasses} />
-        )}
+        {footer ? footer : <FooterComponent footerType={footerType} footerClasses={footerClasses} />}
       </footer>
+      
 
       {themeConfig.layout.scrollTop === true ? (
         <div className='scroll-to-top'>
-          <ScrollToTop showUnder={300} style={{ bottom: '5%' }}>
+          <ScrollToTop showOffset={300} className='scroll-top d-block'>
             <Button className='btn-icon' color='primary'>
               <ArrowUp size={14} />
             </Button>

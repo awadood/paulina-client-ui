@@ -6,17 +6,17 @@ import ReactPaginate from "react-paginate"
 import DataTable from "react-data-table-component"
 import { ChevronDown, ToggleLeft, X } from "react-feather"
 import { Button, Card, CardBody, CardHeader, CardText, CardTitle, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 //import { serviceFetchProjects } from "@src/service/marketing.service"
 
 import DetailModalForm from "./DetailModalForm"
 
-const actionStatuses = [
-    { value: "ATTENDED", label: "Attended" },
-    { value: "UNATTENDED", label: "Unattended" }
-]
+// const actionStatuses = [
+//     { value: "ATTENDED", label: "Attended" },
+//     { value: "UNATTENDED", label: "Unattended" }
+// ]
 
 const columns = [
     {
@@ -25,22 +25,22 @@ const columns = [
     },
     {
         name: "Type",
-        selector: "type",
+        selector: (row) => row.type,
         sortable: true
     },
     {
         name: "Description",
-        selector: "description",
+        selector: (row) => row.description,
         sortable: true
     },
     {
         name: "Action Plan",
-        selector: "action_plan",
+        selector: (row) => row.action_plan,
         sortable: true
     },
     {
         name: "Action Status",
-        selector: "action_plan_status",
+        selector: (row) => row.action_plan_status,
         sortable: true
     },
     {
@@ -48,13 +48,13 @@ const columns = [
         allowOverflow: true,
         cell: (row) => {
             return (
-                <div className="column-action d-flex align-items-center">
-                    <Button.Ripple id={`ssd_toggle_${row.id}`} className="btn-icon" color="flat-secondary">
+                <div className="column-action d-flex">
+                    <Button id={`ssd_toggle_${row.id}`} className="btn-icon" color="flat-secondary">
                         <ToggleLeft size={17} />
-                    </Button.Ripple>
-                    <Button.Ripple id={`ssd_remove_${row.id}`} className="btn-icon" color="flat-danger">
+                    </Button>
+                    <Button id={`ssd_remove_${row.id}`} className="btn-icon" color="flat-danger">
                         <X size={17} />
-                    </Button.Ripple>
+                    </Button>
                     <UncontrolledTooltip placement="top" target={`ssd_toggle_${row.id}`}>
                         {row.action_plan_status === "ATTENDED" ? "Mark Unattended" : "Mark attended"}
                     </UncontrolledTooltip>
@@ -99,7 +99,7 @@ const Summary = () => {
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
@@ -162,8 +162,6 @@ const Summary = () => {
             previousClassName="page-item prev"
             previousLinkClassName="page-link"
             pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
             containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
         />
     )
@@ -173,12 +171,12 @@ const Summary = () => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle="Summary Detail"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink="/system"
-                breadCrumbParent2Title="Customers Feedback"
-                breadCrumbParent2Link="/system/questionnaires"
-                breadCrumbActive="Summary Detail"
+                title={"Modify Questionnaire"}
+                data={[
+                    { title: "system", link: "/system" },
+                    { title: "Customers Feedback", link: "/system/questionnaires" },
+                    { title: "Modify Questionnaire" }
+                ]}
             />
 
             <Card>
@@ -192,16 +190,16 @@ const Summary = () => {
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <Fragment>
-                            <Button.Ripple color="primary" onClick={(e) => setDetailModal(true)}>
+                            <Button color="primary" onClick={(/*e*/) => setDetailModal(true)}>
                                 Add Detail
-                            </Button.Ripple>
+                            </Button>
 
                             <DetailModalForm formModal={detailModal} setFormModal={setDetailModal} />
                         </Fragment>
                         <DetailModalForm rowId="no_id" />
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
+                        <Label className="me-1" for="search-input">
                             Search
                         </Label>
                         <Input
@@ -214,17 +212,19 @@ const Summary = () => {
                         />
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={columns}
-                    paginationPerPage={25}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : details}
-                />
+                <div className="react-dataTable">
+                    <DataTable
+                        noHeader
+                        pagination
+                        columns={columns}
+                        paginationPerPage={25}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        paginationComponent={CustomPagination}
+                        data={searchValue.length ? filteredData : details}
+                    />
+                </div>
             </Card>
         </Fragment>
     )

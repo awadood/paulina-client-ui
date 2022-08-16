@@ -10,7 +10,7 @@ import DataTable from "react-data-table-component"
 import { ChevronDown, Edit2, X } from "react-feather"
 import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -27,22 +27,22 @@ const columns = [
     },
     {
         name: "Date",
-        selector: "date",
+        selector: (row) => row.date,
         sortable: true
     },
     {
         name: "Description",
-        selector: "description",
+        selector: (row) => row.description,
         sortable: true
     },
     {
         name: "Type",
-        selector: "type",
+        selector: (row) => row.type,
         sortable: true
     },
     {
         name: "Notify Before Days",
-        selector: "notify_before_days",
+        selector: (row) => row.notify_before_days,
         sortable: true
     },
     {
@@ -50,12 +50,12 @@ const columns = [
         allowOverflow: true,
         cell: (row) => {
             return (
-                <div className="column-action d-flex align-items-center">
+                <div className="column-action d-flex">
                     <Link to={`#${row.id}`} id={`md_edit_${row.id}`}>
-                        <Edit2 size={17} className="ml-1" />
+                        <Edit2 size={17} className="ms-1" />
                     </Link>
                     <Link to={`#${row.id}`} id={`md_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
+                        <X size={17} className="ms-1" />
                     </Link>
                     <UncontrolledTooltip placement="top" target={`md_edit_${row.id}`}>
                         Update Date
@@ -95,7 +95,7 @@ const Documents = () => {
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
@@ -158,8 +158,6 @@ const Documents = () => {
             previousClassName="page-item prev"
             previousLinkClassName="page-link"
             pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
             containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
         />
     )
@@ -172,7 +170,7 @@ const Documents = () => {
                         <DateModalForm />
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
+                        <Label className="me-1" for="search-input">
                             Search
                         </Label>
                         <Input

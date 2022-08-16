@@ -75,17 +75,17 @@ export const { usersReceived, userCreated, userFound, userUpdated, userDeleted, 
 
 //-- Action Creators
 
-export const loadUsers = () => (dispatch, getState) => {
+export const loadUsers = (successHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: USERS,
-            onSuccess: { actions: [usersReceived.type] },
+            onSuccess: { actions: [usersReceived.type], callback: successHandler },
             lastFetch: getState().users.lastFetch
         })
     )
 }
 
-export const createUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
+export const createUser = (user, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USERS + "/" + user.employee_id + "/" + user.role_id, //eslint-disable-line
@@ -97,7 +97,7 @@ export const createUser = (user, successHandler, errorHandler) => (dispatch, get
     )
 }
 
-export const findUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findUser = (userId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USERS + "/" + userId, //eslint-disable-line
@@ -108,7 +108,7 @@ export const findUser = (userId, successHandler, errorHandler) => (dispatch, get
     )
 }
 
-export const updateUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateUser = (user, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USERS + "/" + user.id, //eslint-disable-line
@@ -120,7 +120,7 @@ export const updateUser = (user, successHandler, errorHandler) => (dispatch, get
     )
 }
 
-export const deleteUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteUser = (userId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USERS + "/" + userId, //eslint-disable-line
@@ -142,7 +142,7 @@ export const loadRoles = () => (dispatch, getState) => {
     )
 }
 
-export const createRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
+export const createRole = (role, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USER_ROLES,
@@ -154,7 +154,7 @@ export const createRole = (role, successHandler, errorHandler) => (dispatch, get
     )
 }
 
-export const updateRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateRole = (role, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USER_ROLES + "/" + role.id, //eslint-disable-line
@@ -166,7 +166,7 @@ export const updateRole = (role, successHandler, errorHandler) => (dispatch, get
     )
 }
 
-export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USER_ROLES + "/" + roleId, //eslint-disable-line

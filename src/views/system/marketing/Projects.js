@@ -1,73 +1,29 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
-
-//import { serviceFetchProjects } from "@src/service/marketing.service"
-import ProjectModalForm from "./ProjectModalForm"
-
-// ** Third Party Components
-import ReactPaginate from "react-paginate"
+import { Fragment, useEffect, useState } from "react"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Edit2, X } from "react-feather"
-import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { connect } from "react-redux"
+import toast from "react-hot-toast"
+import { Trans, useTranslation } from "react-i18next"
+import { ChevronDown, Edit2, List, Plus, X } from "react-feather"
+import { Button, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
 
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
-    <div className="custom-control custom-checkbox">
-        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
-        <label className="custom-control-label" onClick={onClick} />
-    </div>
-))
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
 
-const columns = [
-    {
-        maxWidth: "50px",
-        cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
-    },
-    {
-        name: "Project Name",
-        selector: "name",
-        sortable: true
-    },
-    {
-        name: "Date",
-        selector: "date",
-        sortable: true
-    },
-    {
-        name: "Total Expense",
-        selector: "total_expense",
-        sortable: true
-    },
-    {
-        name: "Notes",
-        selector: "notes",
-        sortable: true
-    },
-    {
-        name: "Actions",
-        allowOverflow: true,
-        cell: (row) => {
-            return (
-                <div className="column-action d-flex align-items-center">
-                    <Link to={`#${row.id}`} id={`mp_edit_${row.id}`}>
-                        <Edit2 size={17} className="ml-1" />
-                    </Link>
-                    <Link to={`#${row.id}`} id={`mp_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
-                    </Link>
-                    <UncontrolledTooltip placement="top" target={`mp_edit_${row.id}`}>
-                        Update Project
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`mp_cancel_${row.id}`}>
-                        Remove or Disable Project
-                    </UncontrolledTooltip>
-                </div>
-            )
-        }
-    }
-]
+// ** Source Import
+import Breadcrumbs from "@src/views/util/breadcrumbs"
+import UILoader from "@components/ui-loader"
+import { GrowSpinner } from "@src/views/util/spinner"
+import CustomPagination from "@src/views/util/datatable/CustomPagination"
+import ProjectModalForm from "./ProjectModalForm"
+import { deleteService, loadServices } from "@store/services"
+import { overlayColor } from "@utils"
+import { ROUTE_SYSTEM_SERVICES_GROUPS, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
+
+// ** Style Imports
+import "@styles/react/libs/tables/react-dataTable-component.scss"
 
 const data = [
     {
@@ -90,15 +46,77 @@ const data = [
     }
 ]
 
-const Projects = () => {
+const perPage = 10
+
+const Projects = (props) => {
     // ** States
+    const { t } = useTranslation()
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+    const [formModal, setFormModal] = useState(false)
+    const [project, setProject] = useState()
+
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
+
+    const displayModalForm = (projectId) => {
+        const index = props.projects.data.findIndex((group) => {
+            return group.id === projectId
+        })
+        setProject(index >= 0 ? props.projects.data[index] : null)
+        setFormModal(true)
+    }
+
+    const getColumns = () => [
+        {
+            maxWidth: "50px",
+            cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
+        },
+        {
+            name: <Trans i18nKey="dt_smp_prj_name" />,
+            selector: (row) => row.name,
+            sortable: true
+        },
+        {
+            name: <Trans i18nKey="dt_smp_prj_date" />,
+            selector: (row) => row.date,
+            sortable: true
+        },
+        {
+            name: <Trans i18nKey="dt_smp_prj_total_expense" />,
+            selector: (row) => row.total_expense,
+            sortable: true
+        },
+        {
+            name: <Trans i18nKey="dt_smp_prj_notes" />,
+            selector: (row) => row.notes,
+            sortable: true
+        },
+        {
+            name: <Trans i18nKey="dt_actions" />,
+            allowOverflow: true,
+            cell: (row) => {
+                return (
+                    <div className="column-action d-flex">
+                        <Link to={`#${row.id}`} id={`mp_edit_${row.id}`}>
+                            <Edit2 size={17} className="ms-1" />
+                        </Link>
+                        <Link to={`#${row.id}`} id={`mp_cancel_${row.id}`}>
+                            <X size={17} className="ms-1" />
+                        </Link>
+                        <UncontrolledTooltip placement="top" target={`mp_edit_${row.id}`}>
+                            Update Project
+                        </UncontrolledTooltip>
+                        <UncontrolledTooltip placement="top" target={`mp_cancel_${row.id}`}>
+                            Remove or Disable Project
+                        </UncontrolledTooltip>
+                    </div>
+                )
+            }
+        }
+    ]
 
     // ** Function to handle filter
     const handleFilter = (e) => {
@@ -133,73 +151,75 @@ const Projects = () => {
         }
     }
 
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
-
     return (
         <Fragment>
             <Card>
                 <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2 pl-0" md="6" sm="12">
-                        <ProjectModalForm />
+                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
+                        <div className="d-flex mt-md-0 mt-1">
+                            <Button color="primary" onClick={() => displayModalForm()}>
+                                <Plus size={15} />
+                                <span className="align-middle ms-50">
+                                    <Trans i18nKey="btn_new_m_project" />
+                                </span>
+                            </Button>
+                            <ProjectModalForm
+                                formModal={formModal}
+                                setFormModal={setFormModal}
+                                project={project}
+                                setSearchValue={setSearchValue}
+                            />
+                        </div>
                     </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
-                            Search
-                        </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
+                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
+                            <Input
+                                className="dataTable-filter"
+                                type="text"
+                                bsSize="sm"
+                                id="search-input"
+                                value={searchValue}
+                                placeholder={t("lb_search")}
+                                onChange={handleFilter}
+                            />
+                        </UILoader>
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={columns}
-                    paginationPerPage={10}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : data}
-                    selectableRowsComponent={BootstrapCheckbox}
-                />
+                <div className="react-dataTable">
+                    <DataTable
+                        noHeader
+                        pagination
+                        striped={true}
+                        columns={getColumns()}
+                        paginationPerPage={perPage}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        paginationComponent={() => (
+                            <CustomPagination
+                                currentPage={currentPage}
+                                setCurrentPage={setCurrentPage}
+                                // pageCount={searchValue.length ? filteredData.length / perPage : props.services.data.length / perPage || 1}
+                                // recordCount={searchValue.length ? filteredData.length : props.services.data.length}
+                                pageCount={searchValue.length ? filteredData.length / perPage : data.length / perPage || 1}
+                                recordCount={searchValue.length ? filteredData.length : data.length}
+                            />
+                        )}
+                        // data={searchValue.length ? filteredData : props.projects.data}
+                        data={searchValue.length ? filteredData : data}
+                    />
+                </div>
             </Card>
         </Fragment>
     )
 }
+const mapStateToProps = (state) => ({
+    projects: state.marketing,
+    api: state.api
+})
 
-export default Projects
+const mapDispatchToProps = (/*dispatch*/) => ({
+    // loadMarketingProjects: () => dispatch(loadMarketingProjects())
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Projects)

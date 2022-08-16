@@ -28,10 +28,9 @@ const authSlice = createSlice({
     reducers: {
         userLoggedIn: (auth, action) => {
             auth.user = action.payload.responseData.user
-            auth.lastFetch = Date.now()
         },
 
-        userLoggedOut: (auth, action) => {
+        userLoggedOut: (auth) => {
             auth.user = {}
         }
     }
@@ -43,7 +42,7 @@ export const { userLoggedIn, userLoggedOut } = authSlice.actions
 
 //-- Action Creators
 
-export const login = (credentials, successHandler, errorHandler) => (dispatch, getState) => {
+export const login = (credentials, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: LOGIN,
@@ -55,7 +54,7 @@ export const login = (credentials, successHandler, errorHandler) => (dispatch, g
     )
 }
 
-export const loadProfile = (successHandler, errorHandler) => (dispatch, getState) => {
+export const loadProfile = (successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: USER_PROFILE,
@@ -65,7 +64,7 @@ export const loadProfile = (successHandler, errorHandler) => (dispatch, getState
     )
 }
 
-export const logout = () => (dispatch, getState) => {
+export const logout = () => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: LOGOUT,
@@ -76,7 +75,7 @@ export const logout = () => (dispatch, getState) => {
     )
 }
 
-export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     let endpoint = null
     if (code === "time_slot_length") {
         endpoint = TIME_SLOT_LENGTH

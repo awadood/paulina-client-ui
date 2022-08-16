@@ -1,30 +1,30 @@
 // ** React Imports
 import { connect } from "react-redux"
 import Select from "react-select"
+import toast from "react-hot-toast"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
+import { Trans, useTranslation } from "react-i18next"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader } from "reactstrap"
 
 // ** Source Import
-import { createToast } from "@store/toasts"
+import { SmallSpinner } from "@src/views/util/spinner"
 import { createServiceGroup, updateServiceGroup } from "@store/services"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 yup.setLocale(MESSAGES)
 
 //{ formModal, setFormModal, createToast, serviceGroup, serviceGroups, createServiceGroup, updateServiceGroup, setSearchValue } = props
 const GroupModalForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     let formikResetForm = null
 
-    const handleCreateOrUpdateServiceGroup = ({ payload, response }) => {
+    const handleCreateOrUpdateServiceGroup = (/*{ payload, response }*/) => {
         let messageId = "msg_created"
         if (props.serviceGroup) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -40,8 +40,8 @@ const GroupModalForm = (props) => {
         }),
         onSubmit: (values, { setErrors, resetForm }) => {
             formikResetForm = resetForm
-            const handleValidationErrors = ({ payload, error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             if (props.serviceGroup) {
@@ -54,31 +54,34 @@ const GroupModalForm = (props) => {
     /* prettier-ignore-end */
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
+        { value: true, label: t("lb_active_continued") },
+        { value: false, label: t("lb_active_discontinued") }
     ]
 
     return (
         <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered modal-sm">
+            <ModalHeader toggle={() => props.setFormModal(!props.formModal)}>
+                {props.serviceGroup ? t("lb_update") : t("lb_new")} {t("lb_service_group")}
+            </ModalHeader>
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup className="mt-1">
+                    <div className="mb-2">
                         <Label for="name">
-                            <FormattedMessage id="lb_title" />
+                            <Trans i18nKey="lb_title" />
                         </Label>
                         <Input
                             id="name"
-                            placeholder={intl.formatMessage({ id: "ph_sg_name" })}
+                            placeholder={t("ph_sg_name")}
                             className={formik.errors && formik.errors.name && "is-invalid"}
                             {...formik.getFieldProps("name")}
                         />
                         {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
-                    </FormGroup>
+                    </div>
 
                     {props.serviceGroup && (
-                        <FormGroup>
+                        <div>
                             <Label for="active">
-                                <FormattedMessage id="lb_s_active" />
+                                <Trans i18nKey="lb_s_active" />
                             </Label>
                             <Select
                                 id="active"
@@ -91,17 +94,17 @@ const GroupModalForm = (props) => {
                                     formik.setFieldValue("active", active.value)
                                 }}
                             />
-                        </FormGroup>
+                        </div>
                     )}
 
-                    <FormGroup>
+                    <div>
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                <FormattedMessage id="btn_save" />
-                            </Button.Ripple>
+                            <Button color="primary" type="submit" disabled={props.api.loading}>
+                                {props.api.loading && <SmallSpinner />}
+                                <Trans i18nKey="btn_save" />
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </div>
                 </ModalBody>
             </Form>
         </Modal>
@@ -115,8 +118,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     createServiceGroup: (payload, successHandler, errorHandler) => dispatch(createServiceGroup(payload, successHandler, errorHandler)),
-    updateServiceGroup: (payload, successHandler, errorHandler) => dispatch(updateServiceGroup(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    updateServiceGroup: (payload, successHandler, errorHandler) => dispatch(updateServiceGroup(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(GroupModalForm)

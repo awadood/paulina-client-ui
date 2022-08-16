@@ -4,14 +4,14 @@
 const themeConfig = {
     app: {
         appName: "Paulina",
-        appLogoImage: require("@src/assets/images/logo/logo.svg").default
+        appLogoImage: require("@src/assets/images/logo/logo.svg").default,
+        paulinaImage: require("@src/assets/images/logo/paulina.svg").default
     },
     layout: {
         isRTL: false,
         skin: "light", // light, dark, bordered, semi-dark
-        routerTransition: "fadeIn", // fadeIn, fadeInLeft, zoomIn, none or check this for more transition https://animate.style/
         type: "vertical", // vertical, horizontal
-        contentWidth: "full", // full, boxed
+        contentWidth: "boxed", // full, boxed
         menu: {
             isHidden: false,
             isCollapsed: false
@@ -25,7 +25,8 @@ const themeConfig = {
             type: "static" // static, sticky, hidden
         },
         customizer: false,
-        scrollTop: true // Enable scroll to top button
+        scrollTop: true, // Enable scroll to top button
+        toastPosition: "top-right" // top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
     }
 }
 

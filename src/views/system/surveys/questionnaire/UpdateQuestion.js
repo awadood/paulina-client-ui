@@ -8,9 +8,9 @@ const UpdateQuestion = (props) => {
 
     return (
         <Fragment>
-            <Button.Ripple color="success" onClick={(e) => setFormModal(true)} outline>
+            <Button color="success" onClick={() => setFormModal(true)} outline>
                 Update
-            </Button.Ripple>
+            </Button>
 
             <QuestionModalForm formModal={formModal} setFormModal={setFormModal} question={props.question} />
         </Fragment>

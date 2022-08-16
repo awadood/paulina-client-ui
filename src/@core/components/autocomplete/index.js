@@ -1,7 +1,7 @@
 // ** React Imports
-import { Fragment, useEffect, useState, useRef } from 'react'
 import ReactDOM from 'react-dom'
-import { useHistory } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { Fragment, useEffect, useState, useRef } from 'react'
 
 // ** Third Party Components
 import PropTypes from 'prop-types'
@@ -9,10 +9,10 @@ import classnames from 'classnames'
 import { AlertCircle } from 'react-feather'
 import PerfectScrollbar from 'react-perfect-scrollbar'
 
-// ** Custom Hooks
+// ** Hooks Imports
 import { useOnClickOutside } from '@hooks/useOnClickOutside'
 
-// ** Styles
+// ** Styles Imports
 import '@styles/base/bootstrap-extended/_include.scss'
 import './autocomplete.scss'
 
@@ -29,7 +29,7 @@ const Autocomplete = props => {
   const [userInput, setUserInput] = useState(props.value ? props.value : '')
 
   // ** Vars
-  const history = useHistory()
+  const navigate = useNavigate()
   let filteredData = []
 
   // ** Suggestion Item Click Event
@@ -38,7 +38,7 @@ const Autocomplete = props => {
     setShowSuggestions(false)
     setUserInput(filteredData[activeSuggestion][props.filterKey])
     if (url !== undefined && url !== null) {
-      history.push(url)
+      navigate(url)
     }
 
     if (props.onSuggestionClick) {
@@ -198,7 +198,7 @@ const Autocomplete = props => {
     } else {
       return (
         <li className='suggestion-item no-result'>
-          <AlertCircle size={15} /> <span className='align-middle ml-50'>No Result</span>
+          <AlertCircle size={15} /> <span className='align-middle ms-50'>No Result</span>
         </li>
       )
     }
@@ -238,7 +238,7 @@ const Autocomplete = props => {
               renderGroupedSuggestion(sortData)
             ) : (
               <li className='suggestion-item no-result'>
-                <AlertCircle size={15} /> <span className='align-middle ml-50'>No Result</span>
+                <AlertCircle size={15} /> <span className='align-middle ms-50'>No Result</span>
               </li>
             )}
           </Fragment>
@@ -320,7 +320,7 @@ const Autocomplete = props => {
         placeholder={props.placeholder}
         onClick={onInputClick}
         ref={inputElRef}
-        onFocus={e => setFocused(true)}
+        onFocus={() => setFocused(true)}
         autoFocus={props.autoFocus}
         onBlur={e => {
           if (props.onBlur) props.onBlur(e)
@@ -336,19 +336,19 @@ export default Autocomplete
 
 // ** PropTypes
 Autocomplete.propTypes = {
-  suggestions: PropTypes.array.isRequired,
-  filterKey: PropTypes.string.isRequired,
-  defaultValue: PropTypes.string,
-  wrapperClass: PropTypes.string,
-  filterHeaderKey: PropTypes.string,
-  placeholder: PropTypes.string,
-  suggestionLimit: PropTypes.number,
   grouped: PropTypes.bool,
   autoFocus: PropTypes.bool,
   onKeyDown: PropTypes.func,
   onChange: PropTypes.func,
+  clearInput: PropTypes.func,
+  placeholder: PropTypes.string,
+  externalClick: PropTypes.func,
+  defaultValue: PropTypes.string,
+  wrapperClass: PropTypes.string,
+  filterHeaderKey: PropTypes.string,
+  suggestionLimit: PropTypes.number,
   onSuggestionsShown: PropTypes.func,
   onSuggestionItemClick: PropTypes.func,
-  clearInput: PropTypes.func,
-  externalClick: PropTypes.func
+  filterKey: PropTypes.string.isRequired,
+  suggestions: PropTypes.array.isRequired
 }

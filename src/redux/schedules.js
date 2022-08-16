@@ -55,7 +55,7 @@ export const loadSchedules = () => (dispatch, getState) => {
     )
 }
 
-export const createSchedule = (schedule, successHandler, errorHandler) => (dispatch, getState) => {
+export const createSchedule = (schedule, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SCHEDULES,
@@ -67,7 +67,7 @@ export const createSchedule = (schedule, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SCHEDULES + "/" + scheduleId, //eslint-disable-line
@@ -78,7 +78,7 @@ export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateSchedule = (schedule, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateSchedule = (schedule, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SCHEDULES + "/" + schedule.id, //eslint-disable-line
@@ -90,7 +90,7 @@ export const updateSchedule = (schedule, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteSchedule = (scheduleId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteSchedule = (scheduleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SCHEDULES + "/" + scheduleId, //eslint-disable-line

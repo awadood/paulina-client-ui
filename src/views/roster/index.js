@@ -1,56 +1,31 @@
 // ** React Imports
 import { Calendar, Views, momentLocalizer } from "react-big-calendar"
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop"
-import { Fragment, useState, useEffect } from "react"
-import { Row, Col } from "reactstrap"
-import { useSelector, useDispatch } from "react-redux"
-
-import { useRTL } from "@hooks/useRTL"
-import EventSidebar from "./EventSidebar"
-import eventsData from "./events"
+import { useState, useEffect } from "react"
 import moment from "moment"
 
-import resourceMap from "./resources"
-import Appointment from "./Appointment"
+//** Source Imports
+import EventSidebar from "./EventSidebar"
+import Appointment, { blankAppointment, MODE_EDIT } from "./Appointment"
+import eventsData from "./events"
+import resourceMap, { findResourceName } from "./resources"
 
 // ** Styles
 import "@styles/react/apps/app-calendar.scss"
 import "react-big-calendar/lib/css/react-big-calendar.css"
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
-import "./scheduler.css"
+import "./scheduler.scss"
 
 // ** CalendarColors
-const calendarsColor = {
-    Business: "primary",
-    Holiday: "success",
-    Personal: "danger",
-    Family: "warning",
-    ETC: "info"
-}
+// const calendarsColor = {
+//     Business: "primary",
+//     Holiday: "success",
+//     Personal: "danger",
+//     Family: "warning",
+//     ETC: "info"
+// }
 
 const Scheduler = withDragAndDrop(Calendar)
-
-// ** Blank Event Object
-const blankAppointment = {
-    appointment_id: "",
-    employee_id: "",
-    customer_id: "",
-    customer_name: "",
-    email: "",
-    customer_group_id: "",
-    customer_group_name: "",
-    contact_number: "",
-    conditions: "",
-    customer_notes: "",
-    profession: "",
-    dob: "",
-    service_id: "",
-    walked_in: false,
-    employee_preferred: false,
-    reserved_duration: "",
-    start_time: "",
-    end_time: ""
-}
 
 const Roster = () => {
     // ** states
@@ -70,7 +45,9 @@ const Roster = () => {
             ...blankAppointment,
             start_time: slotInfo.start,
             end_time: slotInfo.end,
-            employee_id: slotInfo.resourceId
+            reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), "minutes"),
+            employee_id: slotInfo.resourceId,
+            employee_name: findResourceName(slotInfo.resourceId)
         }
         setSelectedEvent(eventInfo)
         setFormModal(true)
@@ -78,12 +55,14 @@ const Roster = () => {
 
     // ** handle Event Select
     const handleEventSelect = (event) => {
-        setSelectedEvent({ ...event })
+        setSelectedEvent({ ...event, canvas_mode: MODE_EDIT })
         setFormModal(true)
     }
 
     // ** handle resize and drop event
     const handleResizeAndDrop = (resizeAndDropEvent) => {
+        console.log("resize and drop")
+        console.log(resizeAndDropEvent)
         const selectedEventId = resizeAndDropEvent.event.id
         const updatedEvents = events.map((event) => {
             if (event.id === selectedEventId) {
@@ -111,6 +90,8 @@ const Roster = () => {
 
     // ** edit event
     const editEvent = (updatedEvent) => {
+        console.log("edit Event")
+        console.log(updatedEvent)
         const updatedEventId = updatedEvent.id
         const updatedEvents = events.map((event) => {
             if (event.id === updatedEventId) {
@@ -131,8 +112,8 @@ const Roster = () => {
     }, [])
 
     return (
-        <Row noGutters className="app-calendar overflow-hidden border">
-            <Col className="position-relative sh">
+        <div>
+            <div className="position-relative sh">
                 <Scheduler
                     resizable
                     selectable
@@ -160,7 +141,7 @@ const Roster = () => {
                     eventPropGetter={getEventCustomProps}
                     showMultiDayTimes={false}
                 />
-            </Col>
+            </div>
             <EventSidebar
                 {...{
                     formModal,
@@ -170,7 +151,7 @@ const Roster = () => {
                     editEvent
                 }}
             />
-        </Row>
+        </div>
     )
 }
 

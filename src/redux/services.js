@@ -94,7 +94,7 @@ export const loadServices = () => (dispatch, getState) => {
     )
 }
 
-export const createService = (service, successHandler, errorHandler) => (dispatch, getState) => {
+export const createService = (service, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICES,
@@ -106,7 +106,7 @@ export const createService = (service, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const findService = (serviceId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findService = (serviceId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + serviceId, //eslint-disable-line
@@ -117,7 +117,7 @@ export const findService = (serviceId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateService = (service, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateService = (service, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + service.id, //eslint-disable-line
@@ -129,7 +129,7 @@ export const updateService = (service, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const deleteService = (serviceId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteService = (serviceId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICES + "/" + serviceId, //eslint-disable-line
@@ -151,7 +151,7 @@ export const loadServiceGroups = () => (dispatch, getState) => {
     )
 }
 
-export const createServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const createServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICE_GROUPS,
@@ -163,7 +163,7 @@ export const createServiceGroup = (serviceGroup, successHandler, errorHandler) =
     )
 }
 
-export const updateServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateServiceGroup = (serviceGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICE_GROUPS + "/" + serviceGroup.id, //eslint-disable-line
@@ -175,7 +175,7 @@ export const updateServiceGroup = (serviceGroup, successHandler, errorHandler) =
     )
 }
 
-export const deleteServiceGroup = (serviceGroupId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteServiceGroup = (serviceGroupId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: SERVICE_GROUPS + "/" + serviceGroupId, //eslint-disable-line

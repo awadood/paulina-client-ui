@@ -59,7 +59,7 @@ export const loadCustomerGroups = () => (dispatch, getState) => {
     )
 }
 
-export const createCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const createCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: CUSTOMER_GROUPS,
@@ -71,7 +71,7 @@ export const createCustomerGroup = (customerGroup, successHandler, errorHandler)
     )
 }
 
-export const updateCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: CUSTOMER_GROUPS + "/" + customerGroup.id, //eslint-disable-line
@@ -83,7 +83,7 @@ export const updateCustomerGroup = (customerGroup, successHandler, errorHandler)
     )
 }
 
-export const deleteCustomerGroup = (customerGroupId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteCustomerGroup = (customerGroupId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: CUSTOMER_GROUPS + "/" + customerGroupId, //eslint-disable-line

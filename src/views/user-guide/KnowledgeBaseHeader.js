@@ -1,5 +1,8 @@
+// ** Icons Imports
 import { Search } from "react-feather"
-import { Card, CardBody, CardText, Form, Input, InputGroup, InputGroupAddon, InputGroupText } from "reactstrap"
+
+// ** Reactstrap Imports
+import { Card, CardBody, CardText, Form, Input, InputGroup, InputGroupText } from "reactstrap"
 
 const FaqFilter = ({ searchTerm, setSearchTerm, handleFilter }) => {
     const onChange = (e) => {
@@ -19,17 +22,15 @@ const FaqFilter = ({ searchTerm, setSearchTerm, handleFilter }) => {
                 }}
             >
                 <CardBody className="text-center">
-                    <h2 className="text-primary">Dedicated source on how to use the system</h2>
+                    <h2 className="text-primary">Dedicated Source Used on Website</h2>
                     <CardText className="mb-2">
-                        Popular searches: <span className="font-weight-bolder">Creating promotions, Discounts, Setup</span>
+                        Popular searches: <span className="fw-bolder">Sales automation, Email marketing</span>
                     </CardText>
                     <Form className="kb-search-input" onSubmit={(e) => e.preventDefault()}>
                         <InputGroup className="input-group-merge">
-                            <InputGroupAddon addonType="prepend">
-                                <InputGroupText>
-                                    <Search size={14} />
-                                </InputGroupText>
-                            </InputGroupAddon>
+                            <InputGroupText>
+                                <Search size={14} />
+                            </InputGroupText>
                             <Input value={searchTerm} onChange={(e) => onChange(e)} placeholder="Ask a question..." />
                         </InputGroup>
                     </Form>

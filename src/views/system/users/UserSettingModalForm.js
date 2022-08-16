@@ -1,32 +1,35 @@
 // ** React Imports
 import { useEffect } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
-import { Button, Col, Form, FormFeedback, FormGroup, Input, Label, Modal, ModalBody, Spinner } from "reactstrap"
+import { Trans, useTranslation } from "react-i18next"
+import { Button, Col, Form, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Spinner } from "reactstrap"
 
 // ** Source Import
-import { createToast } from "@store/toasts"
 import { loadRoles, updateUser } from "@store/users"
 import { loadEmployees } from "@store/employees"
 import { MESSAGES } from "@src/utility/validation"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
 
 yup.setLocale(MESSAGES)
 
 //{ formModal, setFormModal, createToast, user, users, updateUser, setSearchValue } = props
 const UserSettingModalForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
     let formikResetForm = null
 
-    const handleSaveChanges = ({ payload, response }) => {
+    const handleSaveChanges = (
+        {
+            /*payload, response*/
+        }
+    ) => {
         let messageId = "msg_created"
         if (props.user) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
         props.setFormModal(!props.formModal)
         props.setSearchValue("")
         if (formikResetForm) formikResetForm()
@@ -50,8 +53,8 @@ const UserSettingModalForm = (props) => {
             console.log('submitted')
             console.log(values)
             formikResetForm = resetForm
-            const handleValidationErrors = ({ payload, error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
+                if (error.status === 422) setErrors(error.data.errors)
             }
 
             props.updateUser(values, handleSaveChanges, handleValidationErrors)
@@ -64,9 +67,9 @@ const UserSettingModalForm = (props) => {
     }, [])
 
     const statusOptions = [
-        { value: "SYSTEM_USER", label: intl.formatMessage({ id: "lb_us_system_user" }) },
-        { value: "TERMINATED", label: intl.formatMessage({ id: "lb_us_terminated" }) },
-        { value: "BLOCKED", label: intl.formatMessage({ id: "lb_us_blocked" }) }
+        { value: "SYSTEM_USER", label: t("lb_us_system_user") },
+        { value: "TERMINATED", label: t("lb_us_terminated") },
+        { value: "SUSPENDED", label: t("lb_us_suspended") }
     ]
 
     const roles = []
@@ -75,12 +78,18 @@ const UserSettingModalForm = (props) => {
     })
 
     return (
-        <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-centered">
+        <Modal isOpen={props.formModal} toggle={() => props.setFormModal(!props.formModal)} className="modal-dialog-top modal-sm">
+            <ModalHeader toggle={() => props.setFormModal(!props.formModal)}>{t("lb_user_settings")}</ModalHeader>
             <Form onSubmit={formik.handleSubmit}>
                 <ModalBody>
-                    <FormGroup>
+                    <div className="mb-2">
+                        <Label className="me-2">Name</Label>
+                        <p className="fw-bold">{props.user?.name}</p>
+                    </div>
+
+                    <div className="mb-2">
                         <Label for="user_status_code">
-                            <FormattedMessage id="lb_u_change_status" />
+                            <Trans i18nKey="lb_u_change_status" />
                         </Label>
                         <Select
                             id="user_status_code"
@@ -91,10 +100,10 @@ const UserSettingModalForm = (props) => {
                             isClearable={false}
                             onChange={(option) => formik.setFieldValue("user_status_code", option.value)}
                         />
-                    </FormGroup>
-                    <FormGroup>
+                    </div>
+                    <div className="mb-2">
                         <Label for="role_id">
-                            <FormattedMessage id="lb_u_roles" />
+                            <Trans i18nKey="lb_u_roles" />
                         </Label>
                         <Select
                             id="role_id"
@@ -105,28 +114,28 @@ const UserSettingModalForm = (props) => {
                             isClearable={false}
                             onChange={(role) => formik.setFieldValue("role_id", role.value)}
                         />
-                    </FormGroup>
-                    <FormGroup className="mt-1">
+                    </div>
+                    <div className="mb-2">
                         <Label for="password">
-                            <FormattedMessage id="lb_u_reset_password" />
+                            <Trans i18nKey="lb_u_reset_password" />
                         </Label>
                         <Input
                             id="password"
                             type="password"
-                            placeholder={intl.formatMessage({ id: "ph_u_reset_password" })}
+                            placeholder={t("ph_u_reset_password")}
                             className={formik.errors && formik.errors.password && "is-invalid"}
                             {...formik.getFieldProps("password")}
                         />
                         {formik.errors ? <FormFeedback>{formik.errors.password}</FormFeedback> : null}
-                    </FormGroup>
-                    <FormGroup>
+                    </div>
+                    <div className="mb-2">
                         <Col className="d-flex justify-content-center mt-2">
-                            <Button.Ripple color="primary" type="submit" disabled={props.api.loading} className="mr-1">
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                <FormattedMessage id="btn_save" />
-                            </Button.Ripple>
+                            <Button color="primary" type="submit" disabled={props.api.loading} className="me-1">
+                                {props.api.loading && <Spinner color="white" size="sm" className="me-50" />}
+                                <Trans i18nKey="btn_save" />
+                            </Button>
                         </Col>
-                    </FormGroup>
+                    </div>
                 </ModalBody>
             </Form>
         </Modal>
@@ -143,8 +152,7 @@ const mapStateToProps = (state) => ({
 const mapDispatchToProps = (dispatch) => ({
     loadEmployees: () => dispatch(loadEmployees()),
     loadRoles: () => dispatch(loadRoles()),
-    updateUser: (payload, successHandler, errorHandler) => dispatch(updateUser(payload, successHandler, errorHandler)),
-    createToast: (payload) => dispatch(createToast(payload))
+    updateUser: (payload, successHandler, errorHandler) => dispatch(updateUser(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(UserSettingModalForm)

@@ -103,7 +103,7 @@ export const loadProducts = () => (dispatch, getState) => {
     )
 }
 
-export const createProduct = (product, successHandler, errorHandler) => (dispatch, getState) => {
+export const createProduct = (product, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY,
@@ -115,7 +115,7 @@ export const createProduct = (product, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const findProduct = (productId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findProduct = (productId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY + "/" + productId, //eslint-disable-line
@@ -126,7 +126,7 @@ export const findProduct = (productId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateProduct = (product, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateProduct = (product, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY + "/" + product.id, //eslint-disable-line
@@ -138,7 +138,7 @@ export const updateProduct = (product, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const deleteProduct = (productId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteProduct = (productId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY + "/" + productId, //eslint-disable-line
@@ -160,7 +160,7 @@ export const loadProductGroups = () => (dispatch, getState) => {
     )
 }
 
-export const createProductGroup = (productGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const createProductGroup = (productGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY_GROUPS,
@@ -172,7 +172,7 @@ export const createProductGroup = (productGroup, successHandler, errorHandler) =
     )
 }
 
-export const updateProductGroup = (productGroup, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateProductGroup = (productGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY_GROUPS + "/" + productGroup.id, //eslint-disable-line
@@ -184,7 +184,7 @@ export const updateProductGroup = (productGroup, successHandler, errorHandler) =
     )
 }
 
-export const deleteProductGroup = (productGroupId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteProductGroup = (productGroupId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY_GROUPS + "/" + productGroupId, //eslint-disable-line
@@ -196,7 +196,7 @@ export const deleteProductGroup = (productGroupId, successHandler, errorHandler)
     )
 }
 
-export const addItems = (stockItems, successHandler, errorHandler) => (dispatch, getState) => {
+export const addItems = (stockItems, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: INVENTORY_ITEMS,

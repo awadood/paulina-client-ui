@@ -1,61 +1,20 @@
-import { create } from "apisauce"
-
-const RedirectHandler = (response) => {
-    const history = window.rfgHistory
-    try {
-        if (response.data?.data?.redirectPath) {
-            console.log("redirecting...")
-            // window.location = response.data.data.redirectPath
-            document.location = response.data?.data?.redirectPath
-            // history.push(response.data.data.redirectPath);
-        }
-    } catch (err) {
-        console.log("Whats going on?")
-        console.error(err)
-    }
-}
-
-// const SidebarMenuHandler = (response) => {
-//   try {
-//     if (response.data?.data?.sidebar?.menu) {
-//       window.appStore.dispatch(
-//         setSidebarMenu(response.data?.data?.sidebar?.menu)
-//       )
-//     }
-//   } catch (err) {
-//     console.error(err)
-//   }
-// }
-
-const AuthenticationHandler = (response) => {
-    // Check if the user is not authenticated then display
-    // a Modal which will redirect use  to the login page.
-    if (response.status === 401) {
-        // Renegade.staticModal(
-        //   "Your Session has expired click Ok to Re-Login",
-        //   () => (window.location = "/user/login")
-        // )
-    }
-}
-
-const ServerErrorHandler = (response) => {
-    if (response.status === 500) {
-        // Renegade.staticModal(
-        //   "Internal Server Occured, incident has breen reported to the developers."
-        // )
-    }
-}
-
-const MessagesHandler = (response) => {
-    if (response.status === 422) {
-        // Unprocessable Entity
-    }
-}
+import axios from "axios"
 
 const httpClientConfig = {
     baseURL: process.env.REACT_APP_API_BASE_URL,
-    timeout: 10000,
+    timeout: 30000,
     withCredentials: true,
+    // xsrfHeaderName: "X-XSRF-Token",
+    /*transformResponse: [
+        function (data) {
+            // Do whatever you want to transform the data
+
+            if (response.status === 422) {
+                
+            }
+            return data
+        }
+    ],*/
     headers: {
         "Content-Type": "application/json",
         "X-Requested-With": "XMLHttpRequest"
@@ -70,20 +29,6 @@ if (process.env.REACT_APP_BASIC_AUTH_USERNAME) {
 }
 
 // define the api
-const Api = create(httpClientConfig)
-Api.addResponseTransform(AuthenticationHandler)
-Api.addResponseTransform(RedirectHandler)
-Api.addResponseTransform(MessagesHandler)
-Api.addResponseTransform(ServerErrorHandler)
+const httpClient = axios.create(httpClientConfig)
 
-Api.addResponseTransform((response) => {
-    if (response.ok === false) {
-        throw {
-            code: response.status,
-            type: response.problem,
-            data: response.data
-        }
-    }
-})
-
-export default Api
+export default httpClient

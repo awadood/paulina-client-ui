@@ -10,10 +10,12 @@ NOTE:
 PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
 WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
 
+@import './variables/_variables';
+
 .system-category {
     &:hover {
         transform: translateY(-5px);
-        box-shadow: 0 50px 128px 0 rgba(#000, 0.25);
+        box-shadow: 0 50px 128px 0 rgba($black, 0.25);
     }
 }
 
@@ -25,9 +27,9 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
     text-decoration: line-through;
 }
 
-.css-47z9mc-multiValue {
-    background-color: #ff5d8f;
-}
+// .css-47z9mc-multiValue {
+//     background-color: #ff5d8f;
+// }
 
 .text-ellipsis {
     overflow: hidden;
@@ -51,13 +53,13 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
     padding-bottom: 0.25rem;
 }
 
-@media (min-width: 576px) {
-    .modal-slide-in .modal-dialog {
-        width: 31rem;
-    }
-}
+// @media (min-width: 576px) {
+//     .modal-slide-in .modal-dialog {
+//         width: 31rem;
+//     }
+// }
 
-footer.footer {
-    min-height: 2rem;
-    padding: 0 2rem;
-}
+// footer.footer {
+//     min-height: 2rem;
+//     padding: 0 2rem;
+// }

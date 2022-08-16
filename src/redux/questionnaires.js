@@ -55,7 +55,7 @@ export const loadExpenses = () => (dispatch, getState) => {
     )
 }
 
-export const createExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const createExpense = (expense, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES,
@@ -67,7 +67,7 @@ export const createExpense = (expense, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES + "/" + expenseId, //eslint-disable-line
@@ -78,7 +78,7 @@ export const findExpense = (expenseId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateExpense = (expense, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES + "/" + expense.id, //eslint-disable-line
@@ -90,7 +90,7 @@ export const updateExpense = (expense, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES + "/" + expenseId, //eslint-disable-line

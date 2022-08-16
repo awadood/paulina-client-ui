@@ -10,7 +10,7 @@ import DataTable from "react-data-table-component"
 import { ChevronDown, Download, Eye, X } from "react-feather"
 import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
-import { useDispatch } from "react-redux"
+// import { useDispatch } from "react-redux"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -27,12 +27,12 @@ const columns = [
     },
     {
         name: "Name",
-        selector: "name",
+        selector: (row) => row.name,
         sortable: true
     },
     {
         name: "Type",
-        selector: "type",
+        selector: (row) => row.type,
         sortable: true
     },
     {
@@ -40,15 +40,15 @@ const columns = [
         allowOverflow: true,
         cell: (row) => {
             return (
-                <div className="column-action d-flex align-items-center">
+                <div className="column-action d-flex">
                     <Link to={`#${row.id}`} id={`mdoc_edit_${row.id}`}>
-                        <Eye size={17} className="ml-1" />
+                        <Eye size={17} className="ms-1" />
                     </Link>
                     <Link to={`#${row.id}`} id={`mdoc_download_${row.id}`}>
-                        <Download size={17} className="ml-1" />
+                        <Download size={17} className="ms-1" />
                     </Link>
                     <Link to={`#${row.id}`} id={`mdoc_cancel_${row.id}`}>
-                        <X size={17} className="ml-1" />
+                        <X size={17} className="ms-1" />
                     </Link>
                     <UncontrolledTooltip placement="top" target={`mdoc_edit_${row.id}`}>
                         View Document
@@ -87,7 +87,7 @@ const Documents = () => {
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const dispatch = useDispatch()
+    // const dispatch = useDispatch()
     useEffect(() => {
         //serviceFetchProjects(dispatch)
     }, [])
@@ -146,8 +146,6 @@ const Documents = () => {
             previousClassName="page-item prev"
             previousLinkClassName="page-link"
             pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
             containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
         />
     )
@@ -160,7 +158,7 @@ const Documents = () => {
                         <DocumentModalForm />
                     </Col>
                     <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
+                        <Label className="me-1" for="search-input">
                             Search
                         </Label>
                         <Input

@@ -1,10 +1,9 @@
 import moment from "moment"
+import toast from "react-hot-toast"
 
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
-import { createToast } from "../toasts"
 import { logout } from "../auth"
-import Api from "@src/utility/Api"
-import { TOAST_ERROR } from "@src/utility/toast-showcase/toast-types"
+import httpClient from "@src/utility/Api"
 
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
@@ -35,24 +34,24 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         let response = null
         switch (method) {
             case "delete":
-                response = await Api.delete(url)
+                response = await httpClient.delete(url)
                 break
             case "post":
-                response = await Api.post(url, data || [])
+                response = await httpClient.post(url, data || [])
                 break
             case "put":
-                response = await Api.put(url, data || [])
+                response = await httpClient.put(url, data || [])
                 break
             case "get":
-                response = await Api.get(url)
+                response = await httpClient.get(url)
                 break
             default:
                 //TODO I will add some kind of error here
-                response = await Api.get(url)
+                response = await httpClient.get(url)
         }
 
         //For general purpose for each successful api call
-        dispatch(apiCallSuccess(response.data))
+        dispatch(apiCallSuccess(response?.data))
 
         //in case onSuccess action is given
         if (onSuccess) {
@@ -66,19 +65,19 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
                 onSuccess.callback({ payload: data, response })
             }
         }
-        
     } catch (error) {
+        console.error(error)
         //TODO handle error when code is null or type is NETWORK_ERROR)
 
         //For general purpose for each successful api call
-        dispatch(apiCallFailed(error.data.message))
+        dispatch(apiCallFailed(error.response.data?.message))
 
-        if (error.code === 422 || error.code === 423) {
-            dispatch(createToast({ type: TOAST_ERROR, title: error.data.message, id: "msg_validation" }))
+        if (error.response.status === 422 || error.response.status === 423) {
+            toast.error(error.response.data.message)
         }
 
         //logout and redirect to login. No need to display unauthorized page.
-        if (error.code === 401) {
+        if (error.response.status === 401) {
             localStorage.removeItem("userData")
             window.location = "/"
             dispatch(logout())
@@ -88,12 +87,12 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         if (onError) {
             if (onError.actions) {
                 onError.actions.forEach(function (action) {
-                    dispatch({ type: action, payload: { error } })
+                    dispatch({ type: action, payload: error.response })
                 })
             }
 
             if (onError.callback && typeof onError.callback === "function") {
-                onError.callback({ payload: data, error })
+                onError.callback({ payload: data, error: error.response })
             }
         }
     }

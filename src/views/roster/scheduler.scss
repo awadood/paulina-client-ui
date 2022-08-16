@@ -1,0 +1,51 @@
+.custom-event {
+    display: flex;
+}
+
+.custom-event div {
+    margin-right: 10px;
+}
+
+.event-delay {
+    background-color: red;
+    color: white;
+}
+
+.sh {
+    height: 82vh;
+}
+
+.rbc-allday-cell {
+    display: none;
+}
+.rbc-time-view .rbc-header {
+    border-bottom: none;
+}
+
+.rbc-toolbar-label {
+    font-weight: 700;
+}
+
+.hasTime {
+    width: 150px;
+}
+
+.modal-slide-in {
+    .modal-dialog {
+        right: auto;
+        left: 0;
+    }
+}
+
+.modal-slide-in.fade .modal-dialog,
+.modal-slide-in .modal.fade .modal-dialog {
+    transform: translateX(-100%);
+}
+
+.offcanvas-header {
+    background-color: #f8f8f8;
+}
+
+.rc-input-number {
+    z-index: 0;
+}

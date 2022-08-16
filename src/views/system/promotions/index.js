@@ -1,35 +1,117 @@
 // ** React Imports
-import { forwardRef, Fragment, useEffect, useState } from "react"
-import ReactPaginate from "react-paginate"
+import { Fragment, useState, useEffect } from "react"
 import DataTable from "react-data-table-component"
-import { ChevronDown, Share, Printer, FileText, File, Grid, Copy, Plus } from "react-feather"
-import { Card, Button, UncontrolledButtonDropdown, DropdownToggle, DropdownMenu, DropdownItem, Input, Label, Row, Col } from "reactstrap"
-import { useHistory } from "react-router-dom"
-import { useDispatch } from "react-redux"
+import { ChevronDown, Eye, Plus, RotateCw, StopCircle } from "react-feather"
+import { Badge, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
+import { Link, useNavigate } from "react-router-dom"
+import { Trans, useTranslation } from "react-i18next"
 
-import { data, columns } from "./data"
+// ** Source Imports
+import { data } from "./data"
+import UILoader from "@components/ui-loader"
+import { GrowSpinner } from "@src/views/util/spinner"
 //import { serviceFetchPromotions } from "@src/service/promotion.service"
-import Breadcrumbs from "@components/breadcrumbs"
-import { ROUTE_SYSTEM_PROMOTIONS_CREATE, ROUTE_SYSTEM } from "@src/router/routes"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
+import CustomPagination from "@src/views/util/datatable/CustomPagination"
+import { ROUTE_SYSTEM_PROMOTIONS_PROMOTION, ROUTE_SYSTEM } from "@src/router/routes/Modules"
+import { overlayColor } from "@utils"
 
-// ** Bootstrap Checkbox Component
-const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
-    <div className="custom-control custom-checkbox">
-        <input type="checkbox" className="custom-control-input" ref={ref} {...rest} />
-        <label className="custom-control-label" onClick={onClick} />
-    </div>
-))
+// ** Style Imports
+import "@styles/react/libs/tables/react-dataTable-component.scss"
 
-const Promotions = () => {
+const perPage = 25
+const status = {
+    Scheduled: "light-warning",
+    Ongoing: "light-info",
+    Completed: "light-success",
+    Canceled: "light-danger"
+}
+
+const Promotions = (props) => {
     // ** States
     const [currentPage, setCurrentPage] = useState(0)
     const [searchValue, setSearchValue] = useState("")
     const [filteredData, setFilteredData] = useState([])
-    const history = useHistory()
-    const dispatch = useDispatch()
+    const navigate = useNavigate()
+    const { t } = useTranslation()
+
     useEffect(() => {
         //serviceFetchPromotions(dispatch)
     }, [])
+
+    const getColumns = () => {
+        return [
+            {
+                maxWidth: "50px",
+                cell: (row) => <span className="d-block font-weight-bold">{row.serial}</span>
+            },
+            {
+                name: "Description",
+                sortable: true,
+                minWidth: "400px",
+                cell: (row) => <span>{row.description}</span>
+            },
+            {
+                name: <Trans i18nKey="Start" />,
+                selector: (row) => row.from,
+                sortable: true,
+                minWidth: "130px"
+            },
+            {
+                name: <Trans i18nKey="End" />,
+                selector: (row) => row.to,
+                sortable: true,
+                minWidth: "130px"
+            },
+
+            {
+                name: <Trans i18nKey="Times Used" />,
+                selector: (row) => row.times_used,
+                sortable: true,
+                minWidth: "150px"
+            },
+            {
+                name: <Trans i18nKey="Status" />,
+                sortable: true,
+                minWidth: "130px",
+                cell: (row) => {
+                    return (
+                        <Badge color={status[row.status]} pill>
+                            {row.status}
+                        </Badge>
+                    )
+                }
+            },
+            {
+                name: <Trans i18nKey="Actions" />,
+                allowOverflow: true,
+                cell: (row) => {
+                    return (
+                        <div className="column-action d-flex">
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_view_${row.id}`}>
+                                <Eye size={17} className="me-1" />
+                            </Link>
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_renew_${row.id}`}>
+                                <RotateCw size={17} className="me-1" />
+                            </Link>
+                            <Link to={`/system/promotions/${row.id}`} id={`sp_stop_${row.id}`}>
+                                <StopCircle size={17} className="me-1" />
+                            </Link>
+                            <UncontrolledTooltip placement="top" target={`sp_view_${row.id}`}>
+                                <Trans i18nKey="tt_pr_view" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`sp_renew_${row.id}`}>
+                                <Trans i18nKey="tt_pr_renew" />
+                            </UncontrolledTooltip>
+                            <UncontrolledTooltip placement="top" target={`sp_stop_${row.id}`}>
+                                <Trans i18nKey="tt_pr_stop" />
+                            </UncontrolledTooltip>
+                        </div>
+                    )
+                }
+            }
+        ]
+    }
 
     // ** Function to handle filter
     const handleFilter = (e) => {
@@ -66,154 +148,58 @@ const Promotions = () => {
         }
     }
 
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
-
-    // ** Converts table to CSV
-    function convertArrayOfObjectsToCSV(array) {
-        let result
-
-        const columnDelimiter = ","
-        const lineDelimiter = "\n"
-        const keys = Object.keys(data[0])
-
-        result = ""
-        result += keys.join(columnDelimiter)
-        result += lineDelimiter
-
-        array.forEach((item) => {
-            let ctr = 0
-            keys.forEach((key) => {
-                if (ctr > 0) result += columnDelimiter
-
-                result += item[key]
-
-                ctr++
-            })
-            result += lineDelimiter
-        })
-
-        return result
-    }
-
-    // ** Downloads CSV
-    function downloadCSV(array) {
-        const link = document.createElement("a")
-        let csv = convertArrayOfObjectsToCSV(array)
-        if (csv === null) return
-
-        const filename = "export.csv"
-
-        if (!csv.match(/^data:text\/csv/i)) {
-            csv = `data:text/csv;charset=utf-8,${csv}`
-        }
-
-        link.setAttribute("href", encodeURI(csv))
-        link.setAttribute("download", filename)
-        link.click()
-    }
-
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle="Promotions"
-                breadCrumbParentTitle="System"
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbActive="Promotions"
-            />
+            <Breadcrumbs title={t("Promotions")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("Promotions") }]} />
 
             <Card>
                 <Row className="justify-content-end mx-0">
                     <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
                         <div className="d-flex mt-md-0 mt-1">
-                            <UncontrolledButtonDropdown>
-                                <DropdownToggle color="secondary" caret outline>
-                                    <Share size={15} />
-                                    <span className="align-middle ml-50">Export</span>
-                                </DropdownToggle>
-                                <DropdownMenu right>
-                                    <DropdownItem className="w-100">
-                                        <Printer size={15} />
-                                        <span className="align-middle ml-50">Print</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100" onClick={() => downloadCSV(data)}>
-                                        <FileText size={15} />
-                                        <span className="align-middle ml-50">CSV</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Grid size={15} />
-                                        <span className="align-middle ml-50">Excel</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <File size={15} />
-                                        <span className="align-middle ml-50">PDF</span>
-                                    </DropdownItem>
-                                    <DropdownItem className="w-100">
-                                        <Copy size={15} />
-                                        <span className="align-middle ml-50">Copy</span>
-                                    </DropdownItem>
-                                </DropdownMenu>
-                            </UncontrolledButtonDropdown>
-                            <Button className="ml-2" color="primary" onClick={() => history.push(ROUTE_SYSTEM_PROMOTIONS_CREATE)}>
+                            <Link to={`${ROUTE_SYSTEM_PROMOTIONS_PROMOTION}/0`} className="btn btn-primary">
                                 <Plus size={15} />
-                                <span className="align-middle ml-50">New Promotion</span>
-                            </Button>
+                                <span className="align-middle ms-50">
+                                    <Trans i18nKey="btn_new_promotion" />
+                                </span>
+                            </Link>
                         </div>
                     </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <Label className="mr-1" for="search-input">
-                            Search
-                        </Label>
-                        <Input
-                            className="dataTable-filter mb-50"
-                            type="text"
-                            bsSize="sm"
-                            id="search-input"
-                            value={searchValue}
-                            onChange={handleFilter}
-                        />
+                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
+                        <UILoader blocking={false /*props.api.loading*/} overlayColor={overlayColor} loader={<GrowSpinner />}>
+                            <Input
+                                className="dataTable-filter"
+                                type="text"
+                                bsSize="sm"
+                                id="search-input"
+                                value={searchValue}
+                                placeholder={t("lb_search")}
+                                onChange={handleFilter}
+                            />
+                        </UILoader>
                     </Col>
                 </Row>
-                <DataTable
-                    noHeader
-                    pagination
-                    columns={columns}
-                    paginationPerPage={10}
-                    className="react-dataTable"
-                    sortIcon={<ChevronDown size={10} />}
-                    paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
-                    data={searchValue.length ? filteredData : data}
-                    selectableRowsComponent={BootstrapCheckbox}
-                />
+
+                <div className="react-dataTable">
+                    <DataTable
+                        noHeader
+                        pagination
+                        striped={true}
+                        columns={getColumns()}
+                        paginationPerPage={perPage}
+                        className="react-dataTable"
+                        sortIcon={<ChevronDown size={10} />}
+                        paginationDefaultPage={currentPage + 1}
+                        data={searchValue.length ? filteredData : data}
+                        paginationComponent={() => (
+                            <CustomPagination
+                                currentPage={currentPage}
+                                setCurrentPage={setCurrentPage}
+                                pageCount={searchValue.length ? filteredData.length / perPage : data.length / perPage || 1}
+                                recordCount={searchValue.length ? filteredData.length : data.length}
+                            />
+                        )}
+                    />
+                </div>
             </Card>
         </Fragment>
     )

@@ -1,43 +1,30 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import Select from "react-select"
 import { useParams } from "react-router"
+import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
-import { FormattedMessage, useIntl } from "react-intl"
+import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
-import {
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardBody,
-    Col,
-    Form,
-    FormFeedback,
-    FormGroup,
-    Input,
-    Label,
-    Spinner,
-    UncontrolledTooltip
-} from "reactstrap"
+import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Row, Input, Label, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
+import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { createProduct, findProduct, updateProduct, loadProductGroups } from "@store/inventory"
-import { createToast } from "@store/toasts"
-import ToastShowcase from "@src/utility/toast-showcase"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes"
-import { TOAST_SUCCESS } from "@src/utility/toast-showcase/toast-types"
+import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 yup.setLocale(MESSAGES)
 
 const ProductForm = (props) => {
-    const intl = useIntl()
+    const { t } = useTranslation()
+    const navigate = useNavigate()
     const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
@@ -50,14 +37,14 @@ const ProductForm = (props) => {
         notes: ""
     })
 
-    const handleCreateOrUpdateProduct = ({ payload, response }) => {
-        props.history.push(ROUTE_SYSTEM_INVENTORY)
+    const handleCreateOrUpdateProduct = (/*{ payload, response }*/) => {
+        navigate(ROUTE_SYSTEM_INVENTORY)
 
         let messageId = "msg_created"
         if (params.productId > 0) {
             messageId = "msg_updated"
         }
-        props.createToast({ title: intl.formatMessage({ id: messageId }), type: TOAST_SUCCESS, id: "msg_created" })
+        toast.success(t(messageId))
     }
 
     const handleFindProduct = ({ response }) => {
@@ -93,8 +80,12 @@ const ProductForm = (props) => {
             notes: yup.string().max(TXT_MAX_LENGTH)
         }),
         onSubmit: (values, { setErrors }) => {
-            const handleValidationErrors = ({ payload, error }) => {
-                if (error.code === 422) setErrors(error.data.errors)
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
+                if (error.status === 422) {
+                    console.log("setting errors")
+                    setErrors(error.data.errors)
+                    console.log(error.data.errors)
+                }
             }
 
             if (params.productId > 0) {
@@ -106,11 +97,11 @@ const ProductForm = (props) => {
     })
 
     const statusOptions = [
-        { value: true, label: intl.formatMessage({ id: "lb_active_continued" }) },
-        { value: false, label: intl.formatMessage({ id: "lb_active_discontinued" }) }
+        { value: true, label: t("lb_active_continued") },
+        { value: false, label: t("lb_active_discontinued") }
     ]
     const productGroups = []
-    props.inventory.groups.data.map((group, index) => {
+    props.inventory.groups.data.map((group /*, index*/) => {
         productGroups.push({ value: group.id, label: group.name })
     })
 
@@ -125,46 +116,45 @@ const ProductForm = (props) => {
     return (
         <Fragment>
             <Breadcrumbs
-                breadCrumbTitle={intl.formatMessage({ id: "system_inventory" })}
-                breadCrumbParentTitle={intl.formatMessage({ id: "system" })}
-                breadCrumbParentLink={ROUTE_SYSTEM}
-                breadCrumbParent2Title={intl.formatMessage({ id: "system_inventory" })}
-                breadCrumbParent2Link={ROUTE_SYSTEM_INVENTORY}
-                breadCrumbActive={intl.formatMessage({ id: "lb_definition" })}
+                title={t("system_inventory")}
+                data={[
+                    { title: t("system"), link: ROUTE_SYSTEM },
+                    { title: t("system_inventory"), link: ROUTE_SYSTEM_INVENTORY },
+                    { title: t("lb_definition") }
+                ]}
             />
-
-            <ToastShowcase />
-
             <Card>
                 <CardHeader>
-                    <CardTitle tag="h4">{intl.formatMessage({ id: "lb_p_info" })}</CardTitle>
+                    <CardTitle tag="h4">
+                        <Trans i18nKey="lb_p_info" />
+                    </CardTitle>
                 </CardHeader>
 
                 <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<Spinner type="grow" color="primary" />}>
+                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
                         <Form onSubmit={formik.handleSubmit}>
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="name">
-                                    <FormattedMessage id="lb_name" />
-                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
+                                    <Trans i18nKey="lb_name" />
+                                    <span className="ms-25 me-25 text-danger font-weight-bold">*</span>
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="name"
-                                        placeholder={intl.formatMessage({ id: "ph_p_name" })}
+                                        placeholder={t("ph_p_name")}
                                         className={formik.errors && formik.errors.name && "is-invalid"}
                                         {...formik.getFieldProps("name")}
                                     />
                                     {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="group_id">
-                                    <FormattedMessage id="lb_p_group_id" />
-                                    <span className="ml-25 mr-25 text-danger font-weight-bold">*</span>
-                                    <HelpCircle size={17} className="ml-50" id="product_group_help" />
+                                    <Trans i18nKey="lb_p_group_id" />
+                                    <span className="ms-25 me-25 text-danger font-weight-bold">*</span>
+                                    <HelpCircle size={17} className="ms-50" id="product_group_help" />
                                     <UncontrolledTooltip placement="top" target="product_group_help">
-                                        <FormattedMessage id="tt_product_group_help" />
+                                        <Trans i18nKey="tt_product_group_help" />
                                     </UncontrolledTooltip>
                                 </Label>
                                 <Col sm="9">
@@ -181,87 +171,87 @@ const ProductForm = (props) => {
                                     />
                                     <FormFeedback>{formik.touched.group_id && formik.errors.group_id}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="size">
-                                    <FormattedMessage id="lb_p_size" />
+                                    <Trans i18nKey="lb_p_size" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="size"
                                         type="text"
-                                        placeholder={intl.formatMessage({ id: "ph_p_size" })}
+                                        placeholder={t("ph_p_size")}
                                         className={formik.errors && formik.errors.size && "is-invalid"}
                                         {...formik.getFieldProps("size")}
                                     />
                                     <FormFeedback>{formik.touched.size && formik.errors.size}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="barcode">
-                                    <FormattedMessage id="lb_p_barcode" />
+                                    <Trans i18nKey="lb_p_barcode" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="barcode"
                                         type="text"
-                                        placeholder={intl.formatMessage({ id: "ph_p_barcode" })}
+                                        placeholder={t("ph_p_barcode")}
                                         className={formik.errors && formik.errors.barcode && "is-invalid"}
                                         {...formik.getFieldProps("barcode")}
                                     />
                                     <FormFeedback>{formik.touched.barcode && formik.errors.barcode}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="color">
-                                    <FormattedMessage id="lb_p_color" />
+                                    <Trans i18nKey="lb_p_color" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="color"
                                         type="text"
-                                        placeholder={intl.formatMessage({ id: "ph_p_color" })}
+                                        placeholder={t("ph_p_color")}
                                         className={formik.errors && formik.errors.color && "is-invalid"}
                                         {...formik.getFieldProps("color")}
                                     />
                                     <FormFeedback>{formik.touched.color && formik.errors.color}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="company">
-                                    <FormattedMessage id="lb_p_company" />
+                                    <Trans i18nKey="lb_p_company" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="company"
                                         type="text"
-                                        placeholder={intl.formatMessage({ id: "ph_p_company" })}
+                                        placeholder={t("ph_p_company")}
                                         className={formik.errors && formik.errors.company && "is-invalid"}
                                         {...formik.getFieldProps("company")}
                                     />
                                     <FormFeedback>{formik.touched.company && formik.errors.company}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup row>
+                            </Row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="company_contact">
-                                    <FormattedMessage id="lb_p_company_contact" />
+                                    <Trans i18nKey="lb_p_company_contact" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="company_contact"
                                         type="text"
-                                        placeholder={intl.formatMessage({ id: "ph_p_company_contact" })}
+                                        placeholder={t("ph_p_company_contact")}
                                         className={formik.errors && formik.errors.company_contact && "is-invalid"}
                                         {...formik.getFieldProps("company_contact")}
                                     />
                                     <FormFeedback>{formik.touched.company_contact && formik.errors.company_contact}</FormFeedback>
                                 </Col>
-                            </FormGroup>
+                            </Row>
 
                             {params.productId > 0 && (
-                                <FormGroup row>
+                                <Row className="mb-1">
                                     <Label sm="3" for="active">
-                                        <FormattedMessage id="lb_p_active" />
+                                        <Trans i18nKey="lb_p_active" />
                                     </Label>
                                     <Col sm="9">
                                         <Select
@@ -276,33 +266,33 @@ const ProductForm = (props) => {
                                             }}
                                         />
                                     </Col>
-                                </FormGroup>
+                                </Row>
                             )}
 
-                            <FormGroup row>
+                            <Row className="mb-1">
                                 <Label sm="3" for="notes">
-                                    <FormattedMessage id="lb_p_notes" />
+                                    <Trans i18nKey="lb_p_notes" />
                                 </Label>
                                 <Col sm="9">
                                     <Input
                                         id="notes"
                                         type="textarea"
                                         rows="3"
-                                        placeholder={intl.formatMessage({ id: "ph_p_notes" })}
+                                        placeholder={t("ph_p_notes")}
                                         className={formik.errors && formik.errors.notes && "is-invalid"}
                                         {...formik.getFieldProps("notes")}
                                     />
                                     <FormFeedback>{formik.touched.notes && formik.errors.notes}</FormFeedback>
                                 </Col>
-                            </FormGroup>
-                            <FormGroup className="mb-0" row>
+                            </Row>
+                            <Row className="mb-0">
                                 <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button.Ripple color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
-                                        <FormattedMessage id="btn_save" />
-                                    </Button.Ripple>
+                                    <Button color="primary" type="submit" disabled={props.api.loading}>
+                                        {props.api.loading && <SmallSpinner />}
+                                        <Trans i18nKey="btn_save" />
+                                    </Button>
                                 </Col>
-                            </FormGroup>
+                            </Row>
                         </Form>
                     </UILoader>
                 </CardBody>
