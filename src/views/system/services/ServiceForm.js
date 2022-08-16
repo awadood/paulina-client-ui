@@ -228,7 +228,7 @@ const ServiceForm = (props) => {
                                 <Col sm="9">
                                     <Select
                                         id="group_id"
-                                        className={`react-select ${formik.errors && formik.errors.group_id && "is-invalid"}`}
+                                        className={`react-select ${formik.errors?.group_id && "is-invalid"}`}
                                         classNamePrefix="select"
                                         value={serviceGroups.find((group) => group.value === formik.values.group_id)}
                                         options={serviceGroups}

@@ -55,7 +55,7 @@ export const formatDateToMonthShort = (value, toTimeForCurrentDay = true) => {
 export const isUserLoggedIn = () => localStorage.getItem("userData")
 export const setUserData = (userData) => localStorage.setItem("userData", JSON.stringify(userData))
 export const getUserData = () => JSON.parse(localStorage.getItem("userData"))
-export const getCurrency = () => JSON.parse(localStorage.getItem("userData")).config.CURRENCY
+export const getCurrency = () => JSON.parse(localStorage.getItem("userData")).user.config.CURRENCY
 
 /**
  ** This function is used for demo purpose route navigation

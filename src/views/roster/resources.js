@@ -11,3 +11,8 @@ const resourceMap = [
 ]
 
 export default resourceMap
+
+export const findResourceName = (resourceId) => {
+    const employee = resourceMap.find((resource) => resource.id === resourceId)
+    return employee?.calling_name || ""
+}
