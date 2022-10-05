@@ -14,7 +14,7 @@ import { Hash, X } from "react-feather"
 import { Button, Card, CardText, CardBody, Col, FormGroup, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@components/breadcrumbs"
+import Breadcrumbs from "@src/views/util/breadcrumbs"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
@@ -170,12 +170,7 @@ const BillForm = (props) => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                breadCrumbTitle={t("bill")}
-                breadCrumbParentTitle={t("agenda")}
-                breadCrumbParentLink={ROUTE_ROSTER}
-                breadCrumbActive={t("bill")}
-            />
+            <Breadcrumbs title={t("bill")} data={[{ title: t("agenda"), link: ROUTE_ROSTER }, { title: t("bill") }]} />
             <Row className="invoice-add">
                 <Col xl={8} lg={7} md={12}>
                     <Card className="invoice-preview-card mb-0">

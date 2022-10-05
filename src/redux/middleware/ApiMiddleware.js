@@ -67,14 +67,11 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         }
     } catch (error) {
         console.error(error)
-        //TODO handle error when code is null or type is NETWORK_ERROR)
+        if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
+        if ([422, 423].includes(error.response.status)) toast.error(error.response.data.message)
 
         //For general purpose for each successful api call
         dispatch(apiCallFailed(error.response.data?.message))
-
-        if (error.response.status === 422 || error.response.status === 423) {
-            toast.error(error.response.data.message)
-        }
 
         //logout and redirect to login. No need to display unauthorized page.
         if (error.response.status === 401) {

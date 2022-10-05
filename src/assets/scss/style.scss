@@ -10,7 +10,7 @@ NOTE:
 PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
 WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
 
-@import './variables/_variables';
+@import "./variables/_variables";
 
 .system-category {
     &:hover {
@@ -52,14 +52,3 @@ WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BET
     height: 22px;
     padding-bottom: 0.25rem;
 }
-
-// @media (min-width: 576px) {
-//     .modal-slide-in .modal-dialog {
-//         width: 31rem;
-//     }
-// }
-
-// footer.footer {
-//     min-height: 2rem;
-//     padding: 0 2rem;
-// }

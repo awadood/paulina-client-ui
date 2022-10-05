@@ -12,7 +12,7 @@ import moment from "moment"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { Minus, Plus } from "react-feather"
-import { Button, Col, Form, FormFeedback, Input, Label, Offcanvas, OffcanvasHeader, OffcanvasBody, Row } from "reactstrap"
+import { Button, ButtonGroup, Col, Form, FormFeedback, Input, Label, Offcanvas, OffcanvasHeader, OffcanvasBody, Row } from "reactstrap"
 
 // ** Source Import
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -56,8 +56,13 @@ const EventSidebar = (props) => {
             const payload = { ...values }
             payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").toDate()
             console.log(payload)
-            props.addEvent(payload)
-            //props.editEvent(payload)
+            if (payload.canvas_mode === MODE_NEW) {
+                props.addEvent(payload)
+            } else if (payload.canvas_mode === MODE_EDIT) {
+                props.editEvent(payload)
+            } else {
+                //need to decide
+            }
         }
     })
 
@@ -151,11 +156,54 @@ const EventSidebar = (props) => {
         props.loadCustomerGroups()
     }, [])
 
+    const [cSelected, setCSelected] = useState([1])
+    const [rSelected, setRSelected] = useState(1)
+
+    const onCheckboxBtnClick = (selected) => {
+        const index = cSelected.indexOf(selected)
+        if (index < 0) {
+            cSelected.push(selected)
+        } else {
+            cSelected.splice(index, 1)
+        }
+        setCSelected([...cSelected])
+    }
+
     return (
         <Fragment>
             <Offcanvas backdrop={true} isOpen={props.formModal} onOpened={handleOffcanvasOpened} onClosed={handleOffcanvasClosed}>
                 <OffcanvasHeader toggle={() => props.setFormModal(!props.formModal)}>{t("lb_appointment")}</OffcanvasHeader>
                 <OffcanvasBody>
+                    <Row>
+                        <Col md="12" lg="12">
+                            <ButtonGroup className="mb-1">
+                                <Button color="danger" onClick={() => onCheckboxBtnClick(1)} active={cSelected.includes(1)}>
+                                    Active
+                                </Button>
+                                <Button color="warning" onClick={() => onCheckboxBtnClick(2)} active={cSelected.includes(2)}>
+                                    Checkbox
+                                </Button>
+                                <Button color="info" onClick={() => onCheckboxBtnClick(3)} active={cSelected.includes(3)}>
+                                    One
+                                </Button>
+                            </ButtonGroup>
+                            <p className="mb-1 mb-lg-0">Selected: {JSON.stringify(cSelected)}</p>
+                        </Col>
+                        <Col md="12" lg="12">
+                            <ButtonGroup className="mb-1">
+                                <Button color="danger" onClick={() => setRSelected(1)} active={rSelected === 1} outline>
+                                    Active
+                                </Button>
+                                <Button color="warning" onClick={() => setRSelected(2)} active={rSelected === 2} outline>
+                                    Radio
+                                </Button>
+                                <Button color="info" onClick={() => setRSelected(3)} active={rSelected === 3} outline>
+                                    Radio
+                                </Button>
+                            </ButtonGroup>
+                            <p>Selected: {rSelected}</p>
+                        </Col>
+                    </Row>
                     <Form onSubmit={formik.handleSubmit}>
                         <div className="mb-1 form-check form-check-inline">
                             <Input
@@ -196,23 +244,6 @@ const EventSidebar = (props) => {
                                 cacheOptions
                                 defaultOptions
                             />
-
-                            {props.selectedEvent.canvas_mode === MODE_NEW ? (
-                                <AsyncSelectCreatable
-                                    id="customer_id"
-                                    className={`react-select ${formik.errors?.customer_id && "is-invalid"}`}
-                                    classNamePrefix="select"
-                                    loadOptions={customerOptions}
-                                    placeholder={"Type mobile number"}
-                                    isClearable={true}
-                                    onChange={(customer) => handleCustomerSelected(customer)}
-                                    cacheOptions
-                                    defaultOptions
-                                />
-                            ) : (
-                                <span className="ms-1 fw-bolder">{props.selectedEvent.contact_number}</span>
-                            )}
-                            <FormFeedback>{formik.errors && formik.errors.contact_number}</FormFeedback>
                         </div>
 
                         {formik.values.amount_receivable && (

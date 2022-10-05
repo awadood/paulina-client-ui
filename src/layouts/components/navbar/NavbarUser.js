@@ -1,17 +1,14 @@
-// ** Dropdowns Imports
-import NavbarSearch from "@src/@core/layouts/components/navbar/NavbarSearch"
-
-import IntlDropdown from "@src/layouts/components/navbar/IntlDropdown"
-import MessageDropdown from "@src/layouts/components/navbar/MessageDropdown"
-import ActivityDropdown from "@src/layouts/components/navbar/ActivityDropdown"
-import AlarmDropdown from "@src/layouts/components/navbar/AlarmDropdown"
-import UserDropdown from "@src/layouts/components/navbar/UserDropdown"
-
-// ** Third Party Components
+// ** React Imports
 import { Sun, Moon } from "react-feather"
-
-// ** Reactstrap Imports
 import { NavItem, NavLink } from "reactstrap"
+
+// ** Source Imports
+import NavbarSearch from "./NavbarSearch"
+import IntlDropdown from "./IntlDropdown"
+import MessageDropdown from "./MessageDropdown"
+import ActivityDropdown from "./ActivityDropdown"
+import AlarmDropdown from "./AlarmDropdown"
+import UserDropdown from "./UserDropdown"
 
 const NavbarUser = (props) => {
     // ** Props
