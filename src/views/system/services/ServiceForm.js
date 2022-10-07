@@ -1,31 +1,25 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { connect } from "react-redux"
 import toast from "react-hot-toast"
 import Select from "react-select"
-import { useParams } from "react-router"
-import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { HelpCircle } from "react-feather"
-import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Row, Input, Label, UncontrolledTooltip } from "reactstrap"
+import { Button, Col, Form, FormFeedback, Row, Input, Label, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@src/views/util/breadcrumbs"
 import UILoader from "@components/ui-loader"
 import { GrowSpinner, SmallSpinner } from "@src/views/util/spinner"
 import { createService, findService, updateService, loadServiceGroups } from "@store/services"
 import { overlayColor } from "@utils"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 yup.setLocale(MESSAGES)
 
 const ServiceForm = (props) => {
     const { t } = useTranslation()
-    const navigate = useNavigate()
-    const params = useParams()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
         duration: "",
@@ -38,10 +32,10 @@ const ServiceForm = (props) => {
     })
 
     const handleCreateOrUpdateService = (/*{ payload, response }*/) => {
-        navigate(ROUTE_SYSTEM_SERVICES)
+        if (props.callback && typeof props.callback === "function") props.callback()
 
         let messageId = "msg_created"
-        if (params.serviceId > 0) {
+        if (props.serviceId > 0) {
             messageId = "msg_updated"
         }
         toast.success(t(messageId))
@@ -87,7 +81,7 @@ const ServiceForm = (props) => {
                 if (error.status === 422) setErrors(error.data.errors)
             }
 
-            if (params.serviceId > 0) {
+            if (props.serviceId > 0) {
                 props.updateService(values, handleCreateOrUpdateService, handleValidationErrors)
             } else {
                 props.createService(values, handleCreateOrUpdateService, handleValidationErrors)
@@ -112,208 +106,186 @@ const ServiceForm = (props) => {
     useEffect(() => {
         props.loadServiceGroups()
 
-        if (params.serviceId > 0) {
-            props.findService(params.serviceId, handleFindService, null)
+        if (props.serviceId > 0) {
+            props.findService(props.serviceId, handleFindService, null)
         }
     }, [])
 
     return (
-        <Fragment>
-            <Breadcrumbs
-                title={t("system_services")}
-                data={[
-                    { title: t("system"), link: ROUTE_SYSTEM },
-                    { title: t("system_services"), link: ROUTE_SYSTEM_SERVICES },
-                    { title: t("lb_definition") }
-                ]}
-            />
-            <Card>
-                <CardHeader>
-                    <CardTitle tag="h4">{t("lb_s_info")}</CardTitle>
-                </CardHeader>
+        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
+            <Form onSubmit={formik.handleSubmit}>
+                <Row className="mb-1">
+                    <Label sm="3" for="name">
+                        <Trans i18nKey="lb_name" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="name"
+                            placeholder={t("ph_s_name")}
+                            className={formik.errors && formik.errors.name && "is-invalid"}
+                            {...formik.getFieldProps("name")}
+                        />
+                        {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="duration">
+                        <Trans i18nKey="lb_s_duration" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="duration"
+                            type="number"
+                            placeholder={t("ph_s_duration")}
+                            className={formik.errors && formik.errors.duration && "is-invalid"}
+                            {...formik.getFieldProps("duration")}
+                        />
+                        {formik.touched.duration && formik.errors.duration ? <FormFeedback>{formik.errors.duration}</FormFeedback> : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="cost_price">
+                        <Trans i18nKey="lb_s_cost_price" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="cost_price"
+                            type="number"
+                            placeholder={t("ph_s_cost_price")}
+                            className={formik.errors && formik.errors.cost_price && "is-invalid"}
+                            {...formik.getFieldProps("cost_price")}
+                        />
+                        {formik.touched.cost_price && formik.errors.cost_price ? (
+                            <FormFeedback>{formik.errors.cost_price}</FormFeedback>
+                        ) : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="commission">
+                        <Trans i18nKey="lb_s_commission" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="commission"
+                            type="number"
+                            placeholder={t("ph_s_commission")}
+                            className={formik.errors && formik.errors.commission && "is-invalid"}
+                            {...formik.getFieldProps("commission")}
+                        />
+                        {formik.touched.commission && formik.errors.commission ? (
+                            <FormFeedback>{formik.errors.commission}</FormFeedback>
+                        ) : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="retail_price">
+                        <Trans i18nKey="lb_s_retail_price" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="retail_price"
+                            type="number"
+                            placeholder={t("ph_s_retail_price")}
+                            className={formik.errors && formik.errors.retail_price && "is-invalid"}
+                            {...formik.getFieldProps("retail_price")}
+                        />
+                        {formik.touched.retail_price && formik.errors.retail_price ? (
+                            <FormFeedback>{formik.errors.retail_price}</FormFeedback>
+                        ) : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="group_id">
+                        <Trans i18nKey="lb_s_group_id" />
+                        <HelpCircle size={17} className="ms-1" id="service_group_help" />
+                        <UncontrolledTooltip placement="top" target="service_group_help">
+                            <Trans i18nKey="tt_service_group_help" />
+                        </UncontrolledTooltip>
+                    </Label>
+                    <Col sm="9">
+                        <Select
+                            id="group_id"
+                            className={`react-select ${formik.errors?.group_id && "is-invalid"}`}
+                            classNamePrefix="select"
+                            value={serviceGroups.find((group) => group.value === formik.values.group_id)}
+                            options={serviceGroups}
+                            isClearable={true}
+                            onChange={(serviceGroup) => {
+                                formik.setFieldValue("group_id", serviceGroup ? serviceGroup.value : null)
+                            }}
+                        />
+                        {formik.touched.group_id && formik.errors.group_id ? <FormFeedback>{formik.errors.group_id}</FormFeedback> : null}
+                    </Col>
+                </Row>
+                <Row className="mb-1">
+                    <Label sm="3" for="income_source_code">
+                        <Trans i18nKey="lb_s_income_source_code" />
+                    </Label>
+                    <Col sm="9">
+                        <Select
+                            id="income_source_code"
+                            className={`react-select ${formik.errors && formik.errors.income_source_code && "is-invalid"}`}
+                            classNamePrefix="select"
+                            options={offeredBy}
+                            value={offeredBy.find((department) => department.value === formik.values.income_source_code)}
+                            isClearable={false}
+                            onChange={(department) => {
+                                formik.setFieldValue("income_source_code", department.value)
+                            }}
+                        />
+                        {formik.touched.income_source_code && formik.errors.income_source_code ? (
+                            <FormFeedback>{formik.errors.income_source_code}</FormFeedback>
+                        ) : null}
+                    </Col>
+                </Row>
 
-                <CardBody>
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                        <Form onSubmit={formik.handleSubmit}>
-                            <Row className="mb-1">
-                                <Label sm="3" for="name">
-                                    <Trans i18nKey="lb_name" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="name"
-                                        placeholder={t("ph_s_name")}
-                                        className={formik.errors && formik.errors.name && "is-invalid"}
-                                        {...formik.getFieldProps("name")}
-                                    />
-                                    {formik.touched.name && formik.errors.name ? <FormFeedback>{formik.errors.name}</FormFeedback> : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="duration">
-                                    <Trans i18nKey="lb_s_duration" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="duration"
-                                        type="number"
-                                        placeholder={t("ph_s_duration")}
-                                        className={formik.errors && formik.errors.duration && "is-invalid"}
-                                        {...formik.getFieldProps("duration")}
-                                    />
-                                    {formik.touched.duration && formik.errors.duration ? (
-                                        <FormFeedback>{formik.errors.duration}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="cost_price">
-                                    <Trans i18nKey="lb_s_cost_price" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="cost_price"
-                                        type="number"
-                                        placeholder={t("ph_s_cost_price")}
-                                        className={formik.errors && formik.errors.cost_price && "is-invalid"}
-                                        {...formik.getFieldProps("cost_price")}
-                                    />
-                                    {formik.touched.cost_price && formik.errors.cost_price ? (
-                                        <FormFeedback>{formik.errors.cost_price}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="commission">
-                                    <Trans i18nKey="lb_s_commission" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="commission"
-                                        type="number"
-                                        placeholder={t("ph_s_commission")}
-                                        className={formik.errors && formik.errors.commission && "is-invalid"}
-                                        {...formik.getFieldProps("commission")}
-                                    />
-                                    {formik.touched.commission && formik.errors.commission ? (
-                                        <FormFeedback>{formik.errors.commission}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="retail_price">
-                                    <Trans i18nKey="lb_s_retail_price" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="retail_price"
-                                        type="number"
-                                        placeholder={t("ph_s_retail_price")}
-                                        className={formik.errors && formik.errors.retail_price && "is-invalid"}
-                                        {...formik.getFieldProps("retail_price")}
-                                    />
-                                    {formik.touched.retail_price && formik.errors.retail_price ? (
-                                        <FormFeedback>{formik.errors.retail_price}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="group_id">
-                                    <Trans i18nKey="lb_s_group_id" />
-                                    <HelpCircle size={17} className="ms-1" id="service_group_help" />
-                                    <UncontrolledTooltip placement="top" target="service_group_help">
-                                        <Trans i18nKey="tt_service_group_help" />
-                                    </UncontrolledTooltip>
-                                </Label>
-                                <Col sm="9">
-                                    <Select
-                                        id="group_id"
-                                        className={`react-select ${formik.errors?.group_id && "is-invalid"}`}
-                                        classNamePrefix="select"
-                                        value={serviceGroups.find((group) => group.value === formik.values.group_id)}
-                                        options={serviceGroups}
-                                        isClearable={true}
-                                        onChange={(serviceGroup) => {
-                                            formik.setFieldValue("group_id", serviceGroup ? serviceGroup.value : null)
-                                        }}
-                                    />
-                                    {formik.touched.group_id && formik.errors.group_id ? (
-                                        <FormFeedback>{formik.errors.group_id}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-1">
-                                <Label sm="3" for="income_source_code">
-                                    <Trans i18nKey="lb_s_income_source_code" />
-                                </Label>
-                                <Col sm="9">
-                                    <Select
-                                        id="income_source_code"
-                                        className={`react-select ${formik.errors && formik.errors.income_source_code && "is-invalid"}`}
-                                        classNamePrefix="select"
-                                        options={offeredBy}
-                                        value={offeredBy.find((department) => department.value === formik.values.income_source_code)}
-                                        isClearable={false}
-                                        onChange={(department) => {
-                                            formik.setFieldValue("income_source_code", department.value)
-                                        }}
-                                    />
-                                    {formik.touched.income_source_code && formik.errors.income_source_code ? (
-                                        <FormFeedback>{formik.errors.income_source_code}</FormFeedback>
-                                    ) : null}
-                                </Col>
-                            </Row>
+                {props.serviceId > 0 && (
+                    <Row className="mb-1">
+                        <Label sm="3" for="active">
+                            <Trans i18nKey="lb_s_active" />
+                        </Label>
+                        <Col sm="9">
+                            <Select
+                                id="active"
+                                className="react-select"
+                                classNamePrefix="select"
+                                value={statusOptions.find((active) => active.value === formik.values.active)}
+                                options={statusOptions}
+                                isClearable={false}
+                                onChange={(active) => {
+                                    formik.setFieldValue("active", active.value)
+                                }}
+                            />
+                        </Col>
+                    </Row>
+                )}
 
-                            {params.serviceId > 0 && (
-                                <Row className="mb-1">
-                                    <Label sm="3" for="active">
-                                        <Trans i18nKey="lb_s_active" />
-                                    </Label>
-                                    <Col sm="9">
-                                        <Select
-                                            id="active"
-                                            className="react-select"
-                                            classNamePrefix="select"
-                                            value={statusOptions.find((active) => active.value === formik.values.active)}
-                                            options={statusOptions}
-                                            isClearable={false}
-                                            onChange={(active) => {
-                                                formik.setFieldValue("active", active.value)
-                                            }}
-                                        />
-                                    </Col>
-                                </Row>
-                            )}
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="notes">
-                                    <Trans i18nKey="lb_s_notes" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="notes"
-                                        type="textarea"
-                                        rows="3"
-                                        placeholder={t("ph_s_notes")}
-                                        className={formik.errors && formik.errors.notes && "is-invalid"}
-                                        {...formik.getFieldProps("notes")}
-                                    />
-                                    {formik.touched.notes && formik.errors.notes ? <FormFeedback>{formik.errors.notes}</FormFeedback> : null}
-                                </Col>
-                            </Row>
-                            <Row className="mb-0">
-                                <Col className="d-flex" md={{ size: 9, offset: 3 }}>
-                                    <Button color="primary" type="submit" disabled={props.api.loading}>
-                                        {props.api.loading && <SmallSpinner />}
-                                        <Trans i18nKey="btn_save" />
-                                    </Button>
-                                </Col>
-                            </Row>
-                        </Form>
-                    </UILoader>
-                </CardBody>
-            </Card>
-        </Fragment>
+                <Row className="mb-1">
+                    <Label sm="3" for="notes">
+                        <Trans i18nKey="lb_s_notes" />
+                    </Label>
+                    <Col sm="9">
+                        <Input
+                            id="notes"
+                            type="textarea"
+                            rows="3"
+                            placeholder={t("ph_s_notes")}
+                            className={formik.errors && formik.errors.notes && "is-invalid"}
+                            {...formik.getFieldProps("notes")}
+                        />
+                        {formik.touched.notes && formik.errors.notes ? <FormFeedback>{formik.errors.notes}</FormFeedback> : null}
+                    </Col>
+                </Row>
+                <Row className="mb-0">
+                    <Col className="d-flex" md={{ size: 9, offset: 3 }}>
+                        <Button color="primary" type="submit" disabled={props.api.loading}>
+                            {props.api.loading && <SmallSpinner />}
+                            <Trans i18nKey="btn_save" />
+                        </Button>
+                    </Col>
+                </Row>
+            </Form>
+        </UILoader>
     )
 }
 

@@ -113,7 +113,7 @@ const Services = (props) => {
                 sortable: true
             },
             {
-                maxWidth: "150px",
+                minWidth: "150px",
                 name: <Trans i18nKey="dt_s_group_name" />,
                 selector: (row) => row.group_name,
                 sortable: true,
@@ -126,7 +126,7 @@ const Services = (props) => {
                 }
             },
             {
-                maxWidth: "100px",
+                minWidth: "100px",
                 name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
                 cell: (row) => {
