@@ -19,6 +19,8 @@ const Expenses = lazy(() => import("../../views/expenses"))
 const Reports = lazy(() => import("../../views/reports"))
 const Calendar = lazy(() => import("../../views/calendar"))
 const Accounts = lazy(() => import("../../views/accounts"))
+const CustomerGroups = lazy(() => import("../../views/customers/groups"))
+const CustomerFormCard = lazy(() => import("../../views/customers/CustomerFormCard"))
 const Customers = lazy(() => import("../../views/customers"))
 const EmployeeForm = lazy(() => import("../../views/employees/EmployeeForm"))
 const EmployeeProfile = lazy(() => import("../../views/employees/EmployeeProfile"))
@@ -42,7 +44,7 @@ const SurveyResponses = lazy(() => import("../../views/system/surveys/questionna
 const Questionnaire = lazy(() => import("../../views/system/surveys/questionnaire/Questionnaire"))
 const Surveys = lazy(() => import("../../views/system/surveys"))
 const ServiceGroups = lazy(() => import("../../views/system/services/groups"))
-const ServiceForm = lazy(() => import("../../views/system/services/ServiceForm"))
+const ServiceFormCard = lazy(() => import("../../views/system/services/ServiceFormCard"))
 const Services = lazy(() => import("../../views/system/services"))
 const Setup = lazy(() => import("../../views/system/setup"))
 const Users = lazy(() => import("../../views/system/users"))
@@ -74,6 +76,8 @@ export const ROUTE_EXPENSES = "/expenses"
 export const ROUTE_REPORTS = "/reports"
 export const ROUTE_CALENDAR = "/calendar"
 export const ROUTE_ACCOUNTS = "/accounts"
+export const ROUTE_CUSTOMERS_GROUPS = "/customers/groups"
+export const ROUTE_CUSTOMERS_SERVICE = "/customers/:customerId"
 export const ROUTE_CUSTOMERS = "/customers"
 export const ROUTE_EMPLOYEES_EMPLOYEE = "/employees/:employeeId"
 export const ROUTE_EMPLOYEES_PROFILE = "/employees/profile/:id"
@@ -202,6 +206,21 @@ export const PaulinaRoutes = [
         meta: { action: "customers", resource: "customers" }
     },
     {
+        path: ROUTE_CUSTOMERS_GROUPS,
+        element: <CustomerGroups />,
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: ROUTE_CUSTOMERS_SERVICE,
+        element: <CustomerFormCard />,
+        meta: { action: "system", resource: "system" }
+    },
+    {
+        path: ROUTE_CUSTOMERS,
+        element: <Customers />,
+        meta: { action: "system", resource: "system" }
+    },
+    {
         path: ROUTE_EMPLOYEES_PROFILE,
         element: <EmployeeProfile />,
         meta: { action: "employees", resource: "employees" }
@@ -313,7 +332,7 @@ export const PaulinaRoutes = [
     },
     {
         path: ROUTE_SYSTEM_SERVICES_SERVICE,
-        element: <ServiceForm />,
+        element: <ServiceFormCard />,
         meta: { action: "system", resource: "system" }
     },
     {

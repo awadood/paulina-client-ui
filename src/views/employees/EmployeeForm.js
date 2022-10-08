@@ -178,8 +178,9 @@ const EmployeeForm = (props) => {
     USER_STATUSES.map((status) => {
         userStatusOptions.push({ value: status, label: t(`lb_emp_us_${status.toLowerCase()}`) })
     })
+    const sortedByCountryName = CURRENCIES.sort((c1, c2) => (c1.country > c2.country ? 1 : c2.country > c1.country ? -1 : 0))
     const countryOptions = []
-    CURRENCIES.map((currency) => {
+    sortedByCountryName.map((currency) => {
         countryOptions.push({ value: currency.country, label: currency.country })
     })
     const educationLevels = []

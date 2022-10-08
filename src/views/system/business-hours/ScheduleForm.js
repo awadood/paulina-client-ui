@@ -9,7 +9,7 @@ import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import { useNavigate } from "react-router-dom"
-import { HelpCircle, X } from "react-feather"
+import { HelpCircle } from "react-feather"
 import { Button, Card, CardHeader, CardTitle, CardBody, Col, Form, FormFeedback, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 
 // ** Extensions Imports

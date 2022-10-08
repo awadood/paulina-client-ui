@@ -16,6 +16,31 @@ const customerSlice = createSlice({
     },
 
     reducers: {
+        customersReceived: (customers, action) => {
+            customers.data = action.payload.responseData
+            customers.lastFetch = Date.now()
+        },
+
+        customerCreated: (customers, action) => {
+            customers.data.splice(0, 0, action.payload.responseData)
+        },
+
+        customerUpdated: (customers, action) => {
+            const index = customers.data.findIndex((customer) => {
+                return customer.id === action.payload.responseData.id
+            })
+
+            customers.data[index] = { ...action.payload.responseData }
+        },
+
+        customerDeleted: (customers, action) => {
+            const index = customers.data.findIndex((customer) => {
+                return customer.id === action.payload.requestPayload
+            })
+
+            customers.data.splice(index, 1)
+        },
+
         customerGroupsReceived: (customers, action) => {
             customers.groups.data = action.payload.responseData
             customers.groups.lastFetch = Date.now()
@@ -30,6 +55,9 @@ const customerSlice = createSlice({
                 return customerGroup.id === action.payload.responseData.id
             })
 
+            console.log("updated customer group")
+            console.log(index)
+            console.log(action)
             customers.groups.data[index] = { ...action.payload.responseData }
         },
 
@@ -45,9 +73,76 @@ const customerSlice = createSlice({
 
 export default customerSlice.reducer
 
-export const { customerGroupsReceived, customerGroupCreated, customerGroupUpdated, customerGroupDeleted } = customerSlice.actions
+export const {
+    customersReceived,
+    customerCreated,
+    customerFound,
+    customerUpdated,
+    customerDeleted,
+    customerGroupsReceived,
+    customerGroupCreated,
+    customerGroupUpdated,
+    customerGroupDeleted
+} = customerSlice.actions
 
 //-- Action Creators
+
+export const loadCustomers = () => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: CUSTOMERS,
+            onSuccess: { actions: [customersReceived.type] },
+            lastFetch: getState().customers.lastFetch
+        })
+    )
+}
+
+export const createCustomer = (customer, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+    dispatch(
+        apiCallBegan({
+            url: CUSTOMERS,
+            method: "post",
+            data: customer,
+            onSuccess: { actions: [customerCreated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const findCustomer = (customerId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+    dispatch(
+        apiCallBegan({
+            url: CUSTOMERS + "/" + customerId, //eslint-disable-line
+            method: "get",
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const updateCustomer = (customer, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+    dispatch(
+        apiCallBegan({
+            url: CUSTOMERS + "/" + customer.id, //eslint-disable-line
+            method: "put",
+            data: customer,
+            onSuccess: { actions: [customerUpdated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const deleteCustomer = (customerId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+    dispatch(
+        apiCallBegan({
+            url: CUSTOMERS + "/" + customerId, //eslint-disable-line
+            method: "delete",
+            data: customerId,
+            onSuccess: { actions: [customerDeleted.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
 
 export const loadCustomerGroups = () => (dispatch, getState) => {
     dispatch(
