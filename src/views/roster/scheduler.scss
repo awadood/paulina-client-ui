@@ -1,23 +1,68 @@
+@import "../../@core/scss/base/bootstrap-extended/_variables.scss";
+@import "../../assets/scss/variables/variables";
+
+$--opacity: 1;
+$scheduled: #3174ad;
+$ongoing: $warning;
+$clientNotAppeared: $danger;
+$completed: $green;
+$canceled: $dark;
+
 .custom-event {
-    display: flex;
+    // display: flex;
+    line-height: 1.1;
 }
 
 .custom-event div {
-    margin-right: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 85%;
+    font-weight: 300;
+    vertical-align: middle;
 }
 
-.event-delay {
-    background-color: red;
-    color: white;
+.bg-scheduled {
+    background-color: rgba($scheduled, 1) !important;
+    box-shadow: 0px 0px 7px $scheduled;
+}
+
+.bg-ongoing {
+    background-color: rgba($ongoing, $--opacity) !important;
+    box-shadow: 0px 0px 7px $ongoing;
+}
+
+.bg-client-not-appeared {
+    background-color: rgba($clientNotAppeared, $--opacity) !important;
+    box-shadow: 0px 0px 7px $clientNotAppeared;
+}
+
+.bg-completed {
+    background-color: rgba($completed, $--opacity) !important;
+    box-shadow: 0px 0px 7px $completed;
+}
+
+.bg-canceled {
+    background-color: rgba($canceled, $--opacity) !important;
+    box-shadow: 0px 0px 7px $canceled;
 }
 
 .sh {
     height: 82vh;
 }
 
+.rbc-today {
+    background: none;
+}
+[dir] .rbc-time-view-resources .rbc-time-gutter,
+[dir] .rbc-time-view-resources .rbc-time-header-gutter {
+    background: none;
+}
+
 .rbc-allday-cell {
     display: none;
 }
+
 .rbc-time-view .rbc-header {
     border-bottom: none;
 }
@@ -26,26 +71,106 @@
     font-weight: 700;
 }
 
-.hasTime {
-    width: 150px;
+[dir] .rbc-day-slot .rbc-event,
+[dir] .rbc-day-slot .rbc-background-event {
+    border: 0pt;
 }
 
-.modal-slide-in {
-    .modal-dialog {
-        right: auto;
-        left: 0;
+// .hasTime {
+//     width: 150px;
+// }
+
+// .offcanvas-header {
+//     background-color: #f8f8f8;
+// }
+
+//dropdown overlaps input fields on modal -- fix
+.rc-input-number {
+    z-index: 0;
+}
+
+.modal-btn {
+    font-size: 0.857rem !important;
+    align-self: center !important;
+    padding: 0.3rem !important;
+}
+
+.custom-option-item-check-scheduled {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+
+    &:checked {
+        + .custom-option-item {
+            color: $scheduled;
+            background-color: rgba($scheduled, 0.12);
+            border-color: $scheduled;
+            .custom-option-item-title {
+                color: $scheduled;
+            }
+        }
     }
 }
 
-.modal-slide-in.fade .modal-dialog,
-.modal-slide-in .modal.fade .modal-dialog {
-    transform: translateX(-100%);
+.custom-option-item-check-ongoing {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+
+    &:checked {
+        + .custom-option-item {
+            color: $ongoing;
+            background-color: rgba($ongoing, 0.12);
+            border-color: $ongoing;
+            .custom-option-item-title {
+                color: $ongoing;
+            }
+        }
+    }
 }
 
-.offcanvas-header {
-    background-color: #f8f8f8;
+.custom-option-item-check-clientNotAppeared {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+
+    &:checked {
+        + .custom-option-item {
+            color: $clientNotAppeared;
+            background-color: rgba($clientNotAppeared, 0.12);
+            border-color: $clientNotAppeared;
+            .custom-option-item-title {
+                color: $clientNotAppeared;
+            }
+        }
+    }
 }
 
-.rc-input-number {
-    z-index: 0;
+.custom-option-item-check-completed {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+
+    &:checked {
+        + .custom-option-item {
+            color: $completed;
+            background-color: rgba($completed, 0.12);
+            border-color: $completed;
+            .custom-option-item-title {
+                color: $completed;
+            }
+        }
+    }
+}
+
+.custom-option-item-check-canceled {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+
+    &:checked {
+        + .custom-option-item {
+            color: $canceled;
+            background-color: rgba($canceled, 0.12);
+            border-color: $canceled;
+            .custom-option-item-title {
+                color: $canceled;
+            }
+        }
+    }
 }

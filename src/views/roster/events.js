@@ -7,8 +7,9 @@ const events = [
         customer_id: 16,
         customer_name: "Era Hilpert",
         contact_number: "16182028125",
-        conditions: "16182028125 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
+        notes: "16182028125 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
         service_id: 55,
+        service_name: "service name1",
         walked_in: true,
         employee_preferred: true,
         reserved_duration: 45,
@@ -16,15 +17,18 @@ const events = [
         end_time: moment("02:30:00", "HH:mm:ss").toDate(),
         employee_id: 2,
         employee_name: "Feroza",
-        canvas_mode: MODE_NEW
+        appointment_service_id: 1,
+        current_service_status: "SCHEDULED",
+        payment_status: "PAID_CASH"
     },
     {
         appointment_id: 11,
         customer_id: 12,
         customer_name: "Golda Harris",
         contact_number: "15314420601",
-        conditions: "15314420601 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
+        notes: "15314420601 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
         service_id: 45,
+        service_name: "service name2",
         walked_in: false,
         employee_preferred: false,
         reserved_duration: 45,
@@ -32,15 +36,18 @@ const events = [
         end_time: moment("02:05:00", "HH:mm:ss").toDate(),
         employee_id: 3,
         employee_name: "Ghazna",
-        canvas_mode: MODE_NEW
+        appointment_service_id: 2,
+        current_service_status: "ONGOING",
+        payment_status: "REFUNDED"
     },
     {
         appointment_id: 111,
         customer_id: 5,
         customer_name: "Prince Homenick",
         contact_number: "18488157534",
-        conditions: "18488157534 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
+        notes: "18488157534 In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
         service_id: 25,
+        service_name: "service name3",
         walked_in: false,
         employee_preferred: true,
         reserved_duration: 45,
@@ -48,15 +55,18 @@ const events = [
         end_time: moment("02:40:00", "HH:mm:ss").toDate(),
         employee_id: 4,
         employee_name: "Hafsa",
-        canvas_mode: MODE_NEW
+        appointment_service_id: 3,
+        current_service_status: "CLIENT_NOT_APPEARED",
+        payment_status: "PAID_CREDIT_CARD"
     },
     {
         appointment_id: 1111,
         customer_id: 13,
         customer_name: "Tyrique Crist I",
         contact_number: "347711479",
-        conditions: "In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
+        notes: "In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
         service_id: 31,
+        service_name: "service name4",
         walked_in: true,
         employee_preferred: true,
         reserved_duration: 45,
@@ -64,7 +74,28 @@ const events = [
         end_time: moment("01:40:00", "HH:mm:ss").toDate(),
         employee_id: 4,
         employee_name: "Hafsa",
-        canvas_mode: MODE_NEW
+        appointment_service_id: 4,
+        current_service_status: "COMPLETED",
+        payment_status: "PAID_DEBIT_CARD"
+    },
+    {
+        appointment_id: 11111,
+        customer_id: 8,
+        customer_name: "Queen Stiedemann",
+        contact_number: "3174819185",
+        notes: "In voluptatem expedita et laborum. Doloremque numquam autem totam facilis reiciendis.",
+        service_id: 23,
+        service_name: "service name5",
+        walked_in: true,
+        employee_preferred: true,
+        reserved_duration: 15,
+        start_time: moment("00:45:00", "HH:mm:ss").toDate(),
+        end_time: moment("01:10:00", "HH:mm:ss").toDate(),
+        employee_id: 2,
+        employee_name: "Feroza",
+        appointment_service_id: 5,
+        current_service_status: "CANCELED",
+        payment_status: "UNPAID"
     }
 ]
 export default events

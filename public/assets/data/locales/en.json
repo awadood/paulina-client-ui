@@ -229,7 +229,7 @@
     "lb_c_nationality": "Nationality",
     "ph_c_nationality": "Nationality",
     "lb_c_booking_allowed": "Booking Allowed",
-    "ph_c_booking_allowed": "Customer can book for an appointment",
+    "ph_c_booking_allowed": "Customer can book an appointment",
     "lb_c_notes": "Notes",
     "ph_c_notes": "Type cost notes or any additional information if any",
     "lb_c_group_id": "Customer Group",

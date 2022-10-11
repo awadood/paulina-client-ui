@@ -234,14 +234,14 @@ const CustomerForm = (props) => {
                         />
                         <FormFeedback>{formik.touched.nationality && formik.errors.nationality}</FormFeedback>
                     </Col>
-                    <Col md="6" sm="12" className="mb-1">
+                    <Col md="12" sm="12" className="mb-1">
                         <Label className="form-label" for="notes">
                             <Trans i18nKey="lb_c_notes" />
                         </Label>
                         <Input
                             id="notes"
                             type="textarea"
-                            rows="3"
+                            rows="2"
                             placeholder={t("ph_c_notes")}
                             className={formik.errors && formik.errors.notes && "is-invalid"}
                             {...formik.getFieldProps("notes")}
@@ -249,7 +249,7 @@ const CustomerForm = (props) => {
                         <FormFeedback>{formik.touched.notes && formik.errors.notes}</FormFeedback>
                     </Col>
                     <Col sm="12">
-                        <div className="d-flex justify-content-center p-3">
+                        <div className="d-flex justify-content-center pt-1">
                             <Button color="primary" type="submit" disabled={props.api.loading}>
                                 {props.api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_save" />

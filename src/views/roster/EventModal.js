@@ -1,0 +1,488 @@
+// ** React Imports
+import { useEffect, Fragment, useState } from "react"
+import { connect } from "react-redux"
+import InputNumber from "rc-input-number"
+import Select from "react-select"
+import { useFormik } from "formik"
+import Flatpickr from "react-flatpickr"
+import AsyncSelectCreatable from "react-select/async-creatable"
+import moment from "moment"
+import * as yup from "yup"
+import { Trans, useTranslation } from "react-i18next"
+import { AlertCircle, Minus, Plus } from "react-feather"
+import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
+
+// ** Source Imports
+import { blankAppointment } from "./Appointment"
+import ServiceModal from "./ServiceModal"
+import CustomerModal from "./CustomerModal"
+import { SmallSpinner } from "@src/views/util/spinner"
+import { CUSTOMERS_SEARCH } from "@store/endpoints"
+import { loadEmployees } from "@store/employees"
+import { loadServices } from "@store/services"
+import { loadCustomerGroups } from "@store/customers"
+import httpClient from "@src/utility/Api"
+import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
+import { getCurrency } from "@utils"
+
+// ** Styles Imports
+import "@styles/react/libs/react-select/_react-select.scss"
+import "@styles/react/libs/flatpickr/flatpickr.scss"
+
+yup.setLocale(MESSAGES)
+
+const aptStatuses = {
+    SCHEDULED: "SCHEDULED",
+    ONGOING: "ONGOING",
+    CLIENT_NOT_APPEARED: "CLIENT_NOT_APPEARED",
+    COMPLETED: "COMPLETED",
+    CANCELED: "CANCELED"
+}
+
+const colorPayment = {
+    UNPAID: "warning",
+    REFUNDED: "danger"
+}
+
+const EventModal = ({
+    formModal,
+    setFormModal,
+    selectedEvent,
+    addEvent,
+    editEvent,
+    listServices,
+    listCustomerGroups,
+    listEmployees,
+    services,
+    customerGroups,
+    employees,
+    api
+}) => {
+    // ** States
+    const { t } = useTranslation()
+    const [customerModal, setCustomerModal] = useState(false)
+    const [serviceModal, setServiceModal] = useState(false)
+
+    const formik = useFormik({
+        enableReinitialize: true,
+        validateOnChange: false,
+        validateOnBlur: false,
+        initialValues: selectedEvent,
+
+        validationSchema: yup.object().shape({
+            customer_id: yup.number().positive("Required").required(),
+            contact_number: yup.string().required().min(STR_MIN_LENGTH),
+            customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+            start_time: yup.date().required(),
+            end_time: yup.date().required(),
+            service_id: yup.number().positive("Required").required()
+        }),
+        onSubmit: (values /*, { setErrors, resetForm }*/) => {
+            const payload = { ...values }
+            payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").toDate()
+            console.log(payload)
+            if (payload.appointment_id === 0) {
+                addEvent(payload)
+            } else {
+                editEvent(payload)
+            }
+        }
+    })
+
+    const handleCustomerSelected = (customer) => {
+        const updateCustomerInfo = (customerId, contactNumber, customerName, notes) => {
+            formik.setFieldValue("customer_id", customerId)
+            formik.setFieldValue("contact_number", contactNumber)
+            formik.setFieldValue("customer_name", customerName)
+            formik.setFieldValue("notes", notes)
+        }
+
+        if (!customer) {
+            updateCustomerInfo(0, "", "", "")
+            return
+        }
+
+        updateCustomerInfo(
+            customer.__isNew__ ? 0 : customer.value || 0,
+            customer.__isNew__ ? customer.value : customer.contact_number || "",
+            customer.__isNew__ ? "" : customer.name || "",
+            customer.__isNew__ ? "" : customer.notes || ""
+        )
+    }
+
+    const customerOptions = async (input) => {
+        const msgRejected = "No Customer Found"
+        if (input.length > 3) {
+            return httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: input } }).then(
+                (response) => {
+                    if (response.data.length > 0) {
+                        const customers = []
+                        response.data.forEach((customer) => {
+                            customers.push({
+                                value: customer.id,
+                                label: customer.name + " (" + customer.contact_number + ")", //eslint-disable-line
+                                name: customer.name,
+                                contact_number: customer.contact_number,
+                                booking_allowed: customer.booking_allowed,
+                                profession: customer.profession,
+                                dob: moment(customer.dob, "YYYY-MM-DD").toDate(),
+                                email: customer.email,
+                                notes: customer.notes,
+                                group_id: customer.group_id,
+                                group_name: customer.group_name
+                            })
+                        })
+                        return Promise.resolve(customers)
+                    }
+
+                    return Promise.reject(msgRejected)
+                },
+                (error) => {
+                    return Promise.reject(msgRejected)
+                }
+            )
+        } else {
+            return Promise.reject(msgRejected)
+        }
+    }
+
+    const unsortedOptions = []
+    services.data.map((service) => {
+        unsortedOptions.push({ value: service.id, label: `${service.name} [ ${service.duration} min ]` })
+    })
+    const serviceOptions = unsortedOptions.sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
+
+    const customerGroupOptions = []
+    customerGroups.data.map((group) => {
+        customerGroupOptions.push({ value: group.id, label: group.name })
+    })
+
+    const employeeOptions = []
+    employees.data.map((employee) => {
+        employeeOptions.push({ value: employee.id, label: employee.calling_name })
+    })
+    const existingCustomer = {
+        value: selectedEvent.customer_id,
+        label: `${selectedEvent.customer_name} [ ${selectedEvent.contact_number} ]`,
+        name: selectedEvent.customer_name,
+        contact_number: selectedEvent.contact_number,
+        notes: selectedEvent.notes
+    }
+
+    useEffect(() => {
+        listEmployees()
+        listServices()
+        listCustomerGroups()
+    }, [])
+
+    const onDiscard = () => {
+        setFormModal(false)
+        formik.resetForm()
+    }
+
+    return (
+        <Fragment>
+            <Modal isOpen={formModal} onClosed={onDiscard} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
+                <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
+                <ModalBody className="pb-5 px-sm-4 mx-50">
+                    <h3 className="address-title text-center mb-3">
+                        {`${selectedEvent.appointment_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment")}`}
+                    </h3>
+                    <Row tag="form" className="gy-1 gx-2" onSubmit={formik.handleSubmit}>
+                        {formik.values.appointment_id > 0 && (
+                            <Col xs={12}>
+                                <Row className="custom-options-checkable">
+                                    <Col md={3} className="mb-md-0 mb-2">
+                                        <Input
+                                            type="radio"
+                                            id="SCHEDULED"
+                                            name="appointmentStatus"
+                                            value="SCHEDULED"
+                                            className="custom-option-item-check-scheduled"
+                                            checked={formik.values.current_service_status === "SCHEDULED"}
+                                            onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                        />
+                                        <label className="custom-option-item px-1 py-50" htmlFor="SCHEDULED">
+                                            <span className="custom-option-item-title h6 fw-bolder mb-0">Scheduled</span>
+                                        </label>
+                                    </Col>
+                                    {aptStatuses.COMPLETED !== formik.values.current_service_status && (
+                                        <Col md={3} className="mb-md-0 mb-2">
+                                            <Input
+                                                type="radio"
+                                                id="ONGOING"
+                                                name="appointmentStatus"
+                                                value="ONGOING"
+                                                className="custom-option-item-check-ongoing"
+                                                checked={formik.values.current_service_status === "ONGOING"}
+                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                            />
+                                            <label className="custom-option-item px-1 py-50" htmlFor="ONGOING">
+                                                <span className="custom-option-item-title h6 fw-bolder mb-0">Ongoing</span>
+                                            </label>
+                                        </Col>
+                                    )}
+                                    {aptStatuses.ONGOING !== formik.values.current_service_status && (
+                                        <Col md={3} className="mb-md-0 mb-2">
+                                            <Input
+                                                type="radio"
+                                                id="CLIENT_NOT_APPEARED"
+                                                name="appointmentStatus"
+                                                value="CLIENT_NOT_APPEARED"
+                                                className="custom-option-item-check-clientNotAppeared"
+                                                checked={formik.values.current_service_status === "CLIENT_NOT_APPEARED"}
+                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                            />
+                                            <label className="custom-option-item px-1 py-50" htmlFor="CLIENT_NOT_APPEARED">
+                                                <span className="custom-option-item-title h6 fw-bolder mb-0">No Show-up</span>
+                                            </label>
+                                        </Col>
+                                    )}
+                                    {![aptStatuses.SCHEDULED, aptStatuses.CLIENT_NOT_APPEARED, aptStatuses.CANCELED].includes(
+                                        formik.values.current_service_status
+                                    ) && (
+                                        <Col md={3} className="mb-md-0 mb-2">
+                                            <Input
+                                                type="radio"
+                                                id="COMPLETED"
+                                                name="appointmentStatus"
+                                                value="COMPLETED"
+                                                className="custom-option-item-check-completed"
+                                                checked={formik.values.current_service_status === "COMPLETED"}
+                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                            />
+                                            <label className="custom-option-item px-1 py-50" htmlFor="COMPLETED">
+                                                <span className="custom-option-item-title h6 fw-bolder mb-0">Completed</span>
+                                            </label>
+                                        </Col>
+                                    )}
+                                    <Col md={3} className="mb-md-0 mb-2">
+                                        <Input
+                                            type="radio"
+                                            id="CANCELED"
+                                            name="appointmentStatus"
+                                            value="CANCELED"
+                                            className="custom-option-item-check-canceled"
+                                            checked={formik.values.current_service_status === "CANCELED"}
+                                            onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                        />
+                                        <label className="custom-option-item px-1 py-50" htmlFor="CANCELED">
+                                            <span className="custom-option-item-title h6 fw-bolder mb-0">Canceled</span>
+                                        </label>
+                                    </Col>
+                                </Row>
+                            </Col>
+                        )}
+                        {formik.values.appointment_id > 0 && (
+                            <Col xs={12}>
+                                <Alert color={colorPayment[formik.values.payment_status] || "success"}>
+                                    <div className="alert-body">
+                                        <AlertCircle size={15} />{" "}
+                                        <span className="ms-1">{t(`msg_${formik.values.payment_status.toLowerCase()}`)}</span>
+                                    </div>
+                                </Alert>
+                            </Col>
+                        )}
+                        <Col xs={12} md={6}>
+                            <Input
+                                id="walked_in"
+                                type="checkbox"
+                                checked={formik.values.walked_in}
+                                onChange={(e) => formik.setFieldValue("walked_in", e.target.checked)}
+                            />
+                            <Label for="walked_in" className="form-check-label ms-50">
+                                {t("lb_r_walked_in")}
+                            </Label>
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <Input
+                                id="employee_preferred"
+                                type="checkbox"
+                                checked={formik.values.employee_preferred}
+                                onChange={(e) => formik.setFieldValue("employee_preferred", e.target.checked)}
+                            />
+                            <Label for="employee_preferred" className="form-check-label ms-50">
+                                <Trans i18nKey={"lb_r_employee_preferred"} />
+                                <span className="fw-bolder">{formik.values.employee_name}</span>
+                            </Label>
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <Label for="customer_id">
+                                <Trans i18nKey="lb_r_customer" /> <span className="text-danger">*</span>
+                            </Label>
+                            <AsyncSelectCreatable
+                                id="customer_id"
+                                className={`react-select ${formik.errors?.customer_id && "is-invalid"}`}
+                                classNamePrefix="select"
+                                loadOptions={customerOptions}
+                                placeholder={"Type mobile number"}
+                                value={formik.values.appointment_id > 0 ? existingCustomer : null}
+                                isClearable={true}
+                                onChange={(customer) => handleCustomerSelected(customer)}
+                                cacheOptions
+                                defaultOptions
+                            />
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <div className="d-flex justify-content-between">
+                                <div>
+                                    <Label for="customer_name">
+                                        <Trans i18nKey="lb_r_customer_name" /> <span className="text-danger">*</span>
+                                    </Label>
+                                </div>
+                                <div>
+                                    <Button onClick={() => setCustomerModal(true)} color="flat-primary" className="modal-btn">
+                                        <Trans i18nKey="lb_r_customer_info" />
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <Input
+                                id="customer_name"
+                                placeholder={t("ph_r_customer_name")}
+                                className={formik.errors && formik.errors.customer_name && "is-invalid"}
+                                {...formik.getFieldProps("customer_name")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
+                        </Col>
+                        <Col xs={12}>
+                            {formik.values.amount_receivable && (
+                                <div className="text-primary">
+                                    <span className="text-danger">**</span>{" "}
+                                    <Trans i18nKey="lb_r_amount_receivable" values={{ receivable: `${getCurrency()}4500` }} />
+                                </div>
+                            )}
+
+                            {formik.values.amount_payable && (
+                                <div className="text-primary">
+                                    <span className="text-danger">**</span>{" "}
+                                    <span>
+                                        <Trans i18nKey="lb_r_amount_payable" values={{ payable: `${getCurrency()}4500` }} />
+                                    </span>
+                                </div>
+                            )}
+
+                            {formik.values.customer_notes && (
+                                <div className="text-primary">
+                                    <span className="text-danger">**</span> {formik.values.customer_notes}
+                                </div>
+                            )}
+                        </Col>
+                        <Col xs={12}>
+                            <div className="d-flex justify-content-between">
+                                <div>
+                                    <Label for="service_id">
+                                        <Trans i18nKey="lb_r_service" /> <span className="text-danger">*</span>
+                                    </Label>
+                                </div>
+                                <div>
+                                    <Button onClick={() => setServiceModal(true)} color="flat-primary" className="modal-btn">
+                                        <Trans i18nKey="lb_r_new_service" />
+                                    </Button>
+                                </div>
+                            </div>
+
+                            <Select
+                                id="service_id"
+                                className={`react-select ${formik.errors?.service_id && "is-invalid"}`}
+                                classNamePrefix="select"
+                                value={serviceOptions.find((option) => option.value === formik.values.service_id)}
+                                options={serviceOptions}
+                                isClearable={false}
+                                onChange={(option) => {
+                                    formik.setFieldValue("service_id", option.value || "")
+                                }}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.service_id}</FormFeedback>
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <Label className="form-label" for="start_time">
+                                <Trans i18nKey="lb_r_start_time" /> <span className="text-danger">*</span>
+                            </Label>
+                            <Flatpickr
+                                id="start_time"
+                                className="form-control"
+                                value={formik.values.start_time ? formik.values.start_time : ""}
+                                options={{ enableTime: true, noCalendar: true, dateFormat: "H:i", time_24hr: true }}
+                                onChange={(time) => time && formik.setFieldValue("start_time", time)}
+                            />
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <div className="d-flex justify-content-between">
+                                <div>
+                                    <Label className="form-label" for="duration">
+                                        <Trans i18nKey="lb_r_duration" /> <span className="text-danger">*</span>
+                                    </Label>
+                                </div>
+                                <div>
+                                    <span className="fw-bold font-small-2 text-warning">
+                                        <Trans
+                                            i18nKey="lb_r_service_duration"
+                                            values={{
+                                                duration: services.data.find((service) => service.id === formik.values.service_id)?.duration
+                                            }}
+                                        />
+                                    </span>
+                                </div>
+                            </div>
+
+                            <InputNumber
+                                id="reserved_duration"
+                                className="input-lg"
+                                formatter={() => `${formik.values.reserved_duration} min`}
+                                min={5}
+                                max={300}
+                                step={5}
+                                upHandler={<Plus />}
+                                downHandler={<Minus />}
+                                value={formik.values.reserved_duration}
+                                onChange={(value) => formik.setFieldValue("reserved_duration", value)}
+                            />
+                        </Col>
+                        <Col xs={12}>
+                            <Label for="notes">
+                                <Trans i18nKey="lb_r_customer_notes" />
+                            </Label>
+                            <Input
+                                id="notes"
+                                type="textarea"
+                                placeholder={t("ph_r_customer_notes")}
+                                className={formik.errors && formik.errors.notes && "is-invalid"}
+                                {...formik.getFieldProps("notes")}
+                            />
+                            <FormFeedback>{formik.errors && formik.errors.notes}</FormFeedback>
+                        </Col>
+                        <Col className="text-center" xs={12}>
+                            <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading}>
+                                {api.loading && <SmallSpinner />}
+                                <Trans i18nKey="btn_save" />
+                            </Button>
+                            <Button type="reset" color="secondary" onClick={() => setFormModal(false)} className="mt-2" outline>
+                                <Trans i18nKey="btn_cancel" />
+                            </Button>
+                        </Col>
+                    </Row>
+                </ModalBody>
+            </Modal>
+
+            <ServiceModal setServiceModal={setServiceModal} serviceModal={serviceModal} />
+
+            <CustomerModal setCustomerModal={setCustomerModal} customerModal={customerModal} customerId={selectedEvent.customer_id} />
+        </Fragment>
+    )
+}
+
+const mapStateToProps = (state) => ({
+    services: state.services,
+    customerGroups: state.customers.groups,
+    employees: state.employees,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    listServices: () => dispatch(loadServices()),
+    listCustomerGroups: () => dispatch(loadCustomerGroups()),
+    listEmployees: () => dispatch(loadEmployees())
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(EventModal)

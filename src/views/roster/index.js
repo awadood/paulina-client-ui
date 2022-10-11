@@ -1,12 +1,12 @@
 // ** React Imports
 import { Calendar, Views, momentLocalizer } from "react-big-calendar"
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop"
-import { useState, useEffect } from "react"
+import { useCallback, useEffect, useState } from "react"
 import moment from "moment"
 
 //** Source Imports
-import EventSidebar from "./EventSidebar"
-import Appointment, { blankAppointment, MODE_EDIT } from "./Appointment"
+import EventModal from "./EventModal"
+import Appointment, { blankAppointment } from "./Appointment"
 import eventsData from "./events"
 import resourceMap, { findResourceName } from "./resources"
 
@@ -16,27 +16,36 @@ import "react-big-calendar/lib/css/react-big-calendar.css"
 import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
 import "./scheduler.scss"
 
-// ** CalendarColors
-// const calendarsColor = {
-//     Business: "primary",
-//     Holiday: "success",
-//     Personal: "danger",
-//     Family: "warning",
-//     ETC: "info"
-// }
-
 const Scheduler = withDragAndDrop(Calendar)
 
 const Roster = () => {
     // ** states
     const [events, setEvents] = useState(eventsData)
-    const [selectedEvent, setSelectedEvent] = useState({})
+    const [selectedEvent, setSelectedEvent] = useState({ ...blankAppointment })
     const [formModal, setFormModal] = useState(false)
+    const [view, setView] = useState(Views.DAY)
+    const onView = useCallback((newView) => setView(newView), [setView])
 
     const now = moment().isAfter(moment("01:00", "hh:mm")) ? moment().subtract(45, "minutes").toDate() : moment().startOf("hour").toDate()
 
     // ** using this to assign new class to event wrapper based on any prop
-    const getEventCustomProps = (event) => (event.employee_id === "Example Text 1" ? { className: "event-delay" } : {})
+    const getEventCustomProps = (event) => {
+        if (view === "agenda") return {}
+
+        if (event.current_service_status === "SCHEDULED") {
+            return { className: "bg-scheduled" }
+        } else if (event.current_service_status === "ONGOING") {
+            return { className: "bg-ongoing" }
+        } else if (event.current_service_status === "CLIENT_NOT_APPEARED") {
+            return { className: "bg-client-not-appeared" }
+        } else if (event.current_service_status === "COMPLETED") {
+            return { className: "bg-completed" }
+        } else if (event.current_service_status === "CANCELED") {
+            return { className: "bg-canceled" }
+        } else {
+            return {}
+        }
+    }
 
     // ** Set New On Slot Select
     const handleSlotSelect = (slotInfo) => {
@@ -55,7 +64,7 @@ const Roster = () => {
 
     // ** handle Event Select
     const handleEventSelect = (event) => {
-        setSelectedEvent({ ...event, canvas_mode: MODE_EDIT })
+        setSelectedEvent({ ...event })
         setFormModal(true)
     }
 
@@ -63,9 +72,9 @@ const Roster = () => {
     const handleResizeAndDrop = (resizeAndDropEvent) => {
         console.log("resize and drop")
         console.log(resizeAndDropEvent)
-        const selectedEventId = resizeAndDropEvent.event.id
+        const selectedEventId = resizeAndDropEvent.event.appointment_service_id
         const updatedEvents = events.map((event) => {
-            if (event.id === selectedEventId) {
+            if (event.appointment_service_id === selectedEventId) {
                 return {
                     ...event,
                     employee_id: resizeAndDropEvent.resourceId,
@@ -90,11 +99,9 @@ const Roster = () => {
 
     // ** edit event
     const editEvent = (updatedEvent) => {
-        console.log("edit Event")
-        console.log(updatedEvent)
-        const updatedEventId = updatedEvent.id
+        const updatedEventId = updatedEvent.appointment_service_id
         const updatedEvents = events.map((event) => {
-            if (event.id === updatedEventId) {
+            if (event.appointment_service_id === updatedEventId) {
                 return {
                     ...event,
                     ...updatedEvent
@@ -125,6 +132,8 @@ const Roster = () => {
                     localizer={momentLocalizer(moment)}
                     defaultView={Views.DAY}
                     views={[Views.DAY, Views.AGENDA]}
+                    view={view}
+                    onView={onView}
                     step={5}
                     timeslots={3}
                     defaultDate={now}
@@ -137,12 +146,12 @@ const Roster = () => {
                     components={{
                         event: Appointment
                     }}
-                    scrollToTime={now}
                     eventPropGetter={getEventCustomProps}
+                    scrollToTime={now}
                     showMultiDayTimes={false}
                 />
             </div>
-            <EventSidebar
+            <EventModal
                 {...{
                     formModal,
                     setFormModal,

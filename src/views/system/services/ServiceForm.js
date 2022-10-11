@@ -268,7 +268,7 @@ const ServiceForm = (props) => {
                         <Input
                             id="notes"
                             type="textarea"
-                            rows="3"
+                            rows="2"
                             placeholder={t("ph_s_notes")}
                             className={formik.errors && formik.errors.notes && "is-invalid"}
                             {...formik.getFieldProps("notes")}
@@ -277,7 +277,7 @@ const ServiceForm = (props) => {
                     </Col>
                 </Row>
                 <Row className="mb-0">
-                    <Col className="d-flex" md={{ size: 9, offset: 3 }}>
+                    <Col className="d-flex pt-1" md={{ size: 9, offset: 3 }}>
                         <Button color="primary" type="submit" disabled={props.api.loading}>
                             {props.api.loading && <SmallSpinner />}
                             <Trans i18nKey="btn_save" />
