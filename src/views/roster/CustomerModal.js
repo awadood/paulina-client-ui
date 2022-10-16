@@ -5,8 +5,16 @@ import { Modal, ModalBody, ModalHeader } from "reactstrap"
 // ** Source Imports
 import CustomerForm from "@src/views/customers/CustomerForm"
 
-const CustomerModal = ({ customerModal, setCustomerModal, customerId }) => {
-    const afterCreateUpdateEventHandled = () => {
+const CustomerModal = ({ customerModal, setCustomerModal, setSelectedCustomer, customerId, contactNumber, customerName, notes }) => {
+    const afterCreateUpdateEventHandled = (customer) => {
+        setSelectedCustomer({
+            value: customer.id,
+            label: `${customer.name} [ ${customer.contact_number} ]`,
+            name: customer.name,
+            contact_number: customer.contact_number,
+            notes: customer.notes,
+            __isNew__: false
+        })
         setCustomerModal(false)
     }
 
@@ -17,7 +25,13 @@ const CustomerModal = ({ customerModal, setCustomerModal, customerId }) => {
                 <h3 className="address-title text-center mb-3">
                     <Trans i18nKey="lb_r_customer_info" />
                 </h3>
-                <CustomerForm customerId={customerId} callback={afterCreateUpdateEventHandled} />
+                <CustomerForm
+                    customerId={customerId}
+                    customerContactNumber={contactNumber}
+                    customerName={customerName}
+                    customerNotes={notes}
+                    callback={afterCreateUpdateEventHandled}
+                />
             </ModalBody>
         </Modal>
     )

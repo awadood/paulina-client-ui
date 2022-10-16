@@ -13,16 +13,15 @@ import { AlertCircle, Minus, Plus } from "react-feather"
 import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
 // ** Source Imports
-import { blankAppointment } from "./Appointment"
 import ServiceModal from "./ServiceModal"
 import CustomerModal from "./CustomerModal"
+import httpClient from "@src/utility/Api"
+import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
 import { loadEmployees } from "@store/employees"
 import { loadServices } from "@store/services"
 import { loadCustomerGroups } from "@store/customers"
-import httpClient from "@src/utility/Api"
-import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { getCurrency } from "@utils"
 
 // ** Styles Imports
@@ -62,6 +61,7 @@ const EventModal = ({
     const { t } = useTranslation()
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
+    const [selectedCustomer, setSelectedCustomer] = useState()
 
     const formik = useFormik({
         enableReinitialize: true,
@@ -70,7 +70,6 @@ const EventModal = ({
         initialValues: selectedEvent,
 
         validationSchema: yup.object().shape({
-            customer_id: yup.number().positive("Required").required(),
             contact_number: yup.string().required().min(STR_MIN_LENGTH),
             customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             start_time: yup.date().required(),
@@ -96,18 +95,13 @@ const EventModal = ({
             formik.setFieldValue("customer_name", customerName)
             formik.setFieldValue("notes", notes)
         }
-
-        if (!customer) {
-            updateCustomerInfo(0, "", "", "")
-            return
+        if (!customer || customer.__isNew__) {
+            updateCustomerInfo(0, customer ? customer.value : "", "", "")
+        } else {
+            updateCustomerInfo(customer.value, customer.contact_number, customer.name, customer.notes)
         }
 
-        updateCustomerInfo(
-            customer.__isNew__ ? 0 : customer.value || 0,
-            customer.__isNew__ ? customer.value : customer.contact_number || "",
-            customer.__isNew__ ? "" : customer.name || "",
-            customer.__isNew__ ? "" : customer.notes || ""
-        )
+        setSelectedCustomer(customer)
     }
 
     const customerOptions = async (input) => {
@@ -161,13 +155,6 @@ const EventModal = ({
     employees.data.map((employee) => {
         employeeOptions.push({ value: employee.id, label: employee.calling_name })
     })
-    const existingCustomer = {
-        value: selectedEvent.customer_id,
-        label: `${selectedEvent.customer_name} [ ${selectedEvent.contact_number} ]`,
-        name: selectedEvent.customer_name,
-        contact_number: selectedEvent.contact_number,
-        notes: selectedEvent.notes
-    }
 
     useEffect(() => {
         listEmployees()
@@ -175,18 +162,40 @@ const EventModal = ({
         listCustomerGroups()
     }, [])
 
-    const onDiscard = () => {
+    const onClosed = () => {
         setFormModal(false)
-        formik.resetForm()
+        setSelectedCustomer(null)
+        formik.setFieldValue("service_id", null)
+    }
+
+    const onOpened = () => {
+        if (selectedEvent.customer_id > 0) {
+            setSelectedCustomer({
+                value: selectedEvent.customer_id,
+                label: `${selectedEvent.customer_name} [ ${selectedEvent.contact_number} ]`,
+                name: selectedEvent.customer_name,
+                contact_number: selectedEvent.contact_number,
+                notes: selectedEvent.notes,
+                __isNew__: false
+            })
+        }
     }
 
     return (
         <Fragment>
-            <Modal isOpen={formModal} onClosed={onDiscard} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
+            <Modal
+                isOpen={formModal}
+                onClosed={onClosed}
+                onOpened={onOpened}
+                toggle={() => setFormModal(!formModal)}
+                className="modal-dialog-centered modal-lg"
+            >
                 <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
                 <ModalBody className="pb-5 px-sm-4 mx-50">
                     <h3 className="address-title text-center mb-3">
-                        {`${selectedEvent.appointment_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment")}`}
+                        {`${selectedEvent.appointment_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
+                            employee: selectedEvent.employee_name
+                        })}`}
                     </h3>
                     <Row tag="form" className="gy-1 gx-2" onSubmit={formik.handleSubmit}>
                         {formik.values.appointment_id > 0 && (
@@ -316,12 +325,13 @@ const EventModal = ({
                                 classNamePrefix="select"
                                 loadOptions={customerOptions}
                                 placeholder={"Type mobile number"}
-                                value={formik.values.appointment_id > 0 ? existingCustomer : null}
+                                value={selectedCustomer}
                                 isClearable={true}
                                 onChange={(customer) => handleCustomerSelected(customer)}
                                 cacheOptions
                                 defaultOptions
                             />
+                            <FormFeedback>{formik.errors && formik.errors.customer_id}</FormFeedback>
                         </Col>
                         <Col xs={12} md={6}>
                             <div className="d-flex justify-content-between">
@@ -391,6 +401,10 @@ const EventModal = ({
                                 isClearable={false}
                                 onChange={(option) => {
                                     formik.setFieldValue("service_id", option.value || "")
+                                    formik.setFieldValue(
+                                        "reserved_duration",
+                                        services.data.find((service) => service.id === option.value)?.duration
+                                    )
                                 }}
                             />
                             <FormFeedback>{formik.errors && formik.errors.service_id}</FormFeedback>
@@ -408,24 +422,19 @@ const EventModal = ({
                             />
                         </Col>
                         <Col xs={12} md={6}>
-                            <div className="d-flex justify-content-between">
-                                <div>
-                                    <Label className="form-label" for="duration">
-                                        <Trans i18nKey="lb_r_duration" /> <span className="text-danger">*</span>
-                                    </Label>
-                                </div>
-                                <div>
-                                    <span className="fw-bold font-small-2 text-warning">
-                                        <Trans
-                                            i18nKey="lb_r_service_duration"
-                                            values={{
-                                                duration: services.data.find((service) => service.id === formik.values.service_id)?.duration
-                                            }}
-                                        />
-                                    </span>
-                                </div>
-                            </div>
-
+                            <Label className="form-label" for="duration">
+                                <Trans i18nKey="lb_r_duration" /> <span className="text-danger">*</span>
+                            </Label>
+                            {formik.values.service_id > 0 && (
+                                <span className="fw-bold font-small-2 text-warning ms-1">
+                                    <Trans
+                                        i18nKey="lb_r_service_duration"
+                                        values={{
+                                            duration: services.data.find((service) => service.id === formik.values.service_id)?.duration
+                                        }}
+                                    />
+                                </span>
+                            )}
                             <InputNumber
                                 id="reserved_duration"
                                 className="input-lg"
@@ -467,7 +476,16 @@ const EventModal = ({
 
             <ServiceModal setServiceModal={setServiceModal} serviceModal={serviceModal} />
 
-            <CustomerModal setCustomerModal={setCustomerModal} customerModal={customerModal} customerId={selectedEvent.customer_id} />
+            <CustomerModal
+                customerModal={customerModal}
+                setCustomerModal={setCustomerModal}
+                setSelectedCustomer={setSelectedCustomer}
+                selectedEvent={selectedEvent}
+                customerId={formik.values.customer_id}
+                contactNumber={formik.values.contact_number}
+                customerName={formik.values.customer_name}
+                notes={formik.values.notes}
+            />
         </Fragment>
     )
 }

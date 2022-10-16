@@ -27,19 +27,20 @@ yup.setLocale(MESSAGES)
 const CustomerForm = (props) => {
     const { t } = useTranslation()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        name: "",
-        contact_number: "",
+        id: props.customerId || 0,
+        name: props.customerName || "",
+        contact_number: props.customerContactNumber || "",
         email: "",
         profession: "",
         dob: "",
         nationality: "",
         booking_allowed: true,
-        notes: "",
+        notes: props.customerNotes || "",
         group_id: 0
     })
 
-    const handleCreateOrUpdateCustomer = (/*{ payload, response }*/) => {
-        if (props.callback && typeof props.callback === "function") props.callback()
+    const handleCreateOrUpdateCustomer = ({ payload, response }) => {
+        if (props.callback && typeof props.callback === "function") props.callback(response.data)
 
         let messageId = "msg_created"
         if (props.customerId > 0) {

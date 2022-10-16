@@ -88,7 +88,7 @@
 
     "//** ---------------------------------- Agenda -> Scheduler": "",
 
-    "lb_appointment": "Appointment / Walk-in",
+    "lb_appointment": "Booking with {{employee}}",
     "lb_sch_new": "New",
     "lb_sch_update": "Update",
     "lb_r_customer": "Customer Mobile",

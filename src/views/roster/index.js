@@ -49,7 +49,6 @@ const Roster = () => {
 
     // ** Set New On Slot Select
     const handleSlotSelect = (slotInfo) => {
-        console.log(slotInfo)
         const eventInfo = {
             ...blankAppointment,
             start_time: slotInfo.start,
