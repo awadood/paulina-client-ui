@@ -466,6 +466,10 @@ const EventModal = ({
                                 {api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_save" />
                             </Button>
+                            <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading} outline>
+                                {api.loading && <SmallSpinner />}
+                                <Trans i18nKey="btn_make_payment" />
+                            </Button>
                             <Button type="reset" color="secondary" onClick={() => setFormModal(false)} className="mt-2" outline>
                                 <Trans i18nKey="btn_cancel" />
                             </Button>

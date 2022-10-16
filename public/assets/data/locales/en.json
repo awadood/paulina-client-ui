@@ -113,6 +113,7 @@
     "ph_r_customer_notes": "Any skin / hair conditions or comments or etc",
     "lb_r_amount_receivable": "Pending dues are {{receivable}}.",
     "lb_r_amount_payable": "Pay {{payable}} to customer.",
+    "btn_make_payment": "Save & Create Bill",
     "msg_refunded": "The payment has been refunded.",
     "msg_unpaid": "The payment is pending.",
     "msg_paid_cash": "The payment is made in cash.",
@@ -125,7 +126,8 @@
     "btn_create_bill": "Save",
     "lb_invoice": "Invoice",
     "lb_invoice_date": "Date",
-    "lb_item": "Item",
+    "lb_item_service": "Service",
+    "lb_item_product": "Product",
     "lb_original_price": "Original Price",
     "lb_new_price": "New Price",
     "lb_price_on_bill": "Price on Bill",
@@ -240,7 +242,7 @@
     "tt_c_delete": "Delete or Disable Customer",
     "tt_cg_edit": "Update Customer Group",
     "tt_cg_delete": "Delete or Disable Customer Group",
-    "tt_customer_group_help": "You can group a set of customers. e.g. VIP group of customers",
+    "tt_customer_group_help": "You can group the customers. e.g. VIP group of customers",
 
     "//** ---------------------------------- System -> promotions": "",
 
