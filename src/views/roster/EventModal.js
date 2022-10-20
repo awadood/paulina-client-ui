@@ -15,6 +15,7 @@ import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, Modal
 // ** Source Imports
 import ServiceModal from "./ServiceModal"
 import CustomerModal from "./CustomerModal"
+import BillModal from "./bill/BillModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -61,6 +62,7 @@ const EventModal = ({
     const { t } = useTranslation()
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
+    const [billModal, setBillModal] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
 
     const formik = useFormik({
@@ -201,7 +203,7 @@ const EventModal = ({
                         {formik.values.appointment_id > 0 && (
                             <Col xs={12}>
                                 <Row className="custom-options-checkable">
-                                    <Col md={3} className="mb-md-0 mb-2">
+                                    <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                         <Input
                                             type="radio"
                                             id="SCHEDULED"
@@ -216,7 +218,7 @@ const EventModal = ({
                                         </label>
                                     </Col>
                                     {aptStatuses.COMPLETED !== formik.values.current_service_status && (
-                                        <Col md={3} className="mb-md-0 mb-2">
+                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
                                                 id="ONGOING"
@@ -232,7 +234,7 @@ const EventModal = ({
                                         </Col>
                                     )}
                                     {aptStatuses.ONGOING !== formik.values.current_service_status && (
-                                        <Col md={3} className="mb-md-0 mb-2">
+                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
                                                 id="CLIENT_NOT_APPEARED"
@@ -250,7 +252,7 @@ const EventModal = ({
                                     {![aptStatuses.SCHEDULED, aptStatuses.CLIENT_NOT_APPEARED, aptStatuses.CANCELED].includes(
                                         formik.values.current_service_status
                                     ) && (
-                                        <Col md={3} className="mb-md-0 mb-2">
+                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
                                                 id="COMPLETED"
@@ -265,7 +267,7 @@ const EventModal = ({
                                             </label>
                                         </Col>
                                     )}
-                                    <Col md={3} className="mb-md-0 mb-2">
+                                    <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                         <Input
                                             type="radio"
                                             id="CANCELED"
@@ -292,7 +294,7 @@ const EventModal = ({
                                 </Alert>
                             </Col>
                         )}
-                        <Col xs={12} md={6}>
+                        <Col lg={6} sm={12}>
                             <Input
                                 id="walked_in"
                                 type="checkbox"
@@ -303,7 +305,7 @@ const EventModal = ({
                                 {t("lb_r_walked_in")}
                             </Label>
                         </Col>
-                        <Col xs={12} md={6}>
+                        <Col lg={6} sm={12}>
                             <Input
                                 id="employee_preferred"
                                 type="checkbox"
@@ -315,7 +317,7 @@ const EventModal = ({
                                 <span className="fw-bolder">{formik.values.employee_name}</span>
                             </Label>
                         </Col>
-                        <Col xs={12} md={6}>
+                        <Col lg={6} sm={12}>
                             <Label for="customer_id">
                                 <Trans i18nKey="lb_r_customer" /> <span className="text-danger">*</span>
                             </Label>
@@ -333,7 +335,7 @@ const EventModal = ({
                             />
                             <FormFeedback>{formik.errors && formik.errors.customer_id}</FormFeedback>
                         </Col>
-                        <Col xs={12} md={6}>
+                        <Col lg={6} sm={12}>
                             <div className="d-flex justify-content-between">
                                 <div>
                                     <Label for="customer_name">
@@ -466,7 +468,7 @@ const EventModal = ({
                                 {api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_save" />
                             </Button>
-                            <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading} outline>
+                            <Button color="primary" onClick={() => setBillModal(true)} className="me-1 mt-2" disabled={api.loading}>
                                 {api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_make_payment" />
                             </Button>
@@ -490,6 +492,8 @@ const EventModal = ({
                 customerName={formik.values.customer_name}
                 notes={formik.values.notes}
             />
+
+            <BillModal billModal={billModal} setBillModal={setBillModal} />
         </Fragment>
     )
 }

@@ -27,7 +27,7 @@ const BreadCrumbs = (props) => {
 
     return (
         <div className="content-header row">
-            <div className="content-header-left col-12 mb-50">
+            <div className="content-header-left col-12 mb-1">
                 <div className="row breadcrumbs-top">
                     <div className="col-12">
                         {title ? <h2 className="content-header-title float-start mb-0">{title}</h2> : ""}

@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { connect } from "react-redux"
 import toast from "react-hot-toast"
 import Select from "react-select"
@@ -7,18 +7,16 @@ import { useNavigate } from "react-router-dom"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { SlideDown } from "react-slidedown"
 import Flatpickr from "react-flatpickr"
 import Repeater from "@components/repeater"
 import { Hash, Plus, X } from "react-feather"
-import { Button, Card, CardText, CardBody, Col, FormGroup, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
+import { Button, Card, CardText, CardBody, Col, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import Breadcrumbs from "@src/views/util/breadcrumbs"
 import { loadCustomerGroups } from "@store/customers"
 import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_ROSTER } from "@src/router/routes/Modules"
+import { ROUTE_SYSTEM_DISCOUNTS } from "@src/router/routes/Modules"
 
 // ** Styles
 import "@styles/base/pages/app-invoice.scss"
@@ -31,7 +29,7 @@ yup.setLocale(MESSAGES)
 const BillForm = (props) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
-    const [count, setCount] = useState(3)
+    const [count, setCount] = useState(2)
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: "",
         amount: "",
@@ -169,183 +167,107 @@ const BillForm = (props) => {
     ]
 
     return (
-        <Row className="invoice-add">
-            <Col xl={8} lg={7} md={12}>
-                <Card className="invoice-preview-card mb-0">
-                    {/* Header */}
-                    <CardBody className="invoice-padding pb-0">
-                        <div className="d-flex justify-content-between flex-md-row flex-column invoice-spacing mt-0">
-                            <div>
-                                <div className="logo-wrapper">
-                                    <img src={require(`@src/assets/images/logo/full-logo.svg`).default} height={26} />
+        <div className="invoice-edit-wrapper">
+            <Row className="invoice-edit">
+                <Col xl={8} md={7} sm={12}>
+                    <Card className="invoice-preview-card">
+                        {/* Header */}
+                        <CardBody className="invoice-padding pb-0">
+                            <div className="d-flex justify-content-between flex-md-row flex-column invoice-spacing mt-0">
+                                <div>
+                                    <div className="logo-wrapper">
+                                        <img src={require(`@src/assets/images/logo/full-logo.svg`).default} height={26} />
+                                    </div>
+                                    <p className="card-text mb-25">Office 149, 450 South Brand Brooklyn</p>
+                                    <p className="card-text mb-25">San Diego County, CA 91905, USA</p>
+                                    <p className="card-text mb-0">+1 (123) 456 7891, +44 (876) 543 2198</p>
                                 </div>
-                                <p className="card-text mb-25">Office 149, 450 South Brand Brooklyn</p>
-                                <p className="card-text mb-25">San Diego County, CA 91905, USA</p>
-                                <p className="card-text mb-0">+1 (123) 456 7891, +44 (876) 543 2198</p>
+                                <div className="invoice-number-date mt-md-0 mt-2">
+                                    <div className="d-flex align-items-center justify-content-md-end mb-1">
+                                        <h4 className="invoice-title">
+                                            <Trans i18nKey="lb_invoice" />
+                                        </h4>
+                                        <InputGroup className="input-group-merge invoice-edit-input-group disabled">
+                                            <InputGroupText>
+                                                <Hash size={15} />
+                                            </InputGroupText>
+                                            <Input type="number" className="invoice-edit-input" value={3171} placeholder="53634" disabled />
+                                        </InputGroup>
+                                    </div>
+                                    <div className="d-flex align-items-center mb-1">
+                                        <span className="title">
+                                            <Trans i18nKey="lb_invoice_date" />
+                                        </span>
+                                        <Flatpickr
+                                            value={new Date()}
+                                            onChange={(date) => setPicker(date)}
+                                            className="form-control invoice-edit-input date-picker"
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                            <div className="invoice-number-date mt-md-0 mt-2">
-                                <div className="d-flex align-items-center justify-content-md-end mb-1">
-                                    <h4 className="invoice-title">
-                                        <Trans i18nKey="lb_invoice" />
-                                    </h4>
-                                    <InputGroup className="input-group-merge invoice-edit-input-group disabled">
-                                        <InputGroupText>
-                                            <Hash size={15} />
-                                        </InputGroupText>
-                                        <Input type="number" className="invoice-edit-input" value={3171} placeholder="53634" disabled />
-                                    </InputGroup>
-                                </div>
-                                <div className="d-flex align-items-center mb-1">
-                                    <span className="title">
-                                        <Trans i18nKey="lb_invoice_date" />
-                                    </span>
-                                    <Flatpickr
-                                        value={new Date()}
-                                        onChange={(date) => setPicker(date)}
-                                        className="form-control invoice-edit-input date-picker"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </CardBody>
-                    {/* /Header */}
+                        </CardBody>
+                        {/* /Header */}
 
-                    <hr className="mt-0 mb-0" />
+                        <hr className="my-0" />
 
-                    {/* Service Details */}
-                    <CardBody className="invoice-padding invoice-product-details bill-padding">
-                        <Row>
-                            <Col className="d-flex position-relative pr-0" sm="12">
-                                <Row className="w-100 pr-lg-0 pr-1 fw-bold">
-                                    <Col className="" lg="6" sm="12">
-                                        <CardText className="col-title">
-                                            <Trans i18nKey="lb_item_service" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_original_price" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_new_price" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_price_on_bill" />
-                                        </CardText>
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
-
-                        <Repeater count={count}>
-                            {(i) => {
-                                const Tag = i === 0 ? "div" : SlideDown
-                                return (
-                                    <Tag key={i} className="repeater-wrapper mb-0">
-                                        <Row>
-                                            <Col className="d-flex product-details-border position-relative pr-0" sm="12">
-                                                <Row className="w-100 pr-lg-0 pr-1 py-50">
-                                                    <Col className="mb-lg-0 mb-2 mt-lg-0 mt-2" lg="6" sm="12">
-                                                        <CardText className="mb-0">{"Long Hair Billiage"}</CardText>
+                        {/* Service & Product Details - both should be handled under one repeator to css issues */}
+                        <CardBody className="invoice-padding invoice-product-details">
+                            <Repeater count={count}>
+                                {(i) => {
+                                    return (
+                                        <Row key={i} className="repeater-wrapper">
+                                            <Col className="d-flex product-details-border position-relative pe-0" sm="12">
+                                                <Row className="w-100 pe-lg-0 pe-1 py-50">
+                                                    <Col className="mb-lg-0 mt-lg-0 mt-1" lg="6" sm="12">
+                                                        <CardText className="col-title mb-0">
+                                                            <Trans i18nKey="lb_item_service" />
+                                                        </CardText>
+                                                        <span>Long Hair Billiage</span>
                                                     </Col>
-                                                    <Col className="my-lg-0 my-2" lg="2" sm="12">
+                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
+                                                        <CardText className="col-title mb-0">
+                                                            <Trans i18nKey="lb_original_price" />
+                                                        </CardText>
                                                         <Input type="number" className="bill-amt" defaultValue="24" disabled />
                                                     </Col>
-                                                    <Col className="my-lg-0 my-2" lg="2" sm="12">
+                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
+                                                        <CardText className="col-title mb-0">
+                                                            <Trans i18nKey="lb_new_price" />
+                                                        </CardText>
                                                         <Input type="number" className="bill-amt" placeholder="1" />
                                                     </Col>
-                                                    <Col className="my-lg-0 mt-2" lg="2" sm="12">
+                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
+                                                        <CardText className="col-title mb-0">
+                                                            <Trans i18nKey="lb_price_on_bill" />
+                                                        </CardText>
                                                         <CardText className="mb-0">$24.00</CardText>
                                                     </Col>
                                                 </Row>
-                                                <div className="d-flex flex-column align-items-center justify-content-start border-left invoice-product-actions py-50 px-25">
+                                                <div className="d-flex justify-content-center border-start invoice-product-actions py-50 px-25">
                                                     <X size={18} className="cursor-pointer" onClick={deleteForm} />
                                                 </div>
                                             </Col>
                                         </Row>
-                                    </Tag>
-                                )
-                            }}
-                        </Repeater>
-                    </CardBody>
+                                    )
+                                }}
+                            </Repeater>
 
-                    {/* Product Details */}
-                    <CardBody className="invoice-padding invoice-product-details bill-padding">
-                        <Row>
-                            <Col className="d-flex position-relative pr-0" sm="12">
-                                <Row className="w-100 pr-lg-0 pr-1 fw-bold">
-                                    <Col className="" lg="6" sm="12">
-                                        <CardText className="col-title">
-                                            <Trans i18nKey="lb_item_product" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_original_price" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_new_price" />
-                                        </CardText>
-                                    </Col>
-                                    <Col className="" lg="2" sm="12">
-                                        <CardText className="col-title mb-0">
-                                            <Trans i18nKey="lb_price_on_bill" />
-                                        </CardText>
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
+                            <Row className="mt-1">
+                                <Col sm="12" className="px-0">
+                                    <Button color="primary" size="sm" className="btn-add-new" onClick={() => setCount(count + 1)}>
+                                        <Plus size={14} className="me-25" /> <span className="align-middle">Add Product</span>
+                                    </Button>
+                                </Col>
+                            </Row>
+                        </CardBody>
+                        {/* /Service & Product Details */}
 
-                        <Repeater count={count}>
-                            {(i) => {
-                                const Tag = i === 0 ? "div" : SlideDown
-                                return (
-                                    <Tag key={i} className="repeater-wrapper mb-0">
-                                        <Row>
-                                            <Col className="d-flex product-details-border position-relative pr-0" sm="12">
-                                                <Row className="w-100 pr-lg-0 pr-1 py-50">
-                                                    <Col className="mb-lg-0 mb-2 mt-lg-0 mt-2" lg="6" sm="12">
-                                                        <CardText className="mb-0">{"Long Hair Billiage"}</CardText>
-                                                    </Col>
-                                                    <Col className="my-lg-0 my-2" lg="2" sm="12">
-                                                        <Input type="number" className="bill-amt" defaultValue="24" disabled />
-                                                    </Col>
-                                                    <Col className="my-lg-0 my-2" lg="2" sm="12">
-                                                        <Input type="number" className="bill-amt" defaultValue="1" placeholder="1" />
-                                                    </Col>
-                                                    <Col className="my-lg-0 mt-2" lg="2" sm="12">
-                                                        <CardText className="mb-0">$24.00</CardText>
-                                                    </Col>
-                                                </Row>
-                                                <div className="d-flex flex-column align-items-center justify-content-start border-left invoice-product-actions py-50 px-25">
-                                                    <X size={18} className="cursor-pointer" onClick={deleteForm} />
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                    </Tag>
-                                )
-                            }}
-                        </Repeater>
-                        <Row className="mt-1">
-                            <Col sm="12" className="px-0">
-                                <Button color="primary" size="sm" onClick={() => setCount(count + 1)} outline>
-                                    <Plus size={14} className="me-25" /> <span className="align-middle">Add Product</span>
-                                </Button>
-                            </Col>
-                        </Row>
-                    </CardBody>
-
-                    <CardBody className="invoice-padding">
-                        <Row>
-                            <Col md={6} sm={12}>
-                                <FormGroup>
-                                    <Label className="card-textt">
+                        {/* Discounts */}
+                        <CardBody className="invoice-padding">
+                            <Row className="invoice-sales-total-wrapper">
+                                <Col md={6} sm={12} className="mb-1">
+                                    <Label for="discount_type_code">
                                         <Trans i18nKey="lb_apply_promotion" />
                                     </Label>
                                     <Select
@@ -359,11 +281,9 @@ const BillForm = (props) => {
                                             formik.setFieldValue("discount_type_code", discountTypeCode.value)
                                         }}
                                     />
-                                </FormGroup>
-                            </Col>
-                            <Col md={6} sm={12}>
-                                <FormGroup>
-                                    <Label className="card-text">
+                                </Col>
+                                <Col md={6} sm={12} className="mb-1">
+                                    <Label for="promotion_id">
                                         <Trans i18nKey="lb_apply_discount" />
                                     </Label>
                                     <Select
@@ -377,121 +297,114 @@ const BillForm = (props) => {
                                             formik.setFieldValue("discount_type_code", discountTypeCode.value)
                                         }}
                                     />
-                                </FormGroup>
-                            </Col>
-                        </Row>
-                    </CardBody>
+                                </Col>
+                                <Col sm={12} className="mb-1">
+                                    <Label for="comments">
+                                        <Trans i18nKey="lb_comments" />
+                                    </Label>
+                                    <Input id="comments" type="textarea" rows="1" placeholder={t("ph_comments")} />
+                                </Col>
+                            </Row>
+                        </CardBody>
+                        {/* /Discounts */}
 
-                    {/* Comments */}
-                    <CardBody className="invoice-padding">
-                        <Row className="invoice-sales-total-wrapper">
-                            <Col className="mt-md-0 mt-3" xs={{ size: 12, order: 2 }}>
-                                <Input type="textarea" rows="1" placeholder={t("lb_comments")} />
-                            </Col>
-                        </Row>
-                    </CardBody>
-                    {/* Comments */}
+                        <hr className="my-0" />
 
-                    <hr className="invoice-spacing mt-0" />
-
-                    {/* Invoice Note */}
-                    <CardBody className="invoice-padding py-0">
-                        <Row>
-                            <Col>
-                                <FormGroup className="mb-2">
-                                    <Label for="note" className="form-label font-weight-bold">
+                        {/* Invoice Note */}
+                        <CardBody className="invoice-padding py-2">
+                            <Row>
+                                <Col>
+                                    <Label>
                                         <Trans i18nKey="lb_invoice_notes" />
                                     </Label>
-                                </FormGroup>
-                            </Col>
-                        </Row>
-                    </CardBody>
-                    {/* /Invoice Note */}
-                </Card>
-            </Col>
-            <Col xl={4} lg={5} md={12} className="ecommerce-application">
-                <Card className="checkout-options">
-                    <CardBody>
-                        <label className="section-label mb-1">
-                            <Trans i18nKey="lb_summary" />
-                        </label>
-                        <div className="price-details">
-                            <ul className="list-unstyled">
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_subtotal" />
-                                    </div>
-                                    <div className="detail-amt">598</div>
-                                </li>
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_promotion" />
-                                    </div>
-                                    <div className="detail-amt discount-amt text-success">-25</div>
-                                </li>
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_discount" />
-                                    </div>
-                                    <div className="detail-amt text-success">-1.3</div>
-                                </li>
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_tax" />
-                                    </div>
-                                    <div className="detail-amt">1.3</div>
-                                </li>
-                            </ul>
-                            <hr />
-
-                            <ul className="list-unstyled">
-                                <li className="price-detail">
-                                    <div className="detail-title detail-total">
-                                        <Trans i18nKey="lb_total" />
-                                    </div>
-                                    <div className="detail-amt font-weight-bolder">PKR 574.6</div>
-                                </li>
-                            </ul>
-
-                            <hr />
-
-                            <label className="section-label mb-1">
-                                <Trans i18nKey="lb_payment_via" />
+                                </Col>
+                            </Row>
+                        </CardBody>
+                        {/* /Invoice Note */}
+                    </Card>
+                </Col>
+                <Col xl={4} md={5} sm={12} className="ecommerce-application">
+                    <Card className="invoice-preview-card">
+                        <CardBody>
+                            <label className="section-label mb-1 fw-bolder text-dark">
+                                <Trans i18nKey="lb_summary" />
                             </label>
-                            <ul className="list-unstyled">
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_cash" />
-                                    </div>
-                                    <div className="detail-amt">
-                                        <Input className="bill-amt" placeholder="0" />
-                                    </div>
-                                </li>
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_debit_card" />
-                                    </div>
-                                    <div className="detail-amt">
-                                        <Input className="bill-amt" placeholder="0" />
-                                    </div>
-                                </li>
-                                <li className="price-detail">
-                                    <div className="detail-title">
-                                        <Trans i18nKey="lb_credit_card" />
-                                    </div>
-                                    <div className="detail-amt">
-                                        <Input className="bill-amt" placeholder="0" />
-                                    </div>
-                                </li>
-                            </ul>
-                            <Button color="primary" className="mt-2" block disabled={!products.length}>
-                                <Trans i18nKey="btn_create_bill" />
-                            </Button>
-                        </div>
-                    </CardBody>
-                </Card>
-            </Col>
-        </Row>
+                            <div className="amount-payable checkout-options">
+                                <ul className="list-unstyled price-details">
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_subtotal" />
+                                        </div>
+                                        <div className="detail-amt">699.30</div>
+                                    </li>
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_promotion" />
+                                        </div>
+                                        <div className="detail-amt discount-amt">598</div>
+                                    </li>
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_discount" />
+                                        </div>
+                                        <div className="detail-amt discount-amt">-1.5</div>
+                                    </li>
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_tax" />
+                                        </div>
+                                        <div className="detail-amt discount-amt">25</div>
+                                    </li>
+                                </ul>
+                                <hr />
+                                <ul className="list-unstyled price-details">
+                                    <li className="price-detail fw-bolder">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_total" />
+                                        </div>
+                                        <div className="detail-amt">PKR 574.6</div>
+                                    </li>
+                                </ul>
+                                <hr />
+
+                                <label className="section-label mb-1 fw-bolder text-dark">
+                                    <Trans i18nKey="lb_payment_via" />
+                                </label>
+                                <ul className="list-unstyled price-details">
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_cash" />
+                                        </div>
+                                        <div className="detail-amt">
+                                            <Input className="bill-amt" placeholder="0" />
+                                        </div>
+                                    </li>
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_debit_card" />
+                                        </div>
+                                        <div className="detail-amt">
+                                            <Input className="bill-amt" placeholder="0" />
+                                        </div>
+                                    </li>
+                                    <li className="price-detail">
+                                        <div className="details-title">
+                                            <Trans i18nKey="lb_credit_card" />
+                                        </div>
+                                        <div className="detail-amt">
+                                            <Input className="bill-amt" placeholder="0" />
+                                        </div>
+                                    </li>
+                                </ul>
+                                <Button color="primary" className="mt-2" block disabled={!products.length}>
+                                    <Trans i18nKey="btn_create_bill" />
+                                </Button>
+                            </div>
+                        </CardBody>
+                    </Card>
+                </Col>
+            </Row>
+        </div>
     )
 }
 
