@@ -47,7 +47,7 @@ const rolesSample = [
                 name: "Agenda",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -56,7 +56,7 @@ const rolesSample = [
                 name: "Sales",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -65,7 +65,7 @@ const rolesSample = [
                 name: "Accounts",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -74,7 +74,7 @@ const rolesSample = [
                 name: "Agenda",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -83,7 +83,7 @@ const rolesSample = [
                 name: "Agenda",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -92,7 +92,7 @@ const rolesSample = [
                 name: "Agenda",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -101,7 +101,7 @@ const rolesSample = [
                 name: "Agenda",
                 permissions: [
                     { id: 1, name: "View Agenda" },
-                    { id: 2, name: "Change Appointment Status" },
+                    { id: 2, name: "Change Booking Status" },
                     { id: 3, name: "Generate Bills" },
                     { id: 4, name: "Refund Bills" }
                 ]
@@ -118,31 +118,31 @@ const rolesSample = [
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             }
         ]
     },
@@ -156,31 +156,31 @@ const rolesSample = [
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             }
         ]
     },
@@ -194,31 +194,31 @@ const rolesSample = [
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             },
             {
                 name: "Agenda",
-                permissions: ["View Agenda", "Change Appointment Status", "Generate Bills", "Refund Bills"]
+                permissions: ["View Agenda", "Change Booking Status", "Generate Bills", "Refund Bills"]
             }
         ]
     }

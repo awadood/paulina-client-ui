@@ -5,7 +5,7 @@ const data = {
             id: 1,
             category: "sales-automation",
             img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "Appointments",
+            title: "Bookings",
             desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
         },
         {

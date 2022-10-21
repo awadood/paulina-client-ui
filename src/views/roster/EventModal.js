@@ -82,7 +82,7 @@ const EventModal = ({
             const payload = { ...values }
             payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").toDate()
             console.log(payload)
-            if (payload.appointment_id === 0) {
+            if (payload.booking_id === 0) {
                 addEvent(payload)
             } else {
                 editEvent(payload)
@@ -195,12 +195,12 @@ const EventModal = ({
                 <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
                 <ModalBody className="pb-5 px-sm-4 mx-50">
                     <h3 className="address-title text-center mb-3">
-                        {`${selectedEvent.appointment_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
+                        {`${selectedEvent.booking_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
                             employee: selectedEvent.employee_name
                         })}`}
                     </h3>
                     <Row tag="form" className="gy-1 gx-2" onSubmit={formik.handleSubmit}>
-                        {formik.values.appointment_id > 0 && (
+                        {formik.values.booking_id > 0 && (
                             <Col xs={12}>
                                 <Row className="custom-options-checkable">
                                     <Col lg={3} sm={6} className="mb-md-0 mb-2">
@@ -284,7 +284,7 @@ const EventModal = ({
                                 </Row>
                             </Col>
                         )}
-                        {formik.values.appointment_id > 0 && (
+                        {formik.values.booking_id > 0 && (
                             <Col xs={12}>
                                 <Alert color={colorPayment[formik.values.payment_status] || "success"}>
                                     <div className="alert-body">

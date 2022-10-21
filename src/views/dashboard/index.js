@@ -25,7 +25,7 @@ const Dashboard = () => {
                     <StatsVertical icon={<DollarSign size={21} />} color="primary" stats="$48.9k" statTitle="Sales" />
                 </Col>
                 <Col xl="2" md="4" sm="6">
-                    <StatsVertical icon={<Activity size={21} />} color="success" stats="23" statTitle="Appointments" />
+                    <StatsVertical icon={<Activity size={21} />} color="success" stats="23" statTitle="Bookings" />
                 </Col>
                 <Col xl="2" md="4" sm="6">
                     <StatsVertical icon={<Cloud size={21} />} color="info" stats="12" statTitle="Services" />

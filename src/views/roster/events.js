@@ -1,9 +1,8 @@
 import moment from "moment"
-import { MODE_EDIT, MODE_NEW, MODE_SERVICE } from "./Appointment"
 
 const events = [
     {
-        appointment_id: 1,
+        booking_id: 1,
         customer_id: 16,
         customer_name: "Era Hilpert",
         contact_number: "16182028125",
@@ -22,7 +21,7 @@ const events = [
         payment_status: "PAID_CASH"
     },
     {
-        appointment_id: 11,
+        booking_id: 11,
         customer_id: 12,
         customer_name: "Golda Harris",
         contact_number: "15314420601",
@@ -41,7 +40,7 @@ const events = [
         payment_status: "REFUNDED"
     },
     {
-        appointment_id: 111,
+        booking_id: 111,
         customer_id: 5,
         customer_name: "Prince Homenick",
         contact_number: "18488157534",
@@ -60,7 +59,7 @@ const events = [
         payment_status: "PAID_CREDIT_CARD"
     },
     {
-        appointment_id: 1111,
+        booking_id: 1111,
         customer_id: 13,
         customer_name: "Tyrique Crist I",
         contact_number: "347711479",
@@ -79,7 +78,7 @@ const events = [
         payment_status: "PAID_DEBIT_CARD"
     },
     {
-        appointment_id: 11111,
+        booking_id: 11111,
         customer_id: 8,
         customer_name: "Queen Stiedemann",
         contact_number: "3174819185",

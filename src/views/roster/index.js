@@ -6,7 +6,7 @@ import moment from "moment"
 
 //** Source Imports
 import EventModal from "./EventModal"
-import Appointment, { blankAppointment } from "./Appointment"
+import BookingEvent, { blankBooking } from "./Booking"
 import eventsData from "./events"
 import resourceMap, { findResourceName } from "./resources"
 
@@ -21,7 +21,7 @@ const Scheduler = withDragAndDrop(Calendar)
 const Roster = () => {
     // ** states
     const [events, setEvents] = useState(eventsData)
-    const [selectedEvent, setSelectedEvent] = useState({ ...blankAppointment })
+    const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
     const onView = useCallback((newView) => setView(newView), [setView])
@@ -50,7 +50,7 @@ const Roster = () => {
     // ** Set New On Slot Select
     const handleSlotSelect = (slotInfo) => {
         const eventInfo = {
-            ...blankAppointment,
+            ...blankBooking,
             start_time: slotInfo.start,
             end_time: slotInfo.end,
             reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), "minutes"),
@@ -143,7 +143,7 @@ const Roster = () => {
                     resourceIdAccessor="id"
                     resourceTitleAccessor="calling_name"
                     components={{
-                        event: Appointment
+                        event: BookingEvent
                     }}
                     eventPropGetter={getEventCustomProps}
                     scrollToTime={now}
