@@ -13,6 +13,7 @@ import navbar from "./navbar"
 import layout from "./layout"
 import api from "./api"
 import auth from "./auth"
+import agenda from "./agenda"
 import customers from "./customers"
 import dateTypes from "./date-types"
 import discounts from "./discounts"
@@ -42,6 +43,7 @@ const rootReducer = {
     layout,
     api,
     auth,
+    agenda,
     customers,
     dateTypes,
     discounts,

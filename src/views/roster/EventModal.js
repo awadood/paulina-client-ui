@@ -20,7 +20,7 @@ import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
-import { loadEmployees } from "@store/employees"
+import { loadResources } from "@store/agenda"
 import { loadServices } from "@store/services"
 import { loadCustomerGroups } from "@store/customers"
 import { getCurrency } from "@utils"
@@ -52,10 +52,9 @@ const EventModal = ({
     editEvent,
     listServices,
     listCustomerGroups,
-    listEmployees,
+    listResources,
     services,
     customerGroups,
-    employees,
     api
 }) => {
     // ** States
@@ -153,13 +152,8 @@ const EventModal = ({
         customerGroupOptions.push({ value: group.id, label: group.name })
     })
 
-    const employeeOptions = []
-    employees.data.map((employee) => {
-        employeeOptions.push({ value: employee.id, label: employee.calling_name })
-    })
-
     useEffect(() => {
-        listEmployees()
+        listResources()
         listServices()
         listCustomerGroups()
     }, [])
@@ -501,14 +495,13 @@ const EventModal = ({
 const mapStateToProps = (state) => ({
     services: state.services,
     customerGroups: state.customers.groups,
-    employees: state.employees,
     api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({
     listServices: () => dispatch(loadServices()),
     listCustomerGroups: () => dispatch(loadCustomerGroups()),
-    listEmployees: () => dispatch(loadEmployees())
+    listResources: () => dispatch(loadResources())
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventModal)

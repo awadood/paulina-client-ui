@@ -4,6 +4,7 @@ import { Trans, useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router-dom"
 import { connect } from "react-redux"
 import { useFormik } from "formik"
+import moment from "moment"
 import * as yup from "yup"
 import { HelpCircle } from "react-feather"
 import { Alert, Button, CardText, CardTitle, Col, Form, FormFeedback, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
@@ -15,6 +16,8 @@ import { ROUTE_DASHBOARD, ROUTE_FORGOT_PASSWORD, ROUTE_PAULINA, ROUTE_REGISTER }
 import { AbilityContext } from "@src/utility/context/Can"
 import { MESSAGES } from "@src/utility/validation"
 import { login } from "@store/auth"
+import { loadEvents, loadResources } from "@store/agenda"
+import { loadServices } from "@store/services"
 import { setUserData } from "@utils"
 
 // ** Styles
@@ -35,6 +38,11 @@ const Login = (props) => {
         setUserData(response.data)
 
         ability.update(response.data.user.ability)
+
+        //call api to load agenda immediately
+        props.loadResources()
+        props.loadServices()
+        props.loadEvents(moment().format("YYYY-MM-DD"))
 
         navigate(ROUTE_DASHBOARD)
     }
@@ -159,7 +167,10 @@ const mapStateToProps = (state) => ({
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler))
+    login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler)),
+    loadResources: () => dispatch(loadResources()),
+    loadServices: () => dispatch(loadServices()),
+    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Login)

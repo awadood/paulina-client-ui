@@ -1,36 +1,58 @@
-// ** UseJWT import to get config
-import useJwt from "@src/auth/jwt/useJwt"
+import { createSlice } from "@reduxjs/toolkit"
 
-const APT_CREATED = "appointmentCreated"
+import { apiCallBegan } from "./api"
+import { SPECIALISTS, BOOKING_SERVICES } from "./endpoints"
 
-// **  Initial State
-const initialState = {
-    userData: {}
-}
+const agendaSlice = createSlice({
+    name: "agenda",
 
-// -- ACTIONS
+    initialState: {
+        resources: {
+            data: [],
+            lastFetch: null
+        },
+        events: {
+            data: [],
+            lastFetch: null
+        },
+        lastFetch: null
+    },
 
-export const appointmentCreated = (userData) => {
-    return {
-        type: USER_LOGGED_IN,
-        data: userData
+    reducers: {
+        resourcesReceived: (agenda, action) => {
+            agenda.resources.data = action.payload.responseData
+            agenda.resources.lastFetch = Date.now()
+        },
+
+        eventsReceived: (agenda, action) => {
+            agenda.events.data = action.payload.responseData
+        }
     }
+})
+
+export default agendaSlice.reducer
+
+export const { resourcesReceived, eventsReceived } = agendaSlice.actions
+
+//-- Action Creators
+
+export const loadResources = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: SPECIALISTS,
+            onSuccess: { actions: [resourcesReceived.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
 }
 
-// -- Reducers
-
-const agendaReducer = (state = initialState, action) => {
-    switch (action.type) {
-        case APT_CREATED:
-            return {
-                ...state,
-                userData: action.data,
-                [action.config.storageTokenKeyName]: action[action.config.storageTokenKeyName],
-                [action.config.storageRefreshTokenKeyName]: action[action.config.storageRefreshTokenKeyName]
-            }
-        default:
-            return state
-    }
+export const loadEvents = (agendaDate, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: BOOKING_SERVICES,
+            data: { params: { agenda_date: agendaDate } },
+            onSuccess: { actions: [eventsReceived.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
 }
-
-export default agendaReducer

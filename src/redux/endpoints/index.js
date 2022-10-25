@@ -15,6 +15,9 @@ export const DEBIT_CARD_RATE = "/update/span/rate/dc"
 export const GST_RATE = "/update/gst/rate"
 export const VAT_RATE = "/update/vat/rate"
 
+export const SPECIALISTS = "/specialists"
+export const BOOKING_SERVICES = "/bookings"
+
 export const CUSTOMER_GROUPS = "/customer/groups"
 export const CUSTOMERS = "/customers"
 export const CUSTOMERS_SEARCH = "/customers/search"

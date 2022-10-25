@@ -42,12 +42,9 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
             case "put":
                 response = await httpClient.put(url, data || [])
                 break
-            case "get":
-                response = await httpClient.get(url)
-                break
             default:
-                //TODO I will add some kind of error here
-                response = await httpClient.get(url)
+                response = await httpClient.get(url, data || {})
+                break
         }
 
         //For general purpose for each successful api call
