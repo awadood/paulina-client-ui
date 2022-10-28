@@ -55,7 +55,7 @@ export const loadDiscounts = () => (dispatch, getState) => {
     )
 }
 
-export const createDiscount = (discount, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createDiscount = (discount, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: DISCOUNTS,
@@ -67,10 +67,10 @@ export const createDiscount = (discount, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findDiscount = (discountId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findDiscount = (discountId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DISCOUNTS + "/" + discountId, //eslint-disable-line
+            url: `${DISCOUNTS}/${discountId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,10 +78,10 @@ export const findDiscount = (discountId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateDiscount = (discount, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateDiscount = (discount, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DISCOUNTS + "/" + discount.id, //eslint-disable-line
+            url: `${DISCOUNTS}/${discount.id}`,
             method: "put",
             data: discount,
             onSuccess: { actions: [discountUpdated.type], callback: successHandler },
@@ -90,10 +90,10 @@ export const updateDiscount = (discount, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteDiscount = (discountId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteDiscount = (discountId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DISCOUNTS + "/" + discountId, //eslint-disable-line
+            url: `${DISCOUNTS}/${discountId}`,
             method: "delete",
             data: discountId,
             onSuccess: { actions: [discountDeleted.type], callback: successHandler },

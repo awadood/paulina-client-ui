@@ -1,14 +1,15 @@
 // ** React Imports
+import { useCallback, useEffect, useState } from "react"
 import { Calendar, Views, momentLocalizer } from "react-big-calendar"
 import withDragAndDrop from "react-big-calendar/lib/addons/dragAndDrop"
-import { useCallback, useEffect, useState } from "react"
+import { connect } from "react-redux"
 import moment from "moment"
 
 //** Source Imports
 import EventModal from "./EventModal"
 import BookingEvent, { blankBooking } from "./Booking"
-import eventsData from "./events"
-import resourceMap, { findResourceName } from "./resources"
+import { loadEvents, loadResources } from "@store/agenda"
+import { loadServices } from "@store/services"
 
 // ** Styles
 import "@styles/react/apps/app-calendar.scss"
@@ -18,9 +19,9 @@ import "./scheduler.scss"
 
 const Scheduler = withDragAndDrop(Calendar)
 
-const Roster = () => {
+const Roster = (props) => {
     // ** states
-    const [events, setEvents] = useState(eventsData)
+    const [events, setEvents] = useState()
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
@@ -30,21 +31,20 @@ const Roster = () => {
 
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = (event) => {
-        if (view === "agenda") return {}
-
-        if (event.current_service_status === "SCHEDULED") {
-            return { className: "bg-scheduled" }
-        } else if (event.current_service_status === "ONGOING") {
-            return { className: "bg-ongoing" }
-        } else if (event.current_service_status === "CLIENT_NOT_APPEARED") {
-            return { className: "bg-client-not-appeared" }
-        } else if (event.current_service_status === "COMPLETED") {
-            return { className: "bg-completed" }
-        } else if (event.current_service_status === "CANCELED") {
-            return { className: "bg-canceled" }
-        } else {
-            return {}
+        if (view === "day") {
+            if (event.current_service_status === "SCHEDULED") {
+                return { className: "bg-scheduled" }
+            } else if (event.current_service_status === "ONGOING") {
+                return { className: "bg-ongoing" }
+            } else if (event.current_service_status === "CLIENT_NOT_APPEARED") {
+                return { className: "bg-client-not-appeared" }
+            } else if (event.current_service_status === "COMPLETED") {
+                return { className: "bg-completed" }
+            } else if (event.current_service_status === "CANCELED") {
+                return { className: "bg-canceled" }
+            }
         }
+        return { className: "bg-unknown-status" }
     }
 
     // ** Set New On Slot Select
@@ -55,7 +55,7 @@ const Roster = () => {
             end_time: slotInfo.end,
             reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), "minutes"),
             employee_id: slotInfo.resourceId,
-            employee_name: findResourceName(slotInfo.resourceId)
+            employee_name: props.resources.find((resource) => resource.id === slotInfo.resourceId)?.name || ""
         }
         setSelectedEvent(eventInfo)
         setFormModal(true)
@@ -71,9 +71,9 @@ const Roster = () => {
     const handleResizeAndDrop = (resizeAndDropEvent) => {
         console.log("resize and drop")
         console.log(resizeAndDropEvent)
-        const selectedEventId = resizeAndDropEvent.event.appointment_service_id
+        const selectedEventId = resizeAndDropEvent.event.id
         const updatedEvents = events.map((event) => {
-            if (event.appointment_service_id === selectedEventId) {
+            if (event.id === selectedEventId) {
                 return {
                     ...event,
                     employee_id: resizeAndDropEvent.resourceId,
@@ -87,20 +87,21 @@ const Roster = () => {
     }
 
     // ** add Event handler
-    const addEvent = (appointment) => {
-        const newEvents = events.slice()
+    const addEvent = (event) => {
+        const newEvents = props.events.slice()
         newEvents.push({
-            ...appointment
+            ...event
         })
-        setEvents(newEvents)
+        props.events = newEvents
+        // setEvents(newEvents)
         setFormModal(false)
     }
 
     // ** edit event
     const editEvent = (updatedEvent) => {
-        const updatedEventId = updatedEvent.appointment_service_id
+        const updatedEventId = updatedEvent.id
         const updatedEvents = events.map((event) => {
-            if (event.appointment_service_id === updatedEventId) {
+            if (event.id === updatedEventId) {
                 return {
                     ...event,
                     ...updatedEvent
@@ -114,7 +115,9 @@ const Roster = () => {
 
     // ** Fetch Events On Mount
     useEffect(() => {
-        //dispatch()
+        props.loadResources()
+        props.loadEvents(moment().format("YYYY-MM-DD"))
+        props.loadServices()
     }, [])
 
     return (
@@ -127,7 +130,7 @@ const Roster = () => {
                     onEventDrop={handleResizeAndDrop}
                     onSelectSlot={handleSlotSelect}
                     onSelectEvent={handleEventSelect}
-                    events={events}
+                    events={props.events}
                     localizer={momentLocalizer(moment)}
                     defaultView={Views.DAY}
                     views={[Views.DAY, Views.AGENDA]}
@@ -139,9 +142,9 @@ const Roster = () => {
                     startAccessor="start_time"
                     endAccessor="end_time"
                     resourceAccessor="employee_id"
-                    resources={resourceMap}
+                    resources={props.resources}
                     resourceIdAccessor="id"
-                    resourceTitleAccessor="calling_name"
+                    resourceTitleAccessor="name"
                     components={{
                         event: BookingEvent
                     }}
@@ -163,4 +166,17 @@ const Roster = () => {
     )
 }
 
-export default Roster
+const mapStateToProps = (state) => ({
+    services: state.services,
+    resources: state.agenda.resources.data,
+    events: state.agenda.events.data,
+    api: state.api
+})
+
+const mapDispatchToProps = (dispatch) => ({
+    loadServices: () => dispatch(loadServices()),
+    loadResources: () => dispatch(loadResources()),
+    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Roster)

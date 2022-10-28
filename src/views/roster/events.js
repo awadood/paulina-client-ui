@@ -14,10 +14,10 @@ const events = [
         reserved_duration: 45,
         start_time: moment("01:45:00", "HH:mm:ss").toDate(),
         end_time: moment("02:30:00", "HH:mm:ss").toDate(),
-        employee_id: 2,
+        employee_id: 1,
         employee_name: "Feroza",
         appointment_service_id: 1,
-        current_service_status: "SCHEDULED",
+        status: [{ code: "SCHEDULED" }],
         payment_status: "PAID_CASH"
     },
     {
@@ -33,10 +33,10 @@ const events = [
         reserved_duration: 45,
         start_time: moment("01:35:00", "HH:mm:ss").toDate(),
         end_time: moment("02:05:00", "HH:mm:ss").toDate(),
-        employee_id: 3,
+        employee_id: 2,
         employee_name: "Ghazna",
         appointment_service_id: 2,
-        current_service_status: "ONGOING",
+        status: [{ code: "ONGOING" }],
         payment_status: "REFUNDED"
     },
     {
@@ -52,10 +52,10 @@ const events = [
         reserved_duration: 45,
         start_time: moment("01:55:00", "HH:mm:ss").toDate(),
         end_time: moment("02:40:00", "HH:mm:ss").toDate(),
-        employee_id: 4,
+        employee_id: 3,
         employee_name: "Hafsa",
         appointment_service_id: 3,
-        current_service_status: "CLIENT_NOT_APPEARED",
+        status: [{ code: "CLIENT_NOT_APPEARED" }],
         payment_status: "PAID_CREDIT_CARD"
     },
     {
@@ -71,10 +71,10 @@ const events = [
         reserved_duration: 45,
         start_time: moment("00:55:00", "HH:mm:ss").toDate(),
         end_time: moment("01:40:00", "HH:mm:ss").toDate(),
-        employee_id: 4,
+        employee_id: 3,
         employee_name: "Hafsa",
         appointment_service_id: 4,
-        current_service_status: "COMPLETED",
+        status: [{ code: "COMPLETED" }],
         payment_status: "PAID_DEBIT_CARD"
     },
     {
@@ -90,10 +90,10 @@ const events = [
         reserved_duration: 15,
         start_time: moment("00:45:00", "HH:mm:ss").toDate(),
         end_time: moment("01:10:00", "HH:mm:ss").toDate(),
-        employee_id: 2,
+        employee_id: 1,
         employee_name: "Feroza",
         appointment_service_id: 5,
-        current_service_status: "CANCELED",
+        status: [{ code: "CANCELED" }],
         payment_status: "UNPAID"
     }
 ]

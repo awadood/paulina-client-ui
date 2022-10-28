@@ -97,7 +97,7 @@ export const loadCustomers = () => (dispatch, getState) => {
     )
 }
 
-export const createCustomer = (customer, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createCustomer = (customer, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: CUSTOMERS,
@@ -109,10 +109,10 @@ export const createCustomer = (customer, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findCustomer = (customerId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findCustomer = (customerId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CUSTOMERS + "/" + customerId, //eslint-disable-line
+            url: `${CUSTOMERS}/${customerId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -120,10 +120,10 @@ export const findCustomer = (customerId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateCustomer = (customer, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateCustomer = (customer, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CUSTOMERS + "/" + customer.id, //eslint-disable-line
+            url: `${CUSTOMERS}/${customer.id}`,
             method: "put",
             data: customer,
             onSuccess: { actions: [customerUpdated.type], callback: successHandler },
@@ -132,10 +132,10 @@ export const updateCustomer = (customer, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteCustomer = (customerId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteCustomer = (customerId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CUSTOMERS + "/" + customerId, //eslint-disable-line
+            url: `${CUSTOMERS}/${customerId}`,
             method: "delete",
             data: customerId,
             onSuccess: { actions: [customerDeleted.type], callback: successHandler },
@@ -154,7 +154,7 @@ export const loadCustomerGroups = () => (dispatch, getState) => {
     )
 }
 
-export const createCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: CUSTOMER_GROUPS,
@@ -166,10 +166,10 @@ export const createCustomerGroup = (customerGroup, successHandler, errorHandler)
     )
 }
 
-export const updateCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateCustomerGroup = (customerGroup, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CUSTOMER_GROUPS + "/" + customerGroup.id, //eslint-disable-line
+            url: `${CUSTOMER_GROUPS}/${customerGroup.id}`,
             method: "put",
             data: customerGroup,
             onSuccess: { actions: [customerGroupUpdated.type], callback: successHandler },
@@ -178,10 +178,10 @@ export const updateCustomerGroup = (customerGroup, successHandler, errorHandler)
     )
 }
 
-export const deleteCustomerGroup = (customerGroupId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteCustomerGroup = (customerGroupId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: CUSTOMER_GROUPS + "/" + customerGroupId, //eslint-disable-line
+            url: `${CUSTOMER_GROUPS}/${customerGroupId}`,
             method: "delete",
             data: customerGroupId,
             onSuccess: { actions: [customerGroupDeleted.type], callback: successHandler },

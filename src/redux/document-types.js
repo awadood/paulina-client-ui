@@ -56,7 +56,7 @@ export const loadDocumentTypes = () => (dispatch, getState) => {
     )
 }
 
-export const createDocumentType = (documentType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: DOCUMENT_TYPES,
@@ -68,10 +68,10 @@ export const createDocumentType = (documentType, successHandler, errorHandler) =
     )
 }
 
-export const findDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line
+            url: `${DOCUMENT_TYPES}/${documentTypeId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -79,10 +79,10 @@ export const findDocumentType = (documentTypeId, successHandler, errorHandler) =
     )
 }
 
-export const updateDocumentType = (documentType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateDocumentType = (documentType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DOCUMENT_TYPES + "/" + documentType.id, //eslint-disable-line
+            url: `${DOCUMENT_TYPES}/${documentType.id}`,
             method: "put",
             data: documentType,
             onSuccess: { actions: [documentTypeUpdated.type], callback: successHandler },
@@ -91,10 +91,10 @@ export const updateDocumentType = (documentType, successHandler, errorHandler) =
     )
 }
 
-export const deleteDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteDocumentType = (documentTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DOCUMENT_TYPES + "/" + documentTypeId, //eslint-disable-line
+            url: `${DOCUMENT_TYPES}/${documentTypeId}`,
             method: "delete",
             data: documentTypeId,
             onSuccess: { actions: [documentTypeDeleted.type], callback: successHandler },

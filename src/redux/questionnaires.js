@@ -55,7 +55,7 @@ export const loadExpenses = () => (dispatch, getState) => {
     )
 }
 
-export const createExpense = (expense, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES,
@@ -67,10 +67,10 @@ export const createExpense = (expense, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: `${EXPENSES}/${expenseId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,10 +78,10 @@ export const findExpense = (expenseId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateExpense = (expense, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expense.id, //eslint-disable-line
+            url: `${EXPENSES}/${expense.id}`,
             method: "put",
             data: expense,
             onSuccess: { actions: [expenseUpdated.type], callback: successHandler },
@@ -90,10 +90,10 @@ export const updateExpense = (expense, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: EXPENSES + "/" + expenseId, //eslint-disable-line
+            url: `${EXPENSES}/${expenseId}`,
             method: "delete",
             data: expenseId,
             onSuccess: { actions: [expenseDeleted.type], callback: successHandler },

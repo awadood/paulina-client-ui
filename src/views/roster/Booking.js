@@ -18,35 +18,34 @@ import { PopoverBody, PopoverHeader, UncontrolledPopover } from "reactstrap"
 
 export default function BookingEvent({ event }) {
     return (
-        <Fragment>
-            <div className="custom-event" id="booking_event">
-                <div className="event-title">{event.customer_name}</div>
-                <div className="event-title">{event.service_name}</div>
-            </div>
-            <UncontrolledPopover trigger="hover" placement="top" target="booking_event">
-                <PopoverHeader>Hover Trigger</PopoverHeader>
-                <PopoverBody>Add full details of the booking</PopoverBody>
-            </UncontrolledPopover>
-        </Fragment>
+        <div className="custom-event" id="booking_event">
+            <div className="event-title">{event.customer_name}</div>
+            <div className="event-title">{event.service_name}</div>
+        </div>
     )
 }
 
 export const blankBooking = {
+    id: 0,
+    agenda_date: "",
+    employee_preferred: false,
+    start_time: "",
+    end_time: "",
+    reserved_duration: 0,
+    payment_status: "",
+    employee_id: 0,
+    employee_name: "",
+    service_id: 0,
+    service_name: "",
     booking_id: 0,
+    walked_in: false,
     customer_id: 0,
     customer_name: "",
     contact_number: "",
-    notes: "",
-    service_id: 0,
-    service_name: "service name",
-    walked_in: false,
-    employee_preferred: false,
-    reserved_duration: 0,
-    start_time: "",
-    end_time: "",
-    employee_id: 0,
-    employee_name: "",
-    appointment_service_id: 0,
     current_service_status: "",
-    payment_status: ""
+    statuses: [
+        {
+            code: "SCHEDULED"
+        }
+    ]
 }

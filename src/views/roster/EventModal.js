@@ -20,9 +20,6 @@ import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
-import { loadResources } from "@store/agenda"
-import { loadServices } from "@store/services"
-import { loadCustomerGroups } from "@store/customers"
 import { getCurrency } from "@utils"
 
 // ** Styles Imports
@@ -80,12 +77,9 @@ const EventModal = ({
         onSubmit: (values /*, { setErrors, resetForm }*/) => {
             const payload = { ...values }
             payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").toDate()
+            payload.service_name = services.data.find((service) => service.id === payload.service_id)?.name || ""
             console.log(payload)
-            if (payload.booking_id === 0) {
-                addEvent(payload)
-            } else {
-                editEvent(payload)
-            }
+            payload.booking_id === 0 ? addEvent(payload) : editEvent(payload)
         }
     })
 
@@ -106,7 +100,7 @@ const EventModal = ({
     }
 
     const customerOptions = async (input) => {
-        const msgRejected = "No Customer Found"
+        const msgRejected = t("lb_r_customer_not_found")
         if (input.length > 3) {
             return httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: input } }).then(
                 (response) => {
@@ -115,7 +109,7 @@ const EventModal = ({
                         response.data.forEach((customer) => {
                             customers.push({
                                 value: customer.id,
-                                label: customer.name + " (" + customer.contact_number + ")", //eslint-disable-line
+                                label: `${customer.name} (${customer.contact_number})`,
                                 name: customer.name,
                                 contact_number: customer.contact_number,
                                 booking_allowed: customer.booking_allowed,
@@ -147,16 +141,7 @@ const EventModal = ({
     })
     const serviceOptions = unsortedOptions.sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
 
-    const customerGroupOptions = []
-    customerGroups.data.map((group) => {
-        customerGroupOptions.push({ value: group.id, label: group.name })
-    })
-
-    useEffect(() => {
-        listResources()
-        listServices()
-        listCustomerGroups()
-    }, [])
+    useEffect(() => {}, [])
 
     const onClosed = () => {
         setFormModal(false)
@@ -494,14 +479,9 @@ const EventModal = ({
 
 const mapStateToProps = (state) => ({
     services: state.services,
-    customerGroups: state.customers.groups,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
-    listServices: () => dispatch(loadServices()),
-    listCustomerGroups: () => dispatch(loadCustomerGroups()),
-    listResources: () => dispatch(loadResources())
-})
+const mapDispatchToProps = (dispatch) => ({})
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventModal)

@@ -85,10 +85,10 @@ export const loadUsers = (successHandler) => (dispatch, getState) => {
     )
 }
 
-export const createUser = (user, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS + "/" + user.employee_id + "/" + user.role_id, //eslint-disable-line
+            url: `${USERS}/${user.employee_id}/${user.role_id}`,
             method: "post",
             data: user,
             onSuccess: { actions: [userCreated.type], callback: successHandler },
@@ -97,10 +97,10 @@ export const createUser = (user, successHandler, errorHandler) => (dispatch /*, 
     )
 }
 
-export const findUser = (userId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS + "/" + userId, //eslint-disable-line
+            url: `${USERS}/${userId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -108,10 +108,10 @@ export const findUser = (userId, successHandler, errorHandler) => (dispatch /*, 
     )
 }
 
-export const updateUser = (user, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateUser = (user, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS + "/" + user.id, //eslint-disable-line
+            url: `${USERS}/${user.id}`,
             method: "put",
             data: user,
             onSuccess: { actions: [userUpdated.type], callback: successHandler },
@@ -120,10 +120,10 @@ export const updateUser = (user, successHandler, errorHandler) => (dispatch /*, 
     )
 }
 
-export const deleteUser = (userId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteUser = (userId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USERS + "/" + userId, //eslint-disable-line
+            url: `${USERS}/${userId}`,
             method: "delete",
             data: userId,
             onSuccess: { actions: [userDeleted.type], callback: successHandler },
@@ -142,7 +142,7 @@ export const loadRoles = () => (dispatch, getState) => {
     )
 }
 
-export const createRole = (role, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: USER_ROLES,
@@ -154,10 +154,10 @@ export const createRole = (role, successHandler, errorHandler) => (dispatch /*, 
     )
 }
 
-export const updateRole = (role, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateRole = (role, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USER_ROLES + "/" + role.id, //eslint-disable-line
+            url: `${USER_ROLES}/${role.id}`,
             method: "put",
             data: role,
             onSuccess: { actions: [roleUpdated.type], callback: successHandler },
@@ -166,10 +166,10 @@ export const updateRole = (role, successHandler, errorHandler) => (dispatch /*, 
     )
 }
 
-export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteRole = (roleId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: USER_ROLES + "/" + roleId, //eslint-disable-line
+            url: `${USER_ROLES}/${roleId}`,
             method: "delete",
             data: roleId,
             onSuccess: { actions: [roleDeleted.type], callback: successHandler },

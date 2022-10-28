@@ -55,7 +55,7 @@ export const loadDateTypes = () => (dispatch, getState) => {
     )
 }
 
-export const createDateType = (dateType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createDateType = (dateType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: DATES,
@@ -67,10 +67,10 @@ export const createDateType = (dateType, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DATES + "/" + dateTypeId, //eslint-disable-line
+            url: `${DATES}/${dateTypeId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,10 +78,10 @@ export const findDateType = (dateTypeId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateDateType = (dateType, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateDateType = (dateType, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DATES + "/" + dateType.id, //eslint-disable-line
+            url: `${DATES}/${dateType.id}`,
             method: "put",
             data: dateType,
             onSuccess: { actions: [dateTypeUpdated.type], callback: successHandler },
@@ -90,10 +90,10 @@ export const updateDateType = (dateType, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteDateType = (dateTypeId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteDateType = (dateTypeId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: DATES + "/" + dateTypeId, //eslint-disable-line
+            url: `${DATES}/${dateTypeId}`,
             method: "delete",
             data: dateTypeId,
             onSuccess: { actions: [dateTypeDeleted.type], callback: successHandler },

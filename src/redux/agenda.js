@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit"
+import moment from "moment"
 
 import { apiCallBegan } from "./api"
 import { SPECIALISTS, BOOKING_SERVICES } from "./endpoints"
@@ -25,7 +26,14 @@ const agendaSlice = createSlice({
         },
 
         eventsReceived: (agenda, action) => {
-            agenda.events.data = action.payload.responseData
+            const updatedEvents = action.payload.responseData.map((event) => {
+                return {
+                    ...event,
+                    start_time: moment(event.start_time, "HH:mm:ss").toDate(),
+                    end_time: moment(event.end_time, "HH:mm:ss").toDate()
+                }
+            })
+            agenda.events.data = updatedEvents
         }
     }
 })
@@ -41,7 +49,8 @@ export const loadResources = (successHandler, errorHandler) => (dispatch, getSta
         apiCallBegan({
             url: SPECIALISTS,
             onSuccess: { actions: [resourcesReceived.type], callback: successHandler },
-            onError: { callback: errorHandler }
+            onError: { callback: errorHandler },
+            lastFetch: getState().agenda.resources.lastFetch
         })
     )
 }

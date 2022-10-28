@@ -55,7 +55,7 @@ export const loadSchedules = () => (dispatch, getState) => {
     )
 }
 
-export const createSchedule = (schedule, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const createSchedule = (schedule, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: SCHEDULES,
@@ -67,10 +67,10 @@ export const createSchedule = (schedule, successHandler, errorHandler) => (dispa
     )
 }
 
-export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: SCHEDULES + "/" + scheduleId, //eslint-disable-line
+            url: `${SCHEDULES}/${scheduleId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,10 +78,10 @@ export const findSchedule = (scheduleId, successHandler, errorHandler) => (dispa
     )
 }
 
-export const updateSchedule = (schedule, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateSchedule = (schedule, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: SCHEDULES + "/" + schedule.id, //eslint-disable-line
+            url: `${SCHEDULES}/${schedule.id}`,
             method: "put",
             data: schedule,
             onSuccess: { actions: [scheduleUpdated.type], callback: successHandler },
@@ -90,10 +90,10 @@ export const updateSchedule = (schedule, successHandler, errorHandler) => (dispa
     )
 }
 
-export const deleteSchedule = (scheduleId, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const deleteSchedule = (scheduleId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: SCHEDULES + "/" + scheduleId, //eslint-disable-line
+            url: `${SCHEDULES}/${scheduleId}`,
             method: "delete",
             data: scheduleId,
             onSuccess: { actions: [scheduleDeleted.type], callback: successHandler },

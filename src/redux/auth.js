@@ -42,7 +42,7 @@ export const { userLoggedIn, userLoggedOut } = authSlice.actions
 
 //-- Action Creators
 
-export const login = (credentials, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const login = (credentials, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: LOGIN,
@@ -54,7 +54,7 @@ export const login = (credentials, successHandler, errorHandler) => (dispatch /*
     )
 }
 
-export const loadProfile = (successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const loadProfile = (successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: USER_PROFILE,
@@ -64,7 +64,7 @@ export const loadProfile = (successHandler, errorHandler) => (dispatch /*, getSt
     )
 }
 
-export const logout = () => (dispatch /*, getState*/) => {
+export const logout = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: LOGOUT,
@@ -75,7 +75,7 @@ export const logout = () => (dispatch /*, getState*/) => {
     )
 }
 
-export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch /*, getState*/) => {
+export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch, getState) => {
     let endpoint = null
     if (code === "time_slot_length") {
         endpoint = TIME_SLOT_LENGTH

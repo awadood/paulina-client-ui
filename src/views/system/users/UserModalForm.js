@@ -65,7 +65,7 @@ const UserModalForm = (props) => {
     const employees = []
     props.employees.map((employee) => {
         let label = employee.legal_name
-        if (employee.calling_name) label += "(" + employee.calling_name + ")" //eslint-disable-line
+        if (employee.calling_name) label = `(${employee.calling_name})`
         const isUser = props.users.find((user) => {
             return user.email === employee.email
         })
