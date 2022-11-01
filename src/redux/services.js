@@ -120,7 +120,7 @@ export const findService = (serviceId, successHandler, errorHandler) => (dispatc
 export const updateService = (service, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${SERVICES}/${serviceId}`,
+            url: `${SERVICES}/${service.id}`,
             method: "put",
             data: service,
             onSuccess: { actions: [serviceUpdated.type], callback: successHandler },

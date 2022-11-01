@@ -1,16 +1,4 @@
 // ** React Imports
-import { useEffect, Fragment, useState } from "react"
-import { connect } from "react-redux"
-import InputNumber from "rc-input-number"
-import Select from "react-select"
-import { useFormik } from "formik"
-import Flatpickr from "react-flatpickr"
-import AsyncSelectCreatable from "react-select/async-creatable"
-import moment from "moment"
-import * as yup from "yup"
-import { Trans, useTranslation } from "react-i18next"
-import { AlertCircle, Minus, Plus } from "react-feather"
-import { PopoverBody, PopoverHeader, UncontrolledPopover } from "reactstrap"
 
 // ** Source Imports
 

@@ -34,13 +34,33 @@ const agendaSlice = createSlice({
                 }
             })
             agenda.events.data = updatedEvents
+        },
+
+        eventCreated: (agenda, action) => {
+            agenda.events.data.push(action.payload.responseData)
+        },
+
+        eventUpdated: (agenda, action) => {
+            const index = agenda.events.data.findIndex((event) => {
+                return event.id === action.payload.responseData.id
+            })
+
+            agenda.events.data[index] = { ...action.payload.responseData }
+        },
+
+        eventDeleted: (agenda, action) => {
+            const index = agenda.events.data.findIndex((event) => {
+                return event.id === action.payload.requestPayload
+            })
+
+            agenda.events.data.splice(index, 1)
         }
     }
 })
 
 export default agendaSlice.reducer
 
-export const { resourcesReceived, eventsReceived } = agendaSlice.actions
+export const { resourcesReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted } = agendaSlice.actions
 
 //-- Action Creators
 
@@ -61,6 +81,53 @@ export const loadEvents = (agendaDate, successHandler, errorHandler) => (dispatc
             url: BOOKING_SERVICES,
             data: { params: { agenda_date: agendaDate } },
             onSuccess: { actions: [eventsReceived.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const createEvent = (event, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: BOOKING_SERVICES,
+            method: "post",
+            data: event,
+            onSuccess: { actions: [eventCreated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const findEvent = (eventId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BOOKING_SERVICES}/${eventId}`,
+            method: "get",
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const updateEvent = (event, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BOOKING_SERVICES}/${event.id}`,
+            method: "put",
+            data: event,
+            onSuccess: { actions: [eventUpdated.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const deleteEvent = (eventId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BOOKING_SERVICES}/${eventId}`,
+            method: "delete",
+            data: eventId,
+            onSuccess: { actions: [eventDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

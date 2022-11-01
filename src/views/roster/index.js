@@ -26,6 +26,8 @@ const Roster = (props) => {
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
     const onView = useCallback((newView) => setView(newView), [setView])
+    const [date, setDate] = useState(moment().toDate())
+    const onNavigate = useCallback((newDate) => setDate(newDate), [setDate])
 
     const now = moment().isAfter(moment("01:00", "hh:mm")) ? moment().subtract(45, "minutes").toDate() : moment().startOf("hour").toDate()
 
@@ -44,13 +46,14 @@ const Roster = (props) => {
                 return { className: "bg-canceled" }
             }
         }
-        return { className: "bg-unknown-status" }
+        return {}
     }
 
     // ** Set New On Slot Select
     const handleSlotSelect = (slotInfo) => {
         const eventInfo = {
             ...blankBooking,
+            agenda_date: moment(date).format("YYYY-MM-DD"),
             start_time: slotInfo.start,
             end_time: slotInfo.end,
             reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), "minutes"),
@@ -92,7 +95,6 @@ const Roster = (props) => {
         newEvents.push({
             ...event
         })
-        props.events = newEvents
         // setEvents(newEvents)
         setFormModal(false)
     }
@@ -116,9 +118,9 @@ const Roster = (props) => {
     // ** Fetch Events On Mount
     useEffect(() => {
         props.loadResources()
-        props.loadEvents(moment().format("YYYY-MM-DD"))
+        props.loadEvents(moment(date).format("YYYY-MM-DD"))
         props.loadServices()
-    }, [])
+    }, [date])
 
     return (
         <div>
@@ -136,6 +138,7 @@ const Roster = (props) => {
                     views={[Views.DAY, Views.AGENDA]}
                     view={view}
                     onView={onView}
+                    onNavigate={onNavigate}
                     step={5}
                     timeslots={3}
                     defaultDate={now}
@@ -157,9 +160,7 @@ const Roster = (props) => {
                 {...{
                     formModal,
                     setFormModal,
-                    selectedEvent,
-                    addEvent,
-                    editEvent
+                    selectedEvent
                 }}
             />
         </div>

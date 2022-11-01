@@ -1,6 +1,7 @@
 // ** React Imports
-import { useEffect, Fragment, useState } from "react"
+import { Fragment, useState } from "react"
 import { connect } from "react-redux"
+import toast from "react-hot-toast"
 import InputNumber from "rc-input-number"
 import Select from "react-select"
 import { useFormik } from "formik"
@@ -19,6 +20,7 @@ import BillModal from "./bill/BillModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
+import { createEvent, updateEvent } from "@store/agenda"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
 import { getCurrency } from "@utils"
 
@@ -28,7 +30,7 @@ import "@styles/react/libs/flatpickr/flatpickr.scss"
 
 yup.setLocale(MESSAGES)
 
-const aptStatuses = {
+const statuses = {
     SCHEDULED: "SCHEDULED",
     ONGOING: "ONGOING",
     CLIENT_NOT_APPEARED: "CLIENT_NOT_APPEARED",
@@ -41,31 +43,24 @@ const colorPayment = {
     REFUNDED: "danger"
 }
 
-const EventModal = ({
-    formModal,
-    setFormModal,
-    selectedEvent,
-    addEvent,
-    editEvent,
-    listServices,
-    listCustomerGroups,
-    listResources,
-    services,
-    customerGroups,
-    api
-}) => {
+const EventModal = (props) => {
+    const { formModal, setFormModal, selectedEvent, services, api } = { ...props }
     // ** States
-    const { t } = useTranslation()
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
     const [billModal, setBillModal] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
+    const { t } = useTranslation()
+
+    const handleCreateOrUpdateEvent = (/*{ payload, response }*/) => {
+        toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
+    }
 
     const formik = useFormik({
         enableReinitialize: true,
         validateOnChange: false,
         validateOnBlur: false,
-        initialValues: selectedEvent,
+        initialValues: { ...selectedEvent },
 
         validationSchema: yup.object().shape({
             contact_number: yup.string().required().min(STR_MIN_LENGTH),
@@ -74,12 +69,24 @@ const EventModal = ({
             end_time: yup.date().required(),
             service_id: yup.number().positive("Required").required()
         }),
-        onSubmit: (values /*, { setErrors, resetForm }*/) => {
+        onSubmit: (values, { setErrors, resetForm }) => {
             const payload = { ...values }
-            payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").toDate()
-            payload.service_name = services.data.find((service) => service.id === payload.service_id)?.name || ""
+            payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").format("hh:mm:ss")
+            payload.start_time = moment(payload.start_time).format("hh:mm:ss")
+            payload.id = payload.id || null
+            payload.booking_id = payload.booking_id || null
+            payload.status = payload.id ? payload.current_service_status : null
             console.log(payload)
-            payload.booking_id === 0 ? addEvent(payload) : editEvent(payload)
+
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
+                if (error.status === 422) setErrors(error.data.errors)
+            }
+
+            if (payload.id > 0) {
+                props.updateEvent(payload, handleCreateOrUpdateEvent, handleValidationErrors)
+            } else {
+                props.createEvent(payload, handleCreateOrUpdateEvent, handleValidationErrors)
+            }
         }
     })
 
@@ -141,12 +148,9 @@ const EventModal = ({
     })
     const serviceOptions = unsortedOptions.sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
 
-    useEffect(() => {}, [])
-
     const onClosed = () => {
         setFormModal(false)
         setSelectedCustomer(null)
-        formik.setFieldValue("service_id", null)
     }
 
     const onOpened = () => {
@@ -174,8 +178,8 @@ const EventModal = ({
                 <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
                 <ModalBody className="pb-5 px-sm-4 mx-50">
                     <h3 className="address-title text-center mb-3">
-                        {`${selectedEvent.booking_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
-                            employee: selectedEvent.employee_name
+                        {`${formik.values.booking_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
+                            employee: formik.values.employee_name
                         })}`}
                     </h3>
                     <Row tag="form" className="gy-1 gx-2" onSubmit={formik.handleSubmit}>
@@ -196,7 +200,7 @@ const EventModal = ({
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Scheduled</span>
                                         </label>
                                     </Col>
-                                    {aptStatuses.COMPLETED !== formik.values.current_service_status && (
+                                    {statuses.COMPLETED !== formik.values.current_service_status && (
                                         <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
@@ -212,7 +216,7 @@ const EventModal = ({
                                             </label>
                                         </Col>
                                     )}
-                                    {aptStatuses.ONGOING !== formik.values.current_service_status && (
+                                    {statuses.ONGOING !== formik.values.current_service_status && (
                                         <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
@@ -228,7 +232,7 @@ const EventModal = ({
                                             </label>
                                         </Col>
                                     )}
-                                    {![aptStatuses.SCHEDULED, aptStatuses.CLIENT_NOT_APPEARED, aptStatuses.CANCELED].includes(
+                                    {![statuses.SCHEDULED, statuses.CLIENT_NOT_APPEARED, statuses.CANCELED].includes(
                                         formik.values.current_service_status
                                     ) && (
                                         <Col lg={3} sm={6} className="mb-md-0 mb-2">
@@ -482,6 +486,9 @@ const mapStateToProps = (state) => ({
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({})
+const mapDispatchToProps = (dispatch) => ({
+    createEvent: (payload, successHandler, errorHandler) => dispatch(createEvent(payload, successHandler, errorHandler)),
+    updateEvent: (payload, successHandler, errorHandler) => dispatch(updateEvent(payload, successHandler, errorHandler))
+})
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventModal)
