@@ -17,6 +17,7 @@ export const VAT_RATE = "/update/vat/rate"
 
 export const SPECIALISTS = "/specialists"
 export const BOOKING_SERVICES = "/bookings"
+export const BOOKING_SERVICES_STATUS = "/bookings/service/status"
 
 export const CUSTOMER_GROUPS = "/customer/groups"
 export const CUSTOMERS = "/customers"

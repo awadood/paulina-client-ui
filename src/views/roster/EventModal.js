@@ -20,7 +20,7 @@ import BillModal from "./bill/BillModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
-import { createEvent, updateEvent } from "@store/agenda"
+import { createEvent, updateEvent, changeServiceStatus } from "@store/agenda"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
 import { getCurrency } from "@utils"
 
@@ -33,7 +33,7 @@ yup.setLocale(MESSAGES)
 const statuses = {
     SCHEDULED: "SCHEDULED",
     ONGOING: "ONGOING",
-    CLIENT_NOT_APPEARED: "CLIENT_NOT_APPEARED",
+    NO_SHOW_UP: "NO_SHOW_UP",
     COMPLETED: "COMPLETED",
     CANCELED: "CANCELED"
 }
@@ -54,6 +54,7 @@ const EventModal = (props) => {
 
     const handleCreateOrUpdateEvent = (/*{ payload, response }*/) => {
         toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
+        setFormModal(false)
     }
 
     const formik = useFormik({
@@ -89,6 +90,11 @@ const EventModal = (props) => {
             }
         }
     })
+
+    const handleServiceStatusChanged = (statusCode) => {
+        formik.setFieldValue("current_service_status", statusCode)
+        props.changeServiceStatus({ code: statusCode, bookingServiceId: formik.values.id })
+    }
 
     const handleCustomerSelected = (customer) => {
         const updateCustomerInfo = (customerId, contactNumber, customerName, notes) => {
@@ -194,7 +200,7 @@ const EventModal = (props) => {
                                             value="SCHEDULED"
                                             className="custom-option-item-check-scheduled"
                                             checked={formik.values.current_service_status === "SCHEDULED"}
-                                            onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                            onChange={(e) => handleServiceStatusChanged(e.target.value)}
                                         />
                                         <label className="custom-option-item px-1 py-50" htmlFor="SCHEDULED">
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Scheduled</span>
@@ -209,7 +215,7 @@ const EventModal = (props) => {
                                                 value="ONGOING"
                                                 className="custom-option-item-check-ongoing"
                                                 checked={formik.values.current_service_status === "ONGOING"}
-                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
                                             />
                                             <label className="custom-option-item px-1 py-50" htmlFor="ONGOING">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Ongoing</span>
@@ -220,19 +226,19 @@ const EventModal = (props) => {
                                         <Col lg={3} sm={6} className="mb-md-0 mb-2">
                                             <Input
                                                 type="radio"
-                                                id="CLIENT_NOT_APPEARED"
+                                                id="NO_SHOW_UP"
                                                 name="appointmentStatus"
-                                                value="CLIENT_NOT_APPEARED"
+                                                value="NO_SHOW_UP"
                                                 className="custom-option-item-check-clientNotAppeared"
-                                                checked={formik.values.current_service_status === "CLIENT_NOT_APPEARED"}
-                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                                checked={formik.values.current_service_status === "NO_SHOW_UP"}
+                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50" htmlFor="CLIENT_NOT_APPEARED">
+                                            <label className="custom-option-item px-1 py-50" htmlFor="NO_SHOW_UP">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">No Show-up</span>
                                             </label>
                                         </Col>
                                     )}
-                                    {![statuses.SCHEDULED, statuses.CLIENT_NOT_APPEARED, statuses.CANCELED].includes(
+                                    {![statuses.SCHEDULED, statuses.NO_SHOW_UP, statuses.CANCELED].includes(
                                         formik.values.current_service_status
                                     ) && (
                                         <Col lg={3} sm={6} className="mb-md-0 mb-2">
@@ -243,7 +249,7 @@ const EventModal = (props) => {
                                                 value="COMPLETED"
                                                 className="custom-option-item-check-completed"
                                                 checked={formik.values.current_service_status === "COMPLETED"}
-                                                onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
                                             />
                                             <label className="custom-option-item px-1 py-50" htmlFor="COMPLETED">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Completed</span>
@@ -258,7 +264,7 @@ const EventModal = (props) => {
                                             value="CANCELED"
                                             className="custom-option-item-check-canceled"
                                             checked={formik.values.current_service_status === "CANCELED"}
-                                            onChange={(e) => formik.setFieldValue("current_service_status", e.target.value)}
+                                            onChange={(e) => handleServiceStatusChanged(e.target.value)}
                                         />
                                         <label className="custom-option-item px-1 py-50" htmlFor="CANCELED">
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Canceled</span>
@@ -488,7 +494,8 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     createEvent: (payload, successHandler, errorHandler) => dispatch(createEvent(payload, successHandler, errorHandler)),
-    updateEvent: (payload, successHandler, errorHandler) => dispatch(updateEvent(payload, successHandler, errorHandler))
+    updateEvent: (payload, successHandler, errorHandler) => dispatch(updateEvent(payload, successHandler, errorHandler)),
+    changeServiceStatus: (payload) => dispatch(changeServiceStatus(payload))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventModal)

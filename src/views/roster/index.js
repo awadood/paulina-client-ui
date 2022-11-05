@@ -89,32 +89,6 @@ const Roster = (props) => {
         setEvents([...updatedEvents])
     }
 
-    // ** add Event handler
-    const addEvent = (event) => {
-        const newEvents = props.events.slice()
-        newEvents.push({
-            ...event
-        })
-        // setEvents(newEvents)
-        setFormModal(false)
-    }
-
-    // ** edit event
-    const editEvent = (updatedEvent) => {
-        const updatedEventId = updatedEvent.id
-        const updatedEvents = events.map((event) => {
-            if (event.id === updatedEventId) {
-                return {
-                    ...event,
-                    ...updatedEvent
-                }
-            }
-            return event
-        })
-        setEvents([...updatedEvents])
-        setFormModal(false)
-    }
-
     // ** Fetch Events On Mount
     useEffect(() => {
         props.loadResources()
