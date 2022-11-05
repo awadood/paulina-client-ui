@@ -318,6 +318,7 @@ const EventModal = (props) => {
                                 placeholder={"Type mobile number"}
                                 value={selectedCustomer}
                                 isClearable={true}
+                                isDisabled={formik.values.id > 0}
                                 onChange={(customer) => handleCustomerSelected(customer)}
                                 cacheOptions
                                 defaultOptions
@@ -342,33 +343,38 @@ const EventModal = (props) => {
                                 id="customer_name"
                                 placeholder={t("ph_r_customer_name")}
                                 className={formik.errors && formik.errors.customer_name && "is-invalid"}
+                                disabled={formik.values.id > 0}
                                 {...formik.getFieldProps("customer_name")}
                             />
                             <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
                         </Col>
-                        <Col xs={12}>
-                            {formik.values.amount_receivable && (
+                        {formik.values.amount_receivable && (
+                            <Col xs={12}>
                                 <div className="text-primary">
                                     <span className="text-danger">**</span>{" "}
                                     <Trans i18nKey="lb_r_amount_receivable" values={{ receivable: `${getCurrency()}4500` }} />
                                 </div>
-                            )}
+                            </Col>
+                        )}
 
-                            {formik.values.amount_payable && (
+                        {formik.values.amount_payable && (
+                            <Col xs={12}>
                                 <div className="text-primary">
                                     <span className="text-danger">**</span>{" "}
                                     <span>
                                         <Trans i18nKey="lb_r_amount_payable" values={{ payable: `${getCurrency()}4500` }} />
                                     </span>
                                 </div>
-                            )}
+                            </Col>
+                        )}
 
-                            {formik.values.customer_notes && (
+                        {formik.values.customer_notes && (
+                            <Col xs={12}>
                                 <div className="text-primary">
                                     <span className="text-danger">**</span> {formik.values.customer_notes}
                                 </div>
-                            )}
-                        </Col>
+                            </Col>
+                        )}
                         <Col xs={12}>
                             <div className="d-flex justify-content-between">
                                 <div>
