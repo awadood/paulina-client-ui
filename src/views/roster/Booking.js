@@ -30,6 +30,7 @@ export const blankBooking = {
     customer_id: 0,
     customer_name: "",
     contact_number: "",
+    conditions: "",
     current_service_status: "",
     statuses: [
         {

@@ -6,6 +6,7 @@ import { connect } from "react-redux"
 import moment from "moment"
 
 //** Source Imports
+import { eventClassName } from "./constants"
 import EventModal from "./EventModal"
 import BookingEvent, { blankBooking } from "./Booking"
 import { loadEvents, loadResources } from "@store/agenda"
@@ -34,18 +35,9 @@ const Roster = (props) => {
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = (event) => {
         if (view === "day") {
-            if (event.current_service_status === "SCHEDULED") {
-                return { className: "bg-scheduled" }
-            } else if (event.current_service_status === "ONGOING") {
-                return { className: "bg-ongoing" }
-            } else if (event.current_service_status === "CLIENT_NOT_APPEARED") {
-                return { className: "bg-client-not-appeared" }
-            } else if (event.current_service_status === "COMPLETED") {
-                return { className: "bg-completed" }
-            } else if (event.current_service_status === "CANCELED") {
-                return { className: "bg-canceled" }
-            }
+            return { className: eventClassName[event.current_service_status] || {} }
         }
+
         return {}
     }
 

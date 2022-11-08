@@ -14,6 +14,7 @@ import { AlertCircle, Minus, Plus } from "react-feather"
 import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
 // ** Source Imports
+import { colorPayment, statuses } from "./constants"
 import ServiceModal from "./ServiceModal"
 import CustomerModal from "./CustomerModal"
 import BillModal from "./bill/BillModal"
@@ -29,19 +30,6 @@ import "@styles/react/libs/react-select/_react-select.scss"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 
 yup.setLocale(MESSAGES)
-
-const statuses = {
-    SCHEDULED: "SCHEDULED",
-    ONGOING: "ONGOING",
-    NO_SHOW_UP: "NO_SHOW_UP",
-    COMPLETED: "COMPLETED",
-    CANCELED: "CANCELED"
-}
-
-const colorPayment = {
-    UNPAID: "warning",
-    REFUNDED: "danger"
-}
 
 const EventModal = (props) => {
     const { formModal, setFormModal, selectedEvent, services, api } = { ...props }
@@ -97,16 +85,16 @@ const EventModal = (props) => {
     }
 
     const handleCustomerSelected = (customer) => {
-        const updateCustomerInfo = (customerId, contactNumber, customerName, notes) => {
+        const updateCustomerInfo = (customerId, contactNumber, customerName, conditions) => {
             formik.setFieldValue("customer_id", customerId)
             formik.setFieldValue("contact_number", contactNumber)
             formik.setFieldValue("customer_name", customerName)
-            formik.setFieldValue("notes", notes)
+            formik.setFieldValue("conditions", conditions)
         }
         if (!customer || customer.__isNew__) {
             updateCustomerInfo(0, customer ? customer.value : "", "", "")
         } else {
-            updateCustomerInfo(customer.value, customer.contact_number, customer.name, customer.notes)
+            updateCustomerInfo(customer.value, customer.contact_number, customer.name, customer.conditions)
         }
 
         setSelectedCustomer(customer)
@@ -129,7 +117,7 @@ const EventModal = (props) => {
                                 profession: customer.profession,
                                 dob: moment(customer.dob, "YYYY-MM-DD").toDate(),
                                 email: customer.email,
-                                notes: customer.notes,
+                                conditions: customer.conditions,
                                 group_id: customer.group_id,
                                 group_name: customer.group_name
                             })
@@ -166,7 +154,7 @@ const EventModal = (props) => {
                 label: `${selectedEvent.customer_name} [ ${selectedEvent.contact_number} ]`,
                 name: selectedEvent.customer_name,
                 contact_number: selectedEvent.contact_number,
-                notes: selectedEvent.notes,
+                conditions: selectedEvent.conditions,
                 __isNew__: false
             })
         }
@@ -446,17 +434,17 @@ const EventModal = (props) => {
                             />
                         </Col>
                         <Col xs={12}>
-                            <Label for="notes">
-                                <Trans i18nKey="lb_r_customer_notes" />
+                            <Label for="conditions">
+                                <Trans i18nKey="lb_r_customer_conditions" />
                             </Label>
                             <Input
-                                id="notes"
+                                id="conditions"
                                 type="textarea"
-                                placeholder={t("ph_r_customer_notes")}
-                                className={formik.errors && formik.errors.notes && "is-invalid"}
-                                {...formik.getFieldProps("notes")}
+                                placeholder={t("ph_r_customer_conditions")}
+                                className={formik.errors && formik.errors.conditions && "is-invalid"}
+                                {...formik.getFieldProps("conditions")}
                             />
-                            <FormFeedback>{formik.errors && formik.errors.notes}</FormFeedback>
+                            <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
                         </Col>
                         <Col className="text-center" xs={12}>
                             <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading}>
@@ -485,7 +473,7 @@ const EventModal = (props) => {
                 customerId={formik.values.customer_id}
                 contactNumber={formik.values.contact_number}
                 customerName={formik.values.customer_name}
-                notes={formik.values.notes}
+                conditions={formik.values.conditions}
             />
 
             <BillModal billModal={billModal} setBillModal={setBillModal} />
