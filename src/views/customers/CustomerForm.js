@@ -29,13 +29,14 @@ const CustomerForm = (props) => {
     const [formikInitialValues, setFormikInitialValues] = useState({
         id: props.customerId || 0,
         name: props.customerName || "",
-        contact_number: props.customerContactNumber || "",
+        contact_number: props.contactNumber || "",
         email: "",
         profession: "",
         dob: "",
         nationality: "",
         booking_allowed: true,
-        notes: props.customerNotes || "",
+        conditions: props.conditions || "",
+        notes: "",
         group_id: 0
     })
 
@@ -61,6 +62,7 @@ const CustomerForm = (props) => {
                 dob: customer.dob ? [moment(customer.dob, "YYYY-MM-DD").toDate()] : "",
                 nationality: customer.nationality || "",
                 booking_allowed: customer.booking_allowed || false,
+                conditions: customer.conditions || "",
                 notes: customer.notes || "",
                 group_id: customer.group_id || 0
             })
@@ -76,12 +78,13 @@ const CustomerForm = (props) => {
             contact_number: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             email: yup.string().email(),
             group_id: yup.number().positive().required(),
+            conditions: yup.string().max(TXT_MAX_LENGTH),
             notes: yup.string().max(TXT_MAX_LENGTH)
         }),
         onSubmit: (values, { setErrors }) => {
             const payload = { ...values }
             payload.dob = values.dob[0] ? moment(values.dob[0]).format("YYYY-MM-DD") : null
-            payload.contact_number = `${values.contact_number}`
+            payload.contact_number = `${values.contact_number}` //converting number to string
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) setErrors(error.data.errors)
             }
@@ -234,6 +237,20 @@ const CustomerForm = (props) => {
                             }}
                         />
                         <FormFeedback>{formik.touched.nationality && formik.errors.nationality}</FormFeedback>
+                    </Col>
+                    <Col md="12" sm="12" className="mb-1">
+                        <Label className="form-label" for="conditions">
+                            <Trans i18nKey="lb_c_conditions" />
+                        </Label>
+                        <Input
+                            id="conditions"
+                            type="textarea"
+                            rows="2"
+                            placeholder={t("ph_c_conditions")}
+                            className={formik.errors && formik.errors.conditions && "is-invalid"}
+                            {...formik.getFieldProps("conditions")}
+                        />
+                        <FormFeedback>{formik.touched.conditions && formik.errors.conditions}</FormFeedback>
                     </Col>
                     <Col md="12" sm="12" className="mb-1">
                         <Label className="form-label" for="notes">

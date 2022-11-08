@@ -31,10 +31,13 @@ export const blankBooking = {
     customer_name: "",
     contact_number: "",
     conditions: "",
+    customer_notes: "",
     current_service_status: "",
     statuses: [
         {
             code: "SCHEDULED"
         }
-    ]
+    ],
+    amount_receivable: 0,
+    amount_payable: 0
 }
