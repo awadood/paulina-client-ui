@@ -9,7 +9,7 @@ import moment from "moment"
 import { eventClassName } from "./constants"
 import EventModal from "./EventModal"
 import BookingEvent, { blankBooking } from "./Booking"
-import { loadEvents, loadResources } from "@store/agenda"
+import { loadEvents, loadResources, updateSlotAndResource } from "@store/agenda"
 import { loadServices } from "@store/services"
 
 // ** Styles
@@ -22,7 +22,6 @@ const Scheduler = withDragAndDrop(Calendar)
 
 const Roster = (props) => {
     // ** states
-    const [events, setEvents] = useState()
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
@@ -64,21 +63,14 @@ const Roster = (props) => {
 
     // ** handle resize and drop event
     const handleResizeAndDrop = (resizeAndDropEvent) => {
-        console.log("resize and drop")
-        console.log(resizeAndDropEvent)
-        const selectedEventId = resizeAndDropEvent.event.id
-        const updatedEvents = events.map((event) => {
-            if (event.id === selectedEventId) {
-                return {
-                    ...event,
-                    employee_id: resizeAndDropEvent.resourceId,
-                    start_time: resizeAndDropEvent.start,
-                    end_time: resizeAndDropEvent.end
-                }
-            }
-            return event
-        })
-        setEvents([...updatedEvents])
+        const updatedData = {
+            employee_id: resizeAndDropEvent.resourceId,
+            start_time: moment(resizeAndDropEvent.start).format("HH:mm:ss"),
+            end_time: moment(resizeAndDropEvent.end).format("HH:mm:ss"),
+            reserved_duration: moment(resizeAndDropEvent.end).diff(moment(resizeAndDropEvent.start), "minutes")
+        }
+
+        props.updateSlotAndResource(resizeAndDropEvent.event.id, updatedData)
     }
 
     // ** Fetch Events On Mount
@@ -143,7 +135,8 @@ const mapStateToProps = (state) => ({
 const mapDispatchToProps = (dispatch) => ({
     loadServices: () => dispatch(loadServices()),
     loadResources: () => dispatch(loadResources()),
-    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate))
+    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
+    updateSlotAndResource: (eventId, updatedData) => dispatch(updateSlotAndResource(eventId, updatedData))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Roster)

@@ -55,17 +55,17 @@ const EventModal = (props) => {
             contact_number: yup.string().required().min(STR_MIN_LENGTH),
             customer_name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             start_time: yup.date().required(),
-            end_time: yup.date().required(),
             service_id: yup.number().positive("Required").required()
         }),
         onSubmit: (values, { setErrors, resetForm }) => {
-            const payload = { ...values }
-            payload.end_time = moment(payload.start_time).add(payload.reserved_duration, "minutes").format("hh:mm:ss")
-            payload.start_time = moment(payload.start_time).format("hh:mm:ss")
-            payload.id = payload.id || null
-            payload.booking_id = payload.booking_id || null
-            payload.status = payload.id ? payload.current_service_status : null
-            console.log(payload)
+            const payload = {
+                ...values,
+                start_time: moment(values.start_time[0]).format("HH:mm:ss"),
+                end_time: moment(values.start_time[0]).add(values.reserved_duration, "minutes").format("HH:mm:ss"),
+                id: values.id || null,
+                booking_id: values.booking_id || null,
+                status: values.id ? values.current_service_status : null
+            }
 
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) setErrors(error.data.errors)

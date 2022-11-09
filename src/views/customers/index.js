@@ -66,11 +66,6 @@ const Customers = (props) => {
                 selector: (row) => row.group_name,
                 sortable: true
             },
-            // {
-            //     name: <Trans i18nKey="dt_c_notes" />,
-            //     selector: (row) => row.notes,
-            //     sortable: true
-            // },
             {
                 name: <Trans i18nKey="dt_actions" />,
                 allowOverflow: true,
@@ -100,20 +95,14 @@ const Customers = (props) => {
             updatedData = props.customers.data.filter((item) => {
                 const startsWith =
                     item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.duration.toString().startsWith(value.toLowerCase()) ||
-                    item.retail_price.toString().startsWith(value.toLowerCase()) ||
-                    item.cost_price.toString().startsWith(value.toLowerCase()) ||
-                    item.commission.toString().toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.income_source_code.toLowerCase().startsWith(value.toLowerCase()) ||
+                    item.contact_number.toString().startsWith(value.toLowerCase()) ||
+                    item.email.toString().startsWith(value.toLowerCase()) ||
                     item.group_name.toLowerCase().startsWith(value.toLowerCase())
 
                 const includes =
                     item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.duration.toString().includes(value.toLowerCase()) ||
-                    item.retail_price.toString().includes(value.toLowerCase()) ||
-                    item.cost_price.toString().includes(value.toLowerCase()) ||
-                    item.commission.toString().toLowerCase().includes(value.toLowerCase()) ||
-                    item.income_source_code.toLowerCase().includes(value.toLowerCase()) ||
+                    item.contact_number.toString().includes(value.toLowerCase()) ||
+                    item.email.toString().includes(value.toLowerCase()) ||
                     item.group_name.toLowerCase().includes(value.toLowerCase())
 
                 if (startsWith) {
