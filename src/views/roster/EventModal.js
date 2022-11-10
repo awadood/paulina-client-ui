@@ -40,11 +40,6 @@ const EventModal = (props) => {
     const [selectedCustomer, setSelectedCustomer] = useState()
     const { t } = useTranslation()
 
-    const handleCreateOrUpdateEvent = (/*{ payload, response }*/) => {
-        toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
-        setFormModal(false)
-    }
-
     const formik = useFormik({
         enableReinitialize: true,
         validateOnChange: false,
@@ -67,8 +62,13 @@ const EventModal = (props) => {
                 status: values.id ? values.current_service_status : null
             }
 
-            const handleValidationErrors = ({ /*payload,*/ error }) => {
+            const handleValidationErrors = ({ payload, error }) => {
                 if (error.status === 422) setErrors(error.data.errors)
+            }
+
+            const handleCreateOrUpdateEvent = (/*{ payload, response }*/) => {
+                toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
+                setFormModal(false)
             }
 
             if (payload.id > 0) {
@@ -100,8 +100,21 @@ const EventModal = (props) => {
         setSelectedCustomer(customer)
     }
 
+    const handleCustomerProfileUpdated = (customer) => {
+        setSelectedCustomer({
+            value: customer.id,
+            label: `${customer.name} ( ${customer.contact_number} )`,
+            name: customer.name,
+            contact_number: customer.contact_number,
+            conditions: customer.conditions,
+            __isNew__: false
+        })
+        setCustomerModal(false)
+        formik.setFieldValue("customer_name", customer.name)
+        formik.setFieldValue("customer_notes", customer.notes)
+    }
+
     const customerOptions = async (input) => {
-        const msgRejected = t("lb_r_customer_not_found")
         if (input.length > 3) {
             return httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: input } }).then(
                 (response) => {
@@ -110,29 +123,37 @@ const EventModal = (props) => {
                         response.data.forEach((customer) => {
                             customers.push({
                                 value: customer.id,
-                                label: `${customer.name} (${customer.contact_number})`,
+                                label: `${customer.name} ( ${customer.contact_number} )`,
                                 name: customer.name,
                                 contact_number: customer.contact_number,
-                                booking_allowed: customer.booking_allowed,
-                                profession: customer.profession,
-                                dob: moment(customer.dob, "YYYY-MM-DD").toDate(),
-                                email: customer.email,
-                                conditions: customer.conditions,
-                                group_id: customer.group_id,
-                                group_name: customer.group_name
+                                conditions: customer.conditions
                             })
                         })
                         return Promise.resolve(customers)
                     }
 
-                    return Promise.reject(msgRejected)
+                    return Promise.reject(t("lb_r_customer_not_found"))
                 },
                 (error) => {
-                    return Promise.reject(msgRejected)
+                    return Promise.reject(t("lb_r_customer_not_found"))
                 }
             )
         } else {
-            return Promise.reject(msgRejected)
+            const existingCustomers = []
+            const added = []
+            props.events.forEach((event) => {
+                if (!added.includes(event.customer_id)) {
+                    existingCustomers.push({
+                        value: event.customer_id,
+                        label: `${event.customer_name} ( ${event.contact_number} )`,
+                        name: event.customer_name,
+                        contact_number: event.contact_number,
+                        conditions: event.conditions
+                    })
+                    added.push(event.customer_id)
+                }
+            })
+            return Promise.resolve(existingCustomers)
         }
     }
 
@@ -151,7 +172,7 @@ const EventModal = (props) => {
         if (selectedEvent.customer_id > 0) {
             setSelectedCustomer({
                 value: selectedEvent.customer_id,
-                label: `${selectedEvent.customer_name} [ ${selectedEvent.contact_number} ]`,
+                label: `${selectedEvent.customer_name} ( ${selectedEvent.contact_number} )`,
                 name: selectedEvent.customer_name,
                 contact_number: selectedEvent.contact_number,
                 conditions: selectedEvent.conditions,
@@ -336,7 +357,7 @@ const EventModal = (props) => {
                             />
                             <FormFeedback>{formik.errors && formik.errors.customer_name}</FormFeedback>
                         </Col>
-                        {formik.values.amount_receivable && (
+                        {formik.values.amount_receivable > 0 && (
                             <Col xs={12}>
                                 <div className="text-primary">
                                     <span className="text-danger">**</span>{" "}
@@ -345,7 +366,7 @@ const EventModal = (props) => {
                             </Col>
                         )}
 
-                        {formik.values.amount_payable && (
+                        {formik.values.amount_payable > 0 && (
                             <Col xs={12}>
                                 <div className="text-primary">
                                     <span className="text-danger">**</span>{" "}
@@ -466,14 +487,17 @@ const EventModal = (props) => {
             <ServiceModal setServiceModal={setServiceModal} serviceModal={serviceModal} />
 
             <CustomerModal
-                customerModal={customerModal}
+                callback={handleCustomerProfileUpdated}
                 setCustomerModal={setCustomerModal}
-                setSelectedCustomer={setSelectedCustomer}
+                customerModal={customerModal}
                 selectedEvent={selectedEvent}
-                customerId={formik.values.customer_id}
-                contactNumber={formik.values.contact_number}
-                customerName={formik.values.customer_name}
-                conditions={formik.values.conditions}
+                customer={{
+                    id: formik.values.customer_id,
+                    name: formik.values.customer_name,
+                    contact_number: formik.values.contact_number,
+                    conditions: formik.values.conditions,
+                    notes: formik.values.customer_notes
+                }}
             />
 
             <BillModal billModal={billModal} setBillModal={setBillModal} />
@@ -483,6 +507,7 @@ const EventModal = (props) => {
 
 const mapStateToProps = (state) => ({
     services: state.services,
+    events: state.agenda.events.data,
     api: state.api
 })
 

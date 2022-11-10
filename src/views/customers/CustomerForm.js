@@ -27,30 +27,26 @@ yup.setLocale(MESSAGES)
 const CustomerForm = (props) => {
     const { t } = useTranslation()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        id: props.customerId || 0,
-        name: props.customerName || "",
-        contact_number: props.contactNumber || "",
+        id: props.customer.id || 0,
+        name: props.customer.name || "",
+        contact_number: props.customer.contactNumber || "",
         email: "",
         profession: "",
         dob: "",
         nationality: "",
         booking_allowed: true,
-        conditions: props.conditions || "",
-        notes: "",
+        conditions: props.customer.conditions || "",
+        notes: props.customer.notes || "",
         group_id: 0
     })
 
     const handleCreateOrUpdateCustomer = ({ payload, response }) => {
         if (props.callback && typeof props.callback === "function") props.callback(response.data)
 
-        let messageId = "msg_created"
-        if (props.customerId > 0) {
-            messageId = "msg_updated"
-        }
-        toast.success(t(messageId))
+        toast.success(t(`msg_${props.customerId > 0 ? "upd" : "cre"}ated`))
     }
 
-    const handleFindCustomer = ({ response }) => {
+    const handleCustomerFound = ({ response }) => {
         const customer = response.data
         if (customer) {
             setFormikInitialValues({
@@ -111,8 +107,8 @@ const CustomerForm = (props) => {
     useEffect(() => {
         props.loadCustomerGroups()
 
-        if (props.customerId > 0) {
-            props.findCustomer(props.customerId, handleFindCustomer, null)
+        if (props.customer.id > 0) {
+            props.findCustomer(props.customer.id, handleCustomerFound, null)
         }
     }, [])
 
