@@ -29,7 +29,7 @@ const CustomerForm = (props) => {
     const [formikInitialValues, setFormikInitialValues] = useState({
         id: props.customer.id || 0,
         name: props.customer.name || "",
-        contact_number: props.customer.contactNumber || "",
+        contact_number: props.customer.contact_number || "",
         email: "",
         profession: "",
         dob: "",

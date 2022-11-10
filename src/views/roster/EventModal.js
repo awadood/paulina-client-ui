@@ -117,6 +117,7 @@ const EventModal = (props) => {
             __isNew__: false
         })
         setCustomerModal(false)
+        formik.setFieldValue("customer_id", customer.id)
         formik.setFieldValue("customer_name", customer.name)
         formik.setFieldValue("conditions", customer.conditions)
         formik.setFieldValue("customer_notes", customer.notes)
@@ -410,7 +411,7 @@ const EventModal = (props) => {
                                 id="service_id"
                                 className={`react-select ${formik.errors?.service_id && "is-invalid"}`}
                                 classNamePrefix="select"
-                                value={serviceOptions.find((option) => option.value === formik.values.service_id)}
+                                value={serviceOptions.find((option) => option.value === formik.values.service_id) || null}
                                 options={serviceOptions}
                                 isClearable={false}
                                 onChange={(option) => {
