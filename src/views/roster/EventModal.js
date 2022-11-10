@@ -53,10 +53,11 @@ const EventModal = (props) => {
             service_id: yup.number().positive("Required").required()
         }),
         onSubmit: (values, { setErrors, resetForm }) => {
+            const startTime = moment(Array.isArray(values.start_time) ? values.start_time[0] : values.start_time)
             const payload = {
                 ...values,
-                start_time: moment(values.start_time[0]).format("HH:mm:ss"),
-                end_time: moment(values.start_time[0]).add(values.reserved_duration, "minutes").format("HH:mm:ss"),
+                start_time: startTime.format("HH:mm:ss"),
+                end_time: startTime.add(values.reserved_duration, "minutes").format("HH:mm:ss"),
                 id: values.id || null,
                 booking_id: values.booking_id || null,
                 status: values.id ? values.current_service_status : null
@@ -66,15 +67,21 @@ const EventModal = (props) => {
                 if (error.status === 422) setErrors(error.data.errors)
             }
 
-            const handleCreateOrUpdateEvent = (/*{ payload, response }*/) => {
+            const handleCreateOrUpdateEvent = ({ payload, response }) => {
                 toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
                 setFormModal(false)
             }
 
-            if (payload.id > 0) {
-                props.updateEvent(payload, handleCreateOrUpdateEvent, handleValidationErrors)
+            if (
+                selectedEvent.service_id === payload.service_id &&
+                selectedEvent.reserved_duration === payload.reserved_duration &&
+                moment(selectedEvent.start_time).format("HH:mm:ss") === payload.start_time &&
+                selectedEvent.conditions === payload.conditions
+            ) {
+                handleCreateOrUpdateEvent({})
             } else {
-                props.createEvent(payload, handleCreateOrUpdateEvent, handleValidationErrors)
+                const method = payload.id > 0 ? "updateEvent" : "createEvent"
+                props[method](payload, handleCreateOrUpdateEvent, handleValidationErrors)
             }
         }
     })
@@ -111,6 +118,7 @@ const EventModal = (props) => {
         })
         setCustomerModal(false)
         formik.setFieldValue("customer_name", customer.name)
+        formik.setFieldValue("conditions", customer.conditions)
         formik.setFieldValue("customer_notes", customer.notes)
     }
 

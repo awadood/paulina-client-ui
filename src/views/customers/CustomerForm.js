@@ -40,12 +40,6 @@ const CustomerForm = (props) => {
         group_id: 0
     })
 
-    const handleCreateOrUpdateCustomer = ({ payload, response }) => {
-        if (props.callback && typeof props.callback === "function") props.callback(response.data)
-
-        toast.success(t(`msg_${props.customerId > 0 ? "upd" : "cre"}ated`))
-    }
-
     const handleCustomerFound = ({ response }) => {
         const customer = response.data
         if (customer) {
@@ -81,15 +75,17 @@ const CustomerForm = (props) => {
             const payload = { ...values }
             payload.dob = values.dob[0] ? moment(values.dob[0]).format("YYYY-MM-DD") : null
             payload.contact_number = `${values.contact_number}` //converting number to string
-            const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.status === 422) setErrors(error.data.errors)
+
+            const handleValidationErrors = ({ /*payload,*/ error }) => setErrors(error.status === 422 ? error.data.errors : {})
+
+            const handleCreateOrUpdateCustomer = ({ payload, response }) => {
+                if (props.callback && typeof props.callback === "function") props.callback(response.data)
+
+                toast.success(t(`msg_${props.customer.id > 0 ? "upd" : "cre"}ated`))
             }
 
-            if (props.customerId > 0) {
-                props.updateCustomer(payload, handleCreateOrUpdateCustomer, handleValidationErrors)
-            } else {
-                props.createCustomer(payload, handleCreateOrUpdateCustomer, handleValidationErrors)
-            }
+            const method = props.customer.id > 0 ? "updateCustomer" : "createCustomer"
+            props[method](payload, handleCreateOrUpdateCustomer, handleValidationErrors)
         }
     })
 
