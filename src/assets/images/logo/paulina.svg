@@ -2,13 +2,16 @@
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
 
 <svg
-   width="120.58739mm"
-   height="18.481966mm"
-   viewBox="0 0 120.58741 18.481967"
+   width="123.6557mm"
+   height="20.127863mm"
+   viewBox="0 0 123.65571 20.127864"
    version="1.1"
    id="svg14524"
    inkscape:version="1.1.2 (b8e25be8, 2022-02-05)"
    sodipodi:docname="paulina.svg"
+   inkscape:export-filename="/Users/awadood/Desktop/awadood/Documents/logo design/finalized-plum/paulina.png"
+   inkscape:export-xdpi="577.01617"
+   inkscape:export-ydpi="577.01617"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
@@ -23,9 +26,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:document-units="mm"
      showgrid="false"
-     inkscape:zoom="1.1476306"
-     inkscape:cx="258.3584"
-     inkscape:cy="22.655374"
+     inkscape:zoom="0.64040724"
+     inkscape:cx="186.60001"
+     inkscape:cy="28.107115"
      inkscape:window-width="1512"
      inkscape:window-height="916"
      inkscape:window-x="0"
@@ -45,17 +48,17 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1"
-     transform="translate(-172.75115,-119.65295)">
+     transform="translate(-165.49432,-165.00072)">
     <text
        xml:space="preserve"
-       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:24.6304px;line-height:1.25;font-family:Cano;-inkscape-font-specification:'Cano, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:4.49792px;clip-rule:evenodd;fill:#ff0099;fill-opacity:1;fill-rule:evenodd;stroke:#ff0099;stroke-width:1.11561;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision"
-       x="173.30896"
-       y="137.51698"
-       id="text2452-0"><tspan
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:27.2456px;line-height:1.25;font-family:Cano;-inkscape-font-specification:'Cano, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;letter-spacing:3.40568px;clip-rule:evenodd;fill:#a8335d;fill-opacity:1;fill-rule:evenodd;stroke:#a8335d;stroke-width:0.917587;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;image-rendering:optimizeQuality;shape-rendering:geometricPrecision;text-rendering:geometricPrecision"
+       x="165.95311"
+       y="184.60327"
+       id="text1539"><tspan
          sodipodi:role="line"
-         id="tspan2450-3"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:24.6304px;font-family:Cano;-inkscape-font-specification:'Cano, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#ff0099;fill-opacity:1;stroke:#ff0099;stroke-width:1.11561;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         x="173.30896"
-         y="137.51698">PAULINA</tspan></text>
+         id="tspan1537"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:27.2456px;font-family:Cano;-inkscape-font-specification:'Cano, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#a8335d;fill-opacity:1;stroke:#a8335d;stroke-width:0.917587;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         x="165.95311"
+         y="184.60327">PAULINA</tspan></text>
   </g>
 </svg>

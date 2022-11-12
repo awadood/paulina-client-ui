@@ -86,4 +86,4 @@ export const selectThemeColors = (theme) => ({
 })
 
 //rgb or primary color
-export const overlayColor = "rgba(242, 75, 136, .1)"
+export const overlayColor = "rgba(112, 56, 93, .1)"
