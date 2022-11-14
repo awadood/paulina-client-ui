@@ -16,7 +16,7 @@ import { ROUTE_DASHBOARD, ROUTE_FORGOT_PASSWORD, ROUTE_PAULINA, ROUTE_REGISTER }
 import { AbilityContext } from "@src/utility/context/Can"
 import { MESSAGES } from "@src/utility/validation"
 import { login } from "@store/auth"
-import { loadEvents, loadResources } from "@store/agenda"
+import { loadEvents, loadResources, loadSchedule } from "@store/agenda"
 import { loadServices } from "@store/services"
 import { setUserData } from "@utils"
 
@@ -43,6 +43,7 @@ const Login = (props) => {
         props.loadResources()
         props.loadServices()
         props.loadEvents(moment().format("YYYY-MM-DD"))
+        props.loadSchedule(moment().format("YYYY-MM-DD"))
 
         navigate(ROUTE_DASHBOARD)
     }
@@ -168,9 +169,10 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
     login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler)),
-    loadResources: () => dispatch(loadResources()),
     loadServices: () => dispatch(loadServices()),
-    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate))
+    loadResources: () => dispatch(loadResources()),
+    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
+    loadSchedule: (agendaDate) => dispatch(loadSchedule(agendaDate))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Login)

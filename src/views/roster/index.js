@@ -8,8 +8,9 @@ import moment from "moment"
 //** Source Imports
 import { eventClassName } from "./constants"
 import EventModal from "./EventModal"
+import Holiday from "./Holiday"
 import BookingEvent, { blankBooking } from "./Booking"
-import { loadEvents, loadResources, updateSlotAndResource } from "@store/agenda"
+import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from "@store/agenda"
 import { loadServices } from "@store/services"
 
 // ** Styles
@@ -77,43 +78,49 @@ const Roster = (props) => {
     useEffect(() => {
         props.loadResources()
         props.loadEvents(moment(date).format("YYYY-MM-DD"))
+        props.loadSchedule(moment(date).format("YYYY-MM-DD"))
         props.loadServices()
     }, [date])
 
     return (
         <div>
-            <div className="position-relative sh">
-                <Scheduler
-                    resizable
-                    selectable
-                    onEventResize={handleResizeAndDrop}
-                    onEventDrop={handleResizeAndDrop}
-                    onSelectSlot={handleSlotSelect}
-                    onSelectEvent={handleEventSelect}
-                    events={props.events}
-                    localizer={momentLocalizer(moment)}
-                    defaultView={Views.DAY}
-                    views={[Views.DAY, Views.AGENDA]}
-                    view={view}
-                    onView={onView}
-                    onNavigate={onNavigate}
-                    step={5}
-                    timeslots={3}
-                    defaultDate={now}
-                    startAccessor="start_time"
-                    endAccessor="end_time"
-                    resourceAccessor="employee_id"
-                    resources={props.resources}
-                    resourceIdAccessor="id"
-                    resourceTitleAccessor="name"
-                    components={{
-                        event: BookingEvent
-                    }}
-                    eventPropGetter={getEventCustomProps}
-                    scrollToTime={now}
-                    showMultiDayTimes={false}
-                />
-            </div>
+            {props.schedule.id === 0 && <Holiday />}
+
+            {props.schedule.id > 0 && (
+                <div className="position-relative sh">
+                    <Scheduler
+                        resizable
+                        selectable
+                        onEventResize={handleResizeAndDrop}
+                        onEventDrop={handleResizeAndDrop}
+                        onSelectSlot={handleSlotSelect}
+                        onSelectEvent={handleEventSelect}
+                        events={props.events}
+                        localizer={momentLocalizer(moment)}
+                        defaultView={Views.DAY}
+                        views={[Views.DAY, Views.AGENDA]}
+                        view={view}
+                        onView={onView}
+                        onNavigate={onNavigate}
+                        step={5}
+                        timeslots={3}
+                        defaultDate={now}
+                        startAccessor="start_time"
+                        endAccessor="end_time"
+                        resourceAccessor="employee_id"
+                        resources={props.resources}
+                        resourceIdAccessor="id"
+                        resourceTitleAccessor="name"
+                        components={{
+                            event: BookingEvent
+                        }}
+                        eventPropGetter={getEventCustomProps}
+                        scrollToTime={now}
+                        showMultiDayTimes={false}
+                    />
+                </div>
+            )}
+
             <EventModal
                 {...{
                     formModal,
@@ -129,6 +136,7 @@ const mapStateToProps = (state) => ({
     services: state.services,
     resources: state.agenda.resources.data,
     events: state.agenda.events.data,
+    schedule: state.agenda.schedule,
     api: state.api
 })
 
@@ -136,6 +144,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadServices: () => dispatch(loadServices()),
     loadResources: () => dispatch(loadResources()),
     loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
+    loadSchedule: (agendaDate) => dispatch(loadSchedule(agendaDate)),
     updateSlotAndResource: (eventId, updatedData) => dispatch(updateSlotAndResource(eventId, updatedData))
 })
 

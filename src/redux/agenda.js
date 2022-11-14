@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit"
 import moment from "moment"
 
 import { apiCallBegan } from "./api"
-import { SPECIALISTS, BOOKING_SERVICES, BOOKING_SERVICES_STATUS, BOOKING_SERVICES_TIME_SLOT } from "./endpoints"
+import { SPECIALISTS, BOOKING_SERVICES, BOOKING_SERVICES_STATUS, BOOKING_SERVICES_TIME_SLOT, SCHEDULES } from "./endpoints"
 
 const agendaSlice = createSlice({
     name: "agenda",
@@ -16,6 +16,17 @@ const agendaSlice = createSlice({
             data: [],
             lastFetch: null
         },
+        schedule: {
+            id: 0,
+            title: null,
+            effective_from: null,
+            effective_to: null,
+            day_name: null,
+            active: null,
+            selector: null,
+            work_hours: [],
+            lastFetch: null
+        },
         lastFetch: null
     },
 
@@ -23,6 +34,11 @@ const agendaSlice = createSlice({
         resourcesReceived: (agenda, action) => {
             agenda.resources.data = action.payload.responseData
             agenda.resources.lastFetch = Date.now()
+        },
+
+        scheduleReceived: (agenda, action) => {
+            agenda.schedule = { ...action.payload.responseData }
+            agenda.schedule.lastFetch = Date.now()
         },
 
         eventsReceived: (agenda, action) => {
@@ -76,7 +92,8 @@ const agendaSlice = createSlice({
 
 export default agendaSlice.reducer
 
-export const { resourcesReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, serviceStatusChanged } = agendaSlice.actions
+export const { resourcesReceived, scheduleReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, serviceStatusChanged } =
+    agendaSlice.actions
 
 //-- Action Creators
 
@@ -87,6 +104,17 @@ export const loadResources = (successHandler, errorHandler) => (dispatch, getSta
             onSuccess: { actions: [resourcesReceived.type], callback: successHandler },
             onError: { callback: errorHandler },
             lastFetch: getState().agenda.resources.lastFetch
+        })
+    )
+}
+
+export const loadSchedule = (agendaDate, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${SCHEDULES}/date`,
+            data: { params: { agenda_date: agendaDate } },
+            onSuccess: { actions: [scheduleReceived.type], callback: successHandler },
+            onError: { callback: errorHandler }
         })
     )
 }
