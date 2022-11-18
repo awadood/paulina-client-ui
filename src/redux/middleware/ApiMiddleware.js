@@ -65,13 +65,13 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
     } catch (error) {
         console.error(error)
         if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
-        if ([422, 423].includes(error.response.status)) toast.error(error.response.data.message)
+        if ([422, 423].includes(error.response?.status)) toast.error(error.response.data.message)
 
         //For general purpose for each successful api call
-        dispatch(apiCallFailed(error.response.data?.message))
+        dispatch(apiCallFailed(error.response?.data?.message))
 
         //logout and redirect to login. No need to display unauthorized page.
-        if (error.response.status === 401) {
+        if (error.response?.status === 401) {
             localStorage.removeItem("userData")
             window.location = "/"
             dispatch(logout())
