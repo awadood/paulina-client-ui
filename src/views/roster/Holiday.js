@@ -71,10 +71,11 @@ const Holiday = () => {
             </a>
             <div className="misc-inner p-2 p-sm-3">
                 <div className="w-100 text-center">
-                    <h2 className="mb-1">It is a day off.</h2>
+                    <h2 className="mb-1">It is a holiday!</h2>
                     <p className="mb-2">
-                        This day is scheduled to be an off day. You can configure your working days by navigating to System Settings and then
-                        Business Hours.
+                        This day is scheduled to be an off day. You can configure your working days by navigating to{" "}
+                        <strong>System Settings</strong> and then
+                        <strong>Business Hours</strong>.
                     </p>
                     <img className="img-fluid" src={source} alt="Center is closed today" />
                 </div>

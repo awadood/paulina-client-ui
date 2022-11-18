@@ -84,9 +84,9 @@ const Roster = (props) => {
 
     return (
         <div>
-            {props.schedule.id === 0 && <Holiday />}
+            {props.schedule.selector === "HOLIDAY" && <Holiday />}
 
-            {props.schedule.id > 0 && (
+            {props.schedule.selector !== "HOLIDAY" && (
                 <div className="position-relative sh">
                     <Scheduler
                         resizable

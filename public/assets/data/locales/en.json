@@ -115,6 +115,7 @@
     "lb_r_amount_receivable": "Pending dues are {{receivable}}.",
     "lb_r_amount_payable": "Pay {{payable}} to customer.",
     "btn_make_payment": "Save & Create Bill",
+    "btn_refund": "Refund",
     "msg_refunded": "The payment has been refunded.",
     "msg_unpaid": "The payment is pending.",
     "msg_paid_cash": "The payment is made in cash.",

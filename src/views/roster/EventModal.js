@@ -37,6 +37,7 @@ const EventModal = (props) => {
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
     const [billModal, setBillModal] = useState(false)
+    const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
     const { t } = useTranslation()
 
@@ -52,7 +53,7 @@ const EventModal = (props) => {
             start_time: yup.date().required(),
             service_id: yup.number().positive("Required").required()
         }),
-        onSubmit: (values, { setErrors, resetForm }) => {
+        onSubmit: (values, { setErrors, setSubmitting }) => {
             const startTime = moment(Array.isArray(values.start_time) ? values.start_time[0] : values.start_time)
             const payload = {
                 ...values,
@@ -63,13 +64,15 @@ const EventModal = (props) => {
                 status: values.id ? values.current_service_status : null
             }
 
-            const handleValidationErrors = ({ payload, error }) => {
-                if (error.status === 422) setErrors(error.data.errors)
-            }
-
-            const handleCreateOrUpdateEvent = ({ payload, response }) => {
+            const handleSubmittedForm = ({ response }) => {
                 toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
                 setFormModal(false)
+
+                if (createBillClicked) {
+                    setCreateBillClicked(false)
+                    setSubmitting(false)
+                    setBillModal(true)
+                }
             }
 
             if (
@@ -78,10 +81,11 @@ const EventModal = (props) => {
                 moment(selectedEvent.start_time).format("HH:mm:ss") === payload.start_time &&
                 selectedEvent.conditions === payload.conditions
             ) {
-                handleCreateOrUpdateEvent({})
+                handleSubmittedForm({ response: selectedEvent })
             } else {
+                const handleValidationErrors = ({ payload, error }) => error.status === 422 && setErrors(error.data.errors)
                 const method = payload.id > 0 ? "updateEvent" : "createEvent"
-                props[method](payload, handleCreateOrUpdateEvent, handleValidationErrors)
+                props[method](payload, handleSubmittedForm, handleValidationErrors)
             }
         }
     })
@@ -481,9 +485,19 @@ const EventModal = (props) => {
                                 {api.loading && <SmallSpinner />}
                                 <Trans i18nKey="btn_save" />
                             </Button>
-                            <Button color="primary" onClick={() => setBillModal(true)} className="me-1 mt-2" disabled={api.loading}>
-                                {api.loading && <SmallSpinner />}
+                            <Button
+                                color="primary"
+                                type="submit"
+                                className="me-1 mt-2"
+                                disabled={formik.isSubmitting}
+                                onClick={() => setCreateBillClicked(true)}
+                            >
+                                {formik.isSubmitting && <SmallSpinner />}
                                 <Trans i18nKey="btn_make_payment" />
+                            </Button>
+                            <Button color="primary" className="me-1 mt-2" disabled={api.loading}>
+                                {api.loading && <SmallSpinner />}
+                                <Trans i18nKey="btn_refund" />
                             </Button>
                             <Button type="reset" color="secondary" onClick={() => setFormModal(false)} className="mt-2" outline>
                                 <Trans i18nKey="btn_cancel" />
@@ -509,7 +523,7 @@ const EventModal = (props) => {
                 }}
             />
 
-            <BillModal billModal={billModal} setBillModal={setBillModal} />
+            <BillModal billModal={billModal} setBillModal={setBillModal} customerId={selectedCustomer?.value} />
         </Fragment>
     )
 }
