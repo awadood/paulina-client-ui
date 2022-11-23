@@ -3,7 +3,6 @@ import { useContext } from "react"
 import { Trans, useTranslation } from "react-i18next"
 import { Link, useNavigate } from "react-router-dom"
 import { connect } from "react-redux"
-import moment from "moment"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { HelpCircle } from "react-feather"
@@ -16,8 +15,6 @@ import { ROUTE_DASHBOARD, ROUTE_FORGOT_PASSWORD, ROUTE_PAULINA, ROUTE_REGISTER }
 import { AbilityContext } from "@src/utility/context/Can"
 import { MESSAGES } from "@src/utility/validation"
 import { login } from "@store/auth"
-import { loadEvents, loadResources, loadSchedule } from "@store/agenda"
-import { loadServices } from "@store/services"
 import { setUserData } from "@utils"
 
 // ** Styles
@@ -26,7 +23,6 @@ import "@styles/react/pages/page-authentication.scss"
 yup.setLocale(MESSAGES)
 
 const Login = (props) => {
-    // ** Hooks
     const { skin } = useSkin()
     const { t } = useTranslation()
     const navigate = useNavigate()
@@ -38,12 +34,6 @@ const Login = (props) => {
         setUserData(response.data)
 
         ability.update(response.data.user.ability)
-
-        //call api to load agenda immediately
-        props.loadResources()
-        props.loadServices()
-        props.loadEvents(moment().format("YYYY-MM-DD"))
-        props.loadSchedule(moment().format("YYYY-MM-DD"))
 
         navigate(ROUTE_DASHBOARD)
     }
@@ -168,11 +158,7 @@ const mapStateToProps = (state) => ({
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler)),
-    loadServices: () => dispatch(loadServices()),
-    loadResources: () => dispatch(loadResources()),
-    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
-    loadSchedule: (agendaDate) => dispatch(loadSchedule(agendaDate))
+    login: (payload, successHandler, errorHandler) => dispatch(login(payload, successHandler, errorHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(Login)
