@@ -15,27 +15,28 @@ export default function BookingEvent({ event }) {
 
 export const blankBooking = {
     id: 0,
+    tx_date: null,
+    voucher_number: null,
     agenda_date: "",
+    walked_in: false,
     employee_preferred: false,
     start_time: "",
     end_time: "",
     reserved_duration: 0,
+    current_state: "",
     payment_status: "",
     employee_id: 0,
     employee_name: "",
     service_id: 0,
     service_name: "",
-    booking_id: 0,
-    walked_in: false,
     customer_id: 0,
     customer_name: "",
     contact_number: "",
     conditions: "",
     customer_notes: "",
-    current_service_status: "",
     statuses: [
         {
-            code: "SCHEDULED"
+            state_code: "SCHEDULED"
         }
     ],
     amount_receivable: 0,

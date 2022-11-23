@@ -16,9 +16,11 @@ export const GST_RATE = "/update/gst/rate"
 export const VAT_RATE = "/update/vat/rate"
 
 export const SPECIALISTS = "/specialists"
-export const BOOKING_SERVICES = "/bookings"
-export const BOOKING_SERVICES_STATUS = "/bookings/service/status"
-export const BOOKING_SERVICES_TIME_SLOT = "/bookings/timeslot/specialist"
+export const BOOKINGS = "/bookings"
+export const BOOKINGS_STATE = "/bookings/state"
+export const BOOKINGS_TIME_SLOT = "/bookings/timeslot/specialist"
+// /bookings/payment/status/{booking}
+// /bookings/create/bill/{booking}
 
 export const CUSTOMER_GROUPS = "/customer/groups"
 export const CUSTOMERS = "/customers"

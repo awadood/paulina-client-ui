@@ -21,7 +21,7 @@ import BillModal from "./bill/BillModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
-import { createEvent, updateEvent, changeServiceStatus } from "@store/agenda"
+import { createEvent, updateEvent, updateBookingState } from "@store/agenda"
 import { CUSTOMERS_SEARCH } from "@store/endpoints"
 import { getCurrency } from "@utils"
 
@@ -33,13 +33,12 @@ yup.setLocale(MESSAGES)
 
 const EventModal = (props) => {
     const { formModal, setFormModal, selectedEvent, services, api } = { ...props }
-    // ** States
+    const { t } = useTranslation()
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
     const [billModal, setBillModal] = useState(false)
     const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
-    const { t } = useTranslation()
 
     const formik = useFormik({
         enableReinitialize: true,
@@ -60,14 +59,13 @@ const EventModal = (props) => {
                 start_time: startTime.format("HH:mm:ss"),
                 end_time: startTime.add(values.reserved_duration, "minutes").format("HH:mm:ss"),
                 id: values.id || null,
-                booking_id: values.booking_id || null,
-                status: values.id ? values.current_service_status : null
+                current_state: values.id ? values.current_state : null
             }
 
             const handleSubmittedForm = ({ response }) => {
-                toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
-                setFormModal(false)
+                if (response) toast.success(t(`msg_${selectedEvent.id > 0 ? "upd" : "cre"}ated`))
 
+                setFormModal(false)
                 if (createBillClicked) {
                     setCreateBillClicked(false)
                     setSubmitting(false)
@@ -81,7 +79,7 @@ const EventModal = (props) => {
                 moment(selectedEvent.start_time).format("HH:mm:ss") === payload.start_time &&
                 selectedEvent.conditions === payload.conditions
             ) {
-                handleSubmittedForm({ response: selectedEvent })
+                handleSubmittedForm({ response: null })
             } else {
                 const handleValidationErrors = ({ payload, error }) => error.status === 422 && setErrors(error.data.errors)
                 const method = payload.id > 0 ? "updateEvent" : "createEvent"
@@ -90,9 +88,9 @@ const EventModal = (props) => {
         }
     })
 
-    const handleServiceStatusChanged = (statusCode) => {
-        formik.setFieldValue("current_service_status", statusCode)
-        props.changeServiceStatus({ code: statusCode, bookingServiceId: formik.values.id })
+    const handleBookingStateChanged = (stateCode) => {
+        formik.setFieldValue("current_state", stateCode)
+        props.updateBookingState({ state_code: stateCode, id: formik.values.id })
     }
 
     const handleCustomerSelected = (customer) => {
@@ -206,96 +204,94 @@ const EventModal = (props) => {
                 <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
                 <ModalBody className="pb-5 px-sm-4 mx-50">
                     <h3 className="address-title text-center mb-3">
-                        {`${formik.values.booking_id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
+                        {`${formik.values.id === 0 ? t("lb_sch_new") : t("lb_sch_update")} ${t("lb_appointment", {
                             employee: formik.values.employee_name
                         })}`}
                     </h3>
                     <Row tag="form" className="gy-1 gx-2" onSubmit={formik.handleSubmit}>
-                        {formik.values.booking_id > 0 && (
+                        {formik.values.id > 0 && (
                             <Col xs={12}>
-                                <Row className="custom-options-checkable">
-                                    <Col lg={3} sm={6} className="mb-md-0 mb-2">
+                                <Row className="custom-options-checkable px-1">
+                                    <Col lg={3} sm={6} className="mb-md-0 px-0">
                                         <Input
                                             type="radio"
                                             id="SCHEDULED"
-                                            name="appointmentStatus"
+                                            name="bookingState"
                                             value="SCHEDULED"
                                             className="custom-option-item-check-scheduled"
-                                            checked={formik.values.current_service_status === "SCHEDULED"}
-                                            onChange={(e) => handleServiceStatusChanged(e.target.value)}
+                                            checked={formik.values.current_state === "SCHEDULED"}
+                                            onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
-                                        <label className="custom-option-item px-1 py-50" htmlFor="SCHEDULED">
+                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="SCHEDULED">
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Scheduled</span>
                                         </label>
                                     </Col>
-                                    {statuses.COMPLETED !== formik.values.current_service_status && (
-                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
+                                    {statuses.COMPLETED !== formik.values.current_state && (
+                                        <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
                                                 id="ONGOING"
-                                                name="appointmentStatus"
+                                                name="bookingState"
                                                 value="ONGOING"
                                                 className="custom-option-item-check-ongoing"
-                                                checked={formik.values.current_service_status === "ONGOING"}
-                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
+                                                checked={formik.values.current_state === "ONGOING"}
+                                                onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50" htmlFor="ONGOING">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="ONGOING">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Ongoing</span>
                                             </label>
                                         </Col>
                                     )}
-                                    {statuses.ONGOING !== formik.values.current_service_status && (
-                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
+                                    {statuses.ONGOING !== formik.values.current_state && (
+                                        <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
                                                 id="NO_SHOW_UP"
-                                                name="appointmentStatus"
+                                                name="bookingState"
                                                 value="NO_SHOW_UP"
                                                 className="custom-option-item-check-clientNotAppeared"
-                                                checked={formik.values.current_service_status === "NO_SHOW_UP"}
-                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
+                                                checked={formik.values.current_state === "NO_SHOW_UP"}
+                                                onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50" htmlFor="NO_SHOW_UP">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="NO_SHOW_UP">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">No Show-up</span>
                                             </label>
                                         </Col>
                                     )}
-                                    {![statuses.SCHEDULED, statuses.NO_SHOW_UP, statuses.CANCELED].includes(
-                                        formik.values.current_service_status
-                                    ) && (
-                                        <Col lg={3} sm={6} className="mb-md-0 mb-2">
+                                    {![statuses.SCHEDULED, statuses.NO_SHOW_UP, statuses.CANCELED].includes(formik.values.current_state) && (
+                                        <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
                                                 id="COMPLETED"
-                                                name="appointmentStatus"
+                                                name="bookingState"
                                                 value="COMPLETED"
                                                 className="custom-option-item-check-completed"
-                                                checked={formik.values.current_service_status === "COMPLETED"}
-                                                onChange={(e) => handleServiceStatusChanged(e.target.value)}
+                                                checked={formik.values.current_state === "COMPLETED"}
+                                                onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50" htmlFor="COMPLETED">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="COMPLETED">
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Completed</span>
                                             </label>
                                         </Col>
                                     )}
-                                    <Col lg={3} sm={6} className="mb-md-0 mb-2">
+                                    <Col lg={3} sm={6} className="mb-md-0 px-0">
                                         <Input
                                             type="radio"
                                             id="CANCELED"
-                                            name="appointmentStatus"
+                                            name="bookingState"
                                             value="CANCELED"
                                             className="custom-option-item-check-canceled"
-                                            checked={formik.values.current_service_status === "CANCELED"}
-                                            onChange={(e) => handleServiceStatusChanged(e.target.value)}
+                                            checked={formik.values.current_state === "CANCELED"}
+                                            onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
-                                        <label className="custom-option-item px-1 py-50" htmlFor="CANCELED">
+                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="CANCELED">
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Canceled</span>
                                         </label>
                                     </Col>
                                 </Row>
                             </Col>
                         )}
-                        {formik.values.booking_id > 0 && (
+                        {formik.values.id > 0 && (
                             <Col xs={12}>
                                 <Alert color={colorPayment[formik.values.payment_status] || "success"}>
                                     <div className="alert-body">
@@ -537,7 +533,7 @@ const mapStateToProps = (state) => ({
 const mapDispatchToProps = (dispatch) => ({
     createEvent: (payload, successHandler, errorHandler) => dispatch(createEvent(payload, successHandler, errorHandler)),
     updateEvent: (payload, successHandler, errorHandler) => dispatch(updateEvent(payload, successHandler, errorHandler)),
-    changeServiceStatus: (payload) => dispatch(changeServiceStatus(payload))
+    updateBookingState: (payload) => dispatch(updateBookingState(payload))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(EventModal)

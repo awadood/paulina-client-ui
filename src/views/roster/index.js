@@ -35,7 +35,7 @@ const Roster = (props) => {
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = (event) => {
         if (view === "day") {
-            return { className: eventClassName[event.current_service_status] || {} }
+            return { className: eventClassName[event.current_state] || {} }
         }
 
         return {}

@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit"
 import moment from "moment"
 
 import { apiCallBegan } from "./api"
-import { SPECIALISTS, BOOKING_SERVICES, BOOKING_SERVICES_STATUS, BOOKING_SERVICES_TIME_SLOT, SCHEDULES } from "./endpoints"
+import { SPECIALISTS, BOOKINGS, BOOKINGS_STATE, BOOKINGS_TIME_SLOT, SCHEDULES } from "./endpoints"
 
 const agendaSlice = createSlice({
     name: "agenda",
@@ -80,19 +80,19 @@ const agendaSlice = createSlice({
             agenda.events.data.splice(index, 1)
         },
 
-        serviceStatusChanged: (agenda, action) => {
+        bookingStateChanged: (agenda, action) => {
             const index = agenda.events.data.findIndex((event) => {
-                return event.id === action.payload.requestPayload.bookingServiceId
+                return event.id === action.payload.requestPayload.id
             })
 
-            if (index >= 0) agenda.events.data[index].current_service_status = action.payload.requestPayload.code
+            if (index >= 0) agenda.events.data[index].current_state = action.payload.requestPayload.state_code
         }
     }
 })
 
 export default agendaSlice.reducer
 
-export const { resourcesReceived, scheduleReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, serviceStatusChanged } =
+export const { resourcesReceived, scheduleReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, bookingStateChanged } =
     agendaSlice.actions
 
 //-- Action Creators
@@ -122,7 +122,7 @@ export const loadSchedule = (agendaDate, successHandler, errorHandler) => (dispa
 export const loadEvents = (agendaDate, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: BOOKING_SERVICES,
+            url: BOOKINGS,
             data: { params: { agenda_date: agendaDate } },
             onSuccess: { actions: [eventsReceived.type], callback: successHandler },
             onError: { callback: errorHandler }
@@ -133,7 +133,7 @@ export const loadEvents = (agendaDate, successHandler, errorHandler) => (dispatc
 export const createEvent = (event, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: BOOKING_SERVICES,
+            url: BOOKINGS,
             method: "post",
             data: event,
             onSuccess: { actions: [eventCreated.type], callback: successHandler },
@@ -145,7 +145,7 @@ export const createEvent = (event, successHandler, errorHandler) => (dispatch, g
 export const findEvent = (eventId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BOOKING_SERVICES}/${eventId}`,
+            url: `${BOOKINGS}/${eventId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -156,7 +156,7 @@ export const findEvent = (eventId, successHandler, errorHandler) => (dispatch, g
 export const updateEvent = (event, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BOOKING_SERVICES}/${event.id}`,
+            url: `${BOOKINGS}/${event.id}`,
             method: "put",
             data: event,
             onSuccess: { actions: [eventUpdated.type], callback: successHandler },
@@ -168,7 +168,7 @@ export const updateEvent = (event, successHandler, errorHandler) => (dispatch, g
 export const deleteEvent = (eventId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BOOKING_SERVICES}/${eventId}`,
+            url: `${BOOKINGS}/${eventId}`,
             method: "delete",
             data: eventId,
             onSuccess: { actions: [eventDeleted.type], callback: successHandler },
@@ -177,13 +177,13 @@ export const deleteEvent = (eventId, successHandler, errorHandler) => (dispatch,
     )
 }
 
-export const changeServiceStatus = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateBookingState = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BOOKING_SERVICES_STATUS}/${payload.bookingServiceId}`,
+            url: `${BOOKINGS_STATE}/${payload.id}`,
             method: "put",
             data: payload,
-            onSuccess: { actions: [serviceStatusChanged.type], callback: successHandler },
+            onSuccess: { actions: [bookingStateChanged.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
@@ -192,7 +192,7 @@ export const changeServiceStatus = (payload, successHandler, errorHandler) => (d
 export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BOOKING_SERVICES_TIME_SLOT}/${eventId}`,
+            url: `${BOOKINGS_TIME_SLOT}/${eventId}`,
             method: "put",
             data: payload,
             onSuccess: { actions: [eventUpdated.type] }
