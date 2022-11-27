@@ -3,8 +3,6 @@ import { useEffect, useState } from "react"
 import { connect } from "react-redux"
 import toast from "react-hot-toast"
 import Select from "react-select"
-import { useNavigate } from "react-router-dom"
-import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import Flatpickr from "react-flatpickr"
 import Repeater from "@components/repeater"
@@ -12,8 +10,7 @@ import { Hash, Plus, X } from "react-feather"
 import { Button, Card, CardText, CardBody, Col, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import { ROUTE_SYSTEM_DISCOUNTS } from "@src/router/routes/Modules"
-import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
+import { paymentMethods } from "../constants"
 import { loadBillableBookings, loadResources } from "@store/agenda"
 import { loadDiscounts } from "@store/discounts"
 import { loadPromotions } from "@store/promotions"
@@ -24,24 +21,52 @@ import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/base/pages/app-ecommerce.scss"
 import "./bill.scss"
 
-yup.setLocale(MESSAGES)
-
 const BillForm = (props) => {
     //TODO should remove discountId and callback
     const { billModal, setBillModal, customerId, agendaDate, discountId, callback } = { ...props }
     const { t } = useTranslation()
-    const navigate = useNavigate()
     const [billables, setBillables] = useState([])
     const [selectedDiscount, setSelectedDiscount] = useState()
     const [selectedPromotion, setSelectedPromotion] = useState()
-    const [cashAmount, setCashAmount] = useState(0)
-    const [dcAmount, setDcAmount] = useState(0)
-    const [ccAmount, setCcAmount] = useState(0)
+    const [summary, setSummary] = useState({ subTotal: 0, promotion: 0, discount: 0, tax: 0, total: 0, cash: 0, cc: 0, dc: 0 })
+    const [paymentVia, setPaymentVia] = useState({ cash: 0, cc: 0, dc: 0 })
     const [count, setCount] = useState(2)
+
+    const modifyBillables = (updatedBillables) => {
+        let subTotal = 0
+        updatedBillables.map((billable) => {
+            subTotal += billable.new_price
+        })
+        const total = subTotal - summary.promotion - summary.discount + summary.tax
+
+        setBillables(updatedBillables)
+        setSummary({ ...summary, subTotal, total })
+        console.log(updatedBillables)
+        console.log({ ...summary, subTotal, total })
+    }
+
+    const changePrice = (id, newPrice) => {
+        if (isNaN(newPrice)) return
+
+        const updated = billables.map((billable) => {
+            if (billable.id === id && billable.retail_price !== newPrice) {
+                return { ...billable, new_price: newPrice }
+            }
+            return { ...billable }
+        })
+
+        modifyBillables(updated)
+    }
+
+    const modifyPaymentVia = (method, amount) => {
+        if (method === paymentMethods.CASH) setPaymentVia({ ...paymentVia, cash: amount })
+        if (method === paymentMethods.CREDIT_CARD) setPaymentVia({ ...paymentVia, cc: amount })
+        if (method === paymentMethods.DEBIT_CARD) setPaymentVia({ ...paymentVia, dc: amount })
+    }
 
     useEffect(() => {
         if (agendaDate && customerId) {
-            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => setBillables(response.data))
+            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => modifyBillables(response.data))
         }
         props.loadResources()
         props.loadDiscounts()
@@ -158,7 +183,7 @@ const BillForm = (props) => {
                                                         <CardText className="col-title mb-0">
                                                             <Trans i18nKey="lb_item_service" />
                                                         </CardText>
-                                                        <span>{billables[i].service.name}</span>
+                                                        <span>{billables[i].service_name}</span>
                                                     </Col>
                                                     <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                                                         <CardText className="col-title mb-0">
@@ -167,7 +192,7 @@ const BillForm = (props) => {
                                                         <Input
                                                             type="number"
                                                             className="bill-amt"
-                                                            defaultValue={billables[i].service.retail_price}
+                                                            defaultValue={billables[i].retail_price}
                                                             disabled
                                                         />
                                                     </Col>
@@ -177,8 +202,9 @@ const BillForm = (props) => {
                                                         </CardText>
                                                         <Input
                                                             type="number"
-                                                            className="bill-amt"
-                                                            defaultValue={billables[i].service.changed_price}
+                                                            className={`bill-amt${isNaN(billables[i].new_price) ? " invalid" : ""}`}
+                                                            defaultValue={billables[i].new_price}
+                                                            onChange={(e) => changePrice(billables[i].id, e.target.value)}
                                                         />
                                                     </Col>
                                                 </Row>
@@ -262,6 +288,7 @@ const BillForm = (props) => {
                     </Card>
                 </Col>
                 <Col xl={4} md={5} sm={12} className="ecommerce-application">
+                    {/* Summary */}
                     <Card className="invoice-preview-card">
                         <CardBody>
                             <label className="section-label mb-1 fw-bolder text-dark">
@@ -273,25 +300,25 @@ const BillForm = (props) => {
                                         <div className="details-title">
                                             <Trans i18nKey="lb_subtotal" />
                                         </div>
-                                        <div className="detail-amt">699.30</div>
+                                        <div className="detail-amt">{summary.subTotal}</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="details-title">
                                             <Trans i18nKey="lb_promotion" />
                                         </div>
-                                        <div className="detail-amt discount-amt">598</div>
+                                        <div className="detail-amt discount-amt">{summary.promotion * -1}</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="details-title">
                                             <Trans i18nKey="lb_discount" />
                                         </div>
-                                        <div className="detail-amt discount-amt">-1.5</div>
+                                        <div className="detail-amt discount-amt">{summary.discount * -1}</div>
                                     </li>
                                     <li className="price-detail">
                                         <div className="details-title">
                                             <Trans i18nKey="lb_tax" />
                                         </div>
-                                        <div className="detail-amt discount-amt">25</div>
+                                        <div className="detail-amt discount-amt">{summary.tax}</div>
                                     </li>
                                 </ul>
                                 <hr />
@@ -300,7 +327,7 @@ const BillForm = (props) => {
                                         <div className="details-title">
                                             <Trans i18nKey="lb_total" />
                                         </div>
-                                        <div className="detail-amt">PKR 574.6</div>
+                                        <div className="detail-amt">{summary.total}</div>
                                     </li>
                                 </ul>
                                 <hr />
@@ -316,9 +343,9 @@ const BillForm = (props) => {
                                         <div className="detail-amt">
                                             <Input
                                                 type="number"
-                                                placeholder={cashAmount}
-                                                className={`bill-amt${isNaN(cashAmount) ? " is-invalid" : ""}`}
-                                                onChange={(e) => setCashAmount(e.target.value)}
+                                                className={`bill-amt${isNaN(summary.cash) ? " is-invalid" : ""}`}
+                                                defaultValue={summary.cash}
+                                                onChange={(e) => modifyPaymentVia(paymentMethods.CASH, e.target.value)}
                                             />
                                         </div>
                                     </li>
@@ -329,9 +356,9 @@ const BillForm = (props) => {
                                         <div className="detail-amt">
                                             <Input
                                                 type="number"
-                                                placeholder={dcAmount}
-                                                className={`bill-amt${isNaN(dcAmount) ? " is-invalid" : ""}`}
-                                                onChange={(e) => setDcAmount(e.target.value)}
+                                                className={`bill-amt${isNaN(summary.dc) ? " invalid" : ""}`}
+                                                defaultValue={summary.dc}
+                                                onChange={(e) => modifyPaymentVia(paymentMethods.DEBIT_CARD, e.target.value)}
                                             />
                                         </div>
                                     </li>
@@ -342,9 +369,9 @@ const BillForm = (props) => {
                                         <div className="detail-amt">
                                             <Input
                                                 type="number"
-                                                placeholder={ccAmount}
-                                                className={`bill-amt${isNaN(ccAmount) ? " is-invalid" : ""}`}
-                                                onChange={(e) => setCcAmount(e.target.value)}
+                                                className={`bill-amt${isNaN(summary.cc) ? " invalid" : ""}`}
+                                                defaultValue={summary.cc}
+                                                onChange={(e) => modifyPaymentVia(paymentMethods.CREDIT_CARD, e.target.value)}
                                             />
                                         </div>
                                     </li>
@@ -355,6 +382,7 @@ const BillForm = (props) => {
                             </div>
                         </CardBody>
                     </Card>
+                    {/* /Summary */}
                 </Col>
             </Row>
         </div>
