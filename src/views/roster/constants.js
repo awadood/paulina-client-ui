@@ -6,6 +6,23 @@ export const statuses = {
     CANCELED: "CANCELED"
 }
 
+export const paymentStatuses = {
+    PAID_CASH: "PAID_CASH",
+    PAID_CREDIT_CARD: "PAID_CREDIT_CARD",
+    PAID_DEBIT_CARD: "PAID_DEBIT_CARD",
+    PAID_MIXED: "PAID_MIXED",
+    UNPAID: "UNPAID",
+    REFUNDED: "REFUNDED"
+}
+
+export const paymentMethods = {
+    CASH: "CASH",
+    CHEQUE: "CHEQUE",
+    CREDIT_CARD: "CREDIT_CARD",
+    DEBIT_CARD: "DEBIT_CARD",
+    JOURNAL_VOUCHER: "JOURNAL_VOUCHER"
+}
+
 export const colorPayment = {
     UNPAID: "warning",
     REFUNDED: "danger"

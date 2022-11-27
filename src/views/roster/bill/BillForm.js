@@ -4,7 +4,6 @@ import { connect } from "react-redux"
 import toast from "react-hot-toast"
 import Select from "react-select"
 import { useNavigate } from "react-router-dom"
-import { useFormik } from "formik"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
 import Flatpickr from "react-flatpickr"
@@ -13,10 +12,11 @@ import { Hash, Plus, X } from "react-feather"
 import { Button, Card, CardText, CardBody, Col, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import { loadCustomerGroups } from "@store/customers"
-import { createDiscount, findDiscount, updateDiscount } from "@store/discounts"
-import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { ROUTE_SYSTEM_DISCOUNTS } from "@src/router/routes/Modules"
+import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
+import { loadBillableBookings, loadResources } from "@store/agenda"
+import { loadDiscounts } from "@store/discounts"
+import { loadPromotions } from "@store/promotions"
 
 // ** Styles
 import "@styles/base/pages/app-invoice.scss"
@@ -27,95 +27,31 @@ import "./bill.scss"
 yup.setLocale(MESSAGES)
 
 const BillForm = (props) => {
+    //TODO should remove discountId and callback
+    const { billModal, setBillModal, customerId, agendaDate, discountId, callback } = { ...props }
     const { t } = useTranslation()
     const navigate = useNavigate()
+    const [billables, setBillables] = useState([])
+    const [selectedDiscount, setSelectedDiscount] = useState()
+    const [selectedPromotion, setSelectedPromotion] = useState()
+    const [cashAmount, setCashAmount] = useState(0)
+    const [dcAmount, setDcAmount] = useState(0)
+    const [ccAmount, setCcAmount] = useState(0)
     const [count, setCount] = useState(2)
-    const [formikInitialValues, setFormikInitialValues] = useState({
-        name: "",
-        amount: "",
-        discount_type_code: "",
-        customer_group_id: ""
-    })
-
-    const handleCreateOrUpdateDiscount = (/*{ payload, response }*/) => {
-        navigate(ROUTE_SYSTEM_DISCOUNTS)
-
-        let messageId = "msg_created"
-        if (props.discountId > 0) {
-            messageId = "msg_updated"
-        }
-        toast.success(t(messageId))
-    }
-
-    const handleFindDiscount = ({ response }) => {
-        const discount = response.data
-        if (discount) {
-            setFormikInitialValues({
-                id: discount.id,
-                name: discount.name,
-                amount: discount.amount,
-                discount_type_code: discount.discount_type_code,
-                customer_group_id: discount.customer_group_id,
-                active: discount.active
-            })
-        }
-    }
-
-    /* prettier-ignore */
-    const formik = useFormik({
-        enableReinitialize: true,
-        initialValues: formikInitialValues,
-
-        validationSchema: yup.object().shape({
-            name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-            amount: yup.number().required().positive(),
-            discount_type_code: yup.string().required()
-        }),
-        onSubmit: (values, { setErrors }) => {
-            const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error.status === 422) setErrors(error.data.errors)
-            }
-
-            if (props.discountId > 0) {
-                props.updateDiscount(values, handleCreateOrUpdateDiscount, handleValidationErrors)
-            } else {
-                props.createDiscount(values, handleCreateOrUpdateDiscount, handleValidationErrors)
-            }
-        }
-    })
-    /* prettier-ignore-end */
-
-    // const statusOptions = [
-    //     { value: true, label: t("lb_active_continued") },
-    //     { value: false, label: t("lb_active_discontinued") }
-    // ]
-    // const discountTypeOptions = [
-    //     { value: "FIXED", label: t("lb_d_type_fixed") },
-    //     { value: "PERCENTAGE", label: t("lb_d_type_percentage") },
-    //     { value: "NEW_PRICE", label: t("lb_d_type_new_price") }
-    // ]
-    const customerGroups = []
-    props.customerGroups.data.map((group /*, index*/) => {
-        customerGroups.push({ value: group.id, label: group.name })
-    })
 
     useEffect(() => {
-        props.loadCustomerGroups()
-
-        if (props.discountId > 0) {
-            props.findDiscount(props.discountId, handleFindDiscount, null)
+        if (agendaDate && customerId) {
+            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => setBillables(response.data))
         }
+        props.loadResources()
+        props.loadDiscounts()
+        props.loadPromotions()
     }, [])
 
     const deleteForm = (e) => {
         e.preventDefault()
         e.target.closest(".repeater-wrapper").remove()
     }
-
-    // const formatDate = (value, formatting = { month: "short", day: "numeric", year: "numeric" }) => {
-    //     if (!value) return value
-    //     return new Date(value).toLocaleDateString("en-US")
-    // }
 
     const products = [
         {
@@ -155,7 +91,6 @@ const BillForm = (props) => {
             rating: 5
         }
     ]
-
     const discounts = [
         { value: "FIXED", label: t("lb_d_type_fixed") },
         { value: "PERCENTAGE", label: t("lb_d_type_percentage") },
@@ -191,13 +126,13 @@ const BillForm = (props) => {
                                             <InputGroupText>
                                                 <Hash size={15} />
                                             </InputGroupText>
-                                            <Input type="number" className="invoice-edit-input" value={3171} placeholder="53634" disabled />
+                                            <Input type="number" className="invoice-edit-input" value={""} placeholder="XXX" disabled />
                                         </InputGroup>
                                     </div>
-                                    <div className="d-flex align-items-center mb-1">
-                                        <span className="title">
+                                    <div className="d-flex align-items-center justify-content-md-end mb-1">
+                                        <h4 className="invoice-title">
                                             <Trans i18nKey="lb_invoice_date" />
-                                        </span>
+                                        </h4>
                                         <Flatpickr
                                             value={new Date()}
                                             onChange={(date) => setPicker(date)}
@@ -213,35 +148,38 @@ const BillForm = (props) => {
 
                         {/* Service & Product Details - both should be handled under one repeator to css issues */}
                         <CardBody className="invoice-padding invoice-product-details">
-                            <Repeater count={count}>
+                            <Repeater count={billables.length || 0}>
                                 {(i) => {
                                     return (
                                         <Row key={i} className="repeater-wrapper">
                                             <Col className="d-flex product-details-border position-relative pe-0" sm="12">
                                                 <Row className="w-100 pe-lg-0 pe-1 py-50">
-                                                    <Col className="mb-lg-0 mt-lg-0 mt-1" lg="6" sm="12">
+                                                    <Col className="mb-lg-0 mt-lg-0 mt-1" lg="8" sm="12">
                                                         <CardText className="col-title mb-0">
                                                             <Trans i18nKey="lb_item_service" />
                                                         </CardText>
-                                                        <span>Long Hair Billiage</span>
+                                                        <span>{billables[i].service.name}</span>
                                                     </Col>
-                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
+                                                    <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                                                         <CardText className="col-title mb-0">
                                                             <Trans i18nKey="lb_original_price" />
                                                         </CardText>
-                                                        <Input type="number" className="bill-amt" defaultValue="24" disabled />
+                                                        <Input
+                                                            type="number"
+                                                            className="bill-amt"
+                                                            defaultValue={billables[i].service.retail_price}
+                                                            disabled
+                                                        />
                                                     </Col>
-                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
-                                                        <CardText className="col-title mb-0">
-                                                            <Trans i18nKey="lb_new_price" />
-                                                        </CardText>
-                                                        <Input type="number" className="bill-amt" placeholder="1" />
-                                                    </Col>
-                                                    <Col className="my-lg-0 mt-1" lg="2" sm="12">
+                                                    <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                                                         <CardText className="col-title mb-0">
                                                             <Trans i18nKey="lb_price_on_bill" />
                                                         </CardText>
-                                                        <CardText className="mb-0">$24.00</CardText>
+                                                        <Input
+                                                            type="number"
+                                                            className="bill-amt"
+                                                            defaultValue={billables[i].service.changed_price}
+                                                        />
                                                     </Col>
                                                 </Row>
                                                 <div className="d-flex justify-content-center border-start invoice-product-actions py-50 px-25">
@@ -274,11 +212,11 @@ const BillForm = (props) => {
                                         id="discount_type_code"
                                         className="react-select"
                                         classNamePrefix="select"
-                                        value={promotions.find((discountType) => discountType.value === formik.values.discount_type_code)}
+                                        value={promotions.find((discountType) => discountType.value === selectedPromotion?.id)}
                                         options={promotions}
                                         isClearable={false}
                                         onChange={(discountTypeCode) => {
-                                            formik.setFieldValue("discount_type_code", discountTypeCode.value)
+                                            setSelectedPromotion(discountTypeCode.value)
                                         }}
                                     />
                                 </Col>
@@ -290,11 +228,11 @@ const BillForm = (props) => {
                                         id="promotion_id"
                                         className="react-select"
                                         classNamePrefix="select"
-                                        value={discounts.find((discountType) => discountType.value === formik.values.discount_type_code)}
+                                        value={discounts.find((discountType) => discountType.value === 1)}
                                         options={discounts}
                                         isClearable={false}
                                         onChange={(discountTypeCode) => {
-                                            formik.setFieldValue("discount_type_code", discountTypeCode.value)
+                                            setSelectedDiscount(discountTypeCode.value)
                                         }}
                                     />
                                 </Col>
@@ -376,7 +314,12 @@ const BillForm = (props) => {
                                             <Trans i18nKey="lb_cash" />
                                         </div>
                                         <div className="detail-amt">
-                                            <Input className="bill-amt" placeholder="0" />
+                                            <Input
+                                                type="number"
+                                                placeholder={cashAmount}
+                                                className={`bill-amt${isNaN(cashAmount) ? " is-invalid" : ""}`}
+                                                onChange={(e) => setCashAmount(e.target.value)}
+                                            />
                                         </div>
                                     </li>
                                     <li className="price-detail">
@@ -384,7 +327,12 @@ const BillForm = (props) => {
                                             <Trans i18nKey="lb_debit_card" />
                                         </div>
                                         <div className="detail-amt">
-                                            <Input className="bill-amt" placeholder="0" />
+                                            <Input
+                                                type="number"
+                                                placeholder={dcAmount}
+                                                className={`bill-amt${isNaN(dcAmount) ? " is-invalid" : ""}`}
+                                                onChange={(e) => setDcAmount(e.target.value)}
+                                            />
                                         </div>
                                     </li>
                                     <li className="price-detail">
@@ -392,7 +340,12 @@ const BillForm = (props) => {
                                             <Trans i18nKey="lb_credit_card" />
                                         </div>
                                         <div className="detail-amt">
-                                            <Input className="bill-amt" placeholder="0" />
+                                            <Input
+                                                type="number"
+                                                placeholder={ccAmount}
+                                                className={`bill-amt${isNaN(ccAmount) ? " is-invalid" : ""}`}
+                                                onChange={(e) => setCcAmount(e.target.value)}
+                                            />
                                         </div>
                                     </li>
                                 </ul>
@@ -409,16 +362,17 @@ const BillForm = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    discounts: state.discounts,
-    customerGroups: state.customers.groups,
+    discounts: state.discounts.data,
+    promotions: state.promotions.data,
+    billables: state.agenda.billables,
     api: state.api
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    loadCustomerGroups: () => dispatch(loadCustomerGroups()),
-    createDiscount: (payload, successHandler, errorHandler) => dispatch(createDiscount(payload, successHandler, errorHandler)),
-    updateDiscount: (payload, successHandler, errorHandler) => dispatch(updateDiscount(payload, successHandler, errorHandler)),
-    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler))
+    loadPromotions: () => dispatch(loadPromotions()),
+    loadDiscounts: () => dispatch(loadDiscounts()),
+    loadResources: () => dispatch(loadResources()),
+    loadBillableBookings: (payload, successHandler) => dispatch(loadBillableBookings(payload, successHandler))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(BillForm)

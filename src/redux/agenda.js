@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit"
 import moment from "moment"
 
 import { apiCallBegan } from "./api"
-import { SPECIALISTS, BOOKINGS, BOOKINGS_STATE, BOOKINGS_TIME_SLOT, SCHEDULES } from "./endpoints"
+import { BILLS, BOOKINGS, BOOKINGS_STATE, BOOKINGS_TIME_SLOT, SCHEDULES, SPECIALISTS } from "./endpoints"
 
 const agendaSlice = createSlice({
     name: "agenda",
@@ -16,6 +16,7 @@ const agendaSlice = createSlice({
             data: [],
             lastFetch: null
         },
+        billables: [],
         schedule: {
             id: 0,
             title: null,
@@ -86,17 +87,32 @@ const agendaSlice = createSlice({
             })
 
             if (index >= 0) agenda.events.data[index].current_state = action.payload.requestPayload.state_code
+        },
+
+        billablesReceived: (agenda, action) => {
+            agenda.billables = action.payload.responseData
         }
     }
 })
 
 export default agendaSlice.reducer
 
-export const { resourcesReceived, scheduleReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, bookingStateChanged } =
-    agendaSlice.actions
+export const {
+    resourcesReceived,
+    scheduleReceived,
+    eventsReceived,
+    eventCreated,
+    eventUpdated,
+    eventDeleted,
+    bookingStateChanged,
+    billablesReceived
+} = agendaSlice.actions
 
-//-- Action Creators
-
+/*
+|--------------------------------------------------------------------------
+| Action Creators - load resources, agenda date's schedule
+|--------------------------------------------------------------------------
+*/
 export const loadResources = (successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
@@ -118,6 +134,12 @@ export const loadSchedule = (agendaDate, successHandler, errorHandler) => (dispa
         })
     )
 }
+
+/*
+|--------------------------------------------------------------------------
+| Action Creators - load, create, find, update, delete events
+|--------------------------------------------------------------------------
+*/
 
 export const loadEvents = (agendaDate, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
@@ -196,6 +218,23 @@ export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) 
             method: "put",
             data: payload,
             onSuccess: { actions: [eventUpdated.type] }
+        })
+    )
+}
+
+/*
+|--------------------------------------------------------------------------
+| Action Creators - Billing - load customer's billable bookings
+|--------------------------------------------------------------------------
+*/
+
+export const loadBillableBookings = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS}/${payload.agendaDate}/billables/${payload.customerId}`,
+            method: "get",
+            onSuccess: { actions: [billablesReceived.type], callback: successHandler },
+            onError: { callback: errorHandler }
         })
     )
 }

@@ -21,6 +21,7 @@ export const BOOKINGS_STATE = "/bookings/state"
 export const BOOKINGS_TIME_SLOT = "/bookings/timeslot/specialist"
 // /bookings/payment/status/{booking}
 // /bookings/create/bill/{booking}
+export const BILLS = "/bills"
 
 export const CUSTOMER_GROUPS = "/customer/groups"
 export const CUSTOMERS = "/customers"

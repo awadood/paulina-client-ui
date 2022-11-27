@@ -10,11 +10,11 @@ import AsyncSelectCreatable from "react-select/async-creatable"
 import moment from "moment"
 import * as yup from "yup"
 import { Trans, useTranslation } from "react-i18next"
-import { AlertCircle, Minus, Plus } from "react-feather"
+import { Minus, Plus } from "react-feather"
 import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
 // ** Source Imports
-import { colorPayment, statuses } from "./constants"
+import { colorPayment, statuses, paymentStatuses } from "./constants"
 import ServiceModal from "./ServiceModal"
 import CustomerModal from "./CustomerModal"
 import BillModal from "./bill/BillModal"
@@ -39,6 +39,7 @@ const EventModal = (props) => {
     const [billModal, setBillModal] = useState(false)
     const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
+    const [selectedService, setSelectedService] = useState()
 
     const formik = useFormik({
         enableReinitialize: true,
@@ -170,14 +171,9 @@ const EventModal = (props) => {
 
     const unsortedOptions = []
     services.data.map((service) => {
-        unsortedOptions.push({ value: service.id, label: `${service.name} [ ${service.duration} min ]` })
+        unsortedOptions.push({ value: service.id, duration: service.duration, label: `${service.name} [ ${service.duration} min ]` })
     })
     const serviceOptions = unsortedOptions.sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
-
-    const onClosed = () => {
-        setFormModal(false)
-        setSelectedCustomer(null)
-    }
 
     const onOpened = () => {
         if (selectedEvent.customer_id > 0) {
@@ -189,18 +185,21 @@ const EventModal = (props) => {
                 conditions: selectedEvent.conditions,
                 __isNew__: false
             })
+        } else {
+            setSelectedCustomer(null)
+        }
+
+        if (selectedEvent.service_id > 0) {
+            const service = serviceOptions.find((option) => option.value === selectedEvent.service_id) || null
+            setSelectedService({ ...service })
+        } else {
+            setSelectedService(null)
         }
     }
 
     return (
         <Fragment>
-            <Modal
-                isOpen={formModal}
-                onClosed={onClosed}
-                onOpened={onOpened}
-                toggle={() => setFormModal(!formModal)}
-                className="modal-dialog-centered modal-lg"
-            >
+            <Modal isOpen={formModal} onOpened={onOpened} toggle={() => setFormModal(!formModal)} className="modal-dialog-centered modal-lg">
                 <ModalHeader className="bg-transparent" toggle={() => setFormModal(!formModal)}></ModalHeader>
                 <ModalBody className="pb-5 px-sm-4 mx-50">
                     <h3 className="address-title text-center mb-3">
@@ -295,8 +294,7 @@ const EventModal = (props) => {
                             <Col xs={12}>
                                 <Alert color={colorPayment[formik.values.payment_status] || "success"}>
                                     <div className="alert-body">
-                                        <AlertCircle size={15} />{" "}
-                                        <span className="ms-1">{t(`msg_${formik.values.payment_status.toLowerCase()}`)}</span>
+                                        <span>{t(`msg_${formik.values.payment_status.toLowerCase()}`)}</span>
                                     </div>
                                 </Alert>
                             </Col>
@@ -415,6 +413,7 @@ const EventModal = (props) => {
                                 options={serviceOptions}
                                 isClearable={false}
                                 onChange={(option) => {
+                                    setSelectedService(option)
                                     formik.setFieldValue("service_id", option.value || "")
                                     formik.setFieldValue(
                                         "reserved_duration",
@@ -438,16 +437,12 @@ const EventModal = (props) => {
                         </Col>
                         <Col xs={12} md={6}>
                             <Label className="form-label" for="duration">
-                                <Trans i18nKey="lb_r_duration" /> <span className="text-danger">*</span>
+                                <Trans i18nKey="lb_r_duration" />
+                                <span className="text-danger">*</span>
                             </Label>
-                            {formik.values.service_id > 0 && (
-                                <span className="fw-bold font-small-2 text-warning ms-1">
-                                    <Trans
-                                        i18nKey="lb_r_service_duration"
-                                        values={{
-                                            duration: services.data.find((service) => service.id === formik.values.service_id)?.duration
-                                        }}
-                                    />
+                            {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
+                                <span className="fw-bold font-small-2 text-warning ms-1 blink">
+                                    <Trans i18nKey="lb_r_service_duration" />
                                 </span>
                             )}
                             <InputNumber
@@ -491,10 +486,14 @@ const EventModal = (props) => {
                                 {formik.isSubmitting && <SmallSpinner />}
                                 <Trans i18nKey="btn_make_payment" />
                             </Button>
-                            <Button color="primary" className="me-1 mt-2" disabled={api.loading}>
-                                {api.loading && <SmallSpinner />}
-                                <Trans i18nKey="btn_refund" />
-                            </Button>
+
+                            {![paymentStatuses.REFUNDED, paymentStatuses.UNPAID].includes(formik.values.payment_status) && (
+                                <Button color="primary" className="me-1 mt-2" disabled={api.loading}>
+                                    {api.loading && <SmallSpinner />}
+                                    <Trans i18nKey="btn_refund" />
+                                </Button>
+                            )}
+
                             <Button type="reset" color="secondary" onClick={() => setFormModal(false)} className="mt-2" outline>
                                 <Trans i18nKey="btn_cancel" />
                             </Button>
@@ -519,7 +518,11 @@ const EventModal = (props) => {
                 }}
             />
 
-            <BillModal billModal={billModal} setBillModal={setBillModal} customerId={selectedCustomer?.value} />
+            <BillModal
+                billModal={billModal}
+                setBillModal={setBillModal}
+                {...{ customerId: selectedCustomer?.value, agendaDate: selectedEvent.agenda_date }}
+            />
         </Fragment>
     )
 }

@@ -98,7 +98,7 @@
     "lb_r_start_time": "Start Time",
     "lb_r_end_time": "End Time",
     "lb_r_duration": "Duration",
-    "lb_r_service_duration": "Selected service lasts for {{duration}} minutes.",
+    "lb_r_service_duration": "You have reserved lesser duration",
     "lb_r_profession": "Profession",
     "ph_r_profession": "Profession",
     "lb_r_dob": "Date of Birth",
@@ -121,6 +121,7 @@
     "msg_paid_cash": "The payment is made in cash.",
     "msg_paid_credit_card": "The payment is made with credit card.",
     "msg_paid_debit_card": "The payment is made with debit card.",
+    "msg_paid_mixed": "The payment is made with combination of span cards and/or cash.",
 
     "//** ---------------------------------- Agenda -> Bill": "",
 
