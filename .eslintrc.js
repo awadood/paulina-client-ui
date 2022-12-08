@@ -1,17 +1,21 @@
 module.exports = {
+    parser: "@babel/eslint-parser",
     env: {
         node: true,
         es6: true,
         browser: true
     },
-
     parserOptions: {
-        ecmaVersion: 6,
+        ecmaVersion: 2020,
         sourceType: "module",
+        requireConfigFile: false,
         ecmaFeatures: {
             jsx: true,
             modules: true,
             experimentalObjectRestSpread: true
+        },
+        babelOptions: {
+            presets: ["@babel/react"]
         }
     },
     rules: {
@@ -30,6 +34,8 @@ module.exports = {
         // 'init-declarations': 'error',
         "no-use-before-define": "error",
 
+        //"no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z]" }],
+
         // Stylistic Issues
         "array-bracket-newline": ["error", { multiline: true, minItems: null }],
         "array-bracket-spacing": "error",
@@ -40,7 +46,7 @@ module.exports = {
         "comma-style": "error",
         "computed-property-spacing": "error",
         "func-call-spacing": "error",
-        //'implicit-arrow-linebreak': ['error', 'beside'],
+        //"implicit-arrow-linebreak": ["error", "beside"],
         // indent: ['error', 4],
         "keyword-spacing": "error",
         "multiline-ternary": ["off", "multiline-ternary"],

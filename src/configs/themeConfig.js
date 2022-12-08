@@ -1,11 +1,13 @@
 // You can customize the template with the help of this file
+import logo from "@src/assets/images/logo/logo.svg"
+import paulina from "@src/assets/images/logo/paulina.svg"
 
 //Template config options
 const themeConfig = {
     app: {
         appName: "Paulina",
-        appLogoImage: require("@src/assets/images/logo/logo.svg").default,
-        paulinaImage: require("@src/assets/images/logo/paulina.svg").default
+        appLogoImage: logo,
+        paulinaImage: paulina
     },
     layout: {
         isRTL: false,

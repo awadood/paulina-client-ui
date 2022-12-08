@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const httpClientConfig = {
-    baseURL: process.env.REACT_APP_API_BASE_URL,
+    baseURL: import.meta.env.REACT_APP_API_BASE_URL,
     timeout: 30000,
     withCredentials: true,
     // xsrfHeaderName: "X-XSRF-Token",
@@ -21,10 +21,10 @@ const httpClientConfig = {
     }
 }
 
-if (process.env.REACT_APP_BASIC_AUTH_USERNAME) {
+if (import.meta.env.REACT_APP_BASIC_AUTH_USERNAME) {
     httpClientConfig.auth = {
-        username: process.env.REACT_APP_BASIC_AUTH_USERNAME,
-        password: process.env.REACT_APP_BASIC_AUTH_PASSWORD
+        username: import.meta.env.REACT_APP_BASIC_AUTH_USERNAME,
+        password: import.meta.env.REACT_APP_BASIC_AUTH_PASSWORD
     }
 }
 
