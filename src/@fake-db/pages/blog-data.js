@@ -1,13 +1,33 @@
 import mock from '../mock'
 
+// Images Imports
+import slider02 from '@src/assets/images/slider/02.jpg'
+import slider06 from '@src/assets/images/slider/06.jpg'
+import slider04 from '@src/assets/images/slider/04.jpg'
+import slider03 from '@src/assets/images/slider/03.jpg'
+import slider09 from '@src/assets/images/slider/09.jpg'
+import slider10 from '@src/assets/images/slider/10.jpg'
+import banner22 from '@src/assets/images/banner/banner-22.jpg'
+import banner27 from '@src/assets/images/banner/banner-27.jpg'
+import banner39 from '@src/assets/images/banner/banner-39.jpg'
+import banner35 from '@src/assets/images/banner/banner-35.jpg'
+import banner12 from '@src/assets/images/banner/banner-12.jpg'
+
+// Avatar Imports
+import avatar3 from '@src/assets/images/portrait/small/avatar-s-3.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar13 from '@src/assets/images/portrait/small/avatar-s-13.jpg'
+import avatar14 from '@src/assets/images/portrait/small/avatar-s-14.jpg'
+
 const data = {
   // blog list
   blogList: [
     {
-      img: require('@src/assets/images/slider/02.jpg').default,
+      img: slider02,
       title: 'The Best Features Coming to iOS and Web design',
       id: 1,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+      avatar: avatar7,
       userFullName: 'Ghani Pradita',
       blogPosted: 'Jan 10, 2020',
       tags: ['Quote', 'Fashion'],
@@ -15,10 +35,10 @@ const data = {
       comment: 76
     },
     {
-      img: require('@src/assets/images/slider/06.jpg').default,
+      img: slider06,
       title: 'Latest Quirky Opening Sentence or Paragraph',
       id: 2,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+      avatar: avatar9,
       userFullName: 'Jorge Griffin',
       blogPosted: 'Jan 10, 2020',
       tags: ['Gaming', 'Video'],
@@ -26,10 +46,10 @@ const data = {
       comment: 2100
     },
     {
-      img: require('@src/assets/images/slider/04.jpg').default,
+      img: slider04,
       title: 'Share an Amazing and Shocking Fact or Statistic',
       id: 3,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+      avatar: avatar3,
       userFullName: 'Claudia Neal',
       blogPosted: 'Jan 10, 2020',
       tags: ['Gaming', 'Food'],
@@ -37,10 +57,10 @@ const data = {
       comment: 243
     },
     {
-      img: require('@src/assets/images/slider/03.jpg').default,
+      img: slider03,
       title: 'Withhold a Compelling Piece of Information',
       id: 4,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-14.jpg').default,
+      avatar: avatar14,
       userFullName: 'Fred Boone',
       blogPosted: 'Jan 10, 2020',
       tags: ['Video'],
@@ -48,10 +68,10 @@ const data = {
       comment: 10
     },
     {
-      img: require('@src/assets/images/slider/09.jpg').default,
+      img: slider09,
       title: 'Unadvertised Bonus Opening: Share a Quote',
       id: 5,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-13.jpg').default,
+      avatar: avatar13,
       userFullName: 'Billy French',
       blogPosted: 'Jan 10, 2020',
       tags: ['Quote', 'Fashion'],
@@ -59,10 +79,10 @@ const data = {
       comment: 319
     },
     {
-      img: require('@src/assets/images/slider/10.jpg').default,
+      img: slider10,
       title: 'Ships at a distance have Every Man’s Wish on Board',
       id: 6,
-      avatar: require('@src/assets/images/portrait/small/avatar-s-13.jpg').default,
+      avatar: avatar13,
       userFullName: 'Helena Hunt',
       blogPosted: 'Jan 10, 2020',
       tags: ['Fashion', 'Video'],
@@ -75,25 +95,25 @@ const data = {
   blogSidebar: {
     recentPosts: [
       {
-        img: require('@src/assets/images/banner/banner-22.jpg').default,
+        img: banner22,
         title: 'Why Should Forget Facebook?',
         id: 7,
         createdTime: 'Jan 14 2020'
       },
       {
-        img: require('@src/assets/images/banner/banner-27.jpg').default,
+        img: banner27,
         title: 'Publish your passions, your way',
         id: 8,
         createdTime: 'Mar 04 2020'
       },
       {
-        img: require('@src/assets/images/banner/banner-39.jpg').default,
+        img: banner39,
         title: 'The Best Ways to Retain More',
         id: 9,
         createdTime: 'Feb 18 2020'
       },
       {
-        img: require('@src/assets/images/banner/banner-35.jpg').default,
+        img: banner35,
         title: 'Share a Shocking Fact or Statistic',
         id: 10,
         createdTime: 'Oct 08 2020'
@@ -111,9 +131,9 @@ const data = {
   // detail
   blogDetail: {
     blog: {
-      img: require('@src/assets/images/banner/banner-12.jpg').default,
+      img: banner12,
       title: 'The Best Features Coming to iOS and Web design',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+      avatar: avatar7,
       userFullName: 'Ghani Pradita',
       createdTime: 'Jan 10, 2020',
       tags: ['Gaming', 'Video'],
@@ -124,7 +144,7 @@ const data = {
     },
     comments: [
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+        avatar: avatar9,
         userFullName: 'Chad Alexander',
         commentedAt: 'May 24, 2020',
         commentText:
@@ -135,7 +155,7 @@ const data = {
 
   // edit
   blogEdit: {
-    avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+    avatar: avatar9,
     userFullName: 'Chad Alexander',
     createdTime: 'May 24, 2020',
     blogTitle: 'The Best Features Coming to iOS and Web design',
@@ -147,7 +167,7 @@ const data = {
     status: 'Published',
     excerpt:
       '<p>Cupcake ipsum dolor sit. Amet dessert donut candy chocolate bar cotton dessert candy chocolate. Candy muffin danish. Macaroon brownie jelly beans marzipan cheesecake oat cake. Carrot cake macaroon chocolate cake. Jelly brownie jelly. Marzipan pie sweet roll.</p><p><br></p><p>Liquorice dragée cake chupa chups pie cotton candy jujubes bear claw sesame snaps. Fruitcake chupa chups chocolate bonbon lemon drops croissant caramels lemon drops. Candy jelly cake marshmallow jelly beans dragée macaroon. Gummies sugar plum fruitcake. Candy canes candy cupcake caramels cotton candy jujubes fruitcake.</p>',
-    featuredImage: require('@src/assets/images/slider/03.jpg').default
+    featuredImage: slider03
   }
 }
 

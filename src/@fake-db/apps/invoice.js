@@ -3,6 +3,18 @@ import mock from '../mock'
 // ** Utils
 import { paginateArray } from '../utils'
 
+// Avatar Import
+import avatar1 from '@src/assets/images/avatars/1-small.png'
+import avatar2 from '@src/assets/images/avatars/2-small.png'
+import avatar3 from '@src/assets/images/avatars/3-small.png'
+import avatar4 from '@src/assets/images/avatars/4-small.png'
+import avatar5 from '@src/assets/images/avatars/5-small.png'
+import avatar6 from '@src/assets/images/avatars/6-small.png'
+import avatar7 from '@src/assets/images/avatars/7-small.png'
+import avatar8 from '@src/assets/images/avatars/8-small.png'
+import avatar9 from '@src/assets/images/avatars/9-small.png'
+import avatar10 from '@src/assets/images/avatars/10-small.png'
+
 const data = {
   invoices: [
     {
@@ -36,7 +48,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 5219,
-      avatar: require('@src/assets/images/avatars/10-small.png').default,
+      avatar: avatar10,
       invoiceStatus: 'Downloaded',
       balance: 0,
       dueDate: '15 Dec 2019'
@@ -54,7 +66,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 3719,
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       invoiceStatus: 'Paid',
       balance: 0,
       dueDate: '03 Nov 2019'
@@ -72,7 +84,7 @@ const data = {
       },
       service: 'Software Development',
       total: 4749,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Sent',
       balance: 0,
       dueDate: '11 Feb 2020'
@@ -90,7 +102,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 4056,
-      avatar: require('@src/assets/images/avatars/10-small.png').default,
+      avatar: avatar10,
       invoiceStatus: 'Draft',
       balance: '$815',
       dueDate: '30 Jun 2019'
@@ -144,7 +156,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 4309,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Paid',
       balance: '-$205',
       dueDate: '10 Feb 2020'
@@ -162,7 +174,7 @@ const data = {
       },
       service: 'Software Development',
       total: 3367,
-      avatar: require('@src/assets/images/avatars/2-small.png').default,
+      avatar: avatar2,
       invoiceStatus: 'Downloaded',
       balance: 0,
       dueDate: '24 Dec 2019'
@@ -180,7 +192,7 @@ const data = {
       },
       service: 'Software Development',
       total: 4776,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Downloaded',
       balance: '$305',
       dueDate: '02 Jun 2019'
@@ -198,7 +210,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 3789,
-      avatar: require('@src/assets/images/avatars/4-small.png').default,
+      avatar: avatar4,
       invoiceStatus: 'Partial Payment',
       balance: '$666',
       dueDate: '18 Mar 2020'
@@ -216,7 +228,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 5200,
-      avatar: require('@src/assets/images/avatars/5-small.png').default,
+      avatar: avatar5,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '17 Jan 2020'
@@ -234,7 +246,7 @@ const data = {
       },
       service: 'Software Development',
       total: 4558,
-      avatar: require('@src/assets/images/avatars/7-small.png').default,
+      avatar: avatar7,
       invoiceStatus: 'Paid',
       balance: 0,
       dueDate: '01 Oct 2019'
@@ -252,7 +264,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 3503,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Paid',
       balance: 0,
       dueDate: '22 May 2019'
@@ -270,7 +282,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 5285,
-      avatar: require('@src/assets/images/avatars/2-small.png').default,
+      avatar: avatar2,
       invoiceStatus: 'Partial Payment',
       balance: '-$202',
       dueDate: '02 Aug 2019'
@@ -288,7 +300,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 3668,
-      avatar: require('@src/assets/images/avatars/6-small.png').default,
+      avatar: avatar6,
       invoiceStatus: 'Downloaded',
       balance: '$731',
       dueDate: '15 Dec 2019'
@@ -324,7 +336,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 3198,
-      avatar: require('@src/assets/images/avatars/7-small.png').default,
+      avatar: avatar7,
       invoiceStatus: 'Partial Payment',
       balance: '-$253',
       dueDate: '16 Aug 2019'
@@ -360,7 +372,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 5612,
-      avatar: require('@src/assets/images/avatars/6-small.png').default,
+      avatar: avatar6,
       invoiceStatus: 'Downloaded',
       balance: '$883',
       dueDate: '12 Apr 2019'
@@ -378,7 +390,7 @@ const data = {
       },
       service: 'Software Development',
       total: 2230,
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       invoiceStatus: 'Sent',
       balance: 0,
       dueDate: '19 Nov 2019'
@@ -396,7 +408,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 2032,
-      avatar: require('@src/assets/images/avatars/8-small.png').default,
+      avatar: avatar8,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '30 Nov 2019'
@@ -414,7 +426,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 3128,
-      avatar: require('@src/assets/images/avatars/3-small.png').default,
+      avatar: avatar3,
       invoiceStatus: 'Paid',
       balance: 0,
       dueDate: '10 Sep 2019'
@@ -432,7 +444,7 @@ const data = {
       },
       service: 'Software Development',
       total: 2060,
-      avatar: require('@src/assets/images/avatars/2-small.png').default,
+      avatar: avatar2,
       invoiceStatus: 'Downloaded',
       balance: 0,
       dueDate: '08 Dec 2019'
@@ -468,7 +480,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 2872,
-      avatar: require('@src/assets/images/avatars/4-small.png').default,
+      avatar: avatar4,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '18 Oct 2019'
@@ -486,7 +498,7 @@ const data = {
       },
       service: 'Software Development',
       total: 3740,
-      avatar: require('@src/assets/images/avatars/10-small.png').default,
+      avatar: avatar10,
       invoiceStatus: 'Draft',
       balance: 0,
       dueDate: '01 Nov 2019'
@@ -522,7 +534,7 @@ const data = {
       },
       service: 'Software Development',
       total: 2477,
-      avatar: require('@src/assets/images/avatars/7-small.png').default,
+      avatar: avatar7,
       invoiceStatus: 'Draft',
       balance: 0,
       dueDate: '01 Apr 2019'
@@ -558,7 +570,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 3102,
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       invoiceStatus: 'Partial Payment',
       balance: '-$153',
       dueDate: '25 Aug 2019'
@@ -576,7 +588,7 @@ const data = {
       },
       service: 'UI/UX Design & Development',
       total: 2483,
-      avatar: require('@src/assets/images/avatars/5-small.png').default,
+      avatar: avatar5,
       invoiceStatus: 'Draft',
       balance: 0,
       dueDate: '10 Jul 2019'
@@ -594,7 +606,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 2825,
-      avatar: require('@src/assets/images/avatars/8-small.png').default,
+      avatar: avatar8,
       invoiceStatus: 'Partial Payment',
       balance: '-$459',
       dueDate: '14 Oct 2019'
@@ -612,7 +624,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 2029,
-      avatar: require('@src/assets/images/avatars/4-small.png').default,
+      avatar: avatar4,
       invoiceStatus: 'Past Due',
       balance: 0,
       dueDate: '28 Mar 2019'
@@ -666,7 +678,7 @@ const data = {
       },
       service: 'Software Development',
       total: 5578,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Draft',
       balance: 0,
       dueDate: '23 Jul 2019'
@@ -684,7 +696,7 @@ const data = {
       },
       service: 'Software Development',
       total: 2787,
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '25 Sep 2019'
@@ -720,7 +732,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 2783,
-      avatar: require('@src/assets/images/avatars/6-small.png').default,
+      avatar: avatar6,
       invoiceStatus: 'Draft',
       balance: 0,
       dueDate: '22 Oct 2019'
@@ -810,7 +822,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 3313,
-      avatar: require('@src/assets/images/avatars/3-small.png').default,
+      avatar: avatar3,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '09 Jun 2019'
@@ -846,7 +858,7 @@ const data = {
       },
       service: 'Template Customization',
       total: 2869,
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       invoiceStatus: 'Partial Payment',
       balance: 0,
       dueDate: '22 Mar 2020'
@@ -900,7 +912,7 @@ const data = {
       },
       service: 'Unlimited Extended License',
       total: 3171,
-      avatar: require('@src/assets/images/avatars/9-small.png').default,
+      avatar: avatar9,
       invoiceStatus: 'Paid',
       balance: '-$205',
       dueDate: '25 Sep 2019'
@@ -930,8 +942,9 @@ mock.onGet('/apps/invoice/invoices').reply(config => {
   const dataToFilter = sort === 'asc' ? dataAsc : dataAsc.reverse()
 
   const queryLowered = q.toLowerCase()
+
   const filteredData = dataToFilter.filter(invoice => {
-    if (String('paid').includes(queryLowered) && invoice.balance === 0) {
+    if (queryLowered.length && String('paid').includes(queryLowered) && invoice.balance === 0) {
       return invoice.balance === 0
     } else {
       /* eslint-disable operator-linebreak, implicit-arrow-linebreak */

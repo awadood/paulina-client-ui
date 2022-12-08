@@ -1,4 +1,18 @@
 import mock from '../mock'
+
+// Avatar imports
+import avatar1 from '@src/assets/images/portrait/small/avatar-s-1.jpg'
+import avatar2 from '@src/assets/images/portrait/small/avatar-s-2.jpg'
+import avatar3 from '@src/assets/images/portrait/small/avatar-s-3.jpg'
+import avatar4 from '@src/assets/images/portrait/small/avatar-s-4.jpg'
+import avatar5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import avatar6 from '@src/assets/images/portrait/small/avatar-s-6.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+
 /*eslint-disable */
 const previousDay = new Date(new Date().getTime() - 24 * 60 * 60 * 1000)
 const dayBeforePreviousDay = new Date(new Date().getTime() - 24 * 60 * 60 * 1000 * 2)
@@ -6,7 +20,7 @@ const dayBeforePreviousDay = new Date(new Date().getTime() - 24 * 60 * 60 * 1000
 const data = {
   profileUser: {
     id: 11,
-    avatar: require('@src/assets/images/portrait/small/avatar-s-11.jpg').default,
+    avatar: avatar11,
     fullName: 'John Doe',
     role: 'admin',
     about:
@@ -24,7 +38,7 @@ const data = {
       role: 'Frontend Developer',
       about: 'Cake pie jelly jelly beans. Marzipan lemon drops halvah cake. Pudding cookie lemon drops icing',
 
-      avatar: require('@src/assets/images/portrait/small/avatar-s-2.jpg').default,
+      avatar: avatar2,
       status: 'offline'
     },
     {
@@ -33,7 +47,7 @@ const data = {
       role: 'UI/UX Designer',
       about:
         'Toffee caramels jelly-o tart gummi bears cake I love ice cream lollipop. Sweet liquorice croissant candy danish dessert icing. Cake macaroon gingerbread toffee sweet.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+      avatar: avatar1,
       status: 'busy'
     },
     {
@@ -42,7 +56,7 @@ const data = {
       role: 'Town planner',
       about:
         'Soufflé soufflé caramels sweet roll. Jelly lollipop sesame snaps bear claw jelly beans sugar plum sugar plum.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+      avatar: avatar3,
       status: 'busy'
     },
     {
@@ -51,7 +65,7 @@ const data = {
       role: 'Data scientist',
       about:
         'Chupa chups candy canes chocolate bar marshmallow liquorice muffin. Lemon drops oat cake tart liquorice tart cookie. Jelly-o cookie tootsie roll halvah.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-4.jpg').default,
+      avatar: avatar4,
       status: 'online'
     },
     {
@@ -59,7 +73,7 @@ const data = {
       fullName: 'Margot Henschke',
       role: 'Dietitian',
       about: 'Cake pie jelly jelly beans. Marzipan lemon drops halvah cake. Pudding cookie lemon drops icing',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default,
+      avatar: avatar5,
       status: 'busy'
     },
     {
@@ -68,7 +82,7 @@ const data = {
       role: 'Marketing executive',
       about:
         'Toffee caramels jelly-o tart gummi bears cake I love ice cream lollipop. Sweet liquorice croissant candy danish dessert icing. Cake macaroon gingerbread toffee sweet.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-6.jpg').default,
+      avatar: avatar6,
       status: 'online'
     },
     {
@@ -77,7 +91,7 @@ const data = {
       role: 'Special educational needs teacher',
       about:
         'Biscuit powder oat cake donut brownie ice cream I love soufflé. I love tootsie roll I love powder tootsie roll.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+      avatar: avatar7,
       status: 'online'
     },
     {
@@ -86,7 +100,7 @@ const data = {
       role: 'Advertising copywriter',
       about:
         'Bear claw ice cream lollipop gingerbread carrot cake. Brownie gummi bears chocolate muffin croissant jelly I love marzipan wafer.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+      avatar: avatar8,
       status: 'away'
     },
     {
@@ -95,7 +109,7 @@ const data = {
       role: 'Designer, television/film set',
       about:
         'Gummies gummi bears I love candy icing apple pie I love marzipan bear claw. I love tart biscuit I love candy canes pudding chupa chups liquorice croissant.',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+      avatar: avatar9,
       status: 'offline'
     },
     {
@@ -103,7 +117,7 @@ const data = {
       fullName: 'Zenia Jacobs',
       role: 'Building surveyor',
       about: 'Cake pie jelly jelly beans. Marzipan lemon drops halvah cake. Pudding cookie lemon drops icing',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-10.jpg').default,
+      avatar: avatar10,
       status: 'away'
     }
   ],

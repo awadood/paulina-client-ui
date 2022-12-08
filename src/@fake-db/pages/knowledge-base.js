@@ -1,47 +1,56 @@
 import mock from '../mock'
 
+// Images Imports
+import kbImg from '@src/assets/images/pages/kb-image.jpg'
+import apiImg from '@src/assets/images/illustration/api.svg'
+import salesImg from '@src/assets/images/illustration/sales.svg'
+import emailImg from '@src/assets/images/illustration/email.svg'
+import demandImg from '@src/assets/images/illustration/demand.svg'
+import marketingImg from '@src/assets/images/illustration/marketing.svg'
+import personalizationImg from '@src/assets/images/illustration/personalization.svg'
+
 const data = {
   // knowledge base
   knowledgeBase: [
     {
       id: 1,
       category: 'sales-automation',
-      img: require('@src/assets/images/illustration/sales.svg').default,
+      img: salesImg,
       title: 'Sales Automation',
       desc: 'There is perhaps no better demonstration of the folly of image of our tiny world.'
     },
     {
       id: 2,
       category: 'marketing-automation',
-      img: require('@src/assets/images/illustration/marketing.svg').default,
+      img: marketingImg,
       title: 'Marketing Automation',
       desc: 'Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love.'
     },
     {
       id: 3,
       category: 'api-questions',
-      img: require('@src/assets/images/illustration/api.svg').default,
+      img: apiImg,
       title: 'API Questions',
       desc: 'every hero and coward, every creator and destroyer of civilization.'
     },
     {
       id: 4,
       category: 'personalization',
-      img: require('@src/assets/images/illustration/personalization.svg').default,
+      img: personalizationImg,
       title: 'Personalization',
       desc: 'It has been said that astronomy is a humbling and character experience.'
     },
     {
       id: 5,
       category: 'email-marketing',
-      img: require('@src/assets/images/illustration/email.svg').default,
+      img: emailImg,
       title: 'Email Marketing',
       desc: 'There is perhaps no better demonstration of the folly of human conceits.'
     },
     {
       id: 6,
       category: 'demand-generation',
-      img: require('@src/assets/images/illustration/demand.svg').default,
+      img: demandImg,
       title: 'Demand Generation',
       desc: 'Competent means we will never take anything for granted.'
     }
@@ -267,9 +276,7 @@ const data = {
       }
     ],
     // ! Here we have used require for image source but in API it shall be URL of live image, this is just for demo purpose
-    content: `<p>It has been said that astronomy is a humbling and character-building experience. There is perhaps no better demonstration of the folly of human conceits than this distant image of our tiny world. To me, it underscores our responsibility to deal more kindly with one another, and to preserve and cherish the pale blue dot, the only home we’ve ever known. The Earth is a very small stage in a vast cosmic arena. Think of the rivers of blood spilled by all those generals and emperors so that, in glory and triumph, they could become the momentary masters of a fraction of a dot. Think of the endless cruelties visited by the inhabitants of one corner of this pixel on the scarcely distinguishable inhabitants of some other corner, how frequent their misunderstandings, how eager they are to kill one another, how fervent their hatreds.</p><img class="img-fluid w-100 my-1 rounded" src="${
-      require('@src/assets/images/pages/kb-image.jpg').default
-    }" /><h5 class='my-1'>Houston</h5><p>that may have seemed like a very long final phase. The auto targeting was taking us right into a … crater, with a large number of big boulders and rocks … and it required …flying manually over the rock field to find a reasonably good area.</p><ul class="list-group list-group-circle ms-2 mt-2"><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >I am a stranger. I come in peace. Take me to your leader and there will be a massive reward for you in eternity.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >It’s just mind-blowingly awesome. I apologize, and I wish I was more articulate, but it’s hard to be articulate when your mind’s blown—but in a very good way.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >A good rule for rocket experimenters to follow is this</a></li></ul>`
+    content: `<p>It has been said that astronomy is a humbling and character-building experience. There is perhaps no better demonstration of the folly of human conceits than this distant image of our tiny world. To me, it underscores our responsibility to deal more kindly with one another, and to preserve and cherish the pale blue dot, the only home we’ve ever known. The Earth is a very small stage in a vast cosmic arena. Think of the rivers of blood spilled by all those generals and emperors so that, in glory and triumph, they could become the momentary masters of a fraction of a dot. Think of the endless cruelties visited by the inhabitants of one corner of this pixel on the scarcely distinguishable inhabitants of some other corner, how frequent their misunderstandings, how eager they are to kill one another, how fervent their hatreds.</p><img class="img-fluid w-100 my-1 rounded" src="${kbImg}" /><h5 class='my-1'>Houston</h5><p>that may have seemed like a very long final phase. The auto targeting was taking us right into a … crater, with a large number of big boulders and rocks … and it required …flying manually over the rock field to find a reasonably good area.</p><ul class="list-group list-group-circle ms-2 mt-2"><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >I am a stranger. I come in peace. Take me to your leader and there will be a massive reward for you in eternity.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >It’s just mind-blowingly awesome. I apologize, and I wish I was more articulate, but it’s hard to be articulate when your mind’s blown—but in a very good way.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >A good rule for rocket experimenters to follow is this</a></li></ul>`
   }
 }
 

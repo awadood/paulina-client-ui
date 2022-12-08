@@ -3,11 +3,22 @@ import mock from '../mock'
 // ** Utils
 import { paginateArray } from '../utils'
 
+import avatar1 from '@src/assets/images/portrait/small/avatar-s-1.jpg'
+import avatar2 from '@src/assets/images/portrait/small/avatar-s-2.jpg'
+import avatar3 from '@src/assets/images/portrait/small/avatar-s-3.jpg'
+import avatar4 from '@src/assets/images/portrait/small/avatar-s-4.jpg'
+import avatar5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import avatar6 from '@src/assets/images/portrait/small/avatar-s-6.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+
 const data = [
   {
     responsive_id: '',
     id: 1,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: "Korrie O'Crevy",
     post: 'Nuclear Power Engineer',
     email: 'kocrevy0@thetimes.co.uk',
@@ -21,7 +32,7 @@ const data = [
   {
     responsive_id: '',
     id: 2,
-    avatar: '1.jpg',
+    avatar: avatar1,
     full_name: 'Bailie Coulman',
     post: 'VP Quality Control',
     email: 'bcoulman1@yolasite.com',
@@ -35,7 +46,7 @@ const data = [
   {
     responsive_id: '',
     id: 3,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Stella Ganderton',
     post: 'Operator',
     email: 'sganderton2@tuttocitta.it',
@@ -49,7 +60,7 @@ const data = [
   {
     responsive_id: '',
     id: 4,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: 'Dorolice Crossman',
     post: 'Cost Accountant',
     email: 'dcrossman3@google.co.jp',
@@ -105,7 +116,7 @@ const data = [
   {
     responsive_id: '',
     id: 8,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Richardo Aldren',
     post: 'Senior Sales Associate',
     email: 'raldren7@mtv.com',
@@ -119,7 +130,7 @@ const data = [
   {
     responsive_id: '',
     id: 9,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Allyson Moakler',
     post: 'Safety Technician',
     email: 'amoakler8@shareasale.com',
@@ -133,7 +144,7 @@ const data = [
   {
     responsive_id: '',
     id: 10,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Merline Penhalewick',
     post: 'Junior Executive',
     email: 'mpenhalewick9@php.net',
@@ -217,7 +228,7 @@ const data = [
   {
     responsive_id: '',
     id: 16,
-    avatar: '4.jpg',
+    avatar: avatar4,
     full_name: 'Robinson Brazenor',
     post: 'General Manager',
     email: 'rbrazenorf@symantec.com',
@@ -259,7 +270,7 @@ const data = [
   {
     responsive_id: '',
     id: 19,
-    avatar: '5.jpg',
+    avatar: avatar5,
     full_name: 'Roxie Huck',
     post: 'Administrative Assistant',
     email: 'rhucki@ed.gov',
@@ -273,7 +284,7 @@ const data = [
   {
     responsive_id: '',
     id: 20,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Latashia Lewtey',
     post: 'Actuary',
     email: 'llewteyj@sun.com',
@@ -315,7 +326,7 @@ const data = [
   {
     responsive_id: '',
     id: 23,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Rosmunda Steed',
     post: 'Assistant Media Planner',
     email: 'rsteedm@xing.com',
@@ -357,7 +368,7 @@ const data = [
   {
     responsive_id: '',
     id: 26,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Morgen Benes',
     post: 'Senior Sales Associate',
     email: 'mbenesp@ted.com',
@@ -413,7 +424,7 @@ const data = [
   {
     responsive_id: '',
     id: 30,
-    avatar: '6.jpg',
+    avatar: avatar6,
     full_name: 'Gilbert McFade',
     post: 'Biostatistician',
     email: 'gmcfadet@irs.gov',
@@ -455,7 +466,7 @@ const data = [
   {
     responsive_id: '',
     id: 33,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Aili De Coursey',
     post: 'Environmental Specialist',
     email: 'adew@etsy.com',
@@ -469,7 +480,7 @@ const data = [
   {
     responsive_id: '',
     id: 34,
-    avatar: '6.jpg',
+    avatar: avatar6,
     full_name: 'Charlton Chatres',
     post: 'Analyst Programmer',
     email: 'cchatresx@goo.gl',
@@ -483,7 +494,7 @@ const data = [
   {
     responsive_id: '',
     id: 35,
-    avatar: '1.jpg',
+    avatar: avatar1,
     full_name: 'Nat Hugonnet',
     post: 'Financial Advisor',
     email: 'nhugonnety@wufoo.com',
@@ -511,7 +522,7 @@ const data = [
   {
     responsive_id: '',
     id: 37,
-    avatar: '8.jpg',
+    avatar: avatar8,
     full_name: 'Sheila-kathryn Haborn',
     post: 'Environmental Specialist',
     email: 'shaborn10@about.com',
@@ -525,7 +536,7 @@ const data = [
   {
     responsive_id: '',
     id: 38,
-    avatar: '3.jpg',
+    avatar: avatar3,
     full_name: 'Alma Harvatt',
     post: 'Administrative Assistant',
     email: 'aharvatt11@addtoany.com',
@@ -539,7 +550,7 @@ const data = [
   {
     responsive_id: '',
     id: 39,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Beatrix Longland',
     post: 'VP Quality Control',
     email: 'blongland12@gizmodo.com',
@@ -553,7 +564,7 @@ const data = [
   {
     responsive_id: '',
     id: 40,
-    avatar: '4.jpg',
+    avatar: avatar4,
     full_name: 'Hammad Condell',
     post: 'Project Manager',
     email: 'hcondell13@tiny.cc',
@@ -595,7 +606,7 @@ const data = [
   {
     responsive_id: '',
     id: 43,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: 'Ddene Chaplyn',
     post: 'Environmental Tech',
     email: 'dchaplyn16@nymag.com',
@@ -623,7 +634,7 @@ const data = [
   {
     responsive_id: '',
     id: 45,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Meghann Bodechon',
     post: 'Operator',
     email: 'mbodechon18@1und1.de',
@@ -637,7 +648,7 @@ const data = [
   {
     responsive_id: '',
     id: 46,
-    avatar: '1.jpg',
+    avatar: avatar1,
     full_name: 'Moshe De Ambrosis',
     post: 'Recruiting Manager',
     email: 'mde19@purevolume.com',
@@ -651,7 +662,7 @@ const data = [
   {
     responsive_id: '',
     id: 47,
-    avatar: '5.jpg',
+    avatar: avatar5,
     full_name: 'Had Chatelot',
     post: 'Cost Accountant',
     email: 'hchatelot1a@usatoday.com',
@@ -679,7 +690,7 @@ const data = [
   {
     responsive_id: '',
     id: 49,
-    avatar: '8.jpg',
+    avatar: avatar8,
     full_name: 'Krishnah Stilldale',
     post: 'VP Accounting',
     email: 'kstilldale1c@chronoengine.com',
@@ -693,7 +704,7 @@ const data = [
   {
     responsive_id: '',
     id: 50,
-    avatar: '4.jpg',
+    avatar: avatar4,
     full_name: 'Mario Umbert',
     post: 'Research Assistant',
     email: 'mumbert1d@digg.com',
@@ -721,7 +732,7 @@ const data = [
   {
     responsive_id: '',
     id: 52,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Tammie Davydoch',
     post: 'VP Quality Control',
     email: 'tdavydoch1f@examiner.com',
@@ -777,7 +788,7 @@ const data = [
   {
     responsive_id: '',
     id: 56,
-    avatar: '1.jpg',
+    avatar: avatar1,
     full_name: 'Cybill Poyle',
     post: 'Cost Accountant',
     email: 'cpoyle1j@amazon.com',
@@ -791,7 +802,7 @@ const data = [
   {
     responsive_id: '',
     id: 57,
-    avatar: '6.jpg',
+    avatar: avatar6,
     full_name: 'Norry Stoller',
     post: 'Human Resources Manager',
     email: 'nstoller1k@noaa.gov',
@@ -847,7 +858,7 @@ const data = [
   {
     responsive_id: '',
     id: 61,
-    avatar: '3.jpg',
+    avatar: avatar3,
     full_name: 'Nichole Dacres',
     post: 'Mechanical Systems Engineer',
     email: 'ndacres1o@apache.org',
@@ -861,7 +872,7 @@ const data = [
   {
     responsive_id: '',
     id: 62,
-    avatar: '1.jpg',
+    avatar: avatar1,
     full_name: 'Holly Edgworth',
     post: 'Junior Executive',
     email: 'hedgworth1p@craigslist.org',
@@ -875,7 +886,7 @@ const data = [
   {
     responsive_id: '',
     id: 63,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Henriette Croft',
     post: 'Food Chemist',
     email: 'hcroft1q@desdev.cn',
@@ -917,7 +928,7 @@ const data = [
   {
     responsive_id: '',
     id: 66,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Christos Kiley',
     post: 'Geologist',
     email: 'ckiley1t@buzzfeed.com',
@@ -931,7 +942,7 @@ const data = [
   {
     responsive_id: '',
     id: 67,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Silvain Siebert',
     post: 'VP Sales',
     email: 'ssiebert1u@domainmarket.com',
@@ -959,7 +970,7 @@ const data = [
   {
     responsive_id: '',
     id: 69,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Ripley Rentcome',
     post: 'Physical Therapy Assistant',
     email: 'rrentcome1w@youtu.be',
@@ -1015,7 +1026,7 @@ const data = [
   {
     responsive_id: '',
     id: 73,
-    avatar: '5.jpg',
+    avatar: avatar5,
     full_name: 'Aliza MacElholm',
     post: 'VP Sales',
     email: 'amacelholm20@printfriendly.com',
@@ -1029,7 +1040,7 @@ const data = [
   {
     responsive_id: '',
     id: 74,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Lucas Witherdon',
     post: 'Senior Quality Engineer',
     email: 'lwitherdon21@storify.com',
@@ -1071,7 +1082,7 @@ const data = [
   {
     responsive_id: '',
     id: 77,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: 'Babb Skirving',
     post: 'Analyst Programmer',
     email: 'bskirving24@cbsnews.com',
@@ -1099,7 +1110,7 @@ const data = [
   {
     responsive_id: '',
     id: 79,
-    avatar: '9.jpg',
+    avatar: avatar9,
     full_name: 'Stanislaw Melloy',
     post: 'Sales Associate',
     email: 'smelloy26@fastcompany.com',
@@ -1127,7 +1138,7 @@ const data = [
   {
     responsive_id: '',
     id: 81,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Tammie Wattins',
     post: 'Web Designer',
     email: 'twattins28@statcounter.com',
@@ -1141,7 +1152,7 @@ const data = [
   {
     responsive_id: '',
     id: 82,
-    avatar: '8.jpg',
+    avatar: avatar8,
     full_name: 'Aila Quailadis',
     post: 'Technical Writer',
     email: 'aquail29@prlog.org',
@@ -1169,7 +1180,7 @@ const data = [
   {
     responsive_id: '',
     id: 84,
-    avatar: '5.jpg',
+    avatar: avatar5,
     full_name: 'Hanna Langthorne',
     post: 'Analyst Programmer',
     email: 'hlangthorne2b@stumbleupon.com',
@@ -1197,7 +1208,7 @@ const data = [
   {
     responsive_id: '',
     id: 86,
-    avatar: '4.jpg',
+    avatar: avatar4,
     full_name: 'Louis Paszak',
     post: 'Programmer',
     email: 'lpaszak2d@behance.net',
@@ -1239,7 +1250,7 @@ const data = [
   {
     responsive_id: '',
     id: 89,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: 'Talya Brandon',
     post: 'Food Chemist',
     email: 'tbrandon2g@ucoz.com',
@@ -1253,7 +1264,7 @@ const data = [
   {
     responsive_id: '',
     id: 90,
-    avatar: '6.jpg',
+    avatar: avatar6,
     full_name: 'Renate Shay',
     post: 'Recruiter',
     email: 'rshay2h@tumblr.com',
@@ -1281,7 +1292,7 @@ const data = [
   {
     responsive_id: '',
     id: 92,
-    avatar: '3.jpg',
+    avatar: avatar3,
     full_name: 'Yvonne Emberton',
     post: 'Recruiter',
     email: 'yemberton2j@blog.com',
@@ -1295,7 +1306,7 @@ const data = [
   {
     responsive_id: '',
     id: 93,
-    avatar: '8.jpg',
+    avatar: avatar8,
     full_name: 'Danya Faichnie',
     post: 'Social Worker',
     email: 'dfaichnie2k@weather.com',
@@ -1323,7 +1334,7 @@ const data = [
   {
     responsive_id: '',
     id: 95,
-    avatar: '2.jpg',
+    avatar: avatar2,
     full_name: 'Edwina Ebsworth',
     post: 'Human Resources Assistant',
     email: 'eebsworth2m@sbwire.com',
@@ -1365,7 +1376,7 @@ const data = [
   {
     responsive_id: '',
     id: 98,
-    avatar: '7.jpg',
+    avatar: avatar7,
     full_name: 'Olivette Gudgin',
     post: 'Paralegal',
     email: 'ogudgin2p@gizmodo.com',
@@ -1379,7 +1390,7 @@ const data = [
   {
     responsive_id: '',
     id: 99,
-    avatar: '10.jpg',
+    avatar: avatar10,
     full_name: 'Evangelina Carnock',
     post: 'Cost Accountant',
     email: 'ecarnock2q@washington.edu',

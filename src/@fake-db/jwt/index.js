@@ -1,6 +1,10 @@
 import mock from '../mock'
 import jwt from 'jsonwebtoken'
 
+// Avatar Imports
+import avatar1 from '@src/assets/images/avatars/1-small.png'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+
 const data = {
   users: [
     {
@@ -8,7 +12,7 @@ const data = {
       fullName: 'John Doe',
       username: 'johndoe',
       password: 'admin',
-      avatar: require('@src/assets/images/portrait/small/avatar-s-11.jpg').default,
+      avatar: avatar11,
       email: 'admin@demo.com',
       role: 'admin',
       ability: [
@@ -26,7 +30,7 @@ const data = {
       fullName: 'Jane Doe',
       username: 'janedoe',
       password: 'client',
-      avatar: require('@src/assets/images/avatars/1-small.png').default,
+      avatar: avatar1,
       email: 'client@demo.com',
       role: 'client',
       ability: [
@@ -64,30 +68,24 @@ mock.onPost('/jwt/login').reply(request => {
   const user = data.users.find(u => u.email === email && u.password === password)
 
   if (user) {
-    try {
-      const accessToken = jwt.sign({ id: user.id }, jwtConfig.secret, { expiresIn: jwtConfig.expireTime })
-      const refreshToken = jwt.sign({ id: user.id }, jwtConfig.refreshTokenSecret, {
-        expiresIn: jwtConfig.refreshTokenExpireTime
-      })
+    const accessToken = jwt.sign({ id: user.id }, jwtConfig.secret, { expiresIn: jwtConfig.expireTime })
+    const refreshToken = jwt.sign({ id: user.id }, jwtConfig.refreshTokenSecret, {
+      expiresIn: jwtConfig.refreshTokenExpireTime
+    })
 
-      const userData = { ...user }
+    const userData = { ...user }
 
-      delete userData.password
+    delete userData.password
 
-      const response = {
-        userData,
-        accessToken,
-        refreshToken
-      }
-
-      return [200, response]
-    } catch (e) {
-      error = e
+    const response = {
+      userData,
+      accessToken,
+      refreshToken
     }
+
+    return [200, response]
   } else {
-    error = {
-      email: ['Email or Password is Invalid']
-    }
+    error = 'Email or Password is Invalid'
   }
 
   return [400, { error }]

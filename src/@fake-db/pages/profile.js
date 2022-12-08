@@ -1,11 +1,55 @@
 import mock from '../mock'
+
+// Avatar Imports
+import avatar1 from '@src/assets/images/avatars/1-small.png'
+import avatar3 from '@src/assets/images/avatars/3-small.png'
+import avatar5 from '@src/assets/images/avatars/5-small.png'
+import avatar6 from '@src/assets/images/avatars/6-small.png'
+import avatar10 from '@src/assets/images/avatars/10-small.png'
+import avatar12 from '@src/assets/images/avatars/12-small.png'
+
+// Portrait Imports
+import portrait1 from '@src/assets/images/portrait/small/avatar-s-1.jpg'
+import portrait2 from '@src/assets/images/portrait/small/avatar-s-2.jpg'
+import portrait3 from '@src/assets/images/portrait/small/avatar-s-3.jpg'
+import portrait4 from '@src/assets/images/portrait/small/avatar-s-4.jpg'
+import portrait5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import portrait6 from '@src/assets/images/portrait/small/avatar-s-6.jpg'
+import portrait7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import portrait8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import portrait9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import portrait10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+import portrait11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+import portrait12 from '@src/assets/images/portrait/small/avatar-s-12.jpg'
+import portrait15 from '@src/assets/images/portrait/small/avatar-s-15.jpg'
+import portrait18 from '@src/assets/images/portrait/small/avatar-s-18.jpg'
+import portrait22 from '@src/assets/images/portrait/small/avatar-s-22.jpg'
+
+// ** Cover Image
+import coverImg from '@src/assets/images/profile/user-uploads/timeline.jpg'
+
+// ** Post Images
+import Post2 from '@src/assets/images/profile/post-media/2.jpg'
+import Post25 from '@src/assets/images/profile/post-media/25.jpg'
+
+// ** User Uploads
+import userUpload02 from '@src/assets/images/profile/user-uploads/user-02.jpg'
+import userUpload03 from '@src/assets/images/profile/user-uploads/user-03.jpg'
+import userUpload04 from '@src/assets/images/profile/user-uploads/user-04.jpg'
+import userUpload05 from '@src/assets/images/profile/user-uploads/user-05.jpg'
+import userUpload06 from '@src/assets/images/profile/user-uploads/user-06.jpg'
+import userUpload07 from '@src/assets/images/profile/user-uploads/user-07.jpg'
+import userUpload08 from '@src/assets/images/profile/user-uploads/user-08.jpg'
+import userUpload09 from '@src/assets/images/profile/user-uploads/user-09.jpg'
+import userUpload13 from '@src/assets/images/profile/user-uploads/user-13.jpg'
+
 const data = {
   profileData: {
     header: {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-2.jpg').default,
+      avatar: portrait2,
       username: 'Kitty Allanson',
       designation: 'UI/UX Designer',
-      coverImg: require('@src/assets/images/profile/user-uploads/timeline.jpg').default
+      coverImg
     },
     userAbout: {
       about: 'Tart I love sugar plum I love oat cake. Sweet ⭐️ roll caramels I love jujubes. Topping cake wafer.',
@@ -16,37 +60,37 @@ const data = {
     },
     suggestedPages: [
       {
-        avatar: require('@src/assets/images/avatars/12-small.png').default,
+        avatar: avatar12,
         username: 'Peter Reed',
         subtitle: 'Company',
         favorite: false
       },
       {
-        avatar: require('@src/assets/images/avatars/1-small.png').default,
+        avatar: avatar1,
         username: 'Harriett Adkins',
         subtitle: 'Company',
         favorite: false
       },
       {
-        avatar: require('@src/assets/images/avatars/10-small.png').default,
+        avatar: avatar10,
         username: 'Juan Weaver',
         subtitle: 'Company',
         favorite: false
       },
       {
-        avatar: require('@src/assets/images/avatars/3-small.png').default,
+        avatar: avatar3,
         username: 'Claudia Chandler',
         subtitle: 'Company',
         favorite: false
       },
       {
-        avatar: require('@src/assets/images/avatars/5-small.png').default,
+        avatar: avatar5,
         username: 'Earl Briggs',
         subtitle: 'Company',
         favorite: true
       },
       {
-        avatar: require('@src/assets/images/avatars/6-small.png').default,
+        avatar: avatar6,
         username: 'Jonathan Lyons',
         subtitle: 'Beauty Store',
         favorite: false
@@ -54,7 +98,7 @@ const data = {
     ],
     twitterFeeds: [
       {
-        imgUrl: require('@src/assets/images/avatars/5-small.png').default,
+        imgUrl: avatar5,
         title: 'Gertrude Stevens',
         id: 'tiana59 ',
         tags: '#design #fasion',
@@ -62,7 +106,7 @@ const data = {
         favorite: false
       },
       {
-        imgUrl: require('@src/assets/images/avatars/12-small.png').default,
+        imgUrl: avatar12,
         title: 'Lura Jones',
         id: 'tiana59 ',
         tags: '#vuejs #code #coffeez',
@@ -70,7 +114,7 @@ const data = {
         favorite: true
       },
       {
-        imgUrl: require('@src/assets/images/avatars/1-small.png').default,
+        imgUrl: avatar1,
         title: 'Norman Gross',
         id: 'tiana59 ',
         tags: '#sketch #uiux #figma',
@@ -80,49 +124,49 @@ const data = {
     ],
     post: [
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-18.jpg').default,
+        avatar: portrait18,
         username: 'Leeanna Alvord',
         postTime: '12 Dec 2018 at 1:16 AM',
         postText:
           'Wonderful Machine· A well-written bio allows viewers to get to know a photographer beyond the work. This can make the difference when presenting to clients who are looking for the perfect fit.',
-        postImg: require('@src/assets/images/profile/post-media/2.jpg').default,
+        postImg: Post2,
         likes: '1.25k',
         youLiked: true,
         comments: '1.25k',
         share: '1.25k',
         likedUsers: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+            avatar: portrait1,
             username: 'Trine Lynes'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-2.jpg').default,
+            avatar: portrait2,
             username: 'Lilian Nenes'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+            avatar: portrait3,
             username: 'Alberto Glotzbach'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default,
+            avatar: portrait5,
             username: 'George Nordic'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-4.jpg').default,
+            avatar: portrait4,
             username: 'Vinnie Mostowy'
           }
         ],
         likedCount: 140,
         detailedComments: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-6.jpg').default,
+            avatar: portrait6,
             username: 'Kitty Allanson',
             comment: 'Easy & smart fuzzy search🕵🏻 functionality which enables users to search quickly.',
             commentsLikes: 34,
             youLiked: false
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+            avatar: portrait8,
             username: 'Jackey Potter',
             comment: 'Unlimited color🖌 options allows you to set your application color as per your branding 🤪.',
             commentsLikes: 61,
@@ -131,42 +175,42 @@ const data = {
         ]
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-22.jpg').default,
+        avatar: portrait22,
         username: 'Rosa Walters',
         postTime: '11 Dec 2019 at 1:16 AM',
         postText:
           'Wonderful Machine· A well-written bio allows viewers to get to know a photographer beyond the work. This can make the difference when presenting to clients who are looking for the perfect fit.',
-        postImg: require('@src/assets/images/profile/post-media/25.jpg').default,
+        postImg: Post25,
         likes: '1.25k',
         youLiked: true,
         comments: '1.25k',
         share: '1.25k',
         likedUsers: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+            avatar: portrait1,
             username: 'Kori Scargle'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-2.jpg').default,
+            avatar: portrait2,
             username: 'Florinda Mollison'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+            avatar: portrait3,
             username: 'Beltran Endley'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default,
+            avatar: portrait5,
             username: 'Kara Gerred'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-4.jpg').default,
+            avatar: portrait4,
             username: 'Sophey Bru'
           }
         ],
         likedCount: 271,
         detailedComments: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+            avatar: portrait3,
             username: 'Kitty Allanson',
             comment: 'Easy & smart fuzzy search🕵🏻 functionality which enables users to search quickly.',
             commentsLikes: 34,
@@ -175,7 +219,7 @@ const data = {
         ]
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-15.jpg').default,
+        avatar: portrait15,
         username: 'Charles Watson',
         postTime: '12 Dec 2019 at 1:16 AM',
         postText:
@@ -187,30 +231,30 @@ const data = {
         share: '1.25k',
         likedUsers: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+            avatar: portrait1,
             username: 'Dehlia Bolderson'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-2.jpg').default,
+            avatar: portrait2,
             username: 'De Lamy'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+            avatar: portrait3,
             username: 'Vallie Kingsley'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default,
+            avatar: portrait5,
             username: 'Nadia Armell'
           },
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-4.jpg').default,
+            avatar: portrait4,
             username: 'Romonda Aseef'
           }
         ],
         likedCount: 264,
         detailedComments: [
           {
-            avatar: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+            avatar: portrait3,
             username: 'Kitty Allanson',
             comment: 'Easy & smart fuzzy search🕵🏻 functionality which enables users to search quickly.',
             commentsLikes: 34,
@@ -220,44 +264,44 @@ const data = {
       }
     ],
     latestPhotos: [
-      { img: require('@src/assets/images/profile/user-uploads/user-13.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-02.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-03.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-04.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-05.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-06.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-07.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-08.jpg').default },
-      { img: require('@src/assets/images/profile/user-uploads/user-09.jpg').default }
+      { img: userUpload13 },
+      { img: userUpload02 },
+      { img: userUpload03 },
+      { img: userUpload04 },
+      { img: userUpload05 },
+      { img: userUpload06 },
+      { img: userUpload07 },
+      { img: userUpload08 },
+      { img: userUpload09 }
     ],
     suggestions: [
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+        avatar: portrait9,
         name: 'Peter Reed',
         mutualFriend: '6 Mutual Friends'
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-6.jpg').default,
+        avatar: portrait6,
         name: 'Harriett Adkins',
         mutualFriend: '3 Mutual Friends'
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+        avatar: portrait7,
         name: 'Juan Weaver',
         mutualFriend: '1 Mutual Friends'
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+        avatar: portrait8,
         name: 'Claudia Chandler',
         mutualFriend: '16 Mutual Friends'
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+        avatar: portrait1,
         name: 'Earl Briggs',
         mutualFriend: '4 Mutual Friends'
       },
       {
-        avatar: require('@src/assets/images/portrait/small/avatar-s-10.jpg').default,
+        avatar: portrait10,
         name: 'Jonathan Lyons',
         mutualFriend: '25 Mutual Friends'
       }
@@ -268,23 +312,23 @@ const data = {
         result: '82%',
         votedUser: [
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-12.jpg').default,
+            img: portrait12,
             username: 'Tonia Seabold'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default,
+            img: portrait5,
             username: 'Carissa Dolle'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+            img: portrait9,
             username: 'Kelle Herrick'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-10.jpg').default,
+            img: portrait10,
             username: 'Len Bregantini'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-11.jpg').default,
+            img: portrait11,
             username: 'John Doe'
           }
         ]
@@ -294,15 +338,15 @@ const data = {
         result: '67%',
         votedUser: [
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+            img: portrait9,
             username: 'Diana Prince'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+            img: portrait1,
             username: 'Lois Lane'
           },
           {
-            img: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+            img: portrait8,
             username: 'Bruce Wayne'
           }
         ]

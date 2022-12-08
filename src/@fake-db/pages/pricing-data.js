@@ -1,10 +1,14 @@
 import mock from '../mock'
 
+import Pot1 from '@src/assets/images/illustration/Pot1.svg'
+import Pot2 from '@src/assets/images/illustration/Pot2.svg'
+import Pot3 from '@src/assets/images/illustration/Pot3.svg'
+
 const data = {
   pricing: {
     basicPlan: {
       title: 'Basic',
-      img: require('@src/assets/images/illustration/Pot1.svg').default,
+      img: Pot1,
       subtitle: 'A simple start for everyone',
       monthlyPrice: 0,
       yearlyPlan: {
@@ -22,7 +26,7 @@ const data = {
     },
     standardPlan: {
       title: 'Standard',
-      img: require('@src/assets/images/illustration/Pot2.svg').default,
+      img: Pot2,
       subtitle: 'For small to medium businesses',
       monthlyPrice: 49,
       yearlyPlan: {
@@ -40,7 +44,7 @@ const data = {
     },
     enterprisePlan: {
       title: 'Enterprise',
-      img: require('@src/assets/images/illustration/Pot3.svg').default,
+      img: Pot3,
       subtitle: 'Solution for big organizations',
       monthlyPrice: 99,
       yearlyPlan: {

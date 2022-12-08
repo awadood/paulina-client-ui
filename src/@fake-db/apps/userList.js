@@ -3,6 +3,18 @@ import mock from '../mock'
 // ** Utils
 import { paginateArray } from '../utils'
 
+// Avatars Imports
+import avatar1 from '@src/assets/images/avatars/1.png'
+import avatar2 from '@src/assets/images/avatars/2.png'
+import avatar3 from '@src/assets/images/avatars/3.png'
+import avatar4 from '@src/assets/images/avatars/4.png'
+import avatar5 from '@src/assets/images/avatars/5.png'
+import avatar6 from '@src/assets/images/avatars/6.png'
+import avatar7 from '@src/assets/images/avatars/7.png'
+import avatar8 from '@src/assets/images/avatars/8.png'
+import avatar9 from '@src/assets/images/avatars/9.png'
+import avatar10 from '@src/assets/images/avatars/10.png'
+
 const data = {
   users: [
     {
@@ -32,7 +44,7 @@ const data = {
       email: 'hredmore1@imgur.com',
       currentPlan: 'team',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/10.png').default
+      avatar: avatar10
     },
     {
       id: 3,
@@ -46,7 +58,7 @@ const data = {
       email: 'msicely2@who.int',
       currentPlan: 'enterprise',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/1.png').default
+      avatar: avatar1
     },
     {
       id: 4,
@@ -60,7 +72,7 @@ const data = {
       email: 'crisby3@wordpress.com',
       currentPlan: 'team',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     },
     {
       id: 5,
@@ -74,7 +86,7 @@ const data = {
       email: 'mhurran4@yahoo.co.jp',
       currentPlan: 'enterprise',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/10.png').default
+      avatar: avatar10
     },
     {
       id: 6,
@@ -118,7 +130,7 @@ const data = {
       email: 'kliger7@vinaora.com',
       currentPlan: 'enterprise',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     },
     {
       id: 9,
@@ -132,7 +144,7 @@ const data = {
       email: 'fscotfurth8@dailymotion.com',
       currentPlan: 'team',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/2.png').default
+      avatar: avatar2
     },
     {
       id: 10,
@@ -146,7 +158,7 @@ const data = {
       email: 'jbellany9@kickstarter.com',
       currentPlan: 'company',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     },
     {
       id: 11,
@@ -160,7 +172,7 @@ const data = {
       email: 'jwharltona@oakley.com',
       currentPlan: 'team',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/4.png').default
+      avatar: avatar4
     },
     {
       id: 12,
@@ -174,7 +186,7 @@ const data = {
       email: 'shallamb@hugedomains.com',
       currentPlan: 'team',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/5.png').default
+      avatar: avatar5
     },
     {
       id: 13,
@@ -188,7 +200,7 @@ const data = {
       email: 'ypottiec@privacy.gov.au',
       currentPlan: 'basic',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/7.png').default
+      avatar: avatar7
     },
     {
       id: 14,
@@ -202,7 +214,7 @@ const data = {
       email: 'mkraused@stanford.edu',
       currentPlan: 'team',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     },
     {
       id: 15,
@@ -216,7 +228,7 @@ const data = {
       email: 'zmcclevertye@soundcloud.com',
       currentPlan: 'enterprise',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/2.png').default
+      avatar: avatar2
     },
     {
       id: 16,
@@ -230,7 +242,7 @@ const data = {
       email: 'bemblinf@wired.com',
       currentPlan: 'company',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/6.png').default
+      avatar: avatar6
     },
     {
       id: 17,
@@ -259,7 +271,7 @@ const data = {
       email: 'bbinerh@mozilla.com',
       currentPlan: 'team',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/7.png').default
+      avatar: avatar7
     },
     {
       id: 19,
@@ -288,7 +300,7 @@ const data = {
       email: 'wburlandj@uiuc.edu',
       currentPlan: 'team',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/6.png').default
+      avatar: avatar6
     },
     {
       id: 21,
@@ -302,7 +314,7 @@ const data = {
       email: 'irena.dubrovna@wayne.com',
       currentPlan: 'team',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/1.png').default
+      avatar: avatar1
     },
     {
       id: 22,
@@ -316,7 +328,7 @@ const data = {
       email: 'jlysterl@guardian.co.uk',
       currentPlan: 'company',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/8.png').default
+      avatar: avatar8
     },
     {
       id: 23,
@@ -330,7 +342,7 @@ const data = {
       email: 'kskitterelm@washingtonpost.com',
       currentPlan: 'basic',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/3.png').default
+      avatar: avatar3
     },
     {
       id: 24,
@@ -344,7 +356,7 @@ const data = {
       email: 'chatherleighn@washington.edu',
       currentPlan: 'team',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/2.png').default
+      avatar: avatar2
     },
     {
       id: 25,
@@ -373,7 +385,7 @@ const data = {
       email: 'hhassonp@bizjournals.com',
       currentPlan: 'basic',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/4.png').default
+      avatar: avatar4
     },
     {
       id: 27,
@@ -387,7 +399,7 @@ const data = {
       email: 'gjacombsq@jigsy.com',
       currentPlan: 'enterprise',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/10.png').default
+      avatar: avatar10
     },
     {
       id: 28,
@@ -416,7 +428,7 @@ const data = {
       email: 'cpinyons@behance.net',
       currentPlan: 'team',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/7.png').default
+      avatar: avatar7
     },
     {
       id: 30,
@@ -445,7 +457,7 @@ const data = {
       email: 'gmeinekenu@hc360.com',
       currentPlan: 'basic',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/1.png').default
+      avatar: avatar1
     },
     {
       id: 32,
@@ -459,7 +471,7 @@ const data = {
       email: 'rsnowballv@indiegogo.com',
       currentPlan: 'basic',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/5.png').default
+      avatar: avatar5
     },
     {
       id: 33,
@@ -473,7 +485,7 @@ const data = {
       email: 'remerw@blogtalkradio.com',
       currentPlan: 'basic',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/8.png').default
+      avatar: avatar8
     },
     {
       id: 34,
@@ -487,7 +499,7 @@ const data = {
       email: 'ofibbensx@booking.com',
       currentPlan: 'company',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/4.png').default
+      avatar: avatar4
     },
     {
       id: 35,
@@ -531,7 +543,7 @@ const data = {
       email: 'shebblethwaite10@arizona.edu',
       currentPlan: 'company',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     },
     {
       id: 38,
@@ -545,7 +557,7 @@ const data = {
       email: 'mpiccard11@vimeo.com',
       currentPlan: 'enterprise',
       status: 'inactive',
-      avatar: require('@src/assets/images/avatars/1.png').default
+      avatar: avatar1
     },
     {
       id: 39,
@@ -574,7 +586,7 @@ const data = {
       email: 'fdesporte13@omniture.com',
       currentPlan: 'company',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/6.png').default
+      avatar: avatar6
     },
     {
       id: 41,
@@ -648,7 +660,7 @@ const data = {
       email: 'cperot18@goo.ne.jp',
       currentPlan: 'team',
       status: 'pending',
-      avatar: require('@src/assets/images/avatars/3.png').default
+      avatar: avatar3
     },
     {
       id: 46,
@@ -677,7 +689,7 @@ const data = {
       email: 'kcourtliff1a@bbc.co.uk',
       currentPlan: 'basic',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/1.png').default
+      avatar: avatar1
     },
     {
       id: 48,
@@ -721,7 +733,7 @@ const data = {
       email: 'bkrabbe1d@home.pl',
       currentPlan: 'company',
       status: 'active',
-      avatar: require('@src/assets/images/avatars/9.png').default
+      avatar: avatar9
     }
   ]
 }

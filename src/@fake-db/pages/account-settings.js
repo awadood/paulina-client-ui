@@ -1,8 +1,13 @@
 import mock from '../mock'
+
+// Avatar Images
+import avatar3 from '@src/assets/images/avatars/3-small.png'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+
 const data = {
   accountSetting: {
     general: {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-11.jpg').default,
+      avatar: avatar11,
       username: 'johndoe',
       fullName: 'John Doe',
       email: 'granger007@hogward.com',
@@ -26,11 +31,11 @@ const data = {
       },
       connections: {
         twitter: {
-          profileImg: require('@src/assets/images/avatars/11-small.png').default,
+          profileImg: avatar11,
           id: 'johndoe'
         },
         google: {
-          profileImg: require('@src/assets/images/avatars/3-small.png').default,
+          profileImg: avatar3,
           id: 'luraweber'
         },
         facebook: {},

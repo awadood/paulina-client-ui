@@ -1,5 +1,13 @@
 import mock from '../mock'
 
+// Avatar Imports
+import avatar1 from '@src/assets/images/avatars/1.png'
+import avatar5 from '@src/assets/images/avatars/5.png'
+import avatar7 from '@src/assets/images/avatars/7.png'
+import avatar9 from '@src/assets/images/avatars/9.png'
+import avatar12 from '@src/assets/images/avatars/12.png'
+import avatarSmall9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+
 const data = {
   tasks: [
     {
@@ -10,7 +18,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Jacob Ramirez',
-        avatar: require('@src/assets/images/avatars/12.png').default
+        avatar: avatar12
       },
       tags: ['update'],
       isCompleted: false,
@@ -55,7 +63,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Curtis Schmidt',
-        avatar: require('@src/assets/images/avatars/9.png').default
+        avatar: avatar9
       },
       tags: ['medium'],
       isCompleted: false,
@@ -70,7 +78,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Katherine Perkins',
-        avatar: require('@src/assets/images/avatars/9.png').default
+        avatar: avatar9
       },
       tags: ['medium'],
       isCompleted: true,
@@ -100,7 +108,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Karina Miller',
-        avatar: require('@src/assets/images/avatars/1.png').default
+        avatar: avatar1
       },
       tags: ['medium'],
       isCompleted: false,
@@ -115,7 +123,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Thomas Moses',
-        avatar: require('@src/assets/images/avatars/7.png').default
+        avatar: avatar7
       },
       tags: ['low', 'medium'],
       isCompleted: false,
@@ -160,7 +168,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Timothy Brewer',
-        avatar: require('@src/assets/images/avatars/1.png').default
+        avatar: avatar1
       },
       tags: ['low'],
       isCompleted: true,
@@ -190,7 +198,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Joshua Golden',
-        avatar: require('@src/assets/images/avatars/5.png').default
+        avatar: avatar5
       },
       tags: ['team'],
       isCompleted: false,
@@ -205,7 +213,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Paula Hammond',
-        avatar: require('@src/assets/images/avatars/5.png').default
+        avatar: avatar5
       },
       tags: ['medium'],
       isCompleted: true,
@@ -235,7 +243,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Darlene Shields',
-        avatar: require('@src/assets/images/avatars/1.png').default
+        avatar: avatar1
       },
       tags: ['low'],
       isCompleted: true,
@@ -265,7 +273,7 @@ const data = {
         'Chocolate cake topping bonbon jujubes donut sweet wafer. Marzipan gingerbread powder brownie bear claw. Chocolate bonbon sesame snaps jelly caramels oat cake.',
       assignee: {
         fullName: 'Danielle Anderson',
-        avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default
+        avatar: avatarSmall9
       },
       tags: ['low'],
       isCompleted: false,

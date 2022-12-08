@@ -1,5 +1,16 @@
 import mock from '../mock'
 
+// Avatar  Images
+import avatar8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import avatar3 from '@src/assets/images/portrait/small/avatar-s-3.jpg'
+import avatar26 from '@src/assets/images/portrait/small/avatar-s-26.jpg'
+import avatar25 from '@src/assets/images/portrait/small/avatar-s-25.jpg'
+
+// Icons Imports
+import jpgIcon from '@src/assets/images/icons/jpg.png'
+import docIcon from '@src/assets/images/icons/doc.png'
+import xlsIcon from '@src/assets/images/icons/xls.png'
+
 export const searchArr = [
   {
     groupTitle: 'Pages',
@@ -603,22 +614,6 @@ export const searchArr = [
         link: '/extensions/clipboard'
       },
       {
-        id: 77,
-        target: 'mediaPlayer',
-        isBookmarked: false,
-        title: 'React Player',
-        icon: 'Film',
-        link: '/extensions/react-player'
-      },
-      {
-        id: 78,
-        target: 'contentMenu',
-        isBookmarked: false,
-        title: 'Context Menu',
-        icon: 'Menu',
-        link: '/extensions/context-menu'
-      },
-      {
         id: 79,
         target: 'swiper',
         isBookmarked: false,
@@ -1012,25 +1007,25 @@ export const searchArr = [
         title: 'Passport Image',
         by: 'Oliver Queen',
         size: '52kb',
-        file: require('@src/assets/images/icons/jpg.png').default
+        file: jpgIcon
       },
       {
         title: 'Parenting Guide',
         by: 'Alfred Pennyworth',
         size: '2.3mb',
-        file: require('@src/assets/images/icons/doc.png').default
+        file: docIcon
       },
       {
         title: 'Class Notes',
         by: 'Barry Allen',
         size: '30kb',
-        file: require('@src/assets/images/icons/doc.png').default
+        file: docIcon
       },
       {
         title: 'Class Attendance',
         by: 'Walter White',
         size: '52mb',
-        file: require('@src/assets/images/icons/xls.png').default
+        file: xlsIcon
       }
     ]
   },
@@ -1041,25 +1036,25 @@ export const searchArr = [
       {
         title: 'Mia Davis',
         email: 'miadavis@teleworm.us',
-        img: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+        img: avatar8,
         date: '01/03/2020'
       },
       {
         title: 'Norris Carrière',
         email: 'NorrisCarriere@rhyta.com',
-        img: require('@src/assets/images/portrait/small/avatar-s-3.jpg').default,
+        img: avatar3,
         date: '07/03/2020'
       },
       {
         title: 'Charlotte Gordon',
         email: 'CharlotteGordon@jourrapide.com',
-        img: require('@src/assets/images/portrait/small/avatar-s-26.jpg').default,
+        img: avatar26,
         date: '14/03/2020'
       },
       {
         title: 'Robert Nash',
         email: 'RobertNash@dayrep.com',
-        img: require('@src/assets/images/portrait/small/avatar-s-25.jpg').default,
+        img: avatar25,
         date: '21/03/2020'
       }
     ]
