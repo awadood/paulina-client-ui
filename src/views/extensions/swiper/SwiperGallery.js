@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 // ** Third Party Components
 import SwiperCore, { Thumbs } from 'swiper'
-import { Swiper, SwiperSlide } from 'swiper/react/swiper-react'
+import { Swiper, SwiperSlide } from 'swiper/react'
 
 // ** Reactstrap Imports
 import { Card, CardHeader, CardTitle, CardBody } from 'reactstrap'

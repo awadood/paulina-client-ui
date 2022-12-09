@@ -5,6 +5,10 @@ import { useSkin } from '@hooks/useSkin'
 // ** Reactstrap Imports
 import { Row, Col, CardTitle, CardText, Button } from 'reactstrap'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/verify-email-illustration.svg'
+import illustrationsDark from '@src/assets/images/pages/verify-email-illustration-dark.svg'
+
 // ** Styles
 import '@styles/base/pages/authentication.scss'
 
@@ -12,8 +16,7 @@ const VerifyEmailCover = () => {
   // ** Hooks
   const { skin } = useSkin()
 
-  const illustration = skin === 'dark' ? 'verify-email-illustration-dark.svg' : 'verify-email-illustration.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   return (
     <div className='auth-wrapper auth-cover'>

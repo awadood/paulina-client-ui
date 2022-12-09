@@ -1,7 +1,13 @@
+import avatar5 from "@src/assets/images/portrait/small/avatar-s-5.jpg"
+import avata7 from "@src/assets/images/portrait/small/avatar-s-7.jpg"
+import avatar10 from "@src/assets/images/portrait/small/avatar-s-10.jpg"
+import avatar11 from "@src/assets/images/portrait/small/avatar-s-11.jpg"
+import avatar20 from "@src/assets/images/portrait/small/avatar-s-20.jpg"
+
 export const avatarSizes = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 import avatarImg from '@src/assets/images/portrait/small/avatar-s-20.jpg'
@@ -18,14 +24,14 @@ const AvatarSizes = () => {
 }
 export default AvatarSizes
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarInitials = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 
@@ -41,14 +47,14 @@ const AvatarInitials = () => {
 }
 export default AvatarInitials
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarColors = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 
@@ -66,14 +72,14 @@ const AvatarColors = () => {
 }
 export default AvatarColors
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarLightColors = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 
@@ -91,14 +97,14 @@ const AvatarLightColors = () => {
 }
 export default AvatarLightColors
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarIcons = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 import { GitHub, Calendar, Inbox, Camera, Award, Star } from 'react-feather'
@@ -117,14 +123,14 @@ const AvatarIcons = () => {
 }
 export default AvatarIcons
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarStatus = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import Avatar from '@components/avatar'
 import { GitHub } from 'react-feather'
@@ -142,32 +148,38 @@ const AvatarStatus = () => {
 }
 export default AvatarStatus
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarGroup = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import AvatarGroup from '@components/avatar-group'
+import avatar5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import avata7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
+
 
 const data = [
   {
-    img: require('@src/assets/images/portrait/small/avatar-s-5.jpg')
+    img: avatar5
   },
   {
-    img: require('@src/assets/images/portrait/small/avatar-s-7.jpg')
+    img: avata7
   },
   {
-    img: require('@src/assets/images/portrait/small/avatar-s-10.jpg')
+    img: avatar10
   },
   {
-    img: require('@src/assets/images/portrait/small/avatar-s-11.jpg')
+    img: avatar11
   },
   {
-    img: require('@src/assets/images/portrait/small/avatar-s-20.jpg')
+    img: avatar20
   }
 ]
 
@@ -177,37 +189,42 @@ const AvatarGroupComponent = () => {
 
 export default AvatarGroupComponent
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )
 
 export const avatarGroupTooltip = (
-  <pre>
-    <code className='language-jsx'>
-      {`
+    <pre>
+        <code className="language-jsx">
+            {`
 
 import AvatarGroup from '@components/avatar-group'
+import avatar5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import avata7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
 
 const data = [
   {
     title: 'Vinnie Mostowy',
-    img: require('@src/assets/images/portrait/small/avatar-s-5.jpg')
+    img: avatar5
   },
   {
     title: 'Elicia Rieske',
-    img: require('@src/assets/images/portrait/small/avatar-s-7.jpg')
+    img: avata7
   },
   {
     title: 'Julee Rossignol',
-    img: require('@src/assets/images/portrait/small/avatar-s-10.jpg')
+    img: avatar10
   },
   {
     title: 'Darcey Nooner',
-    img: require('@src/assets/images/portrait/small/avatar-s-11.jpg')
+    img: avatar11
   },
   {
     title: 'Jenny Looper',
-    img: require('@src/assets/images/portrait/small/avatar-s-20.jpg')
+    img: avatar20
   }
 ]
 
@@ -217,6 +234,6 @@ const AvatarGroupComponent = () => {
 
 export default AvatarGroupComponent
 `}
-    </code>
-  </pre>
+        </code>
+    </pre>
 )

@@ -26,7 +26,23 @@ import InputPasswordToggle from '@components/input-password-toggle'
 import { getHomeRouteForLoggedInUser } from '@utils'
 
 // ** Reactstrap Imports
-import { Row, Col, Form, Input, Label, Alert, Button, CardText, CardTitle, UncontrolledTooltip } from 'reactstrap'
+import {
+  Row,
+  Col,
+  Form,
+  Input,
+  Label,
+  Alert,
+  Button,
+  CardText,
+  CardTitle,
+  FormFeedback,
+  UncontrolledTooltip
+} from 'reactstrap'
+
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/login-v2.svg'
+import illustrationsDark from '@src/assets/images/pages/login-v2-dark.svg'
 
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
@@ -65,8 +81,8 @@ const Login = () => {
     handleSubmit,
     formState: { errors }
   } = useForm({ defaultValues })
-  const illustration = skin === 'dark' ? 'login-v2-dark.svg' : 'login-v2.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   const onSubmit = data => {
     if (Object.values(data).every(field => field.length > 0)) {
@@ -81,7 +97,11 @@ const Login = () => {
             <ToastContent t={t} role={data.role || 'admin'} name={data.fullName || data.username || 'John Doe'} />
           ))
         })
-        .catch(err => console.log(err))
+        .catch(err => setError('loginEmail', {
+            type: 'manual',
+            message: err.response.data.error
+          })
+        )
     } else {
       for (const key in data) {
         if (data[key].length === 0) {
@@ -200,6 +220,7 @@ const Login = () => {
                     />
                   )}
                 />
+                {errors.loginEmail && <FormFeedback>{errors.loginEmail.message}</FormFeedback>}
               </div>
               <div className='mb-1'>
                 <div className='d-flex justify-content-between'>

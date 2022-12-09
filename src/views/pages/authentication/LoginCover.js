@@ -1,15 +1,27 @@
+// ** React Imports
 import { useSkin } from '@hooks/useSkin'
 import { Link } from 'react-router-dom'
+
+// ** Icons Imports
 import { Facebook, Twitter, Mail, GitHub } from 'react-feather'
+
+// ** Custom Components
 import InputPasswordToggle from '@components/input-password-toggle'
+
+// ** Reactstrap Imports
 import { Row, Col, CardTitle, CardText, Form, Label, Input, Button } from 'reactstrap'
+
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/login-v2.svg'
+import illustrationsDark from '@src/assets/images/pages/login-v2-dark.svg'
+
+// ** Styles
 import '@styles/react/pages/page-authentication.scss'
 
 const LoginCover = () => {
   const { skin } = useSkin()
 
-  const illustration = skin === 'dark' ? 'login-v2-dark.svg' : 'login-v2.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   return (
     <div className='auth-wrapper auth-cover'>

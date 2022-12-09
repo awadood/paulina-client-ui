@@ -14,7 +14,7 @@ const App = () => {
         const userData = getUserData()
         if (userData) {
             const permissions = []
-            userData.user.ability.map((permission) => permissions.push(permission))
+            userData.ability.map((permission) => permissions.push(permission))
             ability.update(permissions)
         }
     }, [])

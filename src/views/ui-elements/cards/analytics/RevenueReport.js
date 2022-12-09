@@ -67,7 +67,9 @@ const RevenueReport = props => {
       plotOptions: {
         bar: {
           columnWidth: '17%',
-          borderRadius: [5]
+          borderRadius: [4],
+          borderRadiusWhenStacked: 'all',
+          borderRadiusApplication: 'start'
         },
         distributed: true
       },

@@ -8,6 +8,13 @@ import DataTable from 'react-data-table-component'
 // ** Custom Components
 import Avatar from '@components/avatar'
 
+// ** Label Images
+import xdLabel from '@src/assets/images/icons/brands/xd-label.png'
+import vueLabel from '@src/assets/images/icons/brands/vue-label.png'
+import htmlLabel from '@src/assets/images/icons/brands/html-label.png'
+import reactLabel from '@src/assets/images/icons/brands/react-label.png'
+import sketchLabel from '@src/assets/images/icons/brands/sketch-label.png'
+
 // ** Styles
 import '@styles/react/libs/tables/react-dataTable-component.scss'
 
@@ -19,7 +26,7 @@ const projectsArr = [
     totalTasks: '233/240',
     subtitle: 'React Project',
     title: 'BGC eCommerce App',
-    img: require('@src/assets/images/icons/brands/react-label.png').default
+    img: reactLabel
   },
   {
     hours: '89h',
@@ -28,7 +35,7 @@ const projectsArr = [
     progressColor: 'danger',
     subtitle: 'UI/UX Project',
     title: 'Falcon Logo Design',
-    img: require('@src/assets/images/icons/brands/xd-label.png').default
+    img: xdLabel
   },
   {
     progress: 90,
@@ -37,7 +44,7 @@ const projectsArr = [
     progressColor: 'success',
     subtitle: 'Vuejs Project',
     title: 'Dashboard Design',
-    img: require('@src/assets/images/icons/brands/vue-label.png').default
+    img: vueLabel
   },
   {
     hours: '45h',
@@ -46,7 +53,7 @@ const projectsArr = [
     progressColor: 'warning',
     subtitle: 'iPhone Project',
     title: 'Foodista mobile app',
-    img: require('@src/assets/images/icons/brands/sketch-label.png').default
+    img: sketchLabel
   },
 
   {
@@ -56,7 +63,7 @@ const projectsArr = [
     progressColor: 'info',
     subtitle: 'React Project',
     title: 'Dojo React Project',
-    img: require('@src/assets/images/icons/brands/react-label.png').default
+    img: reactLabel
   },
   {
     progress: 81,
@@ -65,7 +72,7 @@ const projectsArr = [
     title: 'HTML Project',
     progressColor: 'success',
     subtitle: 'Crypto Website',
-    img: require('@src/assets/images/icons/brands/html-label.png').default
+    img: htmlLabel
   },
   {
     progress: 78,
@@ -74,7 +81,7 @@ const projectsArr = [
     progressColor: 'success',
     subtitle: 'Vuejs Project',
     title: 'Vue Admin template',
-    img: require('@src/assets/images/icons/brands/vue-label.png').default
+    img: vueLabel
   }
 ]
 

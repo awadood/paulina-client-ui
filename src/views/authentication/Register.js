@@ -8,7 +8,7 @@ import useJwt from "@src/auth/jwt/useJwt"
 
 // ** Store & Actions
 import { useDispatch } from "react-redux"
-import { userLoggedOut } from "@store/auth"
+import { handleLogin } from "@store/authentication"
 
 // ** Third Party Components
 import { useForm, Controller } from "react-hook-form"
@@ -22,6 +22,10 @@ import InputPasswordToggle from "@components/input-password-toggle"
 
 // ** Reactstrap Imports
 import { Row, Col, CardTitle, CardText, Label, Button, Form, Input, FormFeedback } from "reactstrap"
+
+// ** Illustrations Imports
+import illustrationsLight from "@src/assets/images/pages/register-v2.svg"
+import illustrationsDark from "@src/assets/images/pages/register-v2-dark.svg"
 
 // ** Styles
 import "@styles/react/pages/page-authentication.scss"
@@ -46,8 +50,7 @@ const Register = () => {
         formState: { errors }
     } = useForm({ defaultValues })
 
-    const illustration = skin === "dark" ? "register-v2-dark.svg" : "register-v2.svg",
-        source = require(`@src/assets/images/pages/${illustration}`).default
+    const source = skin === "dark" ? illustrationsDark : illustrationsLight
 
     const onSubmit = (data) => {
         const tempData = { ...data }
@@ -69,7 +72,7 @@ const Register = () => {
                     } else {
                         const data = { ...res.data.user, accessToken: res.data.accessToken }
                         ability.update(res.data.user.ability)
-                        dispatch(userLoggedOut(data))
+                        dispatch(handleLogin(data))
                         navigate("/")
                     }
                 })

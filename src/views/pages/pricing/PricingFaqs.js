@@ -8,7 +8,7 @@ const PricingFaqs = ({ data }) => {
       <p className='text-center mb-0'>Let us help answer the most common questions.</p>
       <Row className='mt-75 mb-2'>
         <Col className='mx-auto' sm='12' lg={{ size: 10, offset: 2 }}>
-          <UncontrolledAccordion className='accordion-margin mt-2'>
+          <UncontrolledAccordion className='accordion-margin mt-2' defaultOpen='0'>
             {data.map((r, index) => {
               return (
                 <AccordionItem key={index + 1}>

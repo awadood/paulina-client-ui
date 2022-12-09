@@ -16,6 +16,9 @@ import Billing from './steps/Billing'
 import PersonalInfo from './steps/PersonalInfo'
 import AccountDetails from './steps/AccountDetails'
 
+// ** Image Imports
+import source from '@src/assets/images/pages/create-account.svg'
+
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
 
@@ -49,8 +52,6 @@ const RegisterMultiSteps = () => {
       content: <Billing stepper={stepper} />
     }
   ]
-
-  const source = require('@src/assets/images/pages/create-account.svg').default
 
   return (
     <div className='auth-wrapper auth-cover'>
@@ -116,8 +117,8 @@ const RegisterMultiSteps = () => {
             <Wizard
               ref={ref}
               steps={steps}
-              instance={el => setStepper(el)}
               headerClassName='px-0'
+              instance={el => setStepper(el)}
               contentWrapperClassName='px-0 mt-4'
               className='register-multi-steps-wizard shadow-none'
             />

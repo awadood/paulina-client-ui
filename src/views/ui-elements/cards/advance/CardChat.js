@@ -12,8 +12,9 @@ import { MoreVertical, Send, Image } from 'react-feather'
 // ** Reactstrap Imports
 import { Card, CardHeader, Form, Label, InputGroup, Input, InputGroupText, Button } from 'reactstrap'
 
-// ** Images
+// ** Avatar Imports
 import profilePic from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
 
 // ** Styles
 import '@styles/base/pages/app-chat-list.scss'
@@ -55,7 +56,7 @@ const data = {
   contact: {
     id: 1,
     fullName: 'Felecia Rower',
-    avatar: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default,
+    avatar: avatar20,
     status: 'away'
   }
 }

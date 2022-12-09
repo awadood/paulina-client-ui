@@ -4,6 +4,10 @@ import { Button, Form, Input, Row, Col } from 'reactstrap'
 // ** Custom Hooks
 import { useSkin } from '@hooks/useSkin'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/coming-soon.svg'
+import illustrationsDark from '@src/assets/images/pages/coming-soon-dark.svg'
+
 // ** Styles
 import '@styles/base/pages/page-misc.scss'
 
@@ -11,8 +15,7 @@ const ComingSoon = () => {
   // ** Hooks
   const { skin } = useSkin()
 
-  const illustration = skin === 'dark' ? 'coming-soon-dark.svg' : 'coming-soon.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   return (
     <div className='misc-wrapper'>

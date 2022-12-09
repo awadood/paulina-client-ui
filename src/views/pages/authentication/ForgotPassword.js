@@ -13,6 +13,10 @@ import { useSkin } from '@hooks/useSkin'
 // ** Icons Imports
 import { ChevronLeft } from 'react-feather'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/forgot-password-v2.svg'
+import illustrationsDark from '@src/assets/images/pages/forgot-password-v2-dark.svg'
+
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
 
@@ -20,8 +24,7 @@ const ForgotPassword = () => {
   // ** Hooks
   const { skin } = useSkin()
 
-  const illustration = skin === 'dark' ? 'forgot-password-v2-dark.svg' : 'forgot-password-v2.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   if (!isUserLoggedIn()) {
     return (

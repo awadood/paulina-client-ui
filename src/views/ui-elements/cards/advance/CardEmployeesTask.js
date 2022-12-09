@@ -8,10 +8,17 @@ import { MoreVertical } from 'react-feather'
 // ** Reactstrap Imports
 import { Card, CardHeader, CardTitle, CardBody } from 'reactstrap'
 
+// ** Avatar Imports
+import avatar1 from '@src/assets/images/portrait/small/avatar-s-1.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar13 from '@src/assets/images/portrait/small/avatar-s-13.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
+import avatar16 from '@src/assets/images/portrait/small/avatar-s-16.jpg'
+
 const CardEmployeesTasks = ({ colors, trackBgColor }) => {
   const employeesTasks = [
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+      avatar: avatar9,
       title: 'Ryan Harrington',
       subtitle: 'iOS Developer',
       time: '9hr 20m',
@@ -57,7 +64,7 @@ const CardEmployeesTasks = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default,
+      avatar: avatar20,
       title: 'Louisa Norton',
       subtitle: 'UI Designer',
       time: '4hr 17m',
@@ -103,7 +110,7 @@ const CardEmployeesTasks = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-1.jpg').default,
+      avatar: avatar1,
       title: 'Jayden Duncan',
       subtitle: 'Java Developer',
       time: '12hr 8m',
@@ -149,7 +156,7 @@ const CardEmployeesTasks = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default,
+      avatar: avatar20,
       title: 'Cynthia Howell',
       subtitle: 'Angular Developer',
       time: '3hr 19m',
@@ -195,7 +202,7 @@ const CardEmployeesTasks = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-16.jpg').default,
+      avatar: avatar16,
       title: 'Helena Payne',
       subtitle: 'Marketing',
       time: '9hr 50m',
@@ -241,7 +248,7 @@ const CardEmployeesTasks = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/portrait/small/avatar-s-13.jpg').default,
+      avatar: avatar13,
       title: 'Troy Jensen',
       subtitle: 'iOS Developer',
       time: '4hr 48m',

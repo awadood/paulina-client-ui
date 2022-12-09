@@ -7,10 +7,15 @@ import Avatar from '@components/avatar'
 // ** Reactstrap Imports
 import { Card, CardTitle, CardBody, CardText, Badge, Button } from 'reactstrap'
 
+// ** Avatar Imports
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar14 from '@src/assets/images/portrait/small/avatar-s-14.jpg'
+
 const CardAppDesign = () => {
   const avatarArr = [
     {
-      img: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+      img: avatar9,
       imgHeight: 34,
       imgWidth: 34
     },
@@ -19,12 +24,12 @@ const CardAppDesign = () => {
       color: 'light-danger'
     },
     {
-      img: require('@src/assets/images/portrait/small/avatar-s-14.jpg').default,
+      img: avatar14,
       imgHeight: 34,
       imgWidth: 34
     },
     {
-      img: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+      img: avatar7,
       imgHeight: 34,
       imgWidth: 34
     },

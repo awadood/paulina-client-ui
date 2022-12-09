@@ -10,6 +10,7 @@ import { ChevronDown, Edit2, X } from "react-feather"
 import { Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 import { Link } from "react-router-dom"
 // import { useDispatch } from "react-redux"
+import CustomPagination from "@src/views/util/datatable/CustomPagination"
 
 // ** Bootstrap Checkbox Component
 const BootstrapCheckbox = forwardRef(({ onClick, ...rest }, ref) => (
@@ -26,22 +27,22 @@ const columns = [
     },
     {
         name: "Project Name",
-        selector: "name",
+        selector: (row) => row.name,
         sortable: true
     },
     {
         name: "Date",
-        selector: "date",
+        selector: (row) => row.date,
         sortable: true
     },
     {
         name: "Total Expense",
-        selector: "total_expense",
+        selector: (row) => row.total_expense,
         sortable: true
     },
     {
         name: "Notes",
-        selector: "notes",
+        selector: (row) => row.notes,
         sortable: true
     },
     {
@@ -132,37 +133,6 @@ const Balancesheet = () => {
         }
     }
 
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
-
     return (
         <Fragment>
             <Card>
@@ -190,7 +160,14 @@ const Balancesheet = () => {
                     className="react-dataTable"
                     sortIcon={<ChevronDown size={10} />}
                     paginationDefaultPage={currentPage + 1}
-                    paginationComponent={CustomPagination}
+                    paginationComponent={() => (
+                        <CustomPagination
+                            currentPage={currentPage}
+                            setCurrentPage={setCurrentPage}
+                            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
+                            recordCount={searchValue.length ? filteredData.length : data.length || 1}
+                        />
+                    )}
                     data={searchValue.length ? filteredData : data}
                     selectableRowsComponent={BootstrapCheckbox}
                 />

@@ -801,7 +801,6 @@ const DropdownVariations = () => {
           <DropdownItem
             href='/'
             tag='a'
-            href='#'
             onClick={e => {
               e.preventDefault()
               setFormDropdown(false)
@@ -812,7 +811,6 @@ const DropdownVariations = () => {
           <DropdownItem
             href='/'
             tag='a'
-            href='#'
             onClick={e => {
               e.preventDefault()
               setFormDropdown(false)

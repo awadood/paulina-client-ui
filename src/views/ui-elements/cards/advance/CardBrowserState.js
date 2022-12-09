@@ -15,10 +15,17 @@ import {
   UncontrolledDropdown
 } from 'reactstrap'
 
+// ** Icons Imports
+import operaIcons from '@src/assets/images/icons/opera.png'
+import safariIcon from '@src/assets/images/icons/apple-safari.png'
+import IEIcon from '@src/assets/images/icons/internet-explorer.png'
+import chromeIcon from '@src/assets/images/icons/google-chrome.png'
+import firefoxIcon from '@src/assets/images/icons/mozila-firefox.png'
+
 const CardBrowserState = ({ colors, trackBgColor }) => {
   const statesArr = [
     {
-      avatar: require('@src/assets/images/icons/google-chrome.png').default,
+      avatar: chromeIcon,
       title: 'Google Chrome',
       value: '54.4%',
       chart: {
@@ -63,7 +70,7 @@ const CardBrowserState = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/icons/mozila-firefox.png').default,
+      avatar: firefoxIcon,
       title: 'Mozila Firefox',
       value: '6.1%',
       chart: {
@@ -108,7 +115,7 @@ const CardBrowserState = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/icons/apple-safari.png').default,
+      avatar: safariIcon,
       title: 'Apple Safari',
       value: '14.6%',
       chart: {
@@ -153,7 +160,7 @@ const CardBrowserState = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/icons/internet-explorer.png').default,
+      avatar: IEIcon,
       title: 'Internet Explorer',
       value: '4.2%',
       chart: {
@@ -198,7 +205,7 @@ const CardBrowserState = ({ colors, trackBgColor }) => {
       }
     },
     {
-      avatar: require('@src/assets/images/icons/opera.png').default,
+      avatar: operaIcons,
       title: 'Opera Mini',
       value: '8.4%',
       chart: {

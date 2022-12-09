@@ -29,6 +29,20 @@ import AvatarGroup from '@components/avatar-group'
 // ** FAQ Illustrations
 import illustration from '@src/assets/images/illustration/faq-illustrations.svg'
 
+// ** Avatars
+import avatar1 from '@src/assets/images/avatars/1.png'
+import avatar2 from '@src/assets/images/avatars/2.png'
+import avatar3 from '@src/assets/images/avatars/3.png'
+import avatar4 from '@src/assets/images/avatars/4.png'
+import avatar5 from '@src/assets/images/avatars/5.png'
+import avatar6 from '@src/assets/images/avatars/6.png'
+import avatar7 from '@src/assets/images/avatars/7.png'
+import avatar8 from '@src/assets/images/avatars/8.png'
+import avatar9 from '@src/assets/images/avatars/9.png'
+import avatar10 from '@src/assets/images/avatars/10.png'
+import avatar11 from '@src/assets/images/avatars/11.png'
+import avatar12 from '@src/assets/images/avatars/12.png'
+
 // ** Vars
 const data = [
   {
@@ -38,22 +52,22 @@ const data = [
       {
         size: 'sm',
         title: 'Vinnie Mostowy',
-        img: require('@src/assets/images/avatars/2.png').default
+        img: avatar2
       },
       {
         size: 'sm',
         title: 'Allen Rieske',
-        img: require('@src/assets/images/avatars/12.png').default
+        img: avatar12
       },
       {
         size: 'sm',
         title: 'Julee Rossignol',
-        img: require('@src/assets/images/avatars/6.png').default
+        img: avatar6
       },
       {
         size: 'sm',
         title: 'Kaith Dsouza',
-        img: require('@src/assets/images/avatars/11.png').default
+        img: avatar11
       }
     ]
   },
@@ -64,27 +78,27 @@ const data = [
       {
         size: 'sm',
         title: 'Jimmy Ressula',
-        img: require('@src/assets/images/avatars/4.png').default
+        img: avatar4
       },
       {
         size: 'sm',
         title: 'John Doe',
-        img: require('@src/assets/images/avatars/1.png').default
+        img: avatar1
       },
       {
         size: 'sm',
         title: 'Kristi Lawker',
-        img: require('@src/assets/images/avatars/2.png').default
+        img: avatar2
       },
       {
         size: 'sm',
         title: 'Kaith D',
-        img: require('@src/assets/images/avatars/5.png').default
+        img: avatar5
       },
       {
         size: 'sm',
         title: 'Danny Paul',
-        img: require('@src/assets/images/avatars/7.png').default
+        img: avatar7
       }
     ]
   },
@@ -95,27 +109,27 @@ const data = [
       {
         size: 'sm',
         title: 'Andrew Tye',
-        img: require('@src/assets/images/avatars/6.png').default
+        img: avatar6
       },
       {
         size: 'sm',
         title: 'Rishi Swaat',
-        img: require('@src/assets/images/avatars/9.png').default
+        img: avatar9
       },
       {
         size: 'sm',
         title: 'Rossie Kim',
-        img: require('@src/assets/images/avatars/2.png').default
+        img: avatar2
       },
       {
         size: 'sm',
         title: 'Kim Merchent',
-        img: require('@src/assets/images/avatars/10.png').default
+        img: avatar10
       },
       {
         size: 'sm',
         title: 'Sam Dsouza',
-        img: require('@src/assets/images/avatars/8.png').default
+        img: avatar8
       }
     ]
   },
@@ -126,27 +140,27 @@ const data = [
       {
         size: 'sm',
         title: 'Kim Karlos',
-        img: require('@src/assets/images/avatars/3.png').default
+        img: avatar3
       },
       {
         size: 'sm',
         title: 'Katy Turner',
-        img: require('@src/assets/images/avatars/9.png').default
+        img: avatar9
       },
       {
         size: 'sm',
         title: 'Peter Adward',
-        img: require('@src/assets/images/avatars/12.png').default
+        img: avatar12
       },
       {
         size: 'sm',
         title: 'Kaith Dsouza',
-        img: require('@src/assets/images/avatars/10.png').default
+        img: avatar10
       },
       {
         size: 'sm',
         title: 'John Parker',
-        img: require('@src/assets/images/avatars/11.png').default
+        img: avatar11
       }
     ]
   },
@@ -157,27 +171,27 @@ const data = [
       {
         size: 'sm',
         title: 'Kim Merchent',
-        img: require('@src/assets/images/avatars/10.png').default
+        img: avatar10
       },
       {
         size: 'sm',
         title: 'Sam Dsouza',
-        img: require('@src/assets/images/avatars/6.png').default
+        img: avatar6
       },
       {
         size: 'sm',
         title: 'Nurvi Karlos',
-        img: require('@src/assets/images/avatars/3.png').default
+        img: avatar3
       },
       {
         size: 'sm',
         title: 'Andrew Tye',
-        img: require('@src/assets/images/avatars/8.png').default
+        img: avatar8
       },
       {
         size: 'sm',
         title: 'Rossie Kim',
-        img: require('@src/assets/images/avatars/9.png').default
+        img: avatar9
       }
     ]
   }

@@ -19,6 +19,9 @@ import { setUserData } from "@utils"
 
 // ** Styles
 import "@styles/react/pages/page-authentication.scss"
+import illustrationsLight from "@src/assets/images/pages/verify-email-illustration.svg"
+import illustrationsDark from "@src/assets/images/pages/verify-email-illustration-dark.svg"
+import paulina from "@src/assets/images/logo/paulina.svg"
 
 yup.setLocale(MESSAGES)
 
@@ -27,11 +30,10 @@ const Login = (props) => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const ability = useContext(AbilityContext)
-    const illustration = skin === "dark" ? "login-v2-dark.svg" : "login-v2.svg",
-        source = require(`@src/assets/images/pages/${illustration}`).default
+    const source = skin === "dark" ? illustrationsDark : illustrationsLight
 
     const handleLogin = ({ /*payload, */ response }) => {
-        setUserData(response.data)
+        setUserData(response.data.user)
 
         ability.update(response.data.user.ability)
 
@@ -60,7 +62,7 @@ const Login = (props) => {
         <div className="auth-wrapper auth-cover">
             <Row className="auth-inner m-0">
                 <a className="brand-logo" href={ROUTE_PAULINA} target="_blank">
-                    <img className="ml-1" src={require("@src/assets/images/logo/paulina.svg").default} height={26} />
+                    <img className="ml-1" src={paulina} height={26} />
                 </a>
                 <Col className="d-none d-lg-flex align-items-center p-5" lg="8" sm="12">
                     <div className="w-100 d-lg-flex align-items-center justify-content-center px-5">

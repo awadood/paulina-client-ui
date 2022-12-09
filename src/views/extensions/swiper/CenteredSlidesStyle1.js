@@ -1,5 +1,5 @@
 // ** Third Party Components
-import { Swiper, SwiperSlide } from 'swiper/react/swiper-react'
+import { Swiper, SwiperSlide } from 'swiper/react'
 import { Play, DollarSign, HelpCircle, FileText, Archive } from 'react-feather'
 
 // ** Reactstrap Imports

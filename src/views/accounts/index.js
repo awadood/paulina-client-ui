@@ -17,6 +17,9 @@ import TrialBalance from "./TrialBalance"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/react/pages/page-account-settings.scss"
 
+import avatar3 from "@src/assets/images/avatars/3-small.png"
+import avatar11 from "@src/assets/images/portrait/small/11-small.jpg"
+
 const Accounts = () => {
     const d = {
         social: {
@@ -30,11 +33,11 @@ const Accounts = () => {
             },
             connections: {
                 twitter: {
-                    profileImg: require("@src/assets/images/avatars/11-small.png").default,
+                    profileImg: avatar11,
                     id: "johndoe"
                 },
                 google: {
-                    profileImg: require("@src/assets/images/avatars/3-small.png").default,
+                    profileImg: avatar3,
                     id: "luraweber"
                 },
                 facebook: {},

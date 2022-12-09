@@ -11,40 +11,46 @@ import { Card, CardHeader, CardTitle, CardBody } from 'reactstrap'
 
 // ** Images
 import jsonImg from '@src/assets/images/icons/json.png'
-import ceo from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+
+// ** Avatar Imports
+import avatar6 from '@src/assets/images/portrait/small/avatar-s-6.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
 
 const avatarGroupArr = [
   {
     title: 'Billy Hopkins',
-    img: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default,
+    img: avatar9,
     placement: 'bottom',
     imgHeight: 33,
     imgWidth: 33
   },
   {
     title: 'Amy Carson',
-    img: require('@src/assets/images/portrait/small/avatar-s-6.jpg').default,
+    img: avatar6,
     placement: 'bottom',
     imgHeight: 33,
     imgWidth: 33
   },
   {
     title: 'Brandon Miles',
-    img: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default,
+    img: avatar8,
     placement: 'bottom',
     imgHeight: 33,
     imgWidth: 33
   },
   {
     title: 'Daisy Weber',
-    img: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default,
+    img: avatar7,
     placement: 'bottom',
     imgHeight: 33,
     imgWidth: 33
   },
   {
     title: 'Jenny Looper',
-    img: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default,
+    img: avatar20,
     placement: 'bottom',
     imgHeight: 33,
     imgWidth: 33
@@ -72,7 +78,7 @@ const data = [
     color: 'warning',
     customContent: (
       <div className='d-flex align-items-center'>
-        <Avatar img={ceo} />
+        <Avatar img={avatar9} />
         <div className='ms-50'>
           <h6 className='mb-0'>John Doe (Client)</h6>
           <span>CEO of Infibeam</span>

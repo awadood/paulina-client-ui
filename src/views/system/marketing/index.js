@@ -14,6 +14,8 @@ import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
 
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/react/pages/page-account-settings.scss"
+import avatar11 from "@src/assets/images/avatars/11-small.png"
+import avatar3 from "@src/assets/images/avatars/3-small.png"
 
 const Marketing = () => {
     const { t } = useTranslation()
@@ -29,11 +31,11 @@ const Marketing = () => {
             },
             connections: {
                 twitter: {
-                    profileImg: require("@src/assets/images/avatars/11-small.png").default,
+                    profileImg: avatar11,
                     id: "johndoe"
                 },
                 google: {
-                    profileImg: require("@src/assets/images/avatars/3-small.png").default,
+                    profileImg: avatar3,
                     id: "luraweber"
                 },
                 facebook: {},

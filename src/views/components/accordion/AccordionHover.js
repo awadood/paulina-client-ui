@@ -6,10 +6,10 @@ import { Accordion, AccordionBody, AccordionHeader, AccordionItem } from 'reacts
 
 const AccordionHover = () => {
   // ** State
-  const [open, setOpen] = useState('')
+  const [open, setOpen] = useState('0')
 
   const toggle = id => {
-    open === id ? setOpen() : setOpen(id)
+    open === id ? setOpen('0') : setOpen(id)
   }
 
   return (

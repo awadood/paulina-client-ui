@@ -48,8 +48,8 @@ const UserDropdown = (props) => {
         <UncontrolledDropdown tag="li" className="dropdown-user nav-item">
             <DropdownToggle href="/" tag="a" className="nav-link dropdown-user-link" onClick={(e) => e.preventDefault()}>
                 <div className="user-nav d-sm-flex d-none">
-                    <span className="user-name fw-bold">{(userData && userData.user.name) || "----"}</span>
-                    <span className="user-status">{(userData && userData.user.role_name) || "--"}</span>
+                    <span className="user-name fw-bold">{(userData && userData.name) || "----"}</span>
+                    <span className="user-status">{(userData && userData.role_name) || "--"}</span>
                 </div>
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>

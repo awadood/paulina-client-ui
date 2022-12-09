@@ -9,7 +9,6 @@ import DndClone from './DndClone'
 import DndCards from './DndCards'
 import DndHandle from './DndHandle'
 import DndMultiple from './DndMultiple'
-import DndMultiDrag from './DndMultiDrag'
 import DndListGroup from './DndListGroup'
 
 // ** Custom Components
@@ -41,9 +40,6 @@ const DragAndDrop = () => {
         </Col>
         <Col sm='12'>
           <DndHandle />
-        </Col>
-        <Col sm='12'>
-          <DndMultiDrag />
         </Col>
       </Row>
     </Fragment>

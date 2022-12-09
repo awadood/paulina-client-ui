@@ -7,12 +7,21 @@ import { Table, Card } from 'reactstrap'
 // ** Icons Imports
 import { Monitor, Coffee, Watch, TrendingUp, TrendingDown } from 'react-feather'
 
+// ** Icons Imports
+import starIcon from '@src/assets/images/icons/star.svg'
+import bookIcon from '@src/assets/images/icons/book.svg'
+import brushIcon from '@src/assets/images/icons/brush.svg'
+import rocketIcon from '@src/assets/images/icons/rocket.svg'
+import toolboxIcon from '@src/assets/images/icons/toolbox.svg'
+import speakerIcon from '@src/assets/images/icons/speaker.svg'
+import parachuteIcon from '@src/assets/images/icons/parachute.svg'
+
 const CompanyTable = () => {
   // ** vars
 
   const data = [
     {
-      img: require('@src/assets/images/icons/toolbox.svg').default,
+      img: toolboxIcon,
       name: 'Dixons',
       email: 'meguc@ruj.io',
       icon: <Monitor size={18} />,
@@ -23,7 +32,7 @@ const CompanyTable = () => {
       sales: '68'
     },
     {
-      img: require('@src/assets/images/icons/parachute.svg').default,
+      img: parachuteIcon,
       name: 'Motels',
       email: 'vecav@hodzi.co.uk',
       icon: <Coffee size={18} />,
@@ -35,7 +44,7 @@ const CompanyTable = () => {
       salesUp: true
     },
     {
-      img: require('@src/assets/images/icons/brush.svg').default,
+      img: brushIcon,
       name: 'Zipcar',
       email: 'davcilse@is.gov',
       icon: <Watch size={18} />,
@@ -47,7 +56,7 @@ const CompanyTable = () => {
       salesUp: true
     },
     {
-      img: require('@src/assets/images/icons/star.svg').default,
+      img: starIcon,
       name: 'Owning',
       email: 'us@cuhil.gov',
       icon: <Monitor size={18} />,
@@ -59,7 +68,7 @@ const CompanyTable = () => {
       salesUp: true
     },
     {
-      img: require('@src/assets/images/icons/book.svg').default,
+      img: bookIcon,
       name: 'Cafés',
       email: 'pudais@jife.com',
       icon: <Coffee size={18} />,
@@ -70,7 +79,7 @@ const CompanyTable = () => {
       sales: '16'
     },
     {
-      img: require('@src/assets/images/icons/rocket.svg').default,
+      img: rocketIcon,
       name: 'Kmart',
       email: 'bipri@cawiw.com',
       icon: <Watch size={18} />,
@@ -82,7 +91,7 @@ const CompanyTable = () => {
       salesUp: true
     },
     {
-      img: require('@src/assets/images/icons/speaker.svg').default,
+      img: speakerIcon,
       name: 'Payers',
       email: 'luk@izug.io',
       icon: <Watch size={18} />,

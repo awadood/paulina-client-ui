@@ -10,6 +10,10 @@ import { useSkin } from '@hooks/useSkin'
 // ** Utils
 import { getUserData, getHomeRouteForLoggedInUser } from '@utils'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/not-authorized.svg'
+import illustrationsDark from '@src/assets/images/pages/not-authorized-dark.svg'
+
 // ** Styles
 import '@styles/base/pages/page-misc.scss'
 
@@ -20,8 +24,8 @@ const NotAuthorized = () => {
   // ** Vars
   const user = getUserData()
 
-  const illustration = skin === 'dark' ? 'not-authorized-dark.svg' : 'not-authorized.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
+
   return (
     <div className='misc-wrapper'>
       <Link className='brand-logo' to='/'>

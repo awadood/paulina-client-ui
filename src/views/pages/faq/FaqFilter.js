@@ -15,7 +15,7 @@ const FaqFilter = ({ searchTerm, setSearchTerm, getFAQData }) => {
       <Card
         className='faq-search'
         style={{
-          backgroundImage: `url(${require('@src/assets/images/banner/banner.png').default})`
+          backgroundImage: `url('@src/assets/images/banner/banner.png')`
         }}
       >
         <CardBody className='text-center'>

@@ -4,36 +4,48 @@ import { Row, Col, Card, CardHeader, CardBody, CardTitle, Input, Label, Button }
 // ** Icons Imports
 import { Check, X, Link } from 'react-feather'
 
+// ** Social Icons
+import slackIcon from '@src/assets/images/icons/social/slack.png'
+import asanaIcon from '@src/assets/images/icons/social/asana.png'
+import googleIcon from '@src/assets/images/icons/social/google.png'
+import githubIcon from '@src/assets/images/icons/social/github.png'
+import twitterIcon from '@src/assets/images/icons/social/twitter.png'
+import behanceIcon from '@src/assets/images/icons/social/behance.png'
+import facebookIcon from '@src/assets/images/icons/social/facebook.png'
+import linkedinIcon from '@src/assets/images/icons/social/linkedin.png'
+import dribbbleIcon from '@src/assets/images/icons/social/dribbble.png'
+import mailchimpIcon from '@src/assets/images/icons/social/mailchimp.png'
+
 const connectedAccounts = [
   {
     checked: true,
     title: 'Google',
     subtitle: 'Calendar and contacts',
-    logo: require('@src/assets/images/icons/social/google.png').default
+    logo: googleIcon
   },
   {
     checked: false,
     title: 'Slack',
     subtitle: 'Communication',
-    logo: require('@src/assets/images/icons/social/slack.png').default
+    logo: slackIcon
   },
   {
     checked: true,
     title: 'Github',
     subtitle: 'Git repositories',
-    logo: require('@src/assets/images/icons/social/github.png').default
+    logo: githubIcon
   },
   {
     checked: false,
     title: 'Mailchimp',
     subtitle: 'Email marketing service',
-    logo: require('@src/assets/images/icons/social/mailchimp.png').default
+    logo: mailchimpIcon
   },
   {
     checked: false,
     title: 'Asana',
     subtitle: 'Communication',
-    logo: require('@src/assets/images/icons/social/asana.png').default
+    logo: asanaIcon
   }
 ]
 
@@ -41,29 +53,29 @@ const socialAccounts = [
   {
     linked: false,
     title: 'Facebook',
-    logo: require('@src/assets/images/icons/social/facebook.png').default
+    logo: facebookIcon
   },
   {
     linked: true,
     title: 'Twitter',
     url: 'https://twitter.com/pixinvent',
-    logo: require('@src/assets/images/icons/social/twitter.png').default
+    logo: twitterIcon
   },
   {
     linked: true,
     title: 'Linkedin',
     url: 'https://www.linkedin.com/company/pixinvent/',
-    logo: require('@src/assets/images/icons/social/linkedin.png').default
+    logo: linkedinIcon
   },
   {
     linked: false,
     title: 'Dribbble',
-    logo: require('@src/assets/images/icons/social/dribbble.png').default
+    logo: dribbbleIcon
   },
   {
     linked: false,
     title: 'Behance',
-    logo: require('@src/assets/images/icons/social/behance.png').default
+    logo: behanceIcon
   }
 ]
 

@@ -1,26 +1,33 @@
 // ** Custom Components
 import AvatarGroup from '@components/avatar-group'
 
+// ** Avatar Imports
+import avatar5 from '@src/assets/images/portrait/small/avatar-s-5.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar10 from '@src/assets/images/portrait/small/avatar-s-10.jpg'
+import avatar11 from '@src/assets/images/portrait/small/avatar-s-11.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
+
 const data = [
   {
     title: 'Vinnie Mostowy',
-    img: require('@src/assets/images/portrait/small/avatar-s-5.jpg').default
+    img: avatar5
   },
   {
     title: 'Elicia Rieske',
-    img: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default
+    img: avatar7
   },
   {
     title: 'Julee Rossignol',
-    img: require('@src/assets/images/portrait/small/avatar-s-10.jpg').default
+    img: avatar10
   },
   {
     title: 'Darcey Nooner',
-    img: require('@src/assets/images/portrait/small/avatar-s-11.jpg').default
+    img: avatar11
   },
   {
     title: 'Jenny Looper',
-    img: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default
+    img: avatar20
   }
 ]
 

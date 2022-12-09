@@ -1,46 +1,55 @@
+// Images Imports
+import kbImg from "@src/assets/images/pages/kb-image.jpg"
+import apiImg from "@src/assets/images/illustration/api.svg"
+import salesImg from "@src/assets/images/illustration/sales.svg"
+import emailImg from "@src/assets/images/illustration/email.svg"
+import demandImg from "@src/assets/images/illustration/demand.svg"
+import marketingImg from "@src/assets/images/illustration/marketing.svg"
+import personalizationImg from "@src/assets/images/illustration/personalization.svg"
+
 const data = {
     // knowledge base
     knowledgeBase: [
         {
             id: 1,
             category: "sales-automation",
-            img: require("@src/assets/images/illustration/sales.svg").default,
-            title: "Bookings",
+            img: salesImg,
+            title: "Sales Automation",
             desc: "There is perhaps no better demonstration of the folly of image of our tiny world."
         },
         {
             id: 2,
             category: "marketing-automation",
-            img: require("@src/assets/images/illustration/marketing.svg").default,
-            title: "Bills",
+            img: marketingImg,
+            title: "Marketing Automation",
             desc: "Look again at that dot. That’s here. That’s home. That’s us. On it everyone you love."
         },
         {
             id: 3,
             category: "api-questions",
-            img: require("@src/assets/images/illustration/api.svg").default,
-            title: "Promotions",
+            img: apiImg,
+            title: "API Questions",
             desc: "every hero and coward, every creator and destroyer of civilization."
         },
         {
             id: 4,
             category: "personalization",
-            img: require("@src/assets/images/illustration/personalization.svg").default,
-            title: "Calendar",
+            img: personalizationImg,
+            title: "Personalization",
             desc: "It has been said that astronomy is a humbling and character experience."
         },
         {
             id: 5,
             category: "email-marketing",
-            img: require("@src/assets/images/illustration/email.svg").default,
-            title: "Employee Management System",
+            img: emailImg,
+            title: "Email Marketing",
             desc: "There is perhaps no better demonstration of the folly of human conceits."
         },
         {
             id: 6,
             category: "demand-generation",
-            img: require("@src/assets/images/illustration/demand.svg").default,
-            title: "Expenses",
+            img: demandImg,
+            title: "Demand Generation",
             desc: "Competent means we will never take anything for granted."
         }
     ],
@@ -86,23 +95,28 @@ const data = {
             questions: [
                 {
                     id: 0,
-                    question: "Dessert halvah carrot cake sweet?",
-                    slug: "dessert-halvah-carrot-cake-sweet"
+                    question: "What Technologies Are Used?",
+                    slug: "what-technologies-are-used"
                 },
                 {
                     id: 1,
-                    question: "Jelly beans bonbon marshmallow?",
-                    slug: "jelly-beans-bonbon-marshmallow"
+                    question: "What Are The API Limits?",
+                    slug: "what-are-the-api-limits"
                 },
                 {
                     id: 2,
-                    question: "Marzipan chocolate gummi bears bonbon powder?",
-                    slug: "marzipan-chocolate-gummi-bears-bonbon-powder"
+                    question: "Why Was My Application Rejected?",
+                    slug: "why-was-my-application-rejected?"
                 },
                 {
                     id: 3,
-                    question: "Chupa chups lemon drops caramels?",
-                    slug: "chupa-chups-lemon-drops-caramels"
+                    question: "Where can I find the documentation?",
+                    slug: "where-can-i-find-the-documentation"
+                },
+                {
+                    id: 4,
+                    question: "How Do I Get An API Key?",
+                    slug: "how-do-i-get-an-api-key?"
                 }
             ]
         },
@@ -114,28 +128,28 @@ const data = {
             questions: [
                 {
                     id: 0,
-                    question: "Oat cake lemon drops sweet sweet?",
-                    slug: "oat-cake-lemon-drops-sweet-sweet"
+                    question: "Can I Contact A Salés Rep?",
+                    slug: "can-i-contact-a-salés-rep"
                 },
                 {
                     id: 1,
-                    question: "Cotton candy brownie ice cream wafer roll?",
-                    slug: "cotton-candy-brownie-ice-cream-wafer-roll"
+                    question: "Do I Need To Pay VAT?",
+                    slug: "do-i-needto-pay-vat"
                 },
                 {
                     id: 2,
-                    question: "Chocolate bonbon cake sugar plum?",
-                    slug: "chocolate-bonbon-cake-sugar-plum"
+                    question: "Can I Get A Refund?",
+                    slug: "can-i-get-a-refund"
                 },
                 {
                     id: 3,
-                    question: "Cake fruitcake chupa chups?",
-                    slug: "cake-fruitcake-chupa-chups"
+                    question: "Difference Annual & Monthly Billing",
+                    slug: "difference-annual-monthly-billing"
                 },
                 {
                     id: 4,
-                    question: "Fruitcake bonbon dessert gingerbread powder?",
-                    slug: "fruitcake-bonbon-dessert-gingerbread-powder"
+                    question: "What Happens If The Price Increases?",
+                    slug: "what-happens-if-the-price-increases?"
                 }
             ]
         },
@@ -147,33 +161,28 @@ const data = {
             questions: [
                 {
                     id: 0,
-                    question: "Marshmallow jelly beans oat cake?",
-                    slug: "marshmallow-jelly-beans-oat-cake"
+                    question: "How Do I Contact Legal?",
+                    slug: "how-do-i-contact-legal"
                 },
                 {
                     id: 1,
-                    question: "Cake ice cream jujubes cookie?",
-                    slug: "cake-ice-cream-jujubes-cookie"
+                    question: "Where Are Your Offices Located?",
+                    slug: "where-are-your-offices-located"
                 },
                 {
                     id: 2,
-                    question: "Sesame snaps tart cake pie chocolate?",
-                    slug: "sesame-snaps-tart-cake-pie-chocolate"
+                    question: "Who Owns The Copyright On Text?",
+                    slug: "who-owns-the-copyright-on-text"
                 },
                 {
                     id: 3,
-                    question: "Chocolate cake chocolate tootsi?",
-                    slug: "chocolate-cake-chocolate-tootsi"
+                    question: "Our Content Policy",
+                    slug: "our-content-policy"
                 },
                 {
                     id: 4,
-                    question: "Caramels lemon drops tiramisu cake?",
-                    slug: "caramels-lemon-drops-tiramisu-cake"
-                },
-                {
-                    id: 5,
-                    question: "Brownie dessert gummies. Tiramisu bear claw apple?",
-                    slug: "brownie-dessert-gummies-tiramisu-bear-claw-apple"
+                    question: "How Do I File A DMCA?",
+                    slug: "how-do-i-file-a-dmca"
                 }
             ]
         },
@@ -185,33 +194,28 @@ const data = {
             questions: [
                 {
                     id: 0,
-                    question: "Macaroon tootsie roll?",
-                    slug: "macaroon-tootsie-roll"
+                    question: "How Do I Download The Android App?",
+                    slug: "how-do-i-download-the-android-app"
                 },
                 {
                     id: 1,
-                    question: "Cheesecake sweet soufflé jelly tiramisu chocolate?",
-                    slug: "cheesecake-sweet-soufflé-jelly-tiramisu-chocolate"
+                    question: "How To Download Our iPad App",
+                    slug: "how-to-download-our-ipad-app"
                 },
                 {
                     id: 2,
-                    question: "Carrot cake topping tiramisu oat?",
-                    slug: "carrot-cake-topping-tiramisu-oat"
+                    question: "Where Can I Upload My Avatar?",
+                    slug: "where-can-i-upload-my-avatar"
                 },
                 {
                     id: 3,
-                    question: "Ice cream soufflé marshmallow?",
-                    slug: "ice-cream-soufflé-marshmallow"
+                    question: "Can I Use My Android Phone?",
+                    slug: "can-i-use-my-android-phone"
                 },
                 {
                     id: 4,
-                    question: "Dragée liquorice dragée jelly beans?",
-                    slug: "dragée-liquorice-dragée-jelly-beans"
-                },
-                {
-                    id: 5,
-                    question: "Lemon drops gingerbread chupa chups tiramisu?",
-                    slug: "lemon-drops-gingerbread-chupa-chups-tiramisu"
+                    question: "Is There An iOS App?",
+                    slug: "is-there-an-ios-app"
                 }
             ]
         },
@@ -223,23 +227,23 @@ const data = {
             questions: [
                 {
                     id: 0,
-                    question: "Brownie dessert gummies?",
-                    slug: "brownie-dessert-gummies"
+                    question: "Customization",
+                    slug: "customization"
                 },
                 {
                     id: 1,
-                    question: "Cookie tiramisu lollipop?",
-                    slug: "cookie-tiramisu-lollipop"
+                    question: "Upgrading",
+                    slug: "upgrading"
                 },
                 {
                     id: 2,
-                    question: "Bonbon sugar plum jelly-o?",
-                    slug: "bonbon-sugar-plum-jelly-o"
+                    question: "Customizing Your Theme",
+                    slug: "customizing-your-theme"
                 },
                 {
                     id: 3,
-                    question: "Halvah chupa chups chupa chups?",
-                    slug: "halvah-chupa-chups-chupa-chups"
+                    question: "Upgrading Your Theme",
+                    slug: "upgrading-your-theme"
                 }
             ]
         }
@@ -250,33 +254,27 @@ const data = {
         relatedQuestions: [
             {
                 id: 0,
-                question: "Cake icing gummi bears?"
+                question: "How Secure Is My Password?"
             },
             {
                 id: 1,
-                question: "Jelly soufflé apple pie?"
+                question: "Can I Change My Username?"
             },
             {
                 id: 2,
-                question: "Soufflé apple pie ice cream cotton?"
+                question: "Where Can I Upload My Avatar?"
             },
             {
                 id: 3,
-                question: "Powder wafer brownie?"
+                question: "How Do I Change My Timezone?"
             },
             {
                 id: 4,
-                question: "Toffee donut dragée cotton candy?"
-            },
-            {
-                id: 5,
-                question: "Soufflé chupa chups chocolate bar?"
+                question: "How Do I Change My Password?"
             }
         ],
         // ! Here we have used require for image source but in API it shall be URL of live image, this is just for demo purpose
-        content: `<p>It has been said that astronomy is a humbling and character-building experience. There is perhaps no better demonstration of the folly of human conceits than this distant image of our tiny world. To me, it underscores our responsibility to deal more kindly with one another, and to preserve and cherish the pale blue dot, the only home we’ve ever known. The Earth is a very small stage in a vast cosmic arena. Think of the rivers of blood spilled by all those generals and emperors so that, in glory and triumph, they could become the momentary masters of a fraction of a dot. Think of the endless cruelties visited by the inhabitants of one corner of this pixel on the scarcely distinguishable inhabitants of some other corner, how frequent their misunderstandings, how eager they are to kill one another, how fervent their hatreds.</p><p class="ql-align-center"><img class="img-fluid w-100" src="${
-            require("@src/assets/images/pages/kb-image.jpg").default
-        }" /></p><h5>Houston</h5><p>that may have seemed like a very long final phase. The auto targeting was taking us right into a … crater, with a large number of big boulders and rocks … and it required …flying manually over the rock field to find a reasonably good area.</p><ul class="list-group list-group-circle ml-2 mt-2"><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >I am a stranger. I come in peace. Take me to your leader and there will be a massive reward for you in eternity.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >It’s just mind-blowingly awesome. I apologize, and I wish I was more articulate, but it’s hard to be articulate when your mind’s blown—but in a very good way.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >A good rule for rocket experimenters to follow is this</a></li></ul>`
+        content: `<p>It has been said that astronomy is a humbling and character-building experience. There is perhaps no better demonstration of the folly of human conceits than this distant image of our tiny world. To me, it underscores our responsibility to deal more kindly with one another, and to preserve and cherish the pale blue dot, the only home we’ve ever known. The Earth is a very small stage in a vast cosmic arena. Think of the rivers of blood spilled by all those generals and emperors so that, in glory and triumph, they could become the momentary masters of a fraction of a dot. Think of the endless cruelties visited by the inhabitants of one corner of this pixel on the scarcely distinguishable inhabitants of some other corner, how frequent their misunderstandings, how eager they are to kill one another, how fervent their hatreds.</p><img class="img-fluid w-100 my-1 rounded" src="${kbImg}" /><h5 class='my-1'>Houston</h5><p>that may have seemed like a very long final phase. The auto targeting was taking us right into a … crater, with a large number of big boulders and rocks … and it required …flying manually over the rock field to find a reasonably good area.</p><ul class="list-group list-group-circle ms-2 mt-2"><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >I am a stranger. I come in peace. Take me to your leader and there will be a massive reward for you in eternity.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >It’s just mind-blowingly awesome. I apologize, and I wish I was more articulate, but it’s hard to be articulate when your mind’s blown—but in a very good way.</a></li><li class="list-group-item"><a class="text-body" href="/" rel="noopener noreferrer" >A good rule for rocket experimenters to follow is this</a></li></ul>`
     }
 }
 

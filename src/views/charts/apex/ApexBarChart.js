@@ -19,7 +19,8 @@ const ApexBarChart = ({ info, direction }) => {
       bar: {
         horizontal: true,
         barHeight: '30%',
-        borderRadius: [10]
+        borderRadius: 8,
+        borderRadiusApplication: 'end'
       }
     },
     grid: {

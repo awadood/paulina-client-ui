@@ -5,90 +5,97 @@ import { Trans } from "react-i18next"
 
 // ** Styles
 import "@styles/base/pages/page-knowledge-base.scss"
+import kbImg from "@src/assets/images/pages/kb-image.jpg"
+import apiImg from "@src/assets/images/illustration/api.svg"
+import salesImg from "@src/assets/images/illustration/sales.svg"
+import emailImg from "@src/assets/images/illustration/email.svg"
+import demandImg from "@src/assets/images/illustration/demand.svg"
+import marketingImg from "@src/assets/images/illustration/marketing.svg"
+import personalizationImg from "@src/assets/images/illustration/personalization.svg"
 
 const SystemSettings = () => {
     const settings = [
         {
             id: 1,
             category: "promotions",
-            img: require("@src/assets/images/illustration/sales.svg").default,
+            img: salesImg,
             title: <Trans i18nKey="system_promotions" />,
             desc: <Trans i18nKey="system_promotions_desc" />
         },
         {
             id: 2,
             category: "discounts",
-            img: require("@src/assets/images/illustration/marketing.svg").default,
+            img: marketingImg,
             title: <Trans i18nKey="system_discounts" />,
             desc: <Trans i18nKey="system_discounts_desc" />
         },
         {
             id: 3,
             category: "services",
-            img: require("@src/assets/images/illustration/api.svg").default,
+            img: apiImg,
             title: <Trans i18nKey="system_services" />,
             desc: <Trans i18nKey="system_services_desc" />
         },
         {
             id: 4,
             category: "inventory",
-            img: require("@src/assets/images/illustration/personalization.svg").default,
+            img: personalizationImg,
             title: <Trans i18nKey="system_inventory" />,
             desc: <Trans i18nKey="system_inventory_desc" />
         },
         {
             id: 5,
             category: "marketing",
-            img: require("@src/assets/images/illustration/email.svg").default,
+            img: emailImg,
             title: <Trans i18nKey="system_marketing" />,
             desc: <Trans i18nKey="system_marketing_desc" />
         },
         {
             id: 6,
             category: "document-types",
-            img: require("@src/assets/images/illustration/email.svg").default,
+            img: emailImg,
             title: <Trans i18nKey="system_doc_types" />,
             desc: <Trans i18nKey="system_doc_types_desc" />
         },
         {
             id: 7,
             category: "date-types",
-            img: require("@src/assets/images/illustration/email.svg").default,
+            img: emailImg,
             title: <Trans i18nKey="system_date_types" />,
             desc: <Trans i18nKey="system_date_types_desc" />
         },
         {
             id: 8,
             category: "expenses",
-            img: require("@src/assets/images/illustration/demand.svg").default,
+            img: demandImg,
             title: <Trans i18nKey="system_expenses" />,
             desc: <Trans i18nKey="system_expenses_desc" />
         },
         {
             id: 9,
             category: "questionnaires",
-            img: require("@src/assets/images/illustration/demand.svg").default,
+            img: demandImg,
             title: <Trans i18nKey="system_questionnaires" />,
             desc: <Trans i18nKey="system_questionnaires_desc" />
         },
         {
             id: 10,
             category: "users",
-            img: require("@src/assets/images/illustration/sales.svg").default,
+            img: salesImg,
             title: <Trans i18nKey="system_users" />,
             desc: <Trans i18nKey="system_users_desc" />
         },
         {
             id: 11,
             category: "schedules",
-            img: require("@src/assets/images/illustration/marketing.svg").default,
+            img: marketingImg,
             title: <Trans i18nKey="system_schedules" />,
             desc: <Trans i18nKey="system_schedules_desc" />
         },
         {
             id: 12,
             category: "setup",
-            img: require("@src/assets/images/illustration/api.svg").default,
+            img: apiImg,
             title: <Trans i18nKey="system_setup" />,
             desc: <Trans i18nKey="system_setup_desc" />
         }

@@ -1,9 +1,10 @@
 import { Card, CardHeader, CardTitle, CardBody, CardText, Media } from "reactstrap"
+import avatarBlank from "@src/assets/images/avatars/avatar-blank.png"
 
 const Absentees = ({ colors, trackBgColor }) => {
     const statesArr = [
         {
-            avatar: require("@src/assets/images/avatars/avatar-blank.png").default,
+            avatar: avatarBlank,
             title: "Google Chrome",
             value: "54.4%",
             chart: {
@@ -48,7 +49,7 @@ const Absentees = ({ colors, trackBgColor }) => {
             }
         },
         {
-            avatar: require("@src/assets/images/avatars/avatar-blank.png").default,
+            avatar: avatarBlank,
             title: "Mozila Firefox",
             value: "6.1%",
             chart: {
@@ -93,7 +94,7 @@ const Absentees = ({ colors, trackBgColor }) => {
             }
         },
         {
-            avatar: require("@src/assets/images/avatars/avatar-blank.png").default,
+            avatar: avatarBlank,
             title: "Apple Safari",
             value: "14.6%",
             chart: {
@@ -138,7 +139,7 @@ const Absentees = ({ colors, trackBgColor }) => {
             }
         },
         {
-            avatar: require("@src/assets/images/avatars/avatar-blank.png").default,
+            avatar: avatarBlank,
             title: "Internet Explorer",
             value: "4.2%",
             chart: {
@@ -183,7 +184,7 @@ const Absentees = ({ colors, trackBgColor }) => {
             }
         },
         {
-            avatar: require("@src/assets/images/avatars/avatar-blank.png").default,
+            avatar: avatarBlank,
             title: "Opera Mini",
             value: "8.4%",
             chart: {

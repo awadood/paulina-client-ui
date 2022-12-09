@@ -20,6 +20,9 @@ import "@styles/base/pages/app-invoice.scss"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/base/pages/app-ecommerce.scss"
 import "./bill.scss"
+import product27 from "@src/assets/images/pages/eCommerce/27.png"
+import product26 from "@src/assets/images/pages/eCommerce/26.png"
+import fullLogo from "@src/assets/images/logo/full-logo.svg"
 
 const BillForm = (props) => {
     //TODO should remove discountId and callback
@@ -87,7 +90,7 @@ const BillForm = (props) => {
                 "After thousands of samples of palm data, we designed this ergonomic mouse. The laptop mouse has a streamlined arc and thumb rest to help reduce the stress caused by prolonged use of the laptop mouse.",
             brand: "VicTsing",
             price: 10.99,
-            image: require("@src/assets/images/pages/eCommerce/27.png").default,
+            image: product27,
             hasFreeShipping: true,
             rating: 2
         },
@@ -99,7 +102,7 @@ const BillForm = (props) => {
                 "Redesigned for luxury — Thoughtfully refined and strikingly elegant, the latest Bose sunglasses blend enhanced features and designs for an elevated way to listen",
             brand: "Bose",
             price: 249.0,
-            image: require("@src/assets/images/pages/eCommerce/26.png").default,
+            image: product26,
             hasFreeShipping: false,
             rating: 5
         },
@@ -111,7 +114,7 @@ const BillForm = (props) => {
                 "Are you looking for a smart watch, which can not only easily keep tracking of your steps, calories, heart rate and sleep quality, but also keep you informed of incoming calls.",
             brand: "Willful",
             price: 29.99,
-            image: require("@src/assets/images/pages/eCommerce/25.png").default,
+            image: product27,
             hasFreeShipping: false,
             rating: 5
         }
@@ -136,7 +139,7 @@ const BillForm = (props) => {
                             <div className="d-flex justify-content-between flex-md-row flex-column invoice-spacing mt-0">
                                 <div>
                                     <div className="logo-wrapper">
-                                        <img src={require(`@src/assets/images/logo/full-logo.svg`).default} height={26} />
+                                        <img src={fullLogo} height={26} />
                                     </div>
                                     <p className="card-text mb-25">Office 149, 450 South Brand Brooklyn</p>
                                     <p className="card-text mb-25">San Diego County, CA 91905, USA</p>

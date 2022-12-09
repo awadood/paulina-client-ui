@@ -5,6 +5,9 @@ import { useContext, Suspense } from 'react'
 // ** Context Imports
 import { AbilityContext } from '@src/utility/context/Can'
 
+// ** Spinner Import
+import Spinner from '../spinner/Loading-spinner'
+
 const PrivateRoute = ({ children, route }) => {
   // ** Hooks & Vars
   const ability = useContext(AbilityContext)
@@ -34,7 +37,7 @@ const PrivateRoute = ({ children, route }) => {
     }
   }
 
-  return <Suspense fallback={null}>{children}</Suspense>
+  return <Suspense fallback={<Spinner className='content-loader' />}>{children}</Suspense>
 }
 
 export default PrivateRoute

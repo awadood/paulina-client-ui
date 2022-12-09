@@ -42,6 +42,11 @@ import {
   UncontrolledButtonDropdown
 } from 'reactstrap'
 
+// ** Avatar Images
+import avatar1 from '@src/assets/images/avatars/1-small.png'
+import avatar9 from '@src/assets/images/avatars/9-small.png'
+import avatar10 from '@src/assets/images/avatars/10-small.png'
+
 // ** Styles
 import '@styles/react/apps/app-invoice.scss'
 import '@styles/react/libs/tables/react-dataTable-component.scss'
@@ -88,7 +93,7 @@ const data = [
     },
     service: 'UI/UX Design & Development',
     total: 5219,
-    avatar: require('@src/assets/images/avatars/10-small.png').default,
+    avatar: avatar10,
     invoiceStatus: 'Downloaded',
     balance: 0,
     dueDate: '15 Dec 2019'
@@ -106,7 +111,7 @@ const data = [
     },
     service: 'Unlimited Extended License',
     total: 3719,
-    avatar: require('@src/assets/images/avatars/1-small.png').default,
+    avatar: avatar1,
     invoiceStatus: 'Paid',
     balance: 0,
     dueDate: '03 Nov 2019'
@@ -124,7 +129,7 @@ const data = [
     },
     service: 'Software Development',
     total: 4749,
-    avatar: require('@src/assets/images/avatars/9-small.png').default,
+    avatar: avatar9,
     invoiceStatus: 'Sent',
     balance: 0,
     dueDate: '11 Feb 2020'
@@ -142,7 +147,7 @@ const data = [
     },
     service: 'UI/UX Design & Development',
     total: 4056,
-    avatar: require('@src/assets/images/avatars/10-small.png').default,
+    avatar: avatar10,
     invoiceStatus: 'Draft',
     balance: '$815',
     dueDate: '30 Jun 2019'

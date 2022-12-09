@@ -30,7 +30,13 @@ import CardCongratulations from '@src/views/ui-elements/cards/advance/CardCongra
 
 // ** Images
 import jsonImg from '@src/assets/images/icons/json.png'
-import ceo from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+
+// ** Avatar Imports
+import avatar6 from '@src/assets/images/portrait/small/avatar-s-6.jpg'
+import avatar7 from '@src/assets/images/portrait/small/avatar-s-7.jpg'
+import avatar8 from '@src/assets/images/portrait/small/avatar-s-8.jpg'
+import avatar9 from '@src/assets/images/portrait/small/avatar-s-9.jpg'
+import avatar20 from '@src/assets/images/portrait/small/avatar-s-20.jpg'
 
 // ** Styles
 import '@styles/react/libs/charts/apex-charts.scss'
@@ -46,35 +52,35 @@ const AnalyticsDashboard = () => {
       imgHeight: 33,
       title: 'Billy Hopkins',
       placement: 'bottom',
-      img: require('@src/assets/images/portrait/small/avatar-s-9.jpg').default
+      img: avatar9
     },
     {
       imgWidth: 33,
       imgHeight: 33,
       title: 'Amy Carson',
       placement: 'bottom',
-      img: require('@src/assets/images/portrait/small/avatar-s-6.jpg').default
+      img: avatar6
     },
     {
       imgWidth: 33,
       imgHeight: 33,
       title: 'Brandon Miles',
       placement: 'bottom',
-      img: require('@src/assets/images/portrait/small/avatar-s-8.jpg').default
+      img: avatar8
     },
     {
       imgWidth: 33,
       imgHeight: 33,
       title: 'Daisy Weber',
       placement: 'bottom',
-      img: require('@src/assets/images/portrait/small/avatar-s-7.jpg').default
+      img: avatar7
     },
     {
       imgWidth: 33,
       imgHeight: 33,
       title: 'Jenny Looper',
       placement: 'bottom',
-      img: require('@src/assets/images/portrait/small/avatar-s-20.jpg').default
+      img: avatar20
     }
   ]
   const data = [
@@ -98,7 +104,7 @@ const AnalyticsDashboard = () => {
       color: 'warning',
       customContent: (
         <div className='d-flex align-items-center'>
-          <Avatar img={ceo} />
+          <Avatar img={avatar9} />
           <div className='ms-50'>
             <h6 className='mb-0'>John Doe (Client)</h6>
             <span>CEO of Infibeam</span>

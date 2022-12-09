@@ -13,6 +13,10 @@ import InputPasswordToggle from '@components/input-password-toggle'
 // ** Reactstrap Imports
 import { Row, Col, CardTitle, CardText, Form, Label, Input, Button } from 'reactstrap'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/register-v2.svg'
+import illustrationsDark from '@src/assets/images/pages/register-v2-dark.svg'
+
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
 
@@ -20,8 +24,7 @@ const RegisterCover = () => {
   // ** Hooks
   const { skin } = useSkin()
 
-  const illustration = skin === 'dark' ? 'register-v2-dark.svg' : 'register-v2.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
   return (
     <div className='auth-wrapper auth-cover'>

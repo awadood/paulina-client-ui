@@ -154,7 +154,7 @@ const TaskSidebar = props => {
       const labelsArr = []
       const assignedArr = []
 
-      if (assignedTo.length) {
+      if (data.assignedTo && assignedTo.length) {
         assignedTo.map(item => {
           assignedArr.push({ title: item.label, img: item.img })
         })

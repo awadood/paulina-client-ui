@@ -5,7 +5,7 @@ import { Fragment } from 'react'
 import classnames from 'classnames'
 import { Star } from 'react-feather'
 import SwiperCore, { Navigation } from 'swiper'
-import { Swiper, SwiperSlide } from 'swiper/react/swiper-react'
+import { Swiper, SwiperSlide } from 'swiper/react'
 
 // ** Reactstrap Imports
 import { CardText } from 'reactstrap'

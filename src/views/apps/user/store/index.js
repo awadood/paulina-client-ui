@@ -25,14 +25,14 @@ export const getUser = createAsyncThunk('appUsers/getUser', async id => {
 
 export const addUser = createAsyncThunk('appUsers/addUser', async (user, { dispatch, getState }) => {
   await axios.post('/apps/users/add-user', user)
-  await dispatch(getData(getState().user.params))
+  await dispatch(getData(getState().users.params))
   await dispatch(getAllData())
   return user
 })
 
 export const deleteUser = createAsyncThunk('appUsers/deleteUser', async (id, { dispatch, getState }) => {
   await axios.delete('/apps/users/delete', { id })
-  await dispatch(getData(getState().user.params))
+  await dispatch(getData(getState().users.params))
   await dispatch(getAllData())
   return id
 })

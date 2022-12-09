@@ -7,6 +7,10 @@ import { useSkin } from '@hooks/useSkin'
 // ** Reactstrap Imports
 import { Row, Col, CardTitle, CardText, Button, Form, Input } from 'reactstrap'
 
+// ** Illustrations Imports
+import illustrationsLight from '@src/assets/images/pages/two-steps-verification-illustration.svg'
+import illustrationsDark from '@src/assets/images/pages/two-steps-verification-illustration-dark.svg'
+
 // ** Styles
 import '@styles/react/pages/page-authentication.scss'
 
@@ -14,10 +18,7 @@ const TwoStepsCover = () => {
   // ** Hooks
   const { skin } = useSkin()
 
-  const illustration =
-      skin === 'dark' ? 'two-steps-verification-illustration-dark.svg' : 'two-steps-verification-illustration.svg',
-    source = require(`@src/assets/images/pages/${illustration}`).default
-
+  const source = skin === 'dark' ? illustrationsDark : illustrationsLight
   return (
     <div className='auth-wrapper auth-cover'>
       <Row className='auth-inner m-0'>

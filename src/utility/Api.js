@@ -1,7 +1,7 @@
 import axios from "axios"
 
 const httpClientConfig = {
-    baseURL: import.meta.env.REACT_APP_API_BASE_URL,
+    baseURL: import.meta.env.VITE_API_BASE_URL,
     timeout: 30000,
     withCredentials: true,
     // xsrfHeaderName: "X-XSRF-Token",
