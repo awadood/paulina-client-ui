@@ -52,7 +52,7 @@ const VerticalMenuHeader = (props) => {
                 <li className="nav-item me-auto">
                     <NavLink to={user ? getHomeRouteForLoggedInUser(user.role) : "/"} className="navbar-brand">
                         <span className="brand-logo">
-                            <img src={themeConfig.app.appLogoImage} alt="logo" />
+                            <img src={themeConfig.app.appLogoImage} height="25px" alt="logo" />
                         </span>
                         <h2 className="brand-text mb-0">
                             <img src={themeConfig.app.paulinaImage} alt="PAULINA" />
