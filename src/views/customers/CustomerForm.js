@@ -27,16 +27,16 @@ yup.setLocale(MESSAGES)
 const CustomerForm = (props) => {
     const { t } = useTranslation()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        id: props.customer.id || 0,
-        name: props.customer.name || "",
-        contact_number: props.customer.contact_number || "",
+        id: props.customer?.id || 0,
+        name: props.customer?.name || "",
+        contact_number: props.customer?.contact_number || "",
         email: "",
         profession: "",
         dob: "",
         nationality: "",
         booking_allowed: true,
-        conditions: props.customer.conditions || "",
-        notes: props.customer.notes || "",
+        conditions: props.customer?.conditions || "",
+        notes: props.customer?.notes || "",
         group_id: 0
     })
 
@@ -103,7 +103,7 @@ const CustomerForm = (props) => {
     useEffect(() => {
         props.loadCustomerGroups()
 
-        if (props.customer.id > 0) {
+        if (props.customer?.id > 0) {
             props.findCustomer(props.customer.id, handleCustomerFound, null)
         }
     }, [])

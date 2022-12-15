@@ -126,7 +126,7 @@
     "//** ---------------------------------- Agenda -> Bill": "",
 
     "bill": "Bill",
-    "btn_create_bill": "Save",
+    "btn_create_bill": "Create Bill",
     "lb_invoice": "Invoice",
     "lb_invoice_date": "Date",
     "lb_item_service": "Service",

@@ -69,9 +69,9 @@ const EventModal = (props) => {
                 setFormModal(false)
                 if (createBillClicked) {
                     setCreateBillClicked(false)
-                    setSubmitting(false)
                     setBillModal(true)
                 }
+                setSubmitting(false)
             }
 
             if (
