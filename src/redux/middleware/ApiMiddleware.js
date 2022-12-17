@@ -5,6 +5,8 @@ import { apiCallBegan, apiCallSuccess, apiCallFailed } from "../api"
 import { logout } from "../auth"
 import httpClient from "@src/utility/Api"
 
+const knownErrors = [422, 423, 430, 431, 432]
+
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
 /*prettier-ignore-end */
@@ -65,7 +67,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
     } catch (error) {
         console.error(error)
         if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
-        if ([422, 423].includes(error.response?.status)) toast.error(error.response.data.message)
+        if (knownErrors.includes(error.response?.status)) toast.error(error.response.data.message)
 
         //For general purpose for each successful api call
         dispatch(apiCallFailed(error.response?.data?.message))

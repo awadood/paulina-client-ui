@@ -6,10 +6,7 @@ import { Modal, ModalBody, ModalHeader } from "reactstrap"
 import BillForm from "./BillForm"
 
 const BillModal = (props) => {
-    const { billModal, setBillModal, customerId, agendaDate } = { ...props }
-    const afterCreateUpdateEventHandled = () => {
-        setBillModal(false)
-    }
+    const { billModal, setBillModal } = { ...props }
 
     return (
         <Modal isOpen={billModal} toggle={() => setBillModal(!billModal)} className="modal-dialog-centered modal-fullscreen">
@@ -19,7 +16,7 @@ const BillModal = (props) => {
                 </span>
             </ModalHeader>
             <ModalBody className="pb-5 px-sm-4 mx-50">
-                <BillForm discountId={0} callback={afterCreateUpdateEventHandled} {...props} />
+                <BillForm {...props} />
             </ModalBody>
         </Modal>
     )

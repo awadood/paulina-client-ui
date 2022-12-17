@@ -87,26 +87,14 @@ const agendaSlice = createSlice({
             })
 
             if (index >= 0) agenda.events.data[index].current_state = action.payload.requestPayload.state_code
-        },
-
-        billablesReceived: (agenda, action) => {
-            agenda.billables = action.payload.responseData
         }
     }
 })
 
 export default agendaSlice.reducer
 
-export const {
-    resourcesReceived,
-    scheduleReceived,
-    eventsReceived,
-    eventCreated,
-    eventUpdated,
-    eventDeleted,
-    bookingStateChanged,
-    billablesReceived
-} = agendaSlice.actions
+export const { resourcesReceived, scheduleReceived, eventsReceived, eventCreated, eventUpdated, eventDeleted, bookingStateChanged } =
+    agendaSlice.actions
 
 /*
 |--------------------------------------------------------------------------
@@ -224,16 +212,28 @@ export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) 
 
 /*
 |--------------------------------------------------------------------------
-| Action Creators - Billing - load customer's billable bookings
+| Action Creators - Billing - load, create
 |--------------------------------------------------------------------------
 */
 
 export const loadBillableBookings = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BILLS}/${payload.agendaDate}/billables/${payload.customerId}`,
+            url: `${BILLS}/${payload.agendaDate}/${payload.customerId}`,
             method: "get",
-            onSuccess: { actions: [billablesReceived.type], callback: successHandler },
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const createBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS}`,
+            method: "post",
+            data: payload,
+            onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

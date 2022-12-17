@@ -17,7 +17,7 @@ import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, Modal
 import { colorPayment, statuses, paymentStatuses } from "./constants"
 import ServiceModal from "./ServiceModal"
 import CustomerModal from "./CustomerModal"
-import BillModal from "./bill/BillModal"
+import BillModal from "./BillModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -214,14 +214,14 @@ const EventModal = (props) => {
                                     <Col lg={3} sm={6} className="mb-md-0 px-0">
                                         <Input
                                             type="radio"
-                                            id="SCHEDULED"
+                                            id={statuses.SCHEDULED}
                                             name="bookingState"
-                                            value="SCHEDULED"
-                                            className="custom-option-item-check-scheduled"
-                                            checked={formik.values.current_state === "SCHEDULED"}
+                                            value={statuses.SCHEDULED}
+                                            className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
+                                            checked={formik.values.current_state === statuses.SCHEDULED}
                                             onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
-                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="SCHEDULED">
+                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.SCHEDULED}>
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Scheduled</span>
                                         </label>
                                     </Col>
@@ -229,14 +229,14 @@ const EventModal = (props) => {
                                         <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
-                                                id="ONGOING"
+                                                id={statuses.ONGOING}
                                                 name="bookingState"
-                                                value="ONGOING"
-                                                className="custom-option-item-check-ongoing"
-                                                checked={formik.values.current_state === "ONGOING"}
+                                                value={statuses.ONGOING}
+                                                className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
+                                                checked={formik.values.current_state === statuses.ONGOING}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="ONGOING">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.ONGOING}>
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Ongoing</span>
                                             </label>
                                         </Col>
@@ -245,14 +245,14 @@ const EventModal = (props) => {
                                         <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
-                                                id="NO_SHOW_UP"
+                                                id={statuses.NO_SHOW_UP}
                                                 name="bookingState"
-                                                value="NO_SHOW_UP"
-                                                className="custom-option-item-check-clientNotAppeared"
+                                                value={statuses.NO_SHOW_UP}
+                                                className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                                 checked={formik.values.current_state === "NO_SHOW_UP"}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="NO_SHOW_UP">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.NO_SHOW_UP}>
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">No Show-up</span>
                                             </label>
                                         </Col>
@@ -261,14 +261,14 @@ const EventModal = (props) => {
                                         <Col lg={3} sm={6} className="mb-md-0 px-0">
                                             <Input
                                                 type="radio"
-                                                id="COMPLETED"
+                                                id={statuses.COMPLETED}
                                                 name="bookingState"
-                                                value="COMPLETED"
-                                                className="custom-option-item-check-completed"
-                                                checked={formik.values.current_state === "COMPLETED"}
+                                                value={statuses.COMPLETED}
+                                                className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
+                                                checked={formik.values.current_state === statuses.COMPLETED}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
-                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="COMPLETED">
+                                            <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.COMPLETED}>
                                                 <span className="custom-option-item-title h6 fw-bolder mb-0">Completed</span>
                                             </label>
                                         </Col>
@@ -276,14 +276,14 @@ const EventModal = (props) => {
                                     <Col lg={3} sm={6} className="mb-md-0 px-0">
                                         <Input
                                             type="radio"
-                                            id="CANCELED"
+                                            id={statuses.CANCELED}
                                             name="bookingState"
-                                            value="CANCELED"
-                                            className="custom-option-item-check-canceled"
-                                            checked={formik.values.current_state === "CANCELED"}
+                                            value={statuses.CANCELED}
+                                            className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
+                                            checked={formik.values.current_state === statuses.CANCELED}
                                             onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
-                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor="CANCELED">
+                                        <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.CANCELED}>
                                             <span className="custom-option-item-title h6 fw-bolder mb-0">Canceled</span>
                                         </label>
                                     </Col>

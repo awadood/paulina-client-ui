@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next"
 
 // ** Source Import
 import Breadcrumbs from "@src/views/util/breadcrumbs"
-import BillForm from "./BillForm"
+import BillForm from "../BillForm"
 import { ROUTE_ROSTER } from "@src/router/routes/Modules"
 
 const Bill = (props) => {

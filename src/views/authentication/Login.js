@@ -6,7 +6,7 @@ import { connect } from "react-redux"
 import { useFormik } from "formik"
 import * as yup from "yup"
 import { HelpCircle } from "react-feather"
-import { Alert, Button, CardText, CardTitle, Col, Form, FormFeedback, Input, Label, Row, Spinner, UncontrolledTooltip } from "reactstrap"
+import { Alert, Button, CardText, CardTitle, Col, Form, FormFeedback, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
 
 // ** Source Import
 import InputPasswordToggle from "@components/input-password-toggle"
@@ -14,6 +14,7 @@ import { useSkin } from "@hooks/useSkin"
 import { ROUTE_DASHBOARD, ROUTE_FORGOT_PASSWORD, ROUTE_PAULINA, ROUTE_REGISTER } from "@src/router/routes/Modules"
 import { AbilityContext } from "@src/utility/context/Can"
 import { MESSAGES } from "@src/utility/validation"
+import { SmallSpinner } from "@src/views/util/spinner"
 import { login } from "@store/auth"
 import { setUserData } from "@utils"
 
@@ -131,7 +132,7 @@ const Login = (props) => {
                             </div>
 
                             <Button color="primary" type="submit" disabled={props.api.loading} block>
-                                {props.api.loading && <Spinner color="white" size="sm" className="mr-50" />}
+                                {props.api.loading && <SmallSpinner />}
                                 <Trans i18nKey="lb_sign_in" />
                             </Button>
                         </Form>

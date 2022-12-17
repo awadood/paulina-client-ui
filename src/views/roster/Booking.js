@@ -1,13 +1,23 @@
 // ** React Imports
+import { Badge } from "reactstrap"
 
 // ** Source Imports
+import { paymentStatuses } from "./constants"
 
 // ** Styles Imports
 
 export default function BookingEvent({ event }) {
     return (
         <div className="custom-event" id="booking_event">
-            <div className="event-title">{event.customer_name}</div>
+            <div className="event-title">
+                {event.customer_name}
+
+                {[paymentStatuses.UNPAID, paymentStatuses.REFUNDED].includes(event.payment_status) && (
+                    <Badge className="float-end payment-status" color="dark" pill>
+                        {event.payment_status}
+                    </Badge>
+                )}
+            </div>
             <div className="event-title">{event.service_name}</div>
         </div>
     )
