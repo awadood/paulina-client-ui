@@ -12,6 +12,7 @@ import { Button, Card, CardBody, Col, Input, InputGroup, InputGroupText, Label, 
 // ** Source Import
 import { paymentMethods } from "./constants"
 import ServiceItem from "./ServiceItem"
+import ProductItem, { blankProduct } from "./ProductItem"
 import Repeater from "@components/repeater"
 import UILoader from "@components/ui-loader"
 import { GrowSpinner } from "@src/views/util/spinner"
@@ -24,8 +25,6 @@ import { overlayColor } from "@utils"
 import "@styles/base/pages/app-invoice.scss"
 import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/base/pages/app-ecommerce.scss"
-import product27 from "@src/assets/images/pages/eCommerce/27.png"
-import product26 from "@src/assets/images/pages/eCommerce/26.png"
 import fullLogo from "@src/assets/images/logo/full-logo.svg"
 
 const BillForm = (props) => {
@@ -41,7 +40,6 @@ const BillForm = (props) => {
     const [notes, setNotes] = useState(null)
     const [btnEnabled, setBtnEnabled] = useState(false)
     const [errorMessage, setErrorMessage] = useState()
-    const [count, setCount] = useState(2)
 
     const validateBillingInfo = (total, payment) => {
         if (total === payment.cash + payment.credit_card + payment.debit_card) {
@@ -87,6 +85,18 @@ const BillForm = (props) => {
 
         setPaymentVia(payment)
         validateBillingInfo(summary.total, payment)
+    }
+
+    const addProduct = () => {
+        const updated = JSON.parse(JSON.stringify(products))
+        updated.push({ ...blankProduct })
+        setProducts(updated)
+    }
+
+    const updateProducts = (product, index) => {
+        const updated = JSON.parse(JSON.stringify(products))
+        updated[index] = { ...product }
+        setProducts(updated)
     }
 
     const onCreateBill = () => {
@@ -181,14 +191,14 @@ const BillForm = (props) => {
                                             return <ServiceItem booking={bookings[i]} key={i} onChangePrice={onChangePrice} />
                                         } else {
                                             const idx = i - bookings.length
-                                            return <ProductItem booking={products[idx]} key={idx} onChangePrice={onChangePrice} />
+                                            return <ProductItem updateProducts={updateProducts} key={i} />
                                         }
                                     }}
                                 </Repeater>
 
                                 <Row className="mt-1">
                                     <Col sm="12" className="px-0">
-                                        <Button color="primary" size="sm" className="btn-add-new" onClick={() => setCount(count + 1)}>
+                                        <Button color="primary" size="sm" className="btn-add-new" onClick={addProduct}>
                                             <Plus size={14} className="me-25" /> <span className="align-middle">Add Product</span>
                                         </Button>
                                     </Col>
