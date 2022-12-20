@@ -19,8 +19,8 @@ export const blankProduct = {
 }
 
 const ProductItem = (props) => {
-    const { key, updateProducts, inventory } = { ...props }
-    const [selectedProduct, setSelectedProduct] = useState()
+    const { index, updateItem, removeItem, inventory } = { ...props }
+    const [selectedProduct, setSelectedProduct] = useState(null)
     const [quantity, setQuantity] = useState(1)
     const [price, setPrice] = useState(1)
 
@@ -36,7 +36,7 @@ const ProductItem = (props) => {
 
     const deleteForm = (e) => {
         e.preventDefault()
-        e.target.closest(".repeater-wrapper").remove()
+        removeItem(null, index)
     }
 
     const newProduct = (product_id, quantity, retail_price, final_price) => {
@@ -48,7 +48,7 @@ const ProductItem = (props) => {
         const newPrice = quantity * productOption.retail_price
         setPrice(newPrice)
         const product = newProduct(productOption.value, quantity, productOption.retail_price, newPrice)
-        updateProducts(product, key)
+        updateItem(index, product)
     }
 
     const onChangeQuantity = (newQuantity) => {
@@ -56,7 +56,7 @@ const ProductItem = (props) => {
         const newPrice = newQuantity * selectedProduct.retail_price
         setPrice(newPrice)
         const product = newProduct(selectedProduct.value, newQuantity, selectedProduct.retail_price, newPrice)
-        updateProducts(product, key)
+        updateItem(index, product)
     }
 
     useEffect(() => {
@@ -64,7 +64,7 @@ const ProductItem = (props) => {
     }, [])
 
     return (
-        <Row key={key} className="repeater-wrapper">
+        <Row className="repeater-wrapper">
             <Col className="d-flex product-details-border position-relative pe-0" sm="12">
                 <Row className="w-100 pe-lg-0 pe-1 py-50">
                     <Col className="mb-lg-0 mt-lg-0 mt-1" lg="6" sm="12">

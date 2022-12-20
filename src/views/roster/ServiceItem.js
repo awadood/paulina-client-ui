@@ -4,15 +4,15 @@ import { X } from "react-feather"
 import { CardText, Col, Input, Row } from "reactstrap"
 
 const ServiceItem = (props) => {
-    const { booking, key, onChangePrice } = { ...props }
+    const { booking, onChangePrice, removeItem } = { ...props }
 
     const deleteForm = (e) => {
         e.preventDefault()
-        e.target.closest(".repeater-wrapper").remove()
+        removeItem(booking.id, null)
     }
 
     return (
-        <Row key={key} className="repeater-wrapper">
+        <Row className="repeater-wrapper">
             <Col className="d-flex product-details-border position-relative pe-0" sm="12">
                 <Row className="w-100 pe-lg-0 pe-1 py-50">
                     <Col className="mb-lg-0 mt-lg-0 mt-1" lg="8" sm="12">

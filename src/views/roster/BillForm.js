@@ -27,6 +27,22 @@ import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/base/pages/app-ecommerce.scss"
 import fullLogo from "@src/assets/images/logo/full-logo.svg"
 
+const calculateTotal = ({ subtotal, promotion, discount, tax }) => subtotal - promotion - discount + tax
+
+const calculateSubtotal = (bookings, products) => {
+    let subtotal = 0
+    bookings.map((booking) => {
+        const finalPrice = Math.round(booking.final_price * 100) / 100 //ensure two decimal places
+        subtotal = Math.round((subtotal + finalPrice) * 100) / 100
+    })
+    products.map((product) => {
+        const finalPrice = Math.round(product.final_price * 100) / 100 //ensure two decimal places
+        subtotal = Math.round((subtotal + finalPrice) * 100) / 100
+    })
+
+    return subtotal
+}
+
 const BillForm = (props) => {
     const { setBillModal, customerId, agendaDate, discounts, promotions } = { ...props }
     const { t } = useTranslation()
@@ -52,13 +68,8 @@ const BillForm = (props) => {
     }
 
     const updateBookings = (updatedBookings) => {
-        let subtotal = 0
-        updatedBookings.map((billable) => {
-            const finalPrice = Math.round(billable.final_price * 100) / 100 //ensure two decimal places
-            subtotal += finalPrice
-        })
-        const total = subtotal - summary.promotion - summary.discount + summary.tax
-
+        const subtotal = calculateSubtotal(updatedBookings, products)
+        const total = calculateTotal({ ...summary, subtotal })
         setBookings(updatedBookings)
         setSummary({ ...summary, subtotal, total })
         validateBillingInfo(total, { ...paymentVia })
@@ -67,11 +78,11 @@ const BillForm = (props) => {
     const onChangePrice = (id, finalPrice) => {
         if (isNaN(finalPrice)) return
 
-        const updated = bookings.map((billable) => {
-            if (billable.id === id && billable.retail_price !== finalPrice) {
-                return { ...billable, final_price: finalPrice }
+        const updated = bookings.map((booking) => {
+            if (booking.id === id && booking.retail_price !== finalPrice) {
+                return { ...booking, final_price: finalPrice }
             }
-            return { ...billable }
+            return { ...booking }
         })
 
         updateBookings(updated)
@@ -87,16 +98,37 @@ const BillForm = (props) => {
         validateBillingInfo(summary.total, payment)
     }
 
-    const addProduct = () => {
+    const addBlankProduct = () => {
         const updated = JSON.parse(JSON.stringify(products))
         updated.push({ ...blankProduct })
         setProducts(updated)
     }
 
-    const updateProducts = (product, index) => {
-        const updated = JSON.parse(JSON.stringify(products))
-        updated[index] = { ...product }
-        setProducts(updated)
+    const updateBlankProduct = (index, product) => {
+        if (product.product_id === 0 || !(index >= 0)) return
+
+        const parsedProducts = JSON.parse(JSON.stringify(products))
+        parsedProducts[index] = { ...product }
+        updateProducts(parsedProducts)
+    }
+
+    const updateProducts = (updatedProducts) => {
+        setProducts(updatedProducts)
+        const subtotal = calculateSubtotal(bookings, updatedProducts)
+        const total = calculateTotal({ ...summary, subtotal })
+        setSummary({ ...summary, subtotal, total })
+    }
+
+    const onRemoveItem = (bookingId, productIndex) => {
+        if (bookingId > 0) {
+            const updatedBookings = bookings.filter((booking) => booking.id !== bookingId)
+            updateBookings(updatedBookings)
+        }
+
+        if (productIndex !== null && productIndex >= 0) {
+            const updatedProducts = products.filter((product, index) => index !== productIndex)
+            updateProducts(updatedProducts)
+        }
     }
 
     const onCreateBill = () => {
@@ -188,17 +220,30 @@ const BillForm = (props) => {
                                 <Repeater count={(bookings.length || 0) + (products.length || 0) || 0}>
                                     {(i) => {
                                         if (i < bookings.length) {
-                                            return <ServiceItem booking={bookings[i]} key={i} onChangePrice={onChangePrice} />
+                                            return (
+                                                <ServiceItem
+                                                    key={i}
+                                                    booking={bookings[i]}
+                                                    onChangePrice={onChangePrice}
+                                                    removeItem={onRemoveItem}
+                                                />
+                                            )
                                         } else {
-                                            const idx = i - bookings.length
-                                            return <ProductItem updateProducts={updateProducts} key={i} />
+                                            return (
+                                                <ProductItem
+                                                    key={i}
+                                                    index={i - bookings.length}
+                                                    updateItem={updateBlankProduct}
+                                                    removeItem={onRemoveItem}
+                                                />
+                                            )
                                         }
                                     }}
                                 </Repeater>
 
                                 <Row className="mt-1">
                                     <Col sm="12" className="px-0">
-                                        <Button color="primary" size="sm" className="btn-add-new" onClick={addProduct}>
+                                        <Button color="primary" size="sm" className="btn-add-new" onClick={addBlankProduct}>
                                             <Plus size={14} className="me-25" /> <span className="align-middle">Add Product</span>
                                         </Button>
                                     </Col>
