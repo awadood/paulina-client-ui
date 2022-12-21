@@ -144,7 +144,7 @@ const BillForm = (props) => {
         })
         const productItems = []
         products.map((product) => {
-            if (product.product_id > 0) {
+            if (product.product_id > 0 && product.quantity > 0) {
                 productItems.push({
                     product_id: product.product_id,
                     quantity: product.quantity,

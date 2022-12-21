@@ -16,11 +16,13 @@ import { loadProducts } from "@store/inventory"
 
 export const blankProduct = {
     product_id: 0,
-    quantity: 1,
+    quantity: 0,
     retail_price: 0,
     discount_id: null,
     final_price: 0
 }
+
+const OUT_OF_STOCK = "OUT_OF_STOCK"
 
 const ProductItem = (props) => {
     const { index, updateItem, removeItem, inventory } = { ...props }
@@ -34,9 +36,10 @@ const ProductItem = (props) => {
     inventory.map((product) => {
         productOptions.push({
             value: product.id,
-            label: `${product.name}${product.stock_status === "OUT_OF_STOCK" ? " [Out Of Stock]" : ""}`,
+            label: `${product.name}${product.stock_status === OUT_OF_STOCK ? " [Out Of Stock]" : ""}`,
             quantity: product.quantity,
-            retail_price: product.retail_price
+            retail_price: product.retail_price,
+            stock_status: product.stock_status
         })
     })
 
@@ -70,6 +73,8 @@ const ProductItem = (props) => {
 
     const onSelectProduct = (productOption) => {
         setSelectedProduct(productOption)
+        if (productOption.stock_status === OUT_OF_STOCK) return
+
         const newPrice = quantity * productOption.retail_price
         setPrice(newPrice)
         const product = newProduct(productOption.value, quantity, productOption.retail_price, newPrice)
@@ -111,7 +116,7 @@ const ProductItem = (props) => {
                             <Trans i18nKey="lb_psi_quantity" />
                         </CardText>
                         <div className="d-flex align-items-center h-100">
-                            {selectedProduct && (
+                            {selectedProduct && selectedProduct.stock_status !== OUT_OF_STOCK && (
                                 <InputNumber
                                     className="input-lg"
                                     min={1}
@@ -129,13 +134,17 @@ const ProductItem = (props) => {
                         <CardText className="col-title mb-0">
                             <Trans i18nKey="lb_psi_retail_price" />
                         </CardText>
-                        <div className="d-flex align-items-center h-100">{selectedProduct?.retail_price}</div>
+                        <div className="d-flex align-items-center h-100">
+                            {selectedProduct && selectedProduct.stock_status !== OUT_OF_STOCK ? selectedProduct.retail_price : ""}
+                        </div>
                     </Col>
                     <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                         <CardText className="col-title mb-0">
                             <Trans i18nKey="lb_price_on_bill" />
                         </CardText>
-                        <div className="d-flex align-items-center h-100">{selectedProduct ? price : ""}</div>
+                        <div className="d-flex align-items-center h-100">
+                            {selectedProduct && selectedProduct.stock_status !== OUT_OF_STOCK ? price : ""}
+                        </div>
                     </Col>
                 </Row>
                 <div className="d-flex justify-content-center border-start invoice-product-actions py-50 px-25">
