@@ -132,6 +132,7 @@
     "lb_item_service": "Service",
     "lb_item_product": "Product",
     "lb_original_price": "Original Price",
+    "lb_retail_price": "Retail Price",
     "lb_new_price": "New Price",
     "lb_price_on_bill": "Price on Bill",
     "lb_apply_promotion": "Apply Promotion",
@@ -149,6 +150,12 @@
     "lb_cash": "Cash",
     "lb_debit_card": "Debit Card",
     "lb_credit_card": "Credit Card",
+    "lb_what_to_do": "What do you want?",
+    "btn_cancel_booking": "Cancel Booking",
+    "btn_charge_later": "Charge Later!",
+    "btn_add_product": "Add Product",
+    "lb_confirm_removal": "Are you sure you want to remove the item?",
+    "btn_remove": "Yes, Remove it!",
 
     "//** ---------------------------------- Employees": "",
 

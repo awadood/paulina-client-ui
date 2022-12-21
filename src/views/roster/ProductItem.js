@@ -1,11 +1,15 @@
 // ** React Imports
 import { useEffect, useState } from "react"
 import { connect } from "react-redux"
-import { Trans } from "react-i18next"
+import { Trans, useTranslation } from "react-i18next"
 import Select from "react-select"
 import InputNumber from "rc-input-number"
 import { Minus, Plus, X } from "react-feather"
 import { CardText, Col, Row } from "reactstrap"
+
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
 
 // ** Source Import
 import { loadProducts } from "@store/inventory"
@@ -20,9 +24,11 @@ export const blankProduct = {
 
 const ProductItem = (props) => {
     const { index, updateItem, removeItem, inventory } = { ...props }
+    const { t } = useTranslation()
     const [selectedProduct, setSelectedProduct] = useState(null)
     const [quantity, setQuantity] = useState(1)
     const [price, setPrice] = useState(1)
+    const MySwal = withReactContent(Swal)
 
     const productOptions = []
     inventory.map((product) => {
@@ -34,9 +40,28 @@ const ProductItem = (props) => {
         })
     })
 
-    const deleteForm = (e) => {
-        e.preventDefault()
-        removeItem(null, index)
+    const handleRemoveItem = () => {
+        if (!selectedProduct) {
+            removeItem(null, index)
+            return
+        }
+
+        return MySwal.fire({
+            text: t("lb_confirm_removal"),
+            icon: "warning",
+            showCancelButton: true,
+            cancelButtonText: t("btn_no"),
+            confirmButtonText: t("btn_remove"),
+            customClass: {
+                confirmButton: "btn btn-danger",
+                cancelButton: "btn btn-success ms-1"
+            },
+            buttonsStyling: false
+        }).then(function (result) {
+            if (result.value) {
+                removeItem(null, index)
+            }
+        })
     }
 
     const newProduct = (product_id, quantity, retail_price, final_price) => {
@@ -83,12 +108,6 @@ const ProductItem = (props) => {
                     </Col>
                     <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                         <CardText className="col-title mb-0">
-                            <Trans i18nKey="lb_psi_retail_price" />
-                        </CardText>
-                        <div className="d-flex align-items-center h-100">{selectedProduct?.retail_price}</div>
-                    </Col>
-                    <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
-                        <CardText className="col-title mb-0">
                             <Trans i18nKey="lb_psi_quantity" />
                         </CardText>
                         <div className="d-flex align-items-center h-100">
@@ -108,13 +127,19 @@ const ProductItem = (props) => {
                     </Col>
                     <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
                         <CardText className="col-title mb-0">
+                            <Trans i18nKey="lb_psi_retail_price" />
+                        </CardText>
+                        <div className="d-flex align-items-center h-100">{selectedProduct?.retail_price}</div>
+                    </Col>
+                    <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
+                        <CardText className="col-title mb-0">
                             <Trans i18nKey="lb_price_on_bill" />
                         </CardText>
                         <div className="d-flex align-items-center h-100">{selectedProduct ? price : ""}</div>
                     </Col>
                 </Row>
                 <div className="d-flex justify-content-center border-start invoice-product-actions py-50 px-25">
-                    <X size={18} className="cursor-pointer" onClick={deleteForm} />
+                    <X size={18} className="cursor-pointer" onClick={handleRemoveItem} />
                 </div>
             </Col>
         </Row>

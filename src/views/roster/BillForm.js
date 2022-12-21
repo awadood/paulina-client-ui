@@ -16,7 +16,7 @@ import ProductItem, { blankProduct } from "./ProductItem"
 import Repeater from "@components/repeater"
 import UILoader from "@components/ui-loader"
 import { GrowSpinner } from "@src/views/util/spinner"
-import { loadBillableBookings, loadResources, loadEvents, createBill } from "@store/agenda"
+import { createBill, loadBillableBookings, loadResources, loadEvents, updateBookingState } from "@store/agenda"
 import { loadDiscounts } from "@store/discounts"
 import { loadPromotions } from "@store/promotions"
 import { overlayColor } from "@utils"
@@ -142,11 +142,21 @@ const BillForm = (props) => {
                 final_price: booking.final_price
             })
         })
-        const products = []
+        const productItems = []
+        products.map((product) => {
+            if (product.product_id > 0) {
+                productItems.push({
+                    product_id: product.product_id,
+                    quantity: product.quantity,
+                    discount_id: null,
+                    final_price: product.final_price
+                })
+            }
+        })
         const promotions = []
         const payment = { ...paymentVia }
         const customer_id = customerId
-        const payload = { tx_date, services, products, promotions, payment, customer_id, notes: notes }
+        const payload = { tx_date, services, products: productItems, promotions, payment, customer_id, notes: notes }
         console.log(payload)
 
         const successHandler = ({ payload, response }) => {
@@ -226,6 +236,7 @@ const BillForm = (props) => {
                                                     booking={bookings[i]}
                                                     onChangePrice={onChangePrice}
                                                     removeItem={onRemoveItem}
+                                                    cacnelBooking={props.updateBookingState}
                                                 />
                                             )
                                         } else {
@@ -244,7 +255,10 @@ const BillForm = (props) => {
                                 <Row className="mt-1">
                                     <Col sm="12" className="px-0">
                                         <Button color="primary" size="sm" className="btn-add-new" onClick={addBlankProduct}>
-                                            <Plus size={14} className="me-25" /> <span className="align-middle">Add Product</span>
+                                            <Plus size={14} className="me-25" />{" "}
+                                            <span className="align-middle">
+                                                <Trans i18nKey="btn_add_product" />
+                                            </span>
                                         </Button>
                                     </Col>
                                 </Row>
@@ -431,6 +445,7 @@ const mapDispatchToProps = (dispatch) => ({
     loadResources: () => dispatch(loadResources()),
     loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
     loadBillableBookings: (payload, successHandler) => dispatch(loadBillableBookings(payload, successHandler)),
+    updateBookingState: (payload) => dispatch(updateBookingState(payload)),
     createBill: (payload, successHandler, errorHandler) => dispatch(createBill(payload, successHandler, errorHandler))
 })
 
