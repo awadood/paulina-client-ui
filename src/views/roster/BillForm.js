@@ -10,7 +10,7 @@ import { Hash, Plus } from "react-feather"
 import { Button, Card, CardBody, Col, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import { paymentMethods } from "./constants"
+import { discountTypes, paymentMethods } from "./constants"
 import ServiceItem from "./ServiceItem"
 import ProductItem, { blankProduct } from "./ProductItem"
 import Repeater from "@components/repeater"
@@ -27,24 +27,38 @@ import "@styles/react/libs/flatpickr/flatpickr.scss"
 import "@styles/base/pages/app-ecommerce.scss"
 import fullLogo from "@src/assets/images/logo/full-logo.svg"
 
-const calculateTotal = ({ subtotal, promotion, discount, tax }) => subtotal - promotion - discount + tax
+//ensure two decimal places
+const round = (value) => Math.round(value * 100) / 100
+
+const calculateTotal = ({ subtotal, promotion, discount, tax }) => round(subtotal - promotion - discount + tax)
 
 const calculateSubtotal = (bookings, products) => {
     let subtotal = 0
     bookings.map((booking) => {
-        const finalPrice = Math.round(booking.final_price * 100) / 100 //ensure two decimal places
-        subtotal = Math.round((subtotal + finalPrice) * 100) / 100
+        subtotal = round(subtotal + booking.final_price)
     })
     products.map((product) => {
-        const finalPrice = Math.round(product.final_price * 100) / 100 //ensure two decimal places
-        subtotal = Math.round((subtotal + finalPrice) * 100) / 100
+        subtotal = round(subtotal + product.final_price)
     })
 
     return subtotal
 }
 
+const calculateDiscount = (discountOption, subtotal) => {
+    let discount = 0
+    if (discountOption.discount_type_code === discountTypes.FIXED) {
+        discount = discountOption.amount
+    } else if (discountOption.discount_type_code === discountTypes.PERCENTAGE) {
+        discount = (subtotal * discountOption.amount) / 100
+    } else {
+        console.log("invalid disocunt type")
+    }
+
+    return round(discount)
+}
+
 const BillForm = (props) => {
-    const { setBillModal, customerId, agendaDate, discounts, promotions } = { ...props }
+    const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions } = { ...props }
     const { t } = useTranslation()
     const [billingDate, setBillingDate] = useState([new Date()])
     const [bookings, setBookings] = useState([])
@@ -56,6 +70,26 @@ const BillForm = (props) => {
     const [notes, setNotes] = useState(null)
     const [btnEnabled, setBtnEnabled] = useState(false)
     const [errorMessage, setErrorMessage] = useState()
+
+    const discountOptions = []
+    discounts.map((discount) => {
+        if ((discount.customer_group_id === customerGroupId || discount.customer_group_id === null) && discount.active) {
+            discountOptions.push({
+                value: discount.id,
+                label: discount.name,
+                amount: discount.amount,
+                discount_type_code: discount.discount_type_code
+            })
+        }
+    })
+
+    const promotionOptions = []
+    promotions.map((promotion) => {
+        promotionOptions.push({
+            value: promotion.id,
+            label: promotion.name
+        })
+    })
 
     const validateBillingInfo = (total, payment) => {
         if (total === payment.cash + payment.credit_card + payment.debit_card) {
@@ -69,9 +103,10 @@ const BillForm = (props) => {
 
     const updateBookings = (updatedBookings) => {
         const subtotal = calculateSubtotal(updatedBookings, products)
-        const total = calculateTotal({ ...summary, subtotal })
+        const discount = selectedDiscount ? calculateDiscount(selectedDiscount, subtotal) : 0
+        const total = calculateTotal({ ...summary, discount, subtotal })
         setBookings(updatedBookings)
-        setSummary({ ...summary, subtotal, total })
+        setSummary({ ...summary, discount, subtotal, total })
         validateBillingInfo(total, { ...paymentVia })
     }
 
@@ -113,10 +148,11 @@ const BillForm = (props) => {
     }
 
     const updateProducts = (updatedProducts) => {
-        setProducts(updatedProducts)
         const subtotal = calculateSubtotal(bookings, updatedProducts)
-        const total = calculateTotal({ ...summary, subtotal })
-        setSummary({ ...summary, subtotal, total })
+        const discount = selectedDiscount ? calculateDiscount(selectedDiscount, subtotal) : 0
+        const total = calculateTotal({ ...summary, discount, subtotal })
+        setProducts(updatedProducts)
+        setSummary({ ...summary, discount, subtotal, total })
     }
 
     const onRemoveItem = (bookingId, productIndex) => {
@@ -131,32 +167,31 @@ const BillForm = (props) => {
         }
     }
 
+    const onDiscountSelected = (discountOption) => {
+        const discount = discountOption ? calculateDiscount(discountOption, summary.subtotal) : 0
+        const total = calculateTotal({ ...summary, discount })
+        setSelectedDiscount(discountOption)
+        setSummary({ ...summary, discount, total })
+    }
+
     const onCreateBill = () => {
         setBtnEnabled(false)
         const tx_date = moment(billingDate[0]).format("YYYY-MM-DD")
         const services = []
         bookings.map((booking) => {
-            services.push({
-                booking_id: booking.id,
-                discount_id: null,
-                final_price: booking.final_price
-            })
+            services.push({ booking_id: booking.id, final_price: booking.final_price })
         })
-        const productItems = []
+        const soldProducts = []
         products.map((product) => {
             if (product.product_id > 0 && product.quantity > 0) {
-                productItems.push({
-                    product_id: product.product_id,
-                    quantity: product.quantity,
-                    discount_id: null,
-                    final_price: product.final_price
-                })
+                soldProducts.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
             }
         })
-        const promotions = []
+        const discount = selectedDiscount ? { id: selectedDiscount.value, amount: summary.discount } : null
+        const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
         const payment = { ...paymentVia }
         const customer_id = customerId
-        const payload = { tx_date, services, products: productItems, promotions, payment, customer_id, notes: notes }
+        const payload = { tx_date, services, products: soldProducts, discount, promotion, payment, customer_id, notes: notes }
         console.log(payload)
 
         const successHandler = ({ payload, response }) => {
@@ -269,35 +304,31 @@ const BillForm = (props) => {
                             <CardBody className="invoice-padding">
                                 <Row className="invoice-sales-total-wrapper">
                                     <Col md={6} sm={12} className="mb-1">
-                                        <Label for="discount_type_code">
-                                            <Trans i18nKey="lb_apply_promotion" />
+                                        <Label for="discount_id">
+                                            <Trans i18nKey="lb_apply_discount" />
                                         </Label>
                                         <Select
-                                            id="discount_type_code"
+                                            id="discount_id"
                                             className="react-select"
                                             classNamePrefix="select"
-                                            value={promotions.find((discountType) => discountType.value === selectedPromotion?.id)}
-                                            options={promotions}
-                                            isClearable={false}
-                                            onChange={(discountTypeCode) => {
-                                                setSelectedPromotion(discountTypeCode.value)
-                                            }}
+                                            value={selectedDiscount}
+                                            options={discountOptions}
+                                            isClearable={true}
+                                            onChange={(discount) => onDiscountSelected(discount)}
                                         />
                                     </Col>
                                     <Col md={6} sm={12} className="mb-1">
                                         <Label for="promotion_id">
-                                            <Trans i18nKey="lb_apply_discount" />
+                                            <Trans i18nKey="lb_apply_promotion" />
                                         </Label>
                                         <Select
                                             id="promotion_id"
                                             className="react-select"
                                             classNamePrefix="select"
-                                            value={discounts.find((discountType) => discountType.value === 1)}
-                                            options={discounts}
-                                            isClearable={false}
-                                            onChange={(discountTypeCode) => {
-                                                setSelectedDiscount(discountTypeCode.value)
-                                            }}
+                                            value={selectedPromotion}
+                                            options={promotionOptions}
+                                            isClearable={true}
+                                            onChange={(promotion) => onPromotionSelected(promotion)}
                                         />
                                     </Col>
                                     <Col sm={12} className="mb-1">

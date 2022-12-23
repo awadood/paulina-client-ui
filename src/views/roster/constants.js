@@ -1,9 +1,27 @@
-export const statuses = {
-    SCHEDULED: "SCHEDULED",
-    ONGOING: "ONGOING",
-    NO_SHOW_UP: "NO_SHOW_UP",
-    COMPLETED: "COMPLETED",
-    CANCELED: "CANCELED"
+export const colorPayment = {
+    UNPAID: "warning",
+    REFUNDED: "danger"
+}
+
+export const discountTypes = {
+    FIXED: "FIXED",
+    PERCENTAGE: "PERCENTAGE"
+}
+
+export const eventClassName = {
+    SCHEDULED: "bg-scheduled",
+    ONGOING: "bg-ongoing",
+    NO_SHOW_UP: "bg-no-show-up",
+    COMPLETED: "bg-completed",
+    CANCELED: "bg-canceled"
+}
+
+export const paymentMethods = {
+    CASH: "CASH",
+    CHEQUE: "CHEQUE",
+    CREDIT_CARD: "CREDIT_CARD",
+    DEBIT_CARD: "DEBIT_CARD",
+    JOURNAL_VOUCHER: "JOURNAL_VOUCHER"
 }
 
 export const paymentStatuses = {
@@ -15,23 +33,10 @@ export const paymentStatuses = {
     REFUNDED: "REFUNDED"
 }
 
-export const paymentMethods = {
-    CASH: "CASH",
-    CHEQUE: "CHEQUE",
-    CREDIT_CARD: "CREDIT_CARD",
-    DEBIT_CARD: "DEBIT_CARD",
-    JOURNAL_VOUCHER: "JOURNAL_VOUCHER"
-}
-
-export const colorPayment = {
-    UNPAID: "warning",
-    REFUNDED: "danger"
-}
-
-export const eventClassName = {
-    SCHEDULED: "bg-scheduled",
-    ONGOING: "bg-ongoing",
-    NO_SHOW_UP: "bg-no-show-up",
-    COMPLETED: "bg-completed",
-    CANCELED: "bg-canceled"
+export const statuses = {
+    SCHEDULED: "SCHEDULED",
+    ONGOING: "ONGOING",
+    NO_SHOW_UP: "NO_SHOW_UP",
+    COMPLETED: "COMPLETED",
+    CANCELED: "CANCELED"
 }

@@ -27,7 +27,7 @@ const OUT_OF_STOCK = "OUT_OF_STOCK"
 const ProductItem = (props) => {
     const { index, updateItem, removeItem, inventory } = { ...props }
     const { t } = useTranslation()
-    const [selectedProduct, setSelectedProduct] = useState(null)
+    const [selectedProduct, setSelectedProduct] = useState()
     const [quantity, setQuantity] = useState(1)
     const [price, setPrice] = useState(1)
     const MySwal = withReactContent(Swal)
@@ -37,6 +37,7 @@ const ProductItem = (props) => {
         productOptions.push({
             value: product.id,
             label: `${product.name}${product.stock_status === OUT_OF_STOCK ? " [Out Of Stock]" : ""}`,
+            product_id: product.id,
             quantity: product.quantity,
             retail_price: product.retail_price,
             stock_status: product.stock_status
@@ -67,26 +68,20 @@ const ProductItem = (props) => {
         })
     }
 
-    const newProduct = (product_id, quantity, retail_price, final_price) => {
-        return { product_id, quantity, retail_price, discount_id: null, final_price }
-    }
-
     const onSelectProduct = (productOption) => {
         setSelectedProduct(productOption)
         if (productOption.stock_status === OUT_OF_STOCK) return
 
         const newPrice = quantity * productOption.retail_price
         setPrice(newPrice)
-        const product = newProduct(productOption.value, quantity, productOption.retail_price, newPrice)
-        updateItem(index, product)
+        updateItem(index, { ...productOption, quantity, final_price: newPrice })
     }
 
     const onChangeQuantity = (newQuantity) => {
         setQuantity(newQuantity)
         const newPrice = newQuantity * selectedProduct.retail_price
         setPrice(newPrice)
-        const product = newProduct(selectedProduct.value, newQuantity, selectedProduct.retail_price, newPrice)
-        updateItem(index, product)
+        updateItem(index, { ...selectedProduct, quantity: newQuantity, final_price: newPrice })
     }
 
     useEffect(() => {

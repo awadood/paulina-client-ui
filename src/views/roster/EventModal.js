@@ -117,6 +117,7 @@ const EventModal = (props) => {
             name: customer.name,
             contact_number: customer.contact_number,
             conditions: customer.conditions,
+            group_id: customer.group_id,
             __isNew__: false
         })
         setCustomerModal(false)
@@ -183,6 +184,7 @@ const EventModal = (props) => {
                 name: selectedEvent.customer_name,
                 contact_number: selectedEvent.contact_number,
                 conditions: selectedEvent.conditions,
+                group_id: selectedEvent.customer_group_id,
                 __isNew__: false
             })
         } else {
@@ -521,7 +523,11 @@ const EventModal = (props) => {
             <BillModal
                 billModal={billModal}
                 setBillModal={setBillModal}
-                {...{ customerId: selectedCustomer?.value, agendaDate: selectedEvent.agenda_date }}
+                {...{
+                    customerId: selectedCustomer?.value,
+                    customerGroupId: selectedCustomer?.group_id,
+                    agendaDate: selectedEvent.agenda_date
+                }}
             />
         </Fragment>
     )
