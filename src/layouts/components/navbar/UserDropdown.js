@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import { Trans } from "react-i18next"
 import { connect } from "react-redux"
-import moment from "moment"
+// import moment from "moment"
 import { Link } from "react-router-dom"
 import { BookOpen, CreditCard, HelpCircle, Power, Settings } from "react-feather"
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from "reactstrap"
@@ -11,12 +11,12 @@ import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem } from
 import Avatar from "@components/avatar"
 import defaultAvatar from "@src/assets/images/avatars/avatar-blank.png"
 import { ROUTE_FAQ, ROUTE_LOGIN, ROUTE_PRICING, ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from "@src/router/routes/Modules"
-import { loadEvents, loadResources, loadSchedule } from "@store/agenda"
+// import { loadEvents, loadResources, loadSchedule } from "@store/agenda"
 import { logout } from "@store/auth"
-import { loadDiscounts } from "@store/discounts"
-import { loadPromotions } from "@store/promotions"
-import { loadServices } from "@store/services"
-import { loadSchedules } from "@store/schedules"
+// import { loadDiscounts } from "@store/discounts"
+// import { loadPromotions } from "@store/promotions"
+// import { loadServices } from "@store/services"
+// import { loadSchedules } from "@store/schedules"
 import { isUserLoggedIn } from "@utils"
 
 // ** Styles
@@ -32,13 +32,13 @@ const UserDropdown = (props) => {
         }
 
         //call APIs immediately for faster retrieval of data
-        props.loadResources()
-        props.loadServices()
-        props.loadDiscounts()
-        props.loadPromotions()
-        props.loadEvents(moment().format("YYYY-MM-DD"))
-        props.loadSchedule(moment().format("YYYY-MM-DD"))
-        props.loadSchedules()
+        // props.loadResources()
+        // props.loadServices()
+        // props.loadDiscounts()
+        // props.loadPromotions()
+        // props.loadEvents(moment().format("YYYY-MM-DD"))
+        // props.loadSchedule(moment().format("YYYY-MM-DD"))
+        // props.loadSchedules()
     }, [])
 
     //** Vars
@@ -102,14 +102,14 @@ const mapStateToProps = (state) => ({
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler)),
-    loadServices: () => dispatch(loadServices()),
-    loadPromotions: () => dispatch(loadPromotions()),
-    loadDiscounts: () => dispatch(loadDiscounts()),
-    loadResources: () => dispatch(loadResources()),
-    loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
-    loadSchedule: (agendaDate) => dispatch(loadSchedule(agendaDate)),
-    loadSchedules: () => dispatch(loadSchedules())
+    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler))
+    // loadServices: () => dispatch(loadServices()),
+    // loadPromotions: () => dispatch(loadPromotions()),
+    // loadDiscounts: () => dispatch(loadDiscounts()),
+    // loadResources: () => dispatch(loadResources()),
+    // loadEvents: (agendaDate) => dispatch(loadEvents(agendaDate)),
+    // loadSchedule: (agendaDate) => dispatch(loadSchedule(agendaDate)),
+    // loadSchedules: () => dispatch(loadSchedules())
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(UserDropdown)
