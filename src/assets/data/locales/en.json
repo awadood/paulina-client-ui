@@ -122,6 +122,7 @@
     "msg_paid_credit_card": "The payment is made with credit card.",
     "msg_paid_debit_card": "The payment is made with debit card.",
     "msg_paid_mixed": "The payment is made with combination of span cards and/or cash.",
+    "msg_employee_service": "{{employee}} cannot do {{service}}. Consider updating employee profile!",
 
     "//** ---------------------------------- Agenda -> Bill": "",
 

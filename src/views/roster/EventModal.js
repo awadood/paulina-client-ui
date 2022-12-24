@@ -13,6 +13,10 @@ import { Trans, useTranslation } from "react-i18next"
 import { Minus, Plus } from "react-feather"
 import { Alert, Button, Col, FormFeedback, Input, Label, Modal, ModalBody, ModalHeader, Row } from "reactstrap"
 
+// ** Extensions Imports
+import Swal from "sweetalert2"
+import withReactContent from "sweetalert2-react-content"
+
 // ** Source Imports
 import { colorPayment, statuses, paymentStatuses } from "./constants"
 import ServiceModal from "./ServiceModal"
@@ -32,7 +36,7 @@ import "@styles/react/libs/flatpickr/flatpickr.scss"
 yup.setLocale(MESSAGES)
 
 const EventModal = (props) => {
-    const { formModal, setFormModal, selectedEvent, services, api } = { ...props }
+    const { formModal, setFormModal, selectedEvent, services, resources, api } = { ...props }
     const { t } = useTranslation()
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
@@ -40,6 +44,7 @@ const EventModal = (props) => {
     const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
     const [selectedService, setSelectedService] = useState()
+    const MySwal = withReactContent(Swal)
 
     const formik = useFormik({
         enableReinitialize: true,
@@ -110,6 +115,26 @@ const EventModal = (props) => {
         setSelectedCustomer(customer)
     }
 
+    const handleServiceSelected = (serviceOption) => {
+        setSelectedService(serviceOption)
+        const service = services.find((service) => service.id === serviceOption.value)
+        formik.setFieldValue("service_id", service?.id || "")
+        formik.setFieldValue("reserved_duration", service?.duration)
+        if (service) {
+            const employee = resources.find((resource) => resource.id === formik.values.employee_id)
+            const employeeService = employee.services.find((es) => es.id === service.id)
+            if (!employeeService)
+                return MySwal.fire({
+                    icon: "warning",
+                    text: t("msg_employee_service", { employee: formik.values.employee_name, service: service.name }),
+                    customClass: {
+                        confirmButton: "btn btn-primary"
+                    },
+                    buttonsStyling: false
+                })
+        }
+    }
+
     const handleCustomerProfileUpdated = (customer) => {
         setSelectedCustomer({
             value: customer.id,
@@ -171,7 +196,7 @@ const EventModal = (props) => {
     }
 
     const unsortedOptions = []
-    services.data.map((service) => {
+    services.map((service) => {
         unsortedOptions.push({ value: service.id, duration: service.duration, label: `${service.name} [ ${service.duration} min ]` })
     })
     const serviceOptions = unsortedOptions.sort((o1, o2) => o1.label.toLowerCase().localeCompare(o2.label.toLowerCase()))
@@ -414,14 +439,7 @@ const EventModal = (props) => {
                                 value={serviceOptions.find((option) => option.value === formik.values.service_id) || null}
                                 options={serviceOptions}
                                 isClearable={false}
-                                onChange={(option) => {
-                                    setSelectedService(option)
-                                    formik.setFieldValue("service_id", option.value || "")
-                                    formik.setFieldValue(
-                                        "reserved_duration",
-                                        services.data.find((service) => service.id === option.value)?.duration
-                                    )
-                                }}
+                                onChange={(option) => handleServiceSelected(option)}
                             />
                             <FormFeedback>{formik.errors && formik.errors.service_id}</FormFeedback>
                         </Col>
@@ -534,7 +552,8 @@ const EventModal = (props) => {
 }
 
 const mapStateToProps = (state) => ({
-    services: state.services,
+    resources: state.agenda.resources.data,
+    services: state.services.data,
     events: state.agenda.events.data,
     api: state.api
 })
