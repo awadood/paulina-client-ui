@@ -53,6 +53,7 @@ const ProductItem = (props) => {
         return MySwal.fire({
             text: t("lb_confirm_removal"),
             icon: "warning",
+            showCloseButton: true,
             showCancelButton: true,
             cancelButtonText: t("btn_no"),
             confirmButtonText: t("btn_remove"),

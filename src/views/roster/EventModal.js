@@ -19,9 +19,10 @@ import withReactContent from "sweetalert2-react-content"
 
 // ** Source Imports
 import { colorPayment, statuses, paymentStatuses } from "./constants"
-import ServiceModal from "./ServiceModal"
-import CustomerModal from "./CustomerModal"
 import BillModal from "./BillModal"
+import CustomerModal from "./CustomerModal"
+import ServiceModal from "./ServiceModal"
+import RefundModal from "./RefundModal"
 import httpClient from "@src/utility/Api"
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from "@src/utility/validation"
 import { SmallSpinner } from "@src/views/util/spinner"
@@ -38,9 +39,10 @@ yup.setLocale(MESSAGES)
 const EventModal = (props) => {
     const { formModal, setFormModal, selectedEvent, services, resources, api } = { ...props }
     const { t } = useTranslation()
+    const [billModal, setBillModal] = useState(false)
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
-    const [billModal, setBillModal] = useState(false)
+    const [refundModal, setRefundModal] = useState(false)
     const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
     const [selectedService, setSelectedService] = useState()
@@ -436,6 +438,7 @@ const EventModal = (props) => {
                                 id="service_id"
                                 className={`react-select ${formik.errors?.service_id && "is-invalid"}`}
                                 classNamePrefix="select"
+                                isDisabled={!(paymentStatuses.UNPAID === formik.values.payment_status)}
                                 value={serviceOptions.find((option) => option.value === formik.values.service_id) || null}
                                 options={serviceOptions}
                                 isClearable={false}
@@ -450,6 +453,7 @@ const EventModal = (props) => {
                             <Flatpickr
                                 id="start_time"
                                 className="form-control"
+                                disabled={paymentStatuses.REFUNDED === formik.values.payment_status}
                                 value={formik.values.start_time ? formik.values.start_time : ""}
                                 options={{ enableTime: true, noCalendar: true, dateFormat: "H:i", time_24hr: true }}
                                 onChange={(time) => time && formik.setFieldValue("start_time", time)}
@@ -472,6 +476,7 @@ const EventModal = (props) => {
                                 min={5}
                                 max={300}
                                 step={5}
+                                disabled={paymentStatuses.REFUNDED === formik.values.payment_status}
                                 upHandler={<Plus />}
                                 downHandler={<Minus />}
                                 value={formik.values.reserved_duration}
@@ -485,6 +490,7 @@ const EventModal = (props) => {
                             <Input
                                 id="conditions"
                                 type="textarea"
+                                disabled={paymentStatuses.REFUNDED === formik.values.payment_status}
                                 placeholder={t("ph_r_customer_conditions")}
                                 className={formik.errors && formik.errors.conditions && "is-invalid"}
                                 {...formik.getFieldProps("conditions")}
@@ -492,31 +498,34 @@ const EventModal = (props) => {
                             <FormFeedback>{formik.errors && formik.errors.conditions}</FormFeedback>
                         </Col>
                         <Col className="text-center" xs={12}>
-                            <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading}>
-                                {api.loading && <SmallSpinner />}
-                                <Trans i18nKey="btn_save" />
-                            </Button>
-                            <Button
-                                color="primary"
-                                type="submit"
-                                className="me-1 mt-2"
-                                disabled={formik.isSubmitting}
-                                onClick={() => setCreateBillClicked(true)}
-                            >
-                                {formik.isSubmitting && <SmallSpinner />}
-                                <Trans i18nKey="btn_make_payment" />
-                            </Button>
-
-                            {![paymentStatuses.REFUNDED, paymentStatuses.UNPAID].includes(formik.values.payment_status) && (
-                                <Button color="primary" className="me-1 mt-2" disabled={api.loading}>
+                            {paymentStatuses.REFUNDED !== formik.values.payment_status && (
+                                <Button color="primary" type="submit" className="me-1 mt-2" disabled={api.loading}>
                                     {api.loading && <SmallSpinner />}
+                                    <Trans i18nKey="btn_save" />
+                                </Button>
+                            )}
+                            {paymentStatuses.UNPAID === formik.values.payment_status && (
+                                <Button
+                                    color="primary"
+                                    type="submit"
+                                    className="me-1 mt-2"
+                                    disabled={formik.isSubmitting}
+                                    onClick={() => setCreateBillClicked(true)}
+                                >
+                                    {formik.isSubmitting && <SmallSpinner />}
+                                    <Trans i18nKey="btn_make_payment" />
+                                </Button>
+                            )}
+                            {![paymentStatuses.REFUNDED, paymentStatuses.UNPAID].includes(formik.values.payment_status) && (
+                                <Button color="primary" className="me-1 mt-2" onClick={() => setRefundModal(true)}>
                                     <Trans i18nKey="btn_refund" />
                                 </Button>
                             )}
-
-                            <Button type="reset" color="secondary" onClick={() => setFormModal(false)} className="mt-2" outline>
-                                <Trans i18nKey="btn_cancel" />
-                            </Button>
+                            {paymentStatuses.UNPAID !== formik.values.payment_status && (
+                                <Button color="primary" className="mt-2">
+                                    <Trans i18nKey="btn_view_bill" />
+                                </Button>
+                            )}
                         </Col>
                     </Row>
                 </ModalBody>
@@ -547,6 +556,8 @@ const EventModal = (props) => {
                     agendaDate: selectedEvent.agenda_date
                 }}
             />
+
+            <RefundModal refundModal={refundModal} setRefundModal={setRefundModal} booking={selectedEvent} />
         </Fragment>
     )
 }

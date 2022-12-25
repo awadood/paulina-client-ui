@@ -19,6 +19,7 @@ const ServiceItem = (props) => {
         return MySwal.fire({
             title: t("lb_what_to_do"),
             icon: "question",
+            showCloseButton: true,
             showCancelButton: true,
             cancelButtonText: t("btn_cancel_booking"),
             confirmButtonText: t("btn_charge_later"),

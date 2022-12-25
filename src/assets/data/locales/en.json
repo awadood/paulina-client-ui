@@ -112,6 +112,8 @@
     "ph_r_email": "Email",
     "lb_r_customer_conditions": "Comments",
     "ph_r_customer_conditions": "Any skin / hair conditions or comments or etc",
+    "lb_r_refund_reason": "Reason",
+    "ph_r_refund_reason": "Write the reason for the refund",
     "lb_r_amount_receivable": "Pending dues are {{receivable}}.",
     "lb_r_amount_payable": "Pay {{payable}} to customer.",
     "btn_make_payment": "Save & Create Bill",
@@ -123,11 +125,14 @@
     "msg_paid_debit_card": "The payment is made with debit card.",
     "msg_paid_mixed": "The payment is made with combination of span cards and/or cash.",
     "msg_employee_service": "{{employee}} cannot do {{service}}. Consider updating employee profile!",
+    "msg_refund_reason": "This is an irreversible action. Be cautious!",
+    "msg_refund_successful": "The booking has been refunded",
 
     "//** ---------------------------------- Agenda -> Bill": "",
 
     "bill": "Bill",
     "btn_create_bill": "Create Bill",
+    "btn_view_bill": "View Bill",
     "lb_invoice": "Invoice",
     "lb_invoice_date": "Date",
     "lb_item_service": "Service",

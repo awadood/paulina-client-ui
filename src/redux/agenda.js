@@ -118,7 +118,8 @@ export const loadSchedule = (agendaDate, successHandler, errorHandler) => (dispa
             url: `${SCHEDULES}/date`,
             data: { params: { agenda_date: agendaDate } },
             onSuccess: { actions: [scheduleReceived.type], callback: successHandler },
-            onError: { callback: errorHandler }
+            onError: { callback: errorHandler },
+            lastFetch: getState().agenda.schedule.lastFetch
         })
     )
 }
@@ -212,7 +213,7 @@ export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) 
 
 /*
 |--------------------------------------------------------------------------
-| Action Creators - Billing - load, create
+| Action Creators - Billing - load, create, refund
 |--------------------------------------------------------------------------
 */
 
