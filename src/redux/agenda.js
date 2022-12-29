@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit"
 import moment from "moment"
 
 import { apiCallBegan } from "./api"
-import { BILLS, BOOKINGS, BOOKINGS_STATE, BOOKINGS_TIME_SLOT, SCHEDULES, SPECIALISTS } from "./endpoints"
+import { BILLS, BILLS_REFUND, BOOKINGS, BOOKINGS_STATE, BOOKINGS_TIME_SLOT, SCHEDULES, SPECIALISTS } from "./endpoints"
 
 const agendaSlice = createSlice({
     name: "agenda",
@@ -220,7 +220,7 @@ export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) 
 export const loadBillableBookings = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${BILLS}/${payload.agendaDate}/${payload.customerId}`,
+            url: `${(BILLS, BILLS_REFUND)}/${payload.agendaDate}/${payload.customerId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -232,6 +232,18 @@ export const createBill = (payload, successHandler, errorHandler) => (dispatch, 
     dispatch(
         apiCallBegan({
             url: `${BILLS}`,
+            method: "post",
+            data: payload,
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const refundBooking = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS_REFUND}`,
             method: "post",
             data: payload,
             onSuccess: { callback: successHandler },
