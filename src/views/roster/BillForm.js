@@ -134,9 +134,9 @@ const BillForm = (props) => {
     }
 
     const addBlankProduct = () => {
-        const updated = JSON.parse(JSON.stringify(products))
-        updated.push({ ...blankProduct })
-        setProducts(updated)
+        const updatedProducts = JSON.parse(JSON.stringify(products))
+        updatedProducts.push({ ...blankProduct })
+        setProducts(updatedProducts)
     }
 
     const updateBlankProduct = (index, product) => {
@@ -269,6 +269,7 @@ const BillForm = (props) => {
                                                 <ProductItem
                                                     key={i}
                                                     index={i - bookings.length}
+                                                    products={products}
                                                     updateItem={updateBlankProduct}
                                                     removeItem={onRemoveItem}
                                                 />
@@ -482,13 +483,7 @@ const BillForm = (props) => {
                                             color="primary"
                                             className="mt-2"
                                             block
-                                            disabled={
-                                                !(
-                                                    paymentVia.balance === 0 ||
-                                                    (paymentVia.balance > 0 && !adjustBalance) ||
-                                                    (paymentVia.balance < 0 && adjustBalance)
-                                                )
-                                            }
+                                            disabled={!(paymentVia.balance >= 0 || (paymentVia.balance < 0 && adjustBalance))}
                                             onClick={onCreateBill}
                                         >
                                             <Trans i18nKey="btn_create_bill" />
