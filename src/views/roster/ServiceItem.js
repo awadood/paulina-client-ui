@@ -38,11 +38,6 @@ const ServiceItem = (props) => {
         })
     }
 
-    const deleteForm = (e) => {
-        e.preventDefault()
-        removeItem(booking.id, null)
-    }
-
     return (
         <Row className="repeater-wrapper">
             <Col className="d-flex product-details-border position-relative pe-0" sm="12">

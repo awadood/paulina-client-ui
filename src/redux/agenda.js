@@ -220,7 +220,7 @@ export const updateSlotAndResource = (eventId, payload) => (dispatch, getState) 
 export const loadBillableBookings = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${(BILLS, BILLS_REFUND)}/${payload.agendaDate}/${payload.customerId}`,
+            url: `${BILLS}/${payload.agendaDate}/${payload.customerId}`,
             method: "get",
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }

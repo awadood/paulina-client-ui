@@ -30,18 +30,20 @@ import fullLogo from "@src/assets/images/logo/full-logo.svg"
 //ensure two decimal places
 const round = (value) => Math.round(value * 100) / 100
 
-const calculateTotal = ({ subtotal, promotion, discount, tax }) => round(subtotal - promotion - discount + tax)
+const calculateTotal = ({ subtotal, promotion, discount, pending, tax }) => round(subtotal - promotion - discount + tax + pending)
+
+const calculateBalance = ({ cash, credit_card, debit_card }, total) => round(cash + credit_card + debit_card - total)
 
 const calculateSubtotal = (bookings, products) => {
     let subtotal = 0
     bookings.map((booking) => {
-        subtotal = round(subtotal + booking.final_price)
+        subtotal = subtotal + booking.final_price
     })
     products.map((product) => {
-        subtotal = round(subtotal + product.final_price)
+        subtotal = subtotal + product.final_price
     })
 
-    return subtotal
+    return round(subtotal)
 }
 
 const calculateDiscount = (discountOption, subtotal) => {
@@ -65,11 +67,11 @@ const BillForm = (props) => {
     const [products, setProducts] = useState([])
     const [selectedDiscount, setSelectedDiscount] = useState()
     const [selectedPromotion, setSelectedPromotion] = useState()
-    const [summary, setSummary] = useState({ subtotal: 0, promotion: 0, discount: 0, tax: 0, total: 0 })
-    const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0 })
+    const [summary, setSummary] = useState({ subtotal: 0, promotion: 0, discount: 0, tax: 0, pending: 0, total: 0 })
+    const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
     const [btnEnabled, setBtnEnabled] = useState(false)
-    const [errorMessage, setErrorMessage] = useState()
+    const [adjustBalance, setAdjustBalance] = useState(false)
 
     const discountOptions = []
     discounts.map((discount) => {
@@ -91,36 +93,31 @@ const BillForm = (props) => {
         })
     })
 
-    const validateBillingInfo = (total, payment) => {
-        if (total === payment.cash + payment.credit_card + payment.debit_card) {
-            setBtnEnabled(true)
-            setErrorMessage(null)
-        } else {
-            setBtnEnabled(false)
-            setErrorMessage(`Either receive amount equal to ${total} or give extra discount`)
-        }
-    }
-
-    const updateBookings = (updatedBookings) => {
-        const subtotal = calculateSubtotal(updatedBookings, products)
+    const updateItems = (updatedBookings, updatedProducts) => {
+        const subtotal = calculateSubtotal(
+            updatedBookings === null ? bookings : updatedBookings,
+            updatedProducts === null ? products : updatedProducts
+        )
         const discount = selectedDiscount ? calculateDiscount(selectedDiscount, subtotal) : 0
         const total = calculateTotal({ ...summary, discount, subtotal })
-        setBookings(updatedBookings)
+        const balance = calculateBalance({ ...paymentVia }, total)
+        if (updatedBookings !== null) setBookings(updatedBookings)
+        if (updatedProducts !== null) setProducts(updatedProducts)
         setSummary({ ...summary, discount, subtotal, total })
-        validateBillingInfo(total, { ...paymentVia })
+        setPaymentVia({ ...paymentVia, balance })
     }
 
     const onChangePrice = (id, finalPrice) => {
         if (isNaN(finalPrice)) return
 
-        const updated = bookings.map((booking) => {
-            if (booking.id === id && booking.retail_price !== finalPrice) {
+        const updatedBookings = bookings.map((booking) => {
+            if (booking.id === id) {
                 return { ...booking, final_price: finalPrice }
             }
             return { ...booking }
         })
 
-        updateBookings(updated)
+        updateItems(updatedBookings, null)
     }
 
     const onPaymentReceived = (method, amount) => {
@@ -128,9 +125,13 @@ const BillForm = (props) => {
         if (method === paymentMethods.CASH) payment = { ...paymentVia, cash: amount }
         if (method === paymentMethods.CREDIT_CARD) payment = { ...paymentVia, credit_card: amount }
         if (method === paymentMethods.DEBIT_CARD) payment = { ...paymentVia, debit_card: amount }
+        if (payment === null) {
+            console.error("unknown payment method. do nothing!")
+            return
+        }
 
-        setPaymentVia(payment)
-        validateBillingInfo(summary.total, payment)
+        const balance = calculateBalance({ ...payment }, summary.total)
+        setPaymentVia({ ...payment, balance })
     }
 
     const addBlankProduct = () => {
@@ -144,26 +145,18 @@ const BillForm = (props) => {
 
         const parsedProducts = JSON.parse(JSON.stringify(products))
         parsedProducts[index] = { ...product }
-        updateProducts(parsedProducts)
-    }
-
-    const updateProducts = (updatedProducts) => {
-        const subtotal = calculateSubtotal(bookings, updatedProducts)
-        const discount = selectedDiscount ? calculateDiscount(selectedDiscount, subtotal) : 0
-        const total = calculateTotal({ ...summary, discount, subtotal })
-        setProducts(updatedProducts)
-        setSummary({ ...summary, discount, subtotal, total })
+        updateItems(null, parsedProducts)
     }
 
     const onRemoveItem = (bookingId, productIndex) => {
         if (bookingId > 0) {
             const updatedBookings = bookings.filter((booking) => booking.id !== bookingId)
-            updateBookings(updatedBookings)
+            updateItems(updatedBookings, null)
         }
 
         if (productIndex !== null && productIndex >= 0) {
             const updatedProducts = products.filter((product, index) => index !== productIndex)
-            updateProducts(updatedProducts)
+            updateItems(null, updatedProducts)
         }
     }
 
@@ -200,13 +193,13 @@ const BillForm = (props) => {
             toast.success(`The bill of amount ${summary.subtotal} generated successfully`)
         }
 
-        props.createBill(payload, successHandler)
+        //props.createBill(payload, successHandler)
         setBtnEnabled(true)
     }
 
     useEffect(() => {
         if (agendaDate && customerId) {
-            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateBookings(response.data))
+            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null))
         }
         props.loadResources()
         props.loadDiscounts()
@@ -358,104 +351,143 @@ const BillForm = (props) => {
                     </Col>
                     <Col xl={4} md={5} sm={12} className="ecommerce-application">
                         {/* Summary */}
-                        <Card className="invoice-preview-card">
-                            <CardBody>
-                                <label className="section-label mb-1 fw-bolder text-dark">
-                                    <Trans i18nKey="lb_summary" />
-                                </label>
-                                <div className="amount-payable checkout-options">
-                                    <ul className="list-unstyled price-details">
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_subtotal" />
-                                            </div>
-                                            <div className="detail-amt">{summary.subtotal}</div>
-                                        </li>
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_promotion" />
-                                            </div>
-                                            <div className="detail-amt discount-amt">{summary.promotion * -1}</div>
-                                        </li>
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_discount" />
-                                            </div>
-                                            <div className="detail-amt discount-amt">{summary.discount * -1}</div>
-                                        </li>
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_tax" />
-                                            </div>
-                                            <div className="detail-amt discount-amt">{summary.tax}</div>
-                                        </li>
-                                    </ul>
-                                    <hr />
-                                    <ul className="list-unstyled price-details">
-                                        <li className="price-detail fw-bolder">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_total" />
-                                            </div>
-                                            <div className="detail-amt">{summary.total}</div>
-                                        </li>
-                                    </ul>
-                                    <hr />
-
-                                    <label className="section-label mb-1 fw-bolder text-dark">
-                                        <Trans i18nKey="lb_payment_via" />
-                                    </label>
-                                    <ul className="list-unstyled price-details">
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_cash" />
-                                            </div>
-                                            <div className="detail-amt">
-                                                <Input
-                                                    type="number"
-                                                    className={`bill-amt${isNaN(paymentVia.cash) ? " invalid" : ""}`}
-                                                    placeholder={paymentVia.cash}
-                                                    onChange={(e) => onPaymentReceived(paymentMethods.CASH, +e.target.value)}
-                                                />
-                                            </div>
-                                        </li>
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_debit_card" />
-                                            </div>
-                                            <div className="detail-amt">
-                                                <Input
-                                                    type="number"
-                                                    className={`bill-amt${isNaN(paymentVia.debit_card) ? " invalid" : ""}`}
-                                                    placeholder={paymentVia.debit_card}
-                                                    onChange={(e) => onPaymentReceived(paymentMethods.DEBIT_CARD, +e.target.value)}
-                                                />
-                                            </div>
-                                        </li>
-                                        <li className="price-detail">
-                                            <div className="details-title">
-                                                <Trans i18nKey="lb_credit_card" />
-                                            </div>
-                                            <div className="detail-amt">
-                                                <Input
-                                                    type="number"
-                                                    className={`bill-amt${isNaN(paymentVia.credit_card) ? " invalid" : ""}`}
-                                                    placeholder={paymentVia.credit_card}
-                                                    onChange={(e) => onPaymentReceived(paymentMethods.CREDIT_CARD, +e.target.value)}
-                                                />
-                                            </div>
-                                        </li>
-                                        {errorMessage && (
+                        <div className="checkout-options">
+                            <Card>
+                                <CardBody>
+                                    <div className="price-details">
+                                        <h6 className="price-title mt-0">
+                                            <Trans i18nKey="lb_summary" />
+                                        </h6>
+                                        <ul className="list-unstyled">
                                             <li className="price-detail">
-                                                <div className="details-title text-danger">{errorMessage}</div>
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_subtotal" />
+                                                </div>
+                                                <div className="detail-amt">{summary.subtotal}</div>
                                             </li>
-                                        )}
-                                    </ul>
-                                    <Button color="primary" className="mt-2" block disabled={!btnEnabled} onClick={onCreateBill}>
-                                        <Trans i18nKey="btn_create_bill" />
-                                    </Button>
-                                </div>
-                            </CardBody>
-                        </Card>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_promotion" />
+                                                </div>
+                                                <div className="detail-amt">{summary.promotion * -1}</div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_discount" />
+                                                </div>
+                                                <div className="detail-amt">{summary.discount * -1}</div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_tax" />
+                                                </div>
+                                                <div className="detail-amt">{summary.tax}</div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_pending" />
+                                                </div>
+                                                <div className="detail-amt">{summary.pending}</div>
+                                            </li>
+                                        </ul>
+                                        <hr />
+                                        <ul className="list-unstyled">
+                                            <li className="price-detail fw-bolder">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_total" />
+                                                </div>
+                                                <div className="detail-amt">{summary.total}</div>
+                                            </li>
+                                        </ul>
+                                        <hr />
+
+                                        <h6 className="price-title">
+                                            <Trans i18nKey="lb_payment_via" />
+                                        </h6>
+                                        <ul className="list-unstyled">
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_cash" />
+                                                </div>
+                                                <div className="detail-amt">
+                                                    <Input
+                                                        type="number"
+                                                        className={`bill-amt${isNaN(paymentVia.cash) ? " invalid" : ""}`}
+                                                        placeholder={paymentVia.cash}
+                                                        onChange={(e) => onPaymentReceived(paymentMethods.CASH, +e.target.value)}
+                                                    />
+                                                </div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_credit_card" />
+                                                </div>
+                                                <div className="detail-amt">
+                                                    <Input
+                                                        type="number"
+                                                        className={`bill-amt${isNaN(paymentVia.credit_card) ? " invalid" : ""}`}
+                                                        placeholder={paymentVia.credit_card}
+                                                        onChange={(e) => onPaymentReceived(paymentMethods.CREDIT_CARD, +e.target.value)}
+                                                    />
+                                                </div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_debit_card" />
+                                                </div>
+                                                <div className="detail-amt">
+                                                    <Input
+                                                        type="number"
+                                                        className={`bill-amt${isNaN(paymentVia.debit_card) ? " invalid" : ""}`}
+                                                        placeholder={paymentVia.debit_card}
+                                                        onChange={(e) => onPaymentReceived(paymentMethods.DEBIT_CARD, +e.target.value)}
+                                                    />
+                                                </div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <Trans i18nKey="lb_balance" />
+                                                </div>
+                                                <div className={`detail-amt${paymentVia.balance !== 0 ? " text-danger" : ""}`}>
+                                                    {paymentVia.balance}
+                                                </div>
+                                            </li>
+                                            <li className="price-detail">
+                                                <div className="detail-title">
+                                                    <div className="form-check">
+                                                        <Input
+                                                            type="radio"
+                                                            id="bal_return"
+                                                            name="balance"
+                                                            checked={!adjustBalance}
+                                                            onChange={() => setAdjustBalance(false)}
+                                                        />
+                                                        <Label className="form-check-label" for="bal_return">
+                                                            <Trans i18nKey="lb_balance_return" />
+                                                        </Label>
+                                                    </div>
+                                                    <div className="form-check mt-50">
+                                                        <Input
+                                                            type="radio"
+                                                            name="balance"
+                                                            id="bal_adjust"
+                                                            checked={adjustBalance}
+                                                            onChange={() => setAdjustBalance(true)}
+                                                        />
+                                                        <Label className="form-check-label" for="bal_adjust">
+                                                            <Trans i18nKey="lb_balance_adjust" />
+                                                        </Label>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                        <Button color="primary" className="mt-2" block disabled={!btnEnabled} onClick={onCreateBill}>
+                                            <Trans i18nKey="btn_create_bill" />
+                                        </Button>
+                                    </div>
+                                </CardBody>
+                            </Card>
+                        </div>
                         {/* /Summary */}
                     </Col>
                 </Row>
