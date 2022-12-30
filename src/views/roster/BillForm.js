@@ -70,7 +70,6 @@ const BillForm = (props) => {
     const [summary, setSummary] = useState({ subtotal: 0, promotion: 0, discount: 0, tax: 0, pending: 0, total: 0 })
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
-    const [btnEnabled, setBtnEnabled] = useState(false)
     const [adjustBalance, setAdjustBalance] = useState(false)
 
     const discountOptions = []
@@ -168,7 +167,6 @@ const BillForm = (props) => {
     }
 
     const onCreateBill = () => {
-        setBtnEnabled(false)
         const tx_date = moment(billingDate[0]).format("YYYY-MM-DD")
         const services = []
         bookings.map((booking) => {
@@ -194,7 +192,6 @@ const BillForm = (props) => {
         }
 
         //props.createBill(payload, successHandler)
-        setBtnEnabled(true)
     }
 
     useEffect(() => {
@@ -255,7 +252,7 @@ const BillForm = (props) => {
 
                             {/* Service & Product Details - both are handled under one repeator to avoid css issues */}
                             <CardBody className="invoice-padding invoice-product-details">
-                                <Repeater count={(bookings.length || 0) + (products.length || 0) || 0}>
+                                <Repeater count={bookings.length + products.length}>
                                     {(i) => {
                                         if (i < bookings.length) {
                                             return (
@@ -448,7 +445,7 @@ const BillForm = (props) => {
                                                 <div className="detail-title">
                                                     <Trans i18nKey="lb_balance" />
                                                 </div>
-                                                <div className={`detail-amt${paymentVia.balance !== 0 ? " text-danger" : ""}`}>
+                                                <div className={`detail-amt text-${paymentVia.balance < 0 ? "danger" : "success"}`}>
                                                     {paymentVia.balance}
                                                 </div>
                                             </li>
@@ -481,7 +478,19 @@ const BillForm = (props) => {
                                                 </div>
                                             </li>
                                         </ul>
-                                        <Button color="primary" className="mt-2" block disabled={!btnEnabled} onClick={onCreateBill}>
+                                        <Button
+                                            color="primary"
+                                            className="mt-2"
+                                            block
+                                            disabled={
+                                                !(
+                                                    paymentVia.balance === 0 ||
+                                                    (paymentVia.balance > 0 && !adjustBalance) ||
+                                                    (paymentVia.balance < 0 && adjustBalance)
+                                                )
+                                            }
+                                            onClick={onCreateBill}
+                                        >
                                             <Trans i18nKey="btn_create_bill" />
                                         </Button>
                                     </div>
