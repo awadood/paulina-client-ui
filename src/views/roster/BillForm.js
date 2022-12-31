@@ -59,15 +59,19 @@ const calculateDiscount = (discountOption, subtotal) => {
     return round(discount)
 }
 
+const calculatePromotion = (promotionOption, subtotal) => {
+    return 0
+}
+
 const BillForm = (props) => {
     const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions } = { ...props }
     const { t } = useTranslation()
     const [billingDate, setBillingDate] = useState([new Date()])
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
-    const [selectedDiscount, setSelectedDiscount] = useState()
-    const [selectedPromotion, setSelectedPromotion] = useState()
-    const [summary, setSummary] = useState({ subtotal: 0, promotion: 0, discount: 0, tax: 0, pending: 0, total: 0 })
+    const [selectedDiscount, setSelectedDiscount] = useState(null)
+    const [selectedPromotion, setSelectedPromotion] = useState(null)
+    const [summary, setSummary] = useState({ subtotal: 0, discount: 0, promotion: 0, tax: 0, pending: 0, total: 0 })
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
     const [adjustBalance, setAdjustBalance] = useState(false)
@@ -92,18 +96,39 @@ const BillForm = (props) => {
         })
     })
 
-    const updateItems = (updatedBookings, updatedProducts) => {
+    //discountOption and promotionOption must be undefined if no calculation needed
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption) => {
+        const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
+        const newPromotion = undefined === promotionOption ? (selectedPromotion ? { ...selectedPromotion } : null) : promotionOption
+        if (updatedBookings !== null) setBookings(updatedBookings)
+        if (updatedProducts !== null) setProducts(updatedProducts)
+        setSelectedDiscount(discountOption)
+        setSelectedPromotion(promotionOption)
+
         const subtotal = calculateSubtotal(
             updatedBookings === null ? bookings : updatedBookings,
             updatedProducts === null ? products : updatedProducts
         )
-        const discount = selectedDiscount ? calculateDiscount(selectedDiscount, subtotal) : 0
-        const total = calculateTotal({ ...summary, discount, subtotal })
+        const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
+        const promotion = newPromotion ? calculatePromotion(newPromotion, subtotal) : 0
+        const total = calculateTotal({ ...summary, discount, promotion, subtotal })
         const balance = calculateBalance({ ...paymentVia }, total)
-        if (updatedBookings !== null) setBookings(updatedBookings)
-        if (updatedProducts !== null) setProducts(updatedProducts)
         setSummary({ ...summary, discount, subtotal, total })
         setPaymentVia({ ...paymentVia, balance })
+    }
+
+    const addBlankProduct = () => {
+        const updatedProducts = JSON.parse(JSON.stringify(products))
+        updatedProducts.push({ ...blankProduct })
+        setProducts(updatedProducts)
+    }
+
+    const updateBlankProduct = (index, product) => {
+        if (product.product_id === 0 || !(index >= 0)) return
+
+        const parsedProducts = JSON.parse(JSON.stringify(products))
+        parsedProducts[index] = { ...product }
+        updateItems(null, parsedProducts, null, null)
     }
 
     const onChangePrice = (id, finalPrice) => {
@@ -133,20 +158,6 @@ const BillForm = (props) => {
         setPaymentVia({ ...payment, balance })
     }
 
-    const addBlankProduct = () => {
-        const updatedProducts = JSON.parse(JSON.stringify(products))
-        updatedProducts.push({ ...blankProduct })
-        setProducts(updatedProducts)
-    }
-
-    const updateBlankProduct = (index, product) => {
-        if (product.product_id === 0 || !(index >= 0)) return
-
-        const parsedProducts = JSON.parse(JSON.stringify(products))
-        parsedProducts[index] = { ...product }
-        updateItems(null, parsedProducts)
-    }
-
     const onRemoveItem = (bookingId, productIndex) => {
         if (bookingId > 0) {
             const updatedBookings = bookings.filter((booking) => booking.id !== bookingId)
@@ -159,14 +170,11 @@ const BillForm = (props) => {
         }
     }
 
-    const onDiscountSelected = (discountOption) => {
-        const discount = discountOption ? calculateDiscount(discountOption, summary.subtotal) : 0
-        const total = calculateTotal({ ...summary, discount })
-        const balance = calculateBalance({ ...paymentVia }, total)
-        setSelectedDiscount(discountOption)
-        setSummary({ ...summary, discount, total })
-        setPaymentVia({ ...paymentVia, balance })
-    }
+    //promotion can be sent as null if one of either disocunt or promotion has to be applied
+    const onDiscountSelected = (discountOption) => updateItems(null, null, discountOption, undefined)
+
+    //discount can be sent as null if one of either disocunt or promotion has to be applied
+    const onPromotionSelected = (promotionOption) => updateItems(null, null, undefined, promotionOption)
 
     const onCreateBill = () => {
         const tx_date = moment(billingDate[0]).format("YYYY-MM-DD")
