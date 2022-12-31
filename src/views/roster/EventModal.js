@@ -248,6 +248,7 @@ const EventModal = (props) => {
                                             value={statuses.SCHEDULED}
                                             className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                             checked={formik.values.current_state === statuses.SCHEDULED}
+                                            disabled={formik.values.payment_status === paymentStatuses.REFUNDED}
                                             onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
                                         <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.SCHEDULED}>
@@ -263,6 +264,7 @@ const EventModal = (props) => {
                                                 value={statuses.ONGOING}
                                                 className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                                 checked={formik.values.current_state === statuses.ONGOING}
+                                                disabled={formik.values.payment_status === paymentStatuses.REFUNDED}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
                                             <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.ONGOING}>
@@ -279,6 +281,7 @@ const EventModal = (props) => {
                                                 value={statuses.NO_SHOW_UP}
                                                 className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                                 checked={formik.values.current_state === "NO_SHOW_UP"}
+                                                disabled={formik.values.payment_status === paymentStatuses.REFUNDED}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
                                             <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.NO_SHOW_UP}>
@@ -295,6 +298,7 @@ const EventModal = (props) => {
                                                 value={statuses.COMPLETED}
                                                 className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                                 checked={formik.values.current_state === statuses.COMPLETED}
+                                                disabled={formik.values.payment_status === paymentStatuses.REFUNDED}
                                                 onChange={(e) => handleBookingStateChanged(e.target.value)}
                                             />
                                             <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.COMPLETED}>
@@ -310,6 +314,7 @@ const EventModal = (props) => {
                                             value={statuses.CANCELED}
                                             className={`custom-option-item-check-${formik.values.current_state.toLowerCase()}`}
                                             checked={formik.values.current_state === statuses.CANCELED}
+                                            disabled={formik.values.payment_status === paymentStatuses.REFUNDED}
                                             onChange={(e) => handleBookingStateChanged(e.target.value)}
                                         />
                                         <label className="custom-option-item px-1 py-50 zero-radius" htmlFor={statuses.CANCELED}>

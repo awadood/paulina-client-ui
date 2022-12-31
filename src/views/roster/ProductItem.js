@@ -18,6 +18,7 @@ export const blankProduct = {
     value: null,
     label: null,
     product_id: 0,
+    maxQuantity: 0,
     quantity: 0,
     retail_price: 0,
     stock_status: null,
@@ -37,14 +38,15 @@ const ProductItem = (props) => {
             value: product.id,
             label: `${product.name}${product.stock_status === OUT_OF_STOCK ? " [Out Of Stock]" : ""}`,
             product_id: product.id,
-            quantity: product.quantity,
+            maxQuantity: product.quantity,
+            quantity: 1,
             retail_price: product.retail_price,
             stock_status: product.stock_status
         })
     })
 
     const handleRemoveItem = () => {
-        if (products[index].value !== null) {
+        if (products[index].value === null) {
             removeItem(null, index)
             return
         }
@@ -111,7 +113,7 @@ const ProductItem = (props) => {
                                 <InputNumber
                                     className="input-lg"
                                     min={1}
-                                    max={products[index].quantity}
+                                    max={products[index].maxQuantity}
                                     step={1}
                                     upHandler={<Plus />}
                                     downHandler={<Minus />}

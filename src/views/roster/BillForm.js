@@ -162,8 +162,10 @@ const BillForm = (props) => {
     const onDiscountSelected = (discountOption) => {
         const discount = discountOption ? calculateDiscount(discountOption, summary.subtotal) : 0
         const total = calculateTotal({ ...summary, discount })
+        const balance = calculateBalance({ ...paymentVia }, total)
         setSelectedDiscount(discountOption)
         setSummary({ ...summary, discount, total })
+        setPaymentVia({ ...paymentVia, balance })
     }
 
     const onCreateBill = () => {
@@ -180,7 +182,7 @@ const BillForm = (props) => {
         })
         const discount = selectedDiscount ? { id: selectedDiscount.value, amount: summary.discount } : null
         const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
-        const payment = { ...paymentVia }
+        const payment = { ...paymentVia, adjust_balance: adjustBalance }
         const customer_id = customerId
         const payload = { tx_date, services, products: soldProducts, discount, promotion, payment, customer_id, notes: notes }
         console.log(payload)
@@ -191,7 +193,7 @@ const BillForm = (props) => {
             toast.success(`The bill of amount ${summary.subtotal} generated successfully`)
         }
 
-        //props.createBill(payload, successHandler)
+        props.createBill(payload, successHandler)
     }
 
     useEffect(() => {
