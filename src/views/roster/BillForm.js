@@ -182,17 +182,32 @@ const BillForm = (props) => {
         bookings.map((booking) => {
             services.push({ booking_id: booking.id, final_price: booking.final_price })
         })
-        const soldProducts = []
+        const sold = []
         products.map((product) => {
             if (product.product_id > 0 && product.quantity > 0) {
-                soldProducts.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
+                sold.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
             }
         })
         const discount = selectedDiscount ? { id: selectedDiscount.value, amount: summary.discount } : null
         const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
-        const payment = { ...paymentVia, adjust_balance: adjustBalance }
-        const customer_id = customerId
-        const payload = { tx_date, services, products: soldProducts, discount, promotion, payment, customer_id, notes: notes }
+        const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
+        const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
+        const { subtotal, pending, total } = { ...summary }
+        const tax = null
+        const payload = {
+            services,
+            products: sold,
+            discount,
+            promotion,
+            tax,
+            payment,
+            tx_date,
+            subtotal,
+            pending,
+            total,
+            customer_id: customerId,
+            notes
+        }
         console.log(payload)
 
         const successHandler = ({ payload, response }) => {
@@ -301,23 +316,9 @@ const BillForm = (props) => {
                             </CardBody>
                             {/* /Service & Product Details */}
 
-                            {/* Discounts */}
+                            {/* Discount & Promotion */}
                             <CardBody className="invoice-padding">
                                 <Row className="invoice-sales-total-wrapper">
-                                    <Col md={6} sm={12} className="mb-1">
-                                        <Label for="discount_id">
-                                            <Trans i18nKey="lb_apply_discount" />
-                                        </Label>
-                                        <Select
-                                            id="discount_id"
-                                            className="react-select"
-                                            classNamePrefix="select"
-                                            value={selectedDiscount}
-                                            options={discountOptions}
-                                            isClearable={true}
-                                            onChange={(discount) => onDiscountSelected(discount)}
-                                        />
-                                    </Col>
                                     <Col md={6} sm={12} className="mb-1">
                                         <Label for="promotion_id">
                                             <Trans i18nKey="lb_apply_promotion" />
@@ -332,6 +333,20 @@ const BillForm = (props) => {
                                             onChange={(promotion) => onPromotionSelected(promotion)}
                                         />
                                     </Col>
+                                    <Col md={6} sm={12} className="mb-1">
+                                        <Label for="discount_id">
+                                            <Trans i18nKey="lb_apply_discount" />
+                                        </Label>
+                                        <Select
+                                            id="discount_id"
+                                            className="react-select"
+                                            classNamePrefix="select"
+                                            value={selectedDiscount}
+                                            options={discountOptions}
+                                            isClearable={true}
+                                            onChange={(discount) => onDiscountSelected(discount)}
+                                        />
+                                    </Col>
                                     <Col sm={12} className="mb-1">
                                         <Label for="comments">
                                             <Trans i18nKey="lb_comments" />
@@ -340,7 +355,7 @@ const BillForm = (props) => {
                                     </Col>
                                 </Row>
                             </CardBody>
-                            {/* /Discounts */}
+                            {/* /Discount & Promotion */}
 
                             <hr className="my-0" />
 
@@ -493,7 +508,7 @@ const BillForm = (props) => {
                                             color="primary"
                                             className="mt-2"
                                             block
-                                            disabled={!(paymentVia.balance >= 0 || (paymentVia.balance < 0 && adjustBalance))}
+                                            disabled={!(adjustBalance || (paymentVia.balance >= 0 && paymentVia.balance <= paymentVia.cash))}
                                             onClick={onCreateBill}
                                         >
                                             <Trans i18nKey="btn_create_bill" />
