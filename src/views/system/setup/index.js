@@ -4,7 +4,7 @@ import Select from "react-select"
 import { connect } from "react-redux"
 import { Trans, useTranslation } from "react-i18next"
 import { useFormik } from "formik"
-import { Alert, Card, CardBody, FormFeedback, Row, Col, Input, Form, Label } from "reactstrap"
+import { Alert, Card, CardBody, FormFeedback, Row, Col, Input, InputGroup, InputGroupText, Form, Label } from "reactstrap"
 import * as yup from "yup"
 
 // ** Extensions Imports
@@ -99,12 +99,12 @@ const Setup = (props) => {
     }
 
     const timeslotOptions = []
-    timeslotOptions.push({ value: "5", label: 5 })
-    timeslotOptions.push({ value: "10", label: 10 })
-    timeslotOptions.push({ value: "15", label: 15 })
-    timeslotOptions.push({ value: "20", label: 20 })
-    timeslotOptions.push({ value: "25", label: 25 })
-    timeslotOptions.push({ value: "30", label: 30 })
+    timeslotOptions.push({ value: 5, label: "5 minutes" })
+    timeslotOptions.push({ value: 10, label: "10 minutes" })
+    timeslotOptions.push({ value: 15, label: "15 minutes" })
+    timeslotOptions.push({ value: 20, label: "20 minutes" })
+    timeslotOptions.push({ value: 25, label: "25 minutes" })
+    timeslotOptions.push({ value: 30, label: "30 minutes" })
 
     const dateOptions = []
     for (let i = 1; i <= 30; i++) {
@@ -163,14 +163,17 @@ const Setup = (props) => {
                                     <Trans i18nKey="lb_credit_card_rate" />
                                 </Label>
                                 <Col sm="9">
-                                    <Input
-                                        id="credit_card_rate"
-                                        type="number"
-                                        placeholder={t("ph_credit_card_rate")}
-                                        className={formik.errors && formik.errors.credit_card_rate && "is-invalid"}
-                                        {...formik.getFieldProps("credit_card_rate")}
-                                        onBlur={() => updateConfigValue("credit_card_rate", formik.values.credit_card_rate)}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupText>%</InputGroupText>
+                                        <Input
+                                            id="credit_card_rate"
+                                            type="number"
+                                            placeholder={t("ph_credit_card_rate")}
+                                            className={formik.errors && formik.errors.credit_card_rate && "is-invalid"}
+                                            {...formik.getFieldProps("credit_card_rate")}
+                                            onBlur={() => updateConfigValue("credit_card_rate", formik.values.credit_card_rate)}
+                                        />
+                                    </InputGroup>
                                     <FormFeedback>{formik.errors.credit_card_rate}</FormFeedback>
                                 </Col>
                             </Row>
@@ -180,14 +183,17 @@ const Setup = (props) => {
                                     <Trans i18nKey="lb_debit_card_rate" />
                                 </Label>
                                 <Col sm="9">
-                                    <Input
-                                        id="debit_card_rate"
-                                        type="number"
-                                        placeholder={t("ph_debit_card_rate")}
-                                        className={formik.errors && formik.errors.debit_card_rate && "is-invalid"}
-                                        {...formik.getFieldProps("debit_card_rate")}
-                                        onBlur={() => updateConfigValue("debit_card_rate", formik.values.debit_card_rate)}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupText>%</InputGroupText>
+                                        <Input
+                                            id="debit_card_rate"
+                                            type="number"
+                                            placeholder={t("ph_debit_card_rate")}
+                                            className={formik.errors && formik.errors.debit_card_rate && "is-invalid"}
+                                            {...formik.getFieldProps("debit_card_rate")}
+                                            onBlur={() => updateConfigValue("debit_card_rate", formik.values.debit_card_rate)}
+                                        />
+                                    </InputGroup>
                                     <FormFeedback>{formik.errors.debit_card_rate}</FormFeedback>
                                 </Col>
                             </Row>
@@ -197,14 +203,17 @@ const Setup = (props) => {
                                     <Trans i18nKey="lb_gst_rate" />
                                 </Label>
                                 <Col sm="9">
-                                    <Input
-                                        id="gst_rate"
-                                        type="number"
-                                        placeholder={t("ph_gst_rate")}
-                                        className={formik.errors && formik.errors.gst_rate && "is-invalid"}
-                                        {...formik.getFieldProps("gst_rate")}
-                                        onBlur={() => updateConfigValue("gst_rate", formik.values.gst_rate)}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupText>%</InputGroupText>
+                                        <Input
+                                            id="gst_rate"
+                                            type="number"
+                                            placeholder={t("ph_gst_rate")}
+                                            className={formik.errors && formik.errors.gst_rate && "is-invalid"}
+                                            {...formik.getFieldProps("gst_rate")}
+                                            onBlur={() => updateConfigValue("gst_rate", formik.values.gst_rate)}
+                                        />
+                                    </InputGroup>
                                     <FormFeedback>{formik.errors.gst_rate}</FormFeedback>
                                 </Col>
                             </Row>
@@ -214,14 +223,17 @@ const Setup = (props) => {
                                     <Trans i18nKey="lb_vat_rate" />
                                 </Label>
                                 <Col sm="9">
-                                    <Input
-                                        id="vat_rate"
-                                        type="number"
-                                        placeholder={t("ph_vat_rate")}
-                                        className={formik.errors && formik.errors.vat_rate && "is-invalid"}
-                                        {...formik.getFieldProps("vat_rate")}
-                                        onBlur={() => updateConfigValue("vat_rate", formik.values.vat_rate)}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupText>%</InputGroupText>
+                                        <Input
+                                            id="vat_rate"
+                                            type="number"
+                                            placeholder={t("ph_vat_rate")}
+                                            className={formik.errors && formik.errors.vat_rate && "is-invalid"}
+                                            {...formik.getFieldProps("vat_rate")}
+                                            onBlur={() => updateConfigValue("vat_rate", formik.values.vat_rate)}
+                                        />
+                                    </InputGroup>
                                     <FormFeedback>{formik.errors.vat_rate}</FormFeedback>
                                 </Col>
                             </Row>
