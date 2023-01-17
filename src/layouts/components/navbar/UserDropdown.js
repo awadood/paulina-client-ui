@@ -12,7 +12,7 @@ import Avatar from "@components/avatar"
 import defaultAvatar from "@src/assets/images/avatars/avatar-blank.png"
 import { ROUTE_FAQ, ROUTE_LOGIN, ROUTE_PRICING, ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from "@src/router/routes/Modules"
 // import { loadEvents, loadResources, loadSchedule } from "@store/agenda"
-import { logout } from "@store/auth"
+import { loadProfile, logout } from "@store/auth"
 // import { loadDiscounts } from "@store/discounts"
 // import { loadPromotions } from "@store/promotions"
 // import { loadServices } from "@store/services"
@@ -31,6 +31,7 @@ const UserDropdown = (props) => {
             setUserData(JSON.parse(localStorage.getItem("userData")))
         }
 
+        props.loadProfile()
         //call APIs immediately for faster retrieval of data
         // props.loadResources()
         // props.loadServices()
@@ -42,14 +43,14 @@ const UserDropdown = (props) => {
     }, [])
 
     //** Vars
-    const userAvatar = (userData && userData.avatar) || defaultAvatar
+    const userAvatar = (userData && userData.data.avatar) || defaultAvatar
 
     return (
         <UncontrolledDropdown tag="li" className="dropdown-user nav-item">
             <DropdownToggle href="/" tag="a" className="nav-link dropdown-user-link" onClick={(e) => e.preventDefault()}>
                 <div className="user-nav d-sm-flex d-none">
-                    <span className="user-name fw-bold">{(userData && userData.name) || "----"}</span>
-                    <span className="user-status">{(userData && userData.role_name) || "--"}</span>
+                    <span className="user-name fw-bold">{(userData && userData.data.name) || "----"}</span>
+                    <span className="user-status">{(userData && userData.data.role_name) || "--"}</span>
                 </div>
                 <Avatar img={userAvatar} imgHeight="40" imgWidth="40" status="online" />
             </DropdownToggle>
@@ -102,7 +103,8 @@ const mapStateToProps = (state) => ({
 })
 
 const mapDispatchToProps = (dispatch) => ({
-    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler))
+    logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler)),
+    loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler))
     // loadServices: () => dispatch(loadServices()),
     // loadPromotions: () => dispatch(loadPromotions()),
     // loadDiscounts: () => dispatch(loadDiscounts()),

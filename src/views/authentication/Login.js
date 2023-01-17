@@ -34,9 +34,9 @@ const Login = (props) => {
     const source = skin === "dark" ? illustrationsDark : illustrationsLight
 
     const handleLogin = ({ /*payload, */ response }) => {
-        setUserData(response.data.user)
+        setUserData(response.data)
 
-        ability.update(response.data.user.ability)
+        ability.update(response.data.ability)
 
         navigate(ROUTE_DASHBOARD)
     }

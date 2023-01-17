@@ -10,7 +10,7 @@ import { Hash, Plus } from "react-feather"
 import { Button, Card, CardBody, Col, Input, InputGroup, InputGroupText, Label, Row } from "reactstrap"
 
 // ** Source Import
-import { discountTypes, paymentMethods } from "./constants"
+import { discountTypes, paymentMethods, GST_RATE, VAT_RATE } from "./constants"
 import ServiceItem from "./ServiceItem"
 import ProductItem, { blankProduct } from "./ProductItem"
 import Repeater from "@components/repeater"
@@ -63,8 +63,23 @@ const calculatePromotion = (promotionOption, subtotal) => {
     return 0
 }
 
+const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => {
+    const taxable = subtotal - discount - promotion
+    const gst = round((taxable * coreConfig[GST_RATE]) / 100)
+    const vat = round((taxable * coreConfig[VAT_RATE]) / 100)
+    let otherTaxAmount = 0
+    otherTaxes.map((tax) => {
+        const payable = round(tax.is_percentage ? (taxable * tax.amount) / 100 : tax.amount)
+        otherTaxAmount = otherTaxAmount + payable
+    })
+
+    const totalTax = round(gst + vat + otherTaxAmount)
+
+    return totalTax ? totalTax : null
+}
+
 const BillForm = (props) => {
-    const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions } = { ...props }
+    const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions, coreConfig, taxes } = { ...props }
     const { t } = useTranslation()
     const [billingDate, setBillingDate] = useState([new Date()])
     const [bookings, setBookings] = useState([])
@@ -111,9 +126,10 @@ const BillForm = (props) => {
         )
         const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
         const promotion = newPromotion ? calculatePromotion(newPromotion, subtotal) : 0
-        const total = calculateTotal({ ...summary, discount, promotion, subtotal })
+        const tax = calculateTax(coreConfig, taxes, subtotal, discount, promotion)
+        const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
         const balance = calculateBalance({ ...paymentVia }, total)
-        setSummary({ ...summary, discount, subtotal, total })
+        setSummary({ ...summary, discount, subtotal, total, tax })
         setPaymentVia({ ...paymentVia, balance })
     }
 
@@ -192,8 +208,7 @@ const BillForm = (props) => {
         const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
-        const { subtotal, pending, total } = { ...summary }
-        const tax = null
+        const { subtotal, pending, total, tax } = { ...summary }
         const payload = {
             services,
             products: sold,
@@ -201,10 +216,10 @@ const BillForm = (props) => {
             promotion,
             tax,
             payment,
-            tx_date,
             subtotal,
             pending,
             total,
+            tx_date,
             customer_id: customerId,
             notes
         }
@@ -528,6 +543,8 @@ const BillForm = (props) => {
 const mapStateToProps = (state) => ({
     discounts: state.discounts.data,
     promotions: state.promotions.data,
+    coreConfig: state.auth.user.config,
+    taxes: state.auth.user.taxes,
     api: state.api
 })
 

@@ -21,13 +21,30 @@ const authSlice = createSlice({
     name: "auth",
 
     initialState: {
-        user: {},
+        user: {
+            ability: [],
+            permissions: [],
+            client: {},
+            config: {},
+            data: {},
+            departments: [],
+            designations: [],
+            taxes: []
+        },
         lastFetch: null
     },
 
     reducers: {
         userLoggedIn: (auth, action) => {
-            auth.user = action.payload.responseData.user
+            auth.user.ability = action.payload.responseData.ability
+            auth.user.permissions = action.payload.responseData.permissions
+            auth.user.client = action.payload.responseData.client
+            auth.user.config = action.payload.responseData.config
+            auth.user.data = action.payload.responseData.user
+            auth.user.departments = action.payload.responseData.departments
+            auth.user.designations = action.payload.responseData.designations
+            auth.user.taxes = action.payload.responseData.taxes
+            auth.user.lastFetch = Date.now()
         },
 
         userLoggedOut: (auth) => {
