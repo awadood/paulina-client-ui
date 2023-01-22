@@ -20,6 +20,7 @@ export const BOOKINGS = "/bookings"
 export const BOOKINGS_STATE = "/bookings/state"
 export const BOOKINGS_TIME_SLOT = "/bookings/timeslot/specialist"
 export const BILLS = "/bills"
+export const BILLS_BILLABLES = "/bills/billables"
 export const BILLS_REFUND = "/bills/refund"
 
 export const CUSTOMER_GROUPS = "/customer/groups"
