@@ -1,31 +1,59 @@
 // ** React Imports
-import { useState, Fragment } from 'react'
+import { Fragment, useState } from 'react'
 
-// ** Reactstrap Imports
-import { Card, CardHeader, CardTitle, CardBody, Button, ListGroup, ListGroupItem } from 'reactstrap'
+// ** MUI Imports
+import Box from '@mui/material/Box'
+import List from '@mui/material/List'
+import Button from '@mui/material/Button'
+import ListItem from '@mui/material/ListItem'
+import Typography from '@mui/material/Typography'
+import IconButton from '@mui/material/IconButton'
+import { styled, useTheme } from '@mui/material/styles'
 
-// ** Third Party Imports
+// ** Icon Imports
+import Icon from 'src/@core/components/icon'
+
+// ** Third Party Components
 import toast from 'react-hot-toast'
 import { useDropzone } from 'react-dropzone'
-import { X, DownloadCloud } from 'react-feather'
+
+// Styled component for the upload image inside the dropzone area
+const Img = styled('img')(({ theme }) => ({
+  width: 48,
+  height: 48,
+  marginBottom: theme.spacing(8.5)
+}))
 
 const FileUploaderRestrictions = () => {
   // ** State
   const [files, setFiles] = useState([])
 
+  // ** Hooks
+  const theme = useTheme()
+
   const { getRootProps, getInputProps } = useDropzone({
-    multiple: false,
+    maxFiles: 2,
+    maxSize: 2000000,
     accept: {
       'image/*': ['.png', '.jpg', '.jpeg', '.gif']
     },
-    onDrop: (acceptedFiles, rejectedFiles) => {
-      if (rejectedFiles.length) {
-        toast.error('You can only upload image Files!.')
-      } else {
-        setFiles([...files, ...acceptedFiles.map(file => Object.assign(file))])
-      }
+    onDrop: acceptedFiles => {
+      setFiles(acceptedFiles.map(file => Object.assign(file)))
+    },
+    onDropRejected: () => {
+      toast.error('You can only upload 2 files & maximum size of 2 MB.', {
+        duration: 2000
+      })
     }
   })
+
+  const renderFilePreview = file => {
+    if (file.type.startsWith('image')) {
+      return <img width={38} height={38} alt={file.name} src={URL.createObjectURL(file)} />
+    } else {
+      return <Icon icon='tabler:file-description' />
+    }
+  }
 
   const handleRemoveFile = file => {
     const uploadedFiles = files
@@ -33,29 +61,23 @@ const FileUploaderRestrictions = () => {
     setFiles([...filtered])
   }
 
-  const renderFileSize = size => {
-    if (Math.round(size / 100) / 10 > 1000) {
-      return `${(Math.round(size / 100) / 10000).toFixed(1)} mb`
-    } else {
-      return `${(Math.round(size / 100) / 10).toFixed(1)} kb`
-    }
-  }
-
-  const fileList = files.map((file, index) => (
-    <ListGroupItem key={`${file.name}-${index}`} className='d-flex align-items-center justify-content-between'>
-      <div className='file-details d-flex align-items-center'>
-        <div className='file-preview me-1'>
-          <img className='rounded' alt={file.name} src={URL.createObjectURL(file)} height='28' width='28' />
-        </div>
+  const fileList = files.map(file => (
+    <ListItem key={file.name}>
+      <div className='file-details'>
+        <div className='file-preview'>{renderFilePreview(file)}</div>
         <div>
-          <p className='file-name mb-0'>{file.name}</p>
-          <p className='file-size mb-0'>{renderFileSize(file.size)}</p>
+          <Typography className='file-name'>{file.name}</Typography>
+          <Typography className='file-size' variant='body2'>
+            {Math.round(file.size / 100) / 10 > 1000
+              ? `${(Math.round(file.size / 100) / 10000).toFixed(1)} mb`
+              : `${(Math.round(file.size / 100) / 10).toFixed(1)} kb`}
+          </Typography>
         </div>
       </div>
-      <Button color='danger' outline size='sm' className='btn-icon' onClick={() => handleRemoveFile(file)}>
-        <X size={14} />
-      </Button>
-    </ListGroupItem>
+      <IconButton onClick={() => handleRemoveFile(file)}>
+        <Icon icon='tabler:x' fontSize={20} />
+      </IconButton>
+    </ListItem>
   ))
 
   const handleRemoveAllFiles = () => {
@@ -63,38 +85,30 @@ const FileUploaderRestrictions = () => {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle tag='h4'>Restrictions</CardTitle>
-      </CardHeader>
-      <CardBody>
-        <div {...getRootProps({ className: 'dropzone' })}>
-          <input {...getInputProps()} />
-          <div className='d-flex align-items-center justify-content-center flex-column'>
-            <DownloadCloud size={64} />
-            <h5>Drop Files here or click to upload</h5>
-            <p className='text-secondary'>
-              Drop files here or click{' '}
-              <a href='/' onClick={e => e.preventDefault()}>
-                browse
-              </a>{' '}
-              thorough your machine
-            </p>
+    <Fragment>
+      <div {...getRootProps({ className: 'dropzone' })}>
+        <input {...getInputProps()} />
+        <Box sx={{ display: 'flex', textAlign: 'center', alignItems: 'center', flexDirection: 'column' }}>
+          <Img alt='Upload img' src={`/images/misc/upload-${theme.palette.mode}.png`} />
+          <Typography variant='h5' sx={{ mb: 2.5 }}>
+            Drop files here or click to upload.
+          </Typography>
+          <Typography sx={{ color: 'text.secondary' }}>Allowed *.jpeg, *.jpg, *.png, *.gif</Typography>
+          <Typography sx={{ color: 'text.secondary' }}>Max 2 files and max size of 2 MB</Typography>
+        </Box>
+      </div>
+      {files.length ? (
+        <Fragment>
+          <List>{fileList}</List>
+          <div className='buttons'>
+            <Button color='error' variant='outlined' onClick={handleRemoveAllFiles}>
+              Remove All
+            </Button>
+            <Button variant='contained'>Upload Files</Button>
           </div>
-        </div>
-        {files.length ? (
-          <Fragment>
-            <ListGroup className='my-2'>{fileList}</ListGroup>
-            <div className='d-flex justify-content-end'>
-              <Button className='me-1' color='danger' outline onClick={handleRemoveAllFiles}>
-                Remove All
-              </Button>
-              <Button color='primary'>Upload Files</Button>
-            </div>
-          </Fragment>
-        ) : null}
-      </CardBody>
-    </Card>
+        </Fragment>
+      ) : null}
+    </Fragment>
   )
 }
 
