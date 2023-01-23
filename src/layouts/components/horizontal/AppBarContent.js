@@ -3,11 +3,11 @@ import Box from '@mui/material/Box'
 
 // ** Components
 import Autocomplete from 'src/layouts/components/Autocomplete'
-import ModeToggler from 'src/@core/layouts/components/shared-components/ModeToggler'
-import UserDropdown from 'src/@core/layouts/components/shared-components/UserDropdown'
-import LanguageDropdown from 'src/@core/layouts/components/shared-components/LanguageDropdown'
-import NotificationDropdown from 'src/@core/layouts/components/shared-components/NotificationDropdown'
-import ShortcutsDropdown from 'src/@core/layouts/components/shared-components/ShortcutsDropdown'
+import ModeToggler from 'src/layouts/shared-components/ModeToggler'
+import UserDropdown from 'src/layouts/shared-components/UserDropdown'
+import LanguageDropdown from 'src/layouts/shared-components/LanguageDropdown'
+import NotificationDropdown from 'src/layouts/shared-components/NotificationDropdown'
+import ShortcutsDropdown from 'src/layouts/shared-components/ShortcutsDropdown'
 
 const notifications = [
     {
