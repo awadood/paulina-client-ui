@@ -8,6 +8,10 @@ const path = require('path')
 module.exports = {
     trailingSlash: true,
     reactStrictMode: false,
+    env: {
+        API_BASE_URL: process.env.API_BASE_URL,
+        CACHE_TIMEOUT: process.env.CACHE_TIMEOUT
+    },
     transpilePackages: [
         '@fullcalendar/common',
         '@fullcalendar/core',

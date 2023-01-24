@@ -21,7 +21,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
     // do nothing if the data is already cached
     if (lastFetch) {
         const difference = moment().diff(moment(lastFetch), "minutes")
-        if (difference < parseInt(import.meta.env.VITE_CACHE_TIMEOUT ?? 0)) {
+        if (difference < parseInt(process.env.CACHE_TIMEOUT ?? 0)) {
             next(action)
             dispatch(apiCallSuccess([]))
             return

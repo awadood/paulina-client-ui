@@ -1,14 +1,12 @@
 // ** React Imports
+import axios from 'axios'
+import { useRouter } from 'next/router'
 import { createContext, useEffect, useState } from 'react'
 
-// ** Next Import
-import { useRouter } from 'next/router'
-
-// ** Axios
-import axios from 'axios'
-
-// ** Config
+// ** Source Imports
 import authConfig from 'src/configs/auth'
+import { LOGIN } from 'src/store/endpoints'
+import httpClient from 'src/utility/Api'
 
 // ** Defaults
 const defaultProvider = {
@@ -63,18 +61,23 @@ const AuthProvider = ({ children }) => {
     }, [])
 
     const handleLogin = (params, errorCallback) => {
-        axios
-            .post(authConfig.loginEndpoint, params)
+        httpClient
+            .post(LOGIN, params)
             .then(async response => {
-                params.rememberMe ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
+                console.log(response)
+                // params.remember_me ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
+                const userData = { ...response.data, role: 'admin' }
+                setUser(userData)
+                // params.remember_me ? window.localStorage.setItem('userData', JSON.stringify(userData)) : null
+                window.localStorage.setItem('userData', JSON.stringify(userData))
                 const returnUrl = router.query.returnUrl
-                setUser({ ...response.data.userData })
-                params.rememberMe ? window.localStorage.setItem('userData', JSON.stringify(response.data.userData)) : null
                 const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
                 router.replace(redirectURL)
             })
-            .catch(err => {
-                if (errorCallback) errorCallback(err)
+            .catch(error => {
+                console.log('error while login')
+                console.log(error)
+                if (errorCallback) errorCallback(error)
             })
     }
 

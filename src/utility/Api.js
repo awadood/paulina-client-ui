@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const httpClientConfig = {
-    baseURL: process.env.NEXT_API_BASE_URL,
+    baseURL: process.env.API_BASE_URL,
     timeout: 30000,
     withCredentials: true,
     // xsrfHeaderName: "X-XSRF-Token",

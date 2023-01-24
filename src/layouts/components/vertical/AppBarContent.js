@@ -7,11 +7,11 @@ import Icon from 'src/@core/components/icon'
 
 // ** Components
 import Autocomplete from 'src/layouts/components/Autocomplete'
-import ModeToggler from 'src/layouts/shared-components/ModeToggler'
-import UserDropdown from 'src/layouts/shared-components/UserDropdown'
-import LanguageDropdown from 'src/layouts/shared-components/LanguageDropdown'
-import NotificationDropdown from 'src/layouts/shared-components/NotificationDropdown'
-import ShortcutsDropdown from 'src/layouts/shared-components/ShortcutsDropdown'
+import ModeToggler from 'src/customized-components/layouts/app-bar/ModeToggler'
+import UserDropdown from 'src/customized-components/layouts/app-bar/UserDropdown'
+import LanguageDropdown from 'src/customized-components/layouts/app-bar/LanguageDropdown'
+import NotificationDropdown from 'src/customized-components/layouts/app-bar/NotificationDropdown'
+import ShortcutsDropdown from 'src/customized-components/layouts/app-bar/ShortcutsDropdown'
 
 const notifications = [
     {
