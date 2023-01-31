@@ -13,11 +13,11 @@ const FooterContent = () => {
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography sx={{ mr: 2 }}>
-                <Trans i18nKey='lb_rights_reserved' />
-                {` © `}
                 <MuiLink target='_blank' href='https://paulina.care'>
-                    Paulina
+                    <img src='/images/logos/paulina.svg' height={11} />
                 </MuiLink>
+                {` © `}
+                <Trans i18nKey='lb_rights_reserved' />
             </Typography>
             {hidden ? null : (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', '& :not(:last-child)': { mr: 4 } }}>

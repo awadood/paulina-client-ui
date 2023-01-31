@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from 'src/store/app/api'
 import { logout } from 'src/store/app/auth'
-import httpClient from 'src/utility/Api'
+import httpClient from 'src/store/http-client'
 
 const knownErrors = [422, 423, 430, 431, 432]
 

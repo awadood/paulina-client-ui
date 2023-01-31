@@ -71,3 +71,18 @@ export const getHomeRouteForLoggedInUser = userRole => {
     if (userRole === 'clientt') return '/access-control'
     return ROUTE_DASHBOARD
 }
+
+export const filterData = (data, searchValue, setSearchValue, setFilteredData) => {
+    const escapeRegExp = searchValue.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
+    const searchRegex = new RegExp(escapeRegExp, 'i')
+    setSearchValue(searchValue)
+
+    const filteredRows = data.filter(row => {
+        return Object.keys(row).some(field => {
+            // @ts-ignore
+            return searchRegex.test(row[field].toString())
+        })
+    })
+
+    searchValue.length ? setFilteredData(filteredRows) : setFilteredData([])
+}

@@ -1,8 +1,7 @@
 // ** React Imports
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import { useFormik } from 'formik'
-import { useContext, useState } from 'react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import * as yup from 'yup'
 
@@ -10,6 +9,7 @@ import * as yup from 'yup'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Checkbox from '@mui/material/Checkbox'
+import Divider from '@mui/material/Divider'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import InputLabel from '@mui/material/InputLabel'
@@ -30,8 +30,6 @@ import { useSettings } from 'src/@core/hooks/useSettings'
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 import { useAuth } from 'src/hooks/useAuth'
 import { MESSAGES } from 'src/utility/validation'
-import { setUserData } from 'src/utility/Utils'
-import { AbilityContext } from 'src/layouts/components/acl/Can'
 
 yup.setLocale(MESSAGES)
 
@@ -80,32 +78,18 @@ const LoginPage = () => {
 
     // ** Hooks
     const auth = useAuth()
-    const ability = useContext(AbilityContext)
     const theme = useTheme()
     const bgColors = useBgColor()
     const { settings } = useSettings()
     const hidden = useMediaQuery(theme.breakpoints.down('md'))
-    const router = useRouter()
     const { t } = useTranslation()
     const { skin } = settings
-
-    // ** Vars
-
-    const handleLogin = ({ /*payload, */ response }) => {
-        setUserData(response.data)
-
-        ability?.update(response.data.ability)
-
-        // router.replace(ROUTE_DASHBOARD)
-        // router.replace('/')
-        router.replace('/dashboards/analytics')
-    }
 
     const formik = useFormik({
         initialValues: {
             username: '',
             password: '',
-            remember_me: false
+            remember_me: true
         },
         validateOnBlur: true,
         validateOnChange: false,
@@ -120,9 +104,6 @@ const LoginPage = () => {
                 if (error && error.status === 422) setErrors(error.data.errors)
             }
 
-            //make use of rememberMe here
-            // props.login(values, handleLogin, handleValidationErrors)
-            console.log('invoking auth context')
             auth.login({ ...values }, handleValidationErrors)
         }
     })
@@ -235,10 +216,17 @@ const LoginPage = () => {
                                 {/* {props.api.loading && <SmallSpinner />} */}
                                 <Trans i18nKey='lb_sign_in' />
                             </Button>
+                            <Divider
+                                sx={{
+                                    fontSize: '0.875rem',
+                                    color: 'text.disabled',
+                                    '& .MuiDivider-wrapper': { px: 6 },
+                                    my: theme => `${theme.spacing(6)} !important`
+                                }}
+                            >
+                                <Trans i18nKey='lb_or' />
+                            </Divider>
                             <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
-                                <Typography sx={{ color: 'text.secondary', mr: 2 }}>
-                                    <Trans i18nKey='lb_new_on_platform' />
-                                </Typography>
                                 <Typography variant='body2'>
                                     <LinkStyled href='/register' sx={{ fontSize: '1rem' }}>
                                         <Trans i18nKey='lb_sign_up' />

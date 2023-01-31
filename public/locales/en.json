@@ -144,12 +144,11 @@
     "employees": "Employees",
     "customers": "Customers",
     "system": "System",
-    "lb_welcome": "Welcome to Paulina! 👋",
+    "lb_welcome": "Welcome! 👋",
     "lb_welcome_desc": "Please sign-in to your account and Let's Manage!",
     "lb_forgot_password": "Forgot Password?",
     "lb_forgot_password_desc": "Enter your email and we'll send you instructions to reset your password",
     "lb_sign_in": "Sign in",
-    "lb_new_on_platform": "New on our platform?",
     "lb_sign_up": "Create an account",
     "lb_remember_me": "Remember Me",
     "lb_or": "or",
@@ -170,6 +169,9 @@
     "lb_have_an_account": "Already have an account?",
     "lb_reset_link": "Send reset link",
     "lb_back_to_login": "Back to login",
+    "lb_sys_business_settings": "Business Settings",
+    "lb_sys_staff_settings": "Staff Settings",
+    "lb_sys_feedback_settings": "Feedback Settings",
 
     "//** ---------------------------------- Common Sentences": "",
 
