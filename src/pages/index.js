@@ -5,13 +5,14 @@ import { useEffect } from 'react'
 // ** Source Imports
 import Spinner from 'src/@core/components/spinner'
 import { useAuth } from 'src/hooks/useAuth'
+import { ROUTE_DASHBOARD } from 'src/utility/routes'
 
 /**
  *  Set Home URL based on User Roles
  */
 export const getHomeRoute = role => {
     if (role === 'client') return '/acl'
-    else return '/dashboards/analytics'
+    else return ROUTE_DASHBOARD
 }
 
 const Home = () => {

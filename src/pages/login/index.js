@@ -100,8 +100,8 @@ const LoginPage = () => {
         }),
         onSubmit: (values, { setErrors }) => {
             console.log(values)
-            const handleValidationErrors = ({ /*payload,*/ error }) => {
-                if (error && error.status === 422) setErrors(error.data.errors)
+            const handleValidationErrors = error => {
+                if (error && error.response?.status === 422) setErrors(error.response.data.errors)
             }
 
             auth.login({ ...values }, handleValidationErrors)

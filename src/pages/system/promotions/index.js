@@ -1,8 +1,9 @@
 // ** React Imports
+import Link from 'next/link'
 import { Fragment, useState, useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import Link from 'next/link'
 
+// ** MUI Imports
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 
@@ -11,9 +12,8 @@ import { data } from './data'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_SYSTEM } from 'src/utility/routes'
-import DataGridToolbar from 'src/views/pages/data-grid/DataGridToolbar'
-import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import { ROUTE_DASHBOARD } from 'src/utility/routes'
+import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
     Scheduled: 'warning',
@@ -24,10 +24,10 @@ const status = {
 
 const Promotions = props => {
     // ** States
+    const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(25)
-    const { t } = useTranslation()
+    const [pageSize, setPageSize] = useState(7)
 
     useEffect(() => {
         //serviceFetchPromotions(dispatch)
@@ -39,10 +39,10 @@ const Promotions = props => {
             minWidth: 50,
             headerName: '',
             sortable: false,
-            field: 'serial',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.serial}
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
                 </Typography>
             )
         },
@@ -51,9 +51,9 @@ const Promotions = props => {
             minWidth: 120,
             headerName: 'Description',
             field: 'description',
-            renderCell: params => (
+            renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {params.row.description}
+                    {row.description}
                 </Typography>
             )
         },
@@ -62,9 +62,9 @@ const Promotions = props => {
             minWidth: 120,
             headerName: 'Start',
             field: 'from',
-            renderCell: params => (
+            renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.from}
+                    {row.from}
                 </Typography>
             )
         },
@@ -73,9 +73,9 @@ const Promotions = props => {
             minWidth: 120,
             headerName: 'End',
             field: 'to',
-            renderCell: params => (
+            renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.to}
+                    {row.to}
                 </Typography>
             )
         },
@@ -84,9 +84,9 @@ const Promotions = props => {
             minWidth: 80,
             headerName: 'Times Used',
             field: 'times_used',
-            renderCell: params => (
+            renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.times_used}
+                    {row.times_used}
                 </Typography>
             )
         },
@@ -95,7 +95,7 @@ const Promotions = props => {
             minWidth: 80,
             headerName: 'Status',
             field: 'status',
-            renderCell: params => <CustomChip label={params.row.status} skin='light' color={status[params.row.status]} />
+            renderCell: ({ row }) => <CustomChip label={row.status} skin='light' color={status[row.status]} />
         },
         {
             flex: 0.5,
@@ -126,14 +126,8 @@ const Promotions = props => {
         }
     ]
 
-    const testClick = () => {
-        console.log('i am clicked')
-    }
-
     return (
         <Fragment>
-            <Breadcrumbs title={t('system_promotions')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
-
             <Card>
                 <DataGrid
                     autoHeight
@@ -141,14 +135,14 @@ const Promotions = props => {
                     disableSelectionOnClick
                     columns={columns}
                     pageSize={pageSize}
-                    rowsPerPageOptions={[7, 10, 25, 50]}
+                    rowsPerPageOptions={rowsPerPageOptions}
                     rows={searchValue.length ? filteredData : data}
                     onPageSizeChange={newPageSize => setPageSize(newPageSize)}
                     components={{ Toolbar: DataGridToolbar }}
                     componentsProps={{
                         toolbar: {
                             search: searchValue,
-                            buttons: [{ label: t('btn_new_promotion'), icon: 'ph:stop-duotone', href: '/dashboard' }],
+                            buttons: [{ label: t('btn_new_promotion'), icon: 'ic:baseline-plus', href: ROUTE_DASHBOARD }],
                             clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
                             onSearchChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
                         }

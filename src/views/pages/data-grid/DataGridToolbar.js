@@ -1,27 +1,40 @@
 // ** React Imports
 import Link from 'next/link'
+import { t } from 'i18next'
 
 // ** MUI Imports
-import Box from '@mui/material/Box'
-import TextField from '@mui/material/TextField'
-import Button from '@mui/material/Button'
-import IconButton from '@mui/material/IconButton'
+import { Box, TextField, Button, IconButton } from '@mui/material'
 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
+
+export const rowsPerPageOptions = [7, 10, 25, 50]
 
 const DataGridToolbar = ({ buttons, search, onSearchChange, clearSearch }) => {
     const renderButtons = () => {
         return buttons?.map((button, index) => {
             if (button.clickHandler) {
                 return (
-                    <Button variant='contained' startIcon={<Icon icon={button.icon} />} onClick={button.clickHandler} key={index}>
+                    <Button
+                        variant='contained'
+                        startIcon={<Icon icon={button.icon} />}
+                        onClick={button.clickHandler}
+                        sx={{ me: 1 }}
+                        key={index}
+                    >
                         {button.label}
                     </Button>
                 )
             } else {
                 return (
-                    <Button variant='contained' component={Link} startIcon={<Icon icon={button.icon} />} href={button.href} key={index}>
+                    <Button
+                        variant='contained'
+                        component={Link}
+                        startIcon={<Icon icon={button.icon} />}
+                        href={button.href}
+                        sx={{ me: 1 }}
+                        key={index}
+                    >
                         {button.label}
                     </Button>
                 )
@@ -41,12 +54,12 @@ const DataGridToolbar = ({ buttons, search, onSearchChange, clearSearch }) => {
                 p: theme => theme.spacing(2, 5, 4, 5)
             }}
         >
-            <div className='demo-space-x'>{renderButtons()}</div>
+            <Box sx={{ gap: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'start', justifyContent: 'start' }}>{renderButtons()}</Box>
             <TextField
                 size='small'
                 value={search}
                 onChange={onSearchChange}
-                placeholder='Search…'
+                placeholder={t('lb_search')}
                 InputProps={{
                     startAdornment: (
                         <Box sx={{ mr: 2, display: 'flex' }}>

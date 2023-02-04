@@ -1,5 +1,19 @@
 import { useTranslation } from 'react-i18next'
 
+import {
+    ROUTE_DASHBOARD,
+    ROUTE_ROSTER,
+    ROUTE_SALES,
+    ROUTE_ATTENDANCE,
+    ROUTE_EXPENSES,
+    ROUTE_REPORTS,
+    ROUTE_CALENDAR,
+    ROUTE_ACCOUNTS,
+    ROUTE_EMPLOYEES,
+    ROUTE_CUSTOMERS,
+    ROUTE_SYSTEM
+} from 'src/utility/routes'
+
 const navigation = () => {
     const { t } = useTranslation()
 
@@ -7,57 +21,57 @@ const navigation = () => {
         {
             title: t('dashboard'),
             icon: 'carbon:dashboard',
-            path: '/dashboard'
+            path: ROUTE_DASHBOARD
         },
         {
             title: t('roster'),
             icon: 'carbon:event-schedule',
-            path: '/roster'
+            path: ROUTE_ROSTER
         },
         {
             title: t('sales'),
             icon: 'mdi:point-of-sale',
-            path: '/sales'
+            path: ROUTE_SALES
         },
         {
             title: t('attendance'),
             icon: 'ph:calendar-check-light',
-            path: '/attendance'
+            path: ROUTE_ATTENDANCE
         },
         {
             title: t('expenses'),
             icon: 'game-icons:expense',
-            path: '/expenses'
+            path: ROUTE_EXPENSES
         },
         {
             title: t('reports'),
             icon: 'mdi:report-bell-curve-cumulative',
-            path: '/reports'
+            path: ROUTE_REPORTS
         },
         {
             title: t('calendar'),
             icon: 'lucide:calendar-check-2',
-            path: '/calendar'
+            path: ROUTE_CALENDAR
         },
         {
             title: t('accounts'),
             icon: 'material-symbols:balance',
-            path: 'accounts'
+            path: ROUTE_ACCOUNTS
         },
         {
             title: t('employees'),
             icon: 'clarity:employee-group-line',
-            path: 'employees'
+            path: ROUTE_EMPLOYEES
         },
         {
             title: t('customers'),
             icon: 'mdi:user-network-outline',
-            path: 'customers'
+            path: ROUTE_CUSTOMERS
         },
         {
             title: t('system'),
             icon: 'material-symbols:settings-outline',
-            path: 'system'
+            path: ROUTE_SYSTEM
         }
     ]
 }
