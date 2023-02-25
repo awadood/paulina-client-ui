@@ -1,0 +1,111 @@
+:root {
+    --scheduled: #3174ad;
+    --ongoing: #ff9f43;
+    --clientNotAppeared: #ea5455;
+    --completed: #28c76f;
+    --canceled: #a8aaae;
+    --dark: #3d2440;
+}
+
+.bk-payment-status {
+    background-color: var(--dark);
+    border-radius: 50rem;
+    font-weight: 700;
+    font-size: 0.58rem;
+    height: 0.85rem;
+    padding: 0.13rem 0.2rem;
+    position: relative;
+    top: -1rem;
+}
+
+.bk-border {
+    border: 0.5px solid #fff !important;
+}
+
+.bg-scheduled {
+    background-color: var(--scheduled) !important;
+    box-shadow: 0px 0px 7px var(--scheduled); /* add !important for applying style */
+}
+
+.bg-ongoing {
+    background-color: var(--ongoing) !important;
+    box-shadow: 0px 0px 7px var(--ongoing);
+}
+
+.bg-no-show-up {
+    background-color: var(--clientNotAppeared) !important;
+    box-shadow: 0px 0px 7px var(--clientNotAppeared);
+}
+
+.bg-completed {
+    background-color: var(--completed) !important;
+    box-shadow: 0px 0px 7px var(--completed);
+}
+
+.bg-canceled {
+    background-color: var(--canceled) !important;
+    box-shadow: 0px 0px 7px var(--canceled);
+}
+
+/* hide arrows of TextField */
+#customer::-webkit-inner-spin-button,
+#customer::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.sh {
+    height: 82vh;
+}
+
+.rbc-today {
+    background: none !important;
+}
+[dir] .rbc-time-view-resources .rbc-time-gutter,
+[dir] .rbc-time-view-resources .rbc-time-header-gutter {
+    background: none;
+}
+
+.rbc-allday-cell {
+    display: none;
+}
+
+.rbc-time-view .rbc-header {
+    border-bottom: none;
+}
+
+.rbc-toolbar-label {
+    font-weight: 700;
+}
+
+[dir] .rbc-day-slot .rbc-event,
+[dir] .rbc-day-slot .rbc-background-event {
+    border: 0pt;
+}
+
+/* // .hasTime {
+//     width: 150px;
+// }
+
+// .offcanvas-header {
+//     background-color: #f8f8f8;
+// } */
+
+/* //dropdown overlaps input fields on modal -- fix */
+.rc-input-number {
+    z-index: 0;
+}
+
+.zero-radius {
+    border-radius: 0px !important;
+}
+
+.blink {
+    animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+    50% {
+        opacity: 0.2;
+    }
+}

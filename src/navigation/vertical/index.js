@@ -1,111 +1,79 @@
-import { BookOpen, Calendar, CheckCircle, Clock, DollarSign, FileText, Monitor, PieChart, Settings, Smile, Users } from "react-feather"
+import { useTranslation } from 'react-i18next'
 
-// ** Navigation imports
-import apps from "./apps"
-import pages from "./pages"
-import forms from "./forms"
-import tables from "./tables"
-import others from "./others"
-import charts from "./charts"
-import dashboards from "./dashboards"
-import uiElements from "./ui-elements"
+import {
+    ROUTE_DASHBOARD,
+    ROUTE_ROSTER,
+    ROUTE_SALES,
+    ROUTE_ATTENDANCE,
+    ROUTE_EXPENSES,
+    ROUTE_REPORTS,
+    ROUTE_CALENDAR,
+    ROUTE_ACCOUNTS,
+    ROUTE_EMPLOYEES,
+    ROUTE_CUSTOMERS,
+    ROUTE_SYSTEM
+} from 'src/utility/routes'
 
-// ** Merge & Export
-export default [
-    {
-        id: "dashboard",
-        title: "dashboard",
-        icon: <Monitor size={20} />,
-        navLink: "/dashboard",
-        action: "dashboard",
-        resource: "dashboard"
-    },
-    {
-        id: "roster",
-        title: "roster",
-        icon: <Clock size={20} />,
-        navLink: "/roster",
-        action: "roster",
-        resource: "roster"
-    },
-    {
-        id: "sales",
-        title: "sales",
-        icon: <DollarSign size={20} />,
-        navLink: "/sales",
-        action: "sales",
-        resource: "sales"
-    },
-    {
-        id: "attendance",
-        title: "attendance",
-        icon: <CheckCircle size={20} />,
-        navLink: "/attendance",
-        action: "attendance",
-        resource: "attendance"
-    },
-    {
-        id: "expenses",
-        title: "expenses",
-        icon: <FileText size={20} />,
-        navLink: "/expenses",
-        action: "expenses",
-        resource: "expenses"
-    },
-    {
-        id: "reports",
-        title: "reports",
-        icon: <PieChart size={20} />,
-        navLink: "/reports",
-        action: "reports",
-        resource: "reports"
-    },
-    {
-        id: "some_calendar",
-        title: "calendar",
-        icon: <Calendar size={20} />,
-        navLink: "/calendar",
-        action: "calendar",
-        resource: "calendar"
-    },
-    {
-        id: "accounts",
-        title: "accounts",
-        icon: <BookOpen size={20} />,
-        navLink: "/accounts",
-        action: "accounts",
-        resource: "accounts"
-    },
-    {
-        id: "customers",
-        title: "customers",
-        icon: <Users size={20} />,
-        navLink: "/customers",
-        action: "customers",
-        resource: "customers"
-    },
-    {
-        id: "employees",
-        title: "employees",
-        icon: <Smile size={20} />,
-        navLink: "/employees",
-        action: "employees",
-        resource: "employees"
-    },
-    {
-        id: "system",
-        title: "system",
-        icon: <Settings size={20} />,
-        navLink: "/system",
-        action: "system",
-        resource: "system"
-    },
-    ...dashboards,
-    ...apps,
-    ...pages,
-    ...uiElements,
-    ...forms,
-    ...tables,
-    ...charts,
-    ...others
-]
+const navigation = () => {
+    const { t } = useTranslation()
+
+    return [
+        {
+            title: t('dashboard'),
+            icon: 'carbon:dashboard',
+            path: ROUTE_DASHBOARD
+        },
+        {
+            title: t('roster'),
+            icon: 'carbon:event-schedule',
+            path: ROUTE_ROSTER
+        },
+        {
+            title: t('sales'),
+            icon: 'mdi:point-of-sale',
+            path: ROUTE_SALES
+        },
+        {
+            title: t('attendance'),
+            icon: 'ph:calendar-check-light',
+            path: ROUTE_ATTENDANCE
+        },
+        {
+            title: t('expenses'),
+            icon: 'game-icons:expense',
+            path: ROUTE_EXPENSES
+        },
+        {
+            title: t('reports'),
+            icon: 'mdi:report-bell-curve-cumulative',
+            path: ROUTE_REPORTS
+        },
+        {
+            title: t('calendar'),
+            icon: 'lucide:calendar-check-2',
+            path: ROUTE_CALENDAR
+        },
+        {
+            title: t('accounts'),
+            icon: 'material-symbols:balance',
+            path: ROUTE_ACCOUNTS
+        },
+        {
+            title: t('employees'),
+            icon: 'clarity:employee-group-line',
+            path: ROUTE_EMPLOYEES
+        },
+        {
+            title: t('customers'),
+            icon: 'mdi:user-network-outline',
+            path: ROUTE_CUSTOMERS
+        },
+        {
+            title: t('system'),
+            icon: 'material-symbols:settings-outline',
+            path: ROUTE_SYSTEM
+        }
+    ]
+}
+
+export default navigation

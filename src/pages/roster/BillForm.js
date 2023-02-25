@@ -1,0 +1,595 @@
+// ** React Imports
+import { useEffect, useState } from 'react'
+import DatePicker from 'react-datepicker'
+import { connect } from 'react-redux'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+
+// ** MUI Imports
+import {
+    Backdrop,
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Collapse,
+    CircularProgress,
+    Divider,
+    FormControl,
+    FormControlLabel,
+    Grid,
+    InputAdornment,
+    InputLabel,
+    MenuItem,
+    Radio,
+    RadioGroup,
+    Select,
+    TextField,
+    Typography
+} from '@mui/material'
+
+import { styled, useTheme } from '@mui/material/styles'
+
+// ** Extensions Imports
+import moment from 'moment'
+
+// ** Source Import
+import { discountTypes, paymentMethods, GST_RATE, VAT_RATE } from './constants'
+import ServiceItem from './ServiceItem'
+import ProductItem, { blankProduct } from './ProductItem'
+import Icon from 'src/@core/components/icon'
+import CustomChip from 'src/@core/components/mui/chip'
+import Repeater from 'src/@core/components/repeater'
+import { createBill, loadBillableBookings, loadResources, loadEvents, updateBookingState } from 'src/store/app/agenda'
+import { loadDiscounts } from 'src/store/app/discounts'
+import { loadPromotions } from 'src/store/app/promotions'
+import CustomInput from 'src/views/pages/pickers/CustomInput'
+
+const RepeaterWrapper = styled(CardContent)(({ theme }) => ({
+    padding: theme.spacing(16, 10, 10),
+    '& .repeater-wrapper + .repeater-wrapper': {
+        marginTop: theme.spacing(10)
+    },
+    [theme.breakpoints.down('md')]: {
+        paddingTop: theme.spacing(10)
+    },
+    [theme.breakpoints.down('sm')]: {
+        padding: theme.spacing(6)
+    }
+}))
+
+const summarySx = { gap: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }
+
+//ensure two decimal places
+const round = value => Math.round(value * 100) / 100
+
+const calculateTotal = ({ subtotal, promotion, discount, pending, tax }) => round(subtotal - promotion - discount + tax + pending)
+
+const calculateBalance = ({ cash, credit_card, debit_card }, total) => round(cash + credit_card + debit_card - total)
+
+const calculateSubtotal = (bookings, products) => {
+    let subtotal = 0
+    bookings.map(booking => {
+        subtotal = subtotal + booking.final_price
+    })
+    products.map(product => {
+        subtotal = subtotal + product.final_price
+    })
+
+    return round(subtotal)
+}
+
+const calculateDiscount = (discountOption, subtotal) => {
+    let discount = 0
+    if (discountOption.discount_type_code === discountTypes.FIXED) {
+        discount = discountOption.amount
+    } else if (discountOption.discount_type_code === discountTypes.PERCENTAGE) {
+        discount = (subtotal * discountOption.amount) / 100
+    } else {
+        console.log('invalid disocunt type')
+    }
+
+    return round(discount)
+}
+
+const calculatePromotion = (promotionOption, subtotal) => {
+    return 0
+}
+
+const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => {
+    const taxable = subtotal - discount - promotion
+    const gst = round((taxable * coreConfig[GST_RATE]) / 100)
+    const vat = round((taxable * coreConfig[VAT_RATE]) / 100)
+    let otherTaxAmount = 0
+    otherTaxes.map(tax => {
+        const payable = round(tax.is_percentage ? (taxable * tax.amount) / 100 : tax.amount)
+        otherTaxAmount = otherTaxAmount + payable
+    })
+
+    const totalTax = round(gst + vat + otherTaxAmount)
+
+    return totalTax ? totalTax : null
+}
+
+const BillForm = props => {
+    const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions, coreConfig, taxes } = { ...props }
+    const { t } = useTranslation()
+    const theme = useTheme()
+    const [billingDate, setBillingDate] = useState(new Date())
+    const [bookings, setBookings] = useState([])
+    const [products, setProducts] = useState([])
+    const [selectedDiscount, setSelectedDiscount] = useState(null)
+    const [selectedPromotion, setSelectedPromotion] = useState(null)
+    const [summary, setSummary] = useState({ subtotal: 0, discount: 0, promotion: 0, tax: 0, pending: 0, total: 0 })
+    const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
+    const [notes, setNotes] = useState(null)
+    const [adjustBalance, setAdjustBalance] = useState(false)
+
+    const [invoiceNumber, setInvoiceNumber] = useState()
+    const [open, setOpen] = useState(false)
+
+    //discountOption and promotionOption must be undefined if no calculation needed
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption) => {
+        const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
+        const newPromotion = undefined === promotionOption ? (selectedPromotion ? { ...selectedPromotion } : null) : promotionOption
+        if (updatedBookings !== null) setBookings(updatedBookings)
+        if (updatedProducts !== null) setProducts(updatedProducts)
+        setSelectedDiscount(discountOption)
+        setSelectedPromotion(promotionOption)
+
+        const subtotal = calculateSubtotal(
+            updatedBookings === null ? bookings : updatedBookings,
+            updatedProducts === null ? products : updatedProducts
+        )
+        const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
+        const promotion = newPromotion ? calculatePromotion(newPromotion, subtotal) : 0
+        const tax = calculateTax(coreConfig, taxes, subtotal, discount, promotion)
+        const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
+        const balance = calculateBalance({ ...paymentVia }, total)
+        setSummary({ ...summary, discount, subtotal, total, tax })
+        setPaymentVia({ ...paymentVia, balance })
+    }
+
+    const addBlankProduct = () => {
+        const updatedProducts = JSON.parse(JSON.stringify(products))
+        updatedProducts.push({ ...blankProduct })
+        setProducts(updatedProducts)
+    }
+
+    const updateBlankProduct = (index, product) => {
+        if (product.product_id === 0 || !(index >= 0)) return
+
+        const parsedProducts = JSON.parse(JSON.stringify(products))
+        parsedProducts[index] = { ...product }
+        updateItems(null, parsedProducts, null, null)
+    }
+
+    const onChangePrice = (id, finalPrice) => {
+        if (isNaN(finalPrice)) return
+
+        const updatedBookings = bookings.map(booking => {
+            if (booking.id === id) {
+                return { ...booking, final_price: finalPrice }
+            }
+            return { ...booking }
+        })
+
+        updateItems(updatedBookings, null)
+    }
+
+    const onPaymentReceived = (method, amount) => {
+        let payment = null
+        if (method === paymentMethods.CASH) payment = { ...paymentVia, cash: amount }
+        if (method === paymentMethods.CREDIT_CARD) payment = { ...paymentVia, credit_card: amount }
+        if (method === paymentMethods.DEBIT_CARD) payment = { ...paymentVia, debit_card: amount }
+        if (payment === null) {
+            console.error('unknown payment method. do nothing!')
+            return
+        }
+
+        const balance = calculateBalance({ ...payment }, summary.total)
+        setPaymentVia({ ...payment, balance })
+    }
+
+    const onRemoveItem = (bookingId, productIndex) => {
+        if (bookingId > 0) {
+            const updatedBookings = bookings.filter(booking => booking.id !== bookingId)
+            updateItems(updatedBookings, null)
+        }
+
+        if (productIndex !== null && productIndex >= 0) {
+            const updatedProducts = products.filter((product, index) => index !== productIndex)
+            updateItems(null, updatedProducts)
+        }
+    }
+
+    //discount can be sent as null if one of either disocunt or promotion has to be applied
+    const onDiscountSelected = discountId => {
+        const discount = discounts.find(discount => discount.id === discountId)
+        updateItems(null, null, discount, undefined)
+    }
+
+    //promotion can be sent as null if one of either disocunt or promotion has to be applied
+    const onPromotionSelected = promotionId => {
+        const promotion = promotions.find(promotion => promotion.id === promotionId)
+        updateItems(null, null, undefined, promotionId)
+    }
+
+    const onCreateBill = () => {
+        const tx_date = moment(billingDate[0]).format('YYYY-MM-DD')
+        const services = []
+        bookings.map(booking => {
+            services.push({ booking_id: booking.id, final_price: booking.final_price })
+        })
+        const sold = []
+        products.map(product => {
+            if (product.product_id > 0 && product.quantity > 0) {
+                sold.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
+            }
+        })
+        const discount = selectedDiscount ? { id: selectedDiscount.value, amount: summary.discount } : null
+        const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
+        const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
+        const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
+        const { subtotal, pending, total, tax } = { ...summary }
+        const payload = {
+            services,
+            products: sold,
+            discount,
+            promotion,
+            tax,
+            payment,
+            subtotal,
+            pending,
+            total,
+            tx_date,
+            customer_id: customerId,
+            notes
+        }
+        console.log(payload)
+
+        const successHandler = ({ payload, response }) => {
+            props.loadEvents(agendaDate)
+            setBillModal(false)
+            toast.success(`The bill of amount ${summary.subtotal} generated successfully`)
+        }
+
+        props.createBill(payload, successHandler)
+    }
+
+    useEffect(() => {
+        if (agendaDate && customerId) {
+            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null))
+        }
+        props.loadResources()
+        props.loadDiscounts()
+        props.loadPromotions()
+    }, [])
+
+    return (
+        <Grid container spacing={6}>
+            <Backdrop sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }} open={open} onClick={() => setOpen(false)}>
+                <CircularProgress color='inherit' />
+            </Backdrop>
+            <Grid item xl={9} md={8} xs={12}>
+                <Card>
+                    {/* Header */}
+                    <CardContent sx={{ pt: `${theme.spacing(6)}`, px: `${theme.spacing(10)}`, pb: `0` }}>
+                        <Grid container>
+                            <Grid item sm={6} xs={12} sx={{ mb: { xl: 0, xs: 4 } }}>
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Box sx={{ mb: 6, display: 'flex', alignItems: 'center' }}>
+                                        <img src='/images/logos/full-logo.svg' height={26} />
+                                    </Box>
+                                    <div>
+                                        <Typography sx={{ color: 'text.secondary' }}>Office 149, 450 South Brand Brooklyn</Typography>
+                                        <Typography sx={{ color: 'text.secondary' }}>San Diego County, CA 91905, USA</Typography>
+                                        <Typography sx={{ color: 'text.secondary' }}>+1 (123) 456 7891, +44 (876) 543 2198</Typography>
+                                    </div>
+                                </Box>
+                            </Grid>
+                            <Grid item sm={6} xs={12}>
+                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: { xl: 'flex-end', xs: 'flex-end' } }}>
+                                    <Box sx={{ mb: 3, display: 'flex', alignItems: 'center' }}>
+                                        <Typography sx={{ mr: 5 }}>
+                                            <Trans i18nKey='lb_invoice' />
+                                        </Typography>
+                                        <TextField
+                                            size='small'
+                                            disabled
+                                            defaultValue={invoiceNumber}
+                                            sx={{ width: '10rem' }}
+                                            InputProps={{
+                                                disabled: true,
+                                                startAdornment: <InputAdornment position='start'>#</InputAdornment>
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                        <Typography sx={{ mr: 5, whiteSpace: 'pre' }}>
+                                            <Trans i18nKey='lb_invoice_date' />
+                                        </Typography>
+                                        <DatePicker
+                                            selected={billingDate}
+                                            shouldCloseOnSelect={true}
+                                            popperPlacement='bottom-start'
+                                            dateFormat='MMM d, yyyy'
+                                            onChange={date => setBillingDate(date)}
+                                            customInput={<CustomInput size='small' sx={{ width: '10rem' }} />}
+                                        />
+                                    </Box>
+                                </Box>
+                            </Grid>
+                        </Grid>
+                    </CardContent>
+                    {/* /Header */}
+
+                    <Divider />
+
+                    {/* Service & Product Details - both are handled under one repeator to avoid css issues */}
+                    <RepeaterWrapper>
+                        <Repeater count={bookings.length + products.length}>
+                            {i => {
+                                const Tag = i === 0 ? Box : Collapse
+
+                                if (i < bookings.length) {
+                                    return (
+                                        <Tag key={i} className='repeater-wrapper' {...(i !== 0 ? { in: true } : {})}>
+                                            <ServiceItem
+                                                key={i}
+                                                booking={bookings[i]}
+                                                onChangePrice={onChangePrice}
+                                                removeItem={onRemoveItem}
+                                                cacnelBooking={props.updateBookingState}
+                                            />
+                                        </Tag>
+                                    )
+                                } else {
+                                    return (
+                                        <Tag key={i} className='repeater-wrapper' {...(i !== 0 ? { in: true } : {})}>
+                                            <ProductItem
+                                                key={i}
+                                                index={i - bookings.length}
+                                                products={products}
+                                                updateItem={updateBlankProduct}
+                                                removeItem={onRemoveItem}
+                                            />
+                                        </Tag>
+                                    )
+                                }
+                            }}
+                        </Repeater>
+
+                        <Grid container sx={{ mt: 4 }}>
+                            <Grid item xs={12} sx={{ px: 0 }}>
+                                <Button variant='contained' startIcon={<Icon icon='ic:baseline-plus' />} onClick={addBlankProduct}>
+                                    <Trans i18nKey='btn_add_product' />
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </RepeaterWrapper>
+                    {/* /Service & Product Details */}
+
+                    <Divider />
+
+                    {/* Discount & Promotion */}
+                    <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} md={6}>
+                                <FormControl fullWidth size='small'>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_apply_promotion' />
+                                    </InputLabel>
+                                    <Select
+                                        label={t('lb_apply_promotion')}
+                                        defaultValue=''
+                                        onChange={event => onPromotionSelected(+event.target.value)}
+                                    >
+                                        {promotions.map((promotion, index) => (
+                                            <MenuItem key={`promo_${index}`} value={promotion.id}>
+                                                {promotion.name}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} md={6}>
+                                <FormControl fullWidth size='small'>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_apply_discount' />
+                                    </InputLabel>
+                                    <Select
+                                        label={t('lb_apply_discount')}
+                                        defaultValue=''
+                                        onChange={event => onDiscountSelected(+event.target.value)}
+                                    >
+                                        {discounts.map((discount, index) => {
+                                            if (
+                                                (discount.customer_group_id === customerGroupId || discount.customer_group_id === null) &&
+                                                discount.active
+                                            ) {
+                                                return (
+                                                    <MenuItem key={`promo_${index}`} value={discount.id}>
+                                                        {discount.name}
+                                                    </MenuItem>
+                                                )
+                                            }
+                                        })}
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12}>
+                                <TextField multiline fullWidth rows={1} label={t('lb_comments')} placeholder={t('ph_comments')} />
+                            </Grid>
+                        </Grid>
+                    </CardContent>
+                    {/* /Discount & Promotion */}
+
+                    <Divider />
+
+                    <CardContent sx={{ px: [6, 10], py: '1.2rem !important' }}>
+                        <Typography sx={{ color: 'text.primary', fontSize: '0.875rem' }}>
+                            <Trans i18nKey='lb_invoice_notes' />
+                        </Typography>
+                    </CardContent>
+                </Card>
+            </Grid>
+            <Grid item xl={3} md={4} xs={12}>
+                <Box sx={{ mb: 4, borderRadius: 1, border: theme => `1px solid ${theme.palette.divider}` }}>
+                    <CardContent sx={{ py: theme => `${theme.spacing(3.5)} !important` }}>
+                        <Typography sx={{ mb: 4, fontWeight: 700 }}>
+                            <Trans i18nKey='lb_summary' />
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ mb: 2, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_subtotal' />
+                                </Typography>
+                                <Typography variant='body2'>{summary.subtotal}</Typography>
+                            </Box>
+                            <Box sx={{ mb: 2, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_promotion' />
+                                </Typography>
+                                <Typography variant='body2'>{summary.promotion * -1}</Typography>
+                            </Box>
+                            <Box sx={{ mb: 2, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_discount' />
+                                </Typography>
+                                <Typography variant='body2'>{summary.discount * -1}</Typography>
+                            </Box>
+                            <Box sx={{ mb: 2, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_tax' />
+                                </Typography>
+                                <Typography variant='body2'>{summary.tax}</Typography>
+                            </Box>
+                            <Box sx={{ ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_pending' />
+                                </Typography>
+                                {summary.pending > 0 ? (
+                                    <CustomChip rounded size='small' skin='light' color='error' label={summary.pending} />
+                                ) : (
+                                    <Typography variant='body2'>{summary.pending}</Typography>
+                                )}
+                            </Box>
+                        </Box>
+                    </CardContent>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <CardContent sx={{ py: theme => `${theme.spacing(2.5)} !important` }}>
+                        <Box sx={{ ...summarySx }}>
+                            <Typography sx={{ fontWeight: 500 }}>
+                                <Trans i18nKey='lb_total' />
+                            </Typography>
+                            <Typography sx={{ fontWeight: 500 }}>{summary.total}</Typography>
+                        </Box>
+                    </CardContent>
+                    <Divider sx={{ my: '0 !important' }} />
+                    <CardContent sx={{ py: theme => `${theme.spacing(3.5)} !important` }}>
+                        <Typography sx={{ mb: 4, fontWeight: 700 }}>
+                            <Trans i18nKey='lb_payment_via' />
+                        </Typography>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Box sx={{ mb: 1, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_cash' />
+                                </Typography>
+                                <TextField
+                                    type='number'
+                                    variant='standard'
+                                    InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
+                                    placeholder={paymentVia.cash}
+                                    error={Boolean(isNaN(paymentVia.cash))}
+                                    onChange={e => onPaymentReceived(paymentMethods.CASH, +e.target.value)}
+                                />
+                            </Box>
+                            <Box sx={{ mb: 1, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_credit_card' />
+                                </Typography>
+                                <TextField
+                                    type='number'
+                                    variant='standard'
+                                    InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
+                                    placeholder={paymentVia.credit_card}
+                                    error={Boolean(isNaN(paymentVia.credit_card))}
+                                    onChange={e => onPaymentReceived(paymentMethods.CREDIT_CARD, +e.target.value)}
+                                />
+                            </Box>
+                            <Box sx={{ mb: 1, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_debit_card' />
+                                </Typography>
+                                <TextField
+                                    type='number'
+                                    variant='standard'
+                                    InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
+                                    placeholder={paymentVia.debit_card}
+                                    error={Boolean(isNaN(paymentVia.debit_card))}
+                                    onChange={e => onPaymentReceived(paymentMethods.DEBIT_CARD, +e.target.value)}
+                                />
+                            </Box>
+                            <Box sx={{ mb: 1, ...summarySx }}>
+                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                                    <Trans i18nKey='lb_balance' />
+                                </Typography>
+                                <Typography variant='body2' sx={{ color: `${paymentVia.balance < 0 ? 'error.main' : 'success.main'}` }}>
+                                    {paymentVia.balance}
+                                </Typography>
+                            </Box>
+                            <Box sx={{ ...summarySx }}>
+                                <RadioGroup col value={adjustBalance} name='balance'>
+                                    <FormControlLabel
+                                        value={false}
+                                        control={<Radio />}
+                                        label={t('lb_balance_return')}
+                                        onChange={() => setAdjustBalance(false)}
+                                    />
+                                    <FormControlLabel
+                                        value={true}
+                                        control={<Radio />}
+                                        InputProps={{ sx: { py: 0 } }}
+                                        label={t('lb_balance_adjust')}
+                                        onChange={() => setAdjustBalance(true)}
+                                    />
+                                </RadioGroup>
+                            </Box>
+                        </Box>
+                    </CardContent>
+                </Box>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <Button
+                        fullWidth
+                        variant='contained'
+                        disabled={!(adjustBalance || (paymentVia.balance >= 0 && paymentVia.balance <= paymentVia.cash))}
+                        onClick={onCreateBill}
+                    >
+                        <Trans i18nKey='btn_create_bill' />
+                    </Button>
+                </Box>
+            </Grid>
+        </Grid>
+    )
+}
+
+const mapStateToProps = state => ({
+    discounts: state.discounts.data,
+    promotions: state.promotions.data,
+    coreConfig: state.auth.user.config,
+    taxes: state.auth.user.taxes,
+    api: state.api
+})
+
+const mapDispatchToProps = dispatch => ({
+    loadPromotions: () => dispatch(loadPromotions()),
+    loadDiscounts: () => dispatch(loadDiscounts()),
+    loadResources: () => dispatch(loadResources()),
+    loadEvents: agendaDate => dispatch(loadEvents(agendaDate)),
+    loadBillableBookings: (payload, successHandler) => dispatch(loadBillableBookings(payload, successHandler)),
+    updateBookingState: payload => dispatch(updateBookingState(payload)),
+    createBill: (payload, successHandler, errorHandler) => dispatch(createBill(payload, successHandler, errorHandler))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(BillForm)
