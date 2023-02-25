@@ -1,114 +1,47 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
+import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
 
-// ** Third Party Components
-import ReactPaginate from "react-paginate"
-import DataTable from "react-data-table-component"
-import { ChevronDown, Eye, Plus, X } from "react-feather"
-import { Button, Card, Col, Input, Label, Row, UncontrolledTooltip } from "reactstrap"
-import { useNavigate } from "react-router-dom"
-// import { useDispatch } from "react-redux"
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
 
-//import { serviceFetchProducts } from "@src/service/inventory.service"
+// ** Extensions Imports
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-import SummaryModalForm from "./SummaryModalForm"
-import DetailModalForm from "./DetailModalForm"
-
-const columns = [
-    {
-        name: "Date",
-        selector: (row) => row.date,
-        sortable: true
-    },
-    {
-        name: "Summary",
-        selector: (row) => row.summary,
-        sortable: true,
-        minWidth: "350px"
-    },
-    {
-        name: "Positive Comments",
-        selector: (row) => row.positive_comments,
-        sortable: true
-    },
-    {
-        name: "Complaints",
-        selector: (row) => row.complaints,
-        sortable: true
-    },
-    {
-        name: "Suggestions",
-        selector: (row) => row.suggestions,
-        sortable: true
-    },
-    {
-        name: "Unattended Actions",
-        selector: (row) => row.unattended_actions,
-        sortable: true,
-        cell: (row) => {
-            return <span className={row.unattended_actions > 0 ? "text-danger font-weight-bolder" : ""}>{row.unattended_actions}</span>
-        }
-    },
-    {
-        name: "Actions",
-        allowOverflow: true,
-        cell: (row) => {
-            const navigate = useNavigate()
-            const [detailModal, setDetailModal] = useState(false)
-
-            return (
-                <div className="column-action d-flex">
-                    <Fragment>
-                        <Button id={`ssd_add_${row.id}`} className="btn-icon" color="flat-secondary" onClick={() => setDetailModal(true)}>
-                            <Plus size={17} />
-                        </Button>
-
-                        <DetailModalForm formModal={detailModal} setFormModal={setDetailModal} />
-                    </Fragment>
-                    <Button
-                        id={`ssd_edit_${row.id}`}
-                        className="btn-icon"
-                        color="flat-secondary"
-                        onClick={() => navigate(`/system/questionnaires/summaries/${row.id}`)}
-                    >
-                        <Eye size={17} />
-                    </Button>
-                    <Button id={`ssd_cancel_${row.id}`} className="btn-icon" color="flat-danger">
-                        <X size={17} />
-                    </Button>
-                    <UncontrolledTooltip placement="top" target={`ssd_add_${row.id}`}>
-                        Add Detail to the summary
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`ssd_edit_${row.id}`}>
-                        View Details
-                    </UncontrolledTooltip>
-                    <UncontrolledTooltip placement="top" target={`ssd_cancel_${row.id}`}>
-                        Remove Summary
-                    </UncontrolledTooltip>
-                </div>
-            )
-        }
-    }
-]
+// ** Source Imports
+// import DetailModalForm from "./DetailModalForm"
+// import SummaryModalForm from "./SummaryModalForm"
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteQuestionnaire, loadQuestionnaires } from 'src/store/app/questionnaires'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_SYSTEM, ROUTE_SYSTEM_QUESTIONNAIRES, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM_SERVICES_GROUPS } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const data = [
     {
-        responsive_id: "",
+        responsive_id: '',
         id: 1,
         serial: 1,
-        date: "12 Oct 2021",
-        summary: "We need to improve on hair color.",
+        date: '12 Oct 2021',
+        summary: 'We need to improve on hair color.',
         positive_comments: 55,
         complaints: 3,
         suggestions: 1,
         unattended_actions: 2
     },
     {
-        responsive_id: "",
+        responsive_id: '',
         id: 2,
         serial: 2,
-        date: "25 Nov 2021",
-        summary: "Nothing special. All good report",
+        date: '25 Nov 2021',
+        summary: 'Nothing special. All good report',
         positive_comments: 25,
         complaints: 1,
         suggestions: 2,
@@ -116,115 +49,182 @@ const data = [
     }
 ]
 
-const ManualSurveys = () => {
+const ManualSurveys = props => {
     // ** States
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
+    const { t } = useTranslation()
+    const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    // const dispatch = useDispatch()
+    const [pageSize, setPageSize] = useState(10)
+
     useEffect(() => {
-        //serviceFetchProducts(dispatch)
+        props.loadQuestionnaires()
     }, [])
 
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
+    const handleDeleteService = (/*{ payload, response }*/) => {
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
+    }
 
-        if (value.length) {
-            updatedData = data.filter((item) => {
-                const startsWith =
-                    item.id.toString().startsWith(value.toLowerCase()) ||
-                    item.date.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.summary.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.positive_comments.toString().startsWith(value.toLowerCase()) ||
-                    item.complaints.toString().startsWith(value.toLowerCase()) ||
-                    item.suggestions.toString().startsWith(value.toLowerCase()) ||
-                    item.unattended_actions.toString().startsWith(value.toLowerCase())
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = serviceId => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            text: t('msg_service_delete_alert'),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: t('btn_delete')
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteService(serviceId, handleDeleteService)
+            }
+        })
+    }
 
-                const includes =
-                    item.id.toString().includes(value.toLowerCase()) ||
-                    item.date.toLowerCase().includes(value.toLowerCase()) ||
-                    item.summary.toLowerCase().includes(value.toLowerCase()) ||
-                    item.positive_comments.toString().includes(value.toLowerCase()) ||
-                    item.complaints.toString().includes(value.toLowerCase()) ||
-                    item.suggestions.toString().includes(value.toLowerCase()) ||
-                    item.unattended_actions.toString().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Date'),
+            field: 'date',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.date}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Summary'),
+            field: 'summary',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.summary}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Positive Comments'),
+            field: 'positive_comments',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.positive_comments}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Complaints'),
+            field: 'complaints',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.complaints}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Suggestions'),
+            field: 'suggestions',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.suggestions}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('Unattended Actions'),
+            field: 'unattended_actions',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.unattended_actions}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.7,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='Add Detail to the summary' />}>
+                            <IconButton size='small'>
+                                <Icon icon='ic:baseline-plus' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='View Details' />}>
+                            {/* `/system/questionnaires/summaries/${row.id}` */}
+                            <IconButton size='small' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:eye' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='Remove Summary' />}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:trash' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
         }
-    }
-
-    // ** Function to handle Pagination
-    const handlePagination = (page) => {
-        setCurrentPage(page.selected)
-    }
-
-    // ** Custom Pagination
-    const CustomPagination = () => (
-        <ReactPaginate
-            previousLabel=""
-            nextLabel=""
-            forcePage={currentPage}
-            onPageChange={(page) => handlePagination(page)}
-            pageCount={searchValue.length ? filteredData.length / 10 : data.length / 10 || 1}
-            breakLabel="..."
-            pageRangeDisplayed={2}
-            marginPagesDisplayed={2}
-            activeClassName="active"
-            pageClassName="page-item"
-            breakClassName="page-item"
-            breakLinkClassName="page-link"
-            nextLinkClassName="page-link"
-            nextClassName="page-item next"
-            previousClassName="page-item prev"
-            previousLinkClassName="page-link"
-            pageLinkClassName="page-link"
-            containerClassName="pagination react-paginate separated-pagination pagination-sm justify-content-end pr-1 mt-1"
-        />
-    )
+    ]
 
     return (
-        <Card>
-            <Row className="justify-content-end mx-0">
-                <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
-                    <SummaryModalForm />
-                </Col>
-                <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                    <Label className="me-1" for="search-input">
-                        Search
-                    </Label>
-                    <Input
-                        className="dataTable-filter mb-50"
-                        type="text"
-                        bsSize="sm"
-                        id="search-input"
-                        value={searchValue}
-                        onChange={handleFilter}
-                    />
-                </Col>
-            </Row>
-            <DataTable
-                noHeader
-                pagination
+        <Fragment>
+            {props.api.loading && <LinearProgress />}
+            <DataGrid
+                autoHeight
+                disableColumnMenu
+                disableSelectionOnClick
                 columns={columns}
-                paginationPerPage={10}
-                className="react-dataTable"
-                sortIcon={<ChevronDown size={10} />}
-                paginationDefaultPage={currentPage + 1}
-                paginationComponent={CustomPagination}
-                data={searchValue.length ? filteredData : data}
+                pageSize={pageSize}
+                rowsPerPageOptions={rowsPerPageOptions}
+                rows={searchValue.length ? filteredData : props.questionnaires}
+                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                components={{ Toolbar: DataGridToolbar }}
+                componentsProps={{
+                    toolbar: {
+                        search: searchValue,
+                        buttons: [
+                            { label: t('btn_new_questionnaire'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_QUESTIONNAIRES}/${0}` }
+                        ],
+                        clearSearch: () => filterData(props.questionnaires, '', setSearchValue, setFilteredData),
+                        onSearchChange: event => filterData(props.questionnaires, event.target.value, setSearchValue, setFilteredData)
+                    }
+                }}
             />
-        </Card>
+        </Fragment>
     )
 }
 
-export default ManualSurveys
+const mapStateToProps = state => ({
+    questionnaires: state.questionnaires.data,
+    api: state.api
+})
+
+const mapDispatchToProps = dispatch => ({
+    loadQuestionnaires: () => dispatch(loadQuestionnaires()),
+    deleteQuestionnaire: (serviceId, callback) => dispatch(deleteQuestionnaire(serviceId, callback))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(ManualSurveys)

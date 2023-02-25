@@ -1,62 +1,53 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
-import DataTable from "react-data-table-component"
-import { connect } from "react-redux"
-import toast from "react-hot-toast"
-import { Trans, useTranslation } from "react-i18next"
-import { ChevronDown, Edit2, Plus, X } from "react-feather"
-import { Badge, Button, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
-import Swal from "sweetalert2"
-import withReactContent from "sweetalert2-react-content"
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-// ** Source Import
-import DocumentTypeModalForm from "./DocTypeModalForm"
-import Breadcrumbs from "@src/views/util/breadcrumbs"
-import UILoader from "@components/ui-loader"
-import { GrowSpinner } from "@src/views/util/spinner"
-import CustomPagination from "@src/views/util/datatable/CustomPagination"
-import { deleteDocumentType, loadDocumentTypes } from "@store/document-types"
-import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
+// ** Source Imports
+import DocumentTypeModalForm from './DocTypeModalForm'
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteDocumentType, loadDocumentTypes } from 'src/store/app/document-types'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_SYSTEM } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
-// ** Style Imports
-import "@styles/react/libs/tables/react-dataTable-component.scss"
-
-const perPage = 25
-
-const DocumentTypes = (props) => {
+const DocumentTypes = props => {
     // ** States
     const { t } = useTranslation()
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
+    const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
     const [formModal, setFormModal] = useState(false)
-    const [documentType, setdDocumentType] = useState()
+    const [documentType, setDocumentType] = useState()
 
     useEffect(() => {
         props.loadDocumentTypes()
     }, [])
 
     const handleDeletedDocumentType = (/*{ payload, response }*/) => {
-        setSearchValue("")
-        toast.success(t("msg_deleted"))
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
     }
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = (documentTypeId) => {
+    const handleConfirmText = documentTypeId => {
         return MySwal.fire({
-            title: t("lb_confirmation"),
-            text: t("msg_doc_type_delete_alert"),
-            icon: "warning",
+            title: t('lb_confirmation'),
+            text: t('msg_doc_type_delete_alert'),
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: t("btn_delete"),
-            customClass: {
-                confirmButton: "btn btn-danger",
-                cancelButton: "btn btn-outline-success ms-1"
-            },
-            buttonsStyling: false
+            confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
                 props.deleteDocumentType(documentTypeId, handleDeletedDocumentType)
@@ -64,170 +55,120 @@ const DocumentTypes = (props) => {
         })
     }
 
-    const displayModalForm = (documentTypeId) => {
-        const index = props.documentTypes.data.findIndex((group) => {
-            return group.id === documentTypeId
+    const displayModalForm = documentTypeId => {
+        const index = props.documentTypes.findIndex(documentType => {
+            return documentType.id === documentTypeId
         })
-        setdDocumentType(index >= 0 ? props.documentTypes.data[index] : null)
+        setDocumentType(index >= 0 ? props.documentTypes[index] : null)
         setFormModal(true)
     }
 
-    const getColumns = () => {
-        return [
-            {
-                maxWidth: "50px",
-                cell: (row, index) => (
-                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_doc_type_title'),
+            field: 'title',
+            renderCell: ({ row }) => {
+                const color = row.active ? 'text.primary' : 'error.main'
+                const textDecoration = row.active ? 'none' : 'line-through'
+                return (
+                    <Typography variant='body2' sx={{ color, textDecoration, ...longTextSx }}>
+                        {row.title}
+                    </Typography>
                 )
-            },
-            {
-                name: <Trans i18nKey="dt_doc_type_title" />,
-                selector: (row) => row.title,
-                sortable: true,
-                cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.title}</span>
-            },
-            {
-                name: <Trans i18nKey="dt_active" />,
-                selector: (row) => row.active,
-                sortable: true,
-                cell: (row) => {
-                    return (
-                        <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <Trans i18nKey="btn_no" /> : <Trans i18nKey="btn_yes" />}
-                        </Badge>
-                    )
-                }
-            },
-            {
-                name: <Trans i18nKey="dt_actions" />,
-                allowOverflow: true,
-                cell: (row) => {
-                    return (
-                        <div className="column-action d-flex">
-                            <Button color="flat-none" onClick={() => displayModalForm(row.id)} id={`sd_view_${row.id}`} className="btn-icon">
-                                <Edit2 size={17} />
-                            </Button>
-                            <Button
-                                color="flat-none"
-                                onClick={() => handleConfirmText(row.id)}
-                                id={`sd_cancel_${row.id}`}
-                                className="btn-icon"
-                            >
-                                <X size={17} color={"light-success"} />
-                            </Button>
-                            <UncontrolledTooltip placement="top" target={`sd_view_${row.id}`}>
-                                <Trans i18nKey="tt_doc_type_edit" />
-                            </UncontrolledTooltip>
-                            <UncontrolledTooltip placement="top" target={`sd_cancel_${row.id}`}>
-                                <Trans i18nKey="tt_doc_type_delete" />
-                            </UncontrolledTooltip>
-                        </div>
-                    )
-                }
             }
-        ]
-    }
-
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
-
-        if (value.length) {
-            updatedData = props.documentTypes.data.filter((item) => {
-                const startsWith = item.title.toLowerCase().startsWith(value.toLowerCase())
-
-                const includes = item.title.toLowerCase().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
+        },
+        {
+            flex: 0.5,
+            minWidth: 140,
+            headerName: t('dt_active'),
+            field: 'active',
+            renderCell: ({ row }) => (
+                <CustomChip label={row.active ? t('btn_no') : t('btn_yes')} skin='light' color={row.active ? 'success' : 'error'} />
+            )
+        },
+        {
+            flex: 0.5,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='tt_doc_type_edit' />}>
+                            <IconButton size='small' onClick={() => displayModalForm(row.id)}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='tt_doc_type_delete' />}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:trash' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
         }
-    }
+    ]
 
     return (
         <Fragment>
-            <Breadcrumbs
-                title={t("system_doc_types")}
-                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_doc_types") }]}
-            />
-            <Card>
-                <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
-                        <div className="d-flex mt-md-0 mt-1">
-                            <Button color="primary" onClick={() => displayModalForm()}>
-                                <Plus size={15} />
-                                <span className="align-middle ms-50">
-                                    <Trans i18nKey="btn_new_doc_type" />
-                                </span>
-                            </Button>
-                            <DocumentTypeModalForm
-                                formModal={formModal}
-                                setFormModal={setFormModal}
-                                documentType={documentType}
-                                setSearchValue={setSearchValue}
-                            />
-                        </div>
-                    </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                            <Input
-                                className="dataTable-filter"
-                                type="text"
-                                bsSize="sm"
-                                id="search-input"
-                                value={searchValue}
-                                placeholder={t("lb_search")}
-                                onChange={handleFilter}
-                            />
-                        </UILoader>
-                    </Col>
-                </Row>
+            <Breadcrumbs title={t('system_doc_types')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                    <div className="react-dataTable">
-                        <DataTable
-                            noHeader
-                            pagination
-                            striped={true}
-                            columns={getColumns()}
-                            paginationPerPage={perPage}
-                            className="react-dataTable"
-                            sortIcon={<ChevronDown size={10} />}
-                            paginationDefaultPage={currentPage + 1}
-                            data={searchValue.length ? filteredData : props.documentTypes.data}
-                            paginationComponent={() => (
-                                <CustomPagination
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={
-                                        searchValue.length ? filteredData.length / perPage : props.documentTypes.data.length / perPage || 1
-                                    }
-                                    recordCount={searchValue.length ? filteredData.length : props.documentTypes.data.length}
-                                />
-                            )}
-                        />
-                    </div>
-                </UILoader>
+            <Card>
+                {props.api.loading && <LinearProgress />}
+                <DataGrid
+                    autoHeight
+                    disableColumnMenu
+                    disableSelectionOnClick
+                    columns={columns}
+                    pageSize={pageSize}
+                    rowsPerPageOptions={rowsPerPageOptions}
+                    rows={searchValue.length ? filteredData : props.documentTypes}
+                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    components={{ Toolbar: DataGridToolbar }}
+                    componentsProps={{
+                        toolbar: {
+                            search: searchValue,
+                            buttons: [{ label: t('btn_new_doc_type'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                            clearSearch: () => filterData(props.documentTypes, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(props.documentTypes, event.target.value, setSearchValue, setFilteredData)
+                        }
+                    }}
+                />
+                <DocumentTypeModalForm
+                    formModal={formModal}
+                    setFormModal={setFormModal}
+                    documentType={documentType}
+                    setSearchValue={setSearchValue}
+                />
             </Card>
         </Fragment>
     )
 }
 
-const mapStateToProps = (state) => ({
-    documentTypes: state.documentTypes,
+const mapStateToProps = state => ({
+    documentTypes: state.documentTypes.data,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
+const mapDispatchToProps = dispatch => ({
     loadDocumentTypes: () => dispatch(loadDocumentTypes()),
-    deleteDocumentType: (documentTypeId, callback) => dispatch(deleteDocumentType(documentTypeId, callback))
+    deleteDocumentType: (serviceId, callback) => dispatch(deleteDocumentType(serviceId, callback)),
+    createToast: payload => dispatch(createToast(payload))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(DocumentTypes)

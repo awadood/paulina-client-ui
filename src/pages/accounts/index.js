@@ -1,76 +1,54 @@
-// ** MUI Components
-import Button from '@mui/material/Button'
-import { styled } from '@mui/material/styles'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
+// ** React Imports
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+// ** MUI Imports
+import { Card, Tab } from '@mui/material'
+import { TabList, TabPanel, TabContext } from '@mui/lab'
 
 // ** Source Imports
-import FooterIllustrations from 'src/views/pages/misc/FooterIllustrations'
-
-// ** Styled Components
-const BoxWrapper = styled(Box)(({ theme }) => ({
-    [theme.breakpoints.down('md')]: {
-        width: '90vw'
-    }
-}))
-
-const Img = styled('img')(({ theme }) => ({
-    [theme.breakpoints.down('lg')]: {
-        height: 450,
-        marginTop: theme.spacing(10)
-    },
-    [theme.breakpoints.down('md')]: {
-        height: 400
-    },
-    [theme.breakpoints.up('lg')]: {
-        marginTop: theme.spacing(20)
-    }
-}))
+import Balancesheet from './Balancesheet'
+import IncomeStatement from './IncomeStatement'
+import Journal from './Journal'
+import LatestTransactions from './LatestTransactions'
+import Ledger from './Ledger'
+import TrialBalance from './TrialBalance'
 
 const Accounts = () => {
+    const { t } = useTranslation()
+    const [value, setValue] = useState('2')
+
     return (
-        <Box className='content-center'>
-            <Box sx={{ p: 5, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <BoxWrapper>
-                    <Box sx={{ mb: 6, textAlign: 'center' }}>
-                        <Typography variant='h4' sx={{ mb: 1.5 }}>
-                            We are launching soon
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary' }}>
-                            We're creating something awesome. Please subscribe to get notified when it's ready!
-                        </Typography>
-                    </Box>
-                    <Box
-                        noValidate
-                        component='form'
-                        autoComplete='off'
-                        onSubmit={e => e.preventDefault()}
-                        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                        <TextField
-                            autoFocus
-                            size='small'
-                            type='email'
-                            placeholder='Enter your email'
-                            sx={{
-                                '& .MuiInputBase-input': { py: 1.875 },
-                                '& .MuiInputBase-root': {
-                                    borderTopRightRadius: 0,
-                                    borderBottomRightRadius: 0,
-                                    backgroundColor: 'background.paper'
-                                }
-                            }}
-                        />
-                        <Button type='submit' variant='contained' sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
-                            Notify
-                        </Button>
-                    </Box>
-                </BoxWrapper>
-                <Img height='500' alt='coming-soon-illustration' src='/images/pages/misc-coming-soon.png' />
-            </Box>
-            <FooterIllustrations />
-        </Box>
+        <Card>
+            <TabContext value={value}>
+                <TabList scrollButtons variant='scrollable' onChange={(event, newValue) => setValue(newValue)}>
+                    <Tab value='1' label={t('lb_acc_latest_transactions')} />
+                    <Tab value='2' label={t('lb_acc_journal')} />
+                    <Tab value='3' label={t('lb_acc_ledger')} />
+                    <Tab value='4' label={t('lb_acc_trial_balance')} />
+                    <Tab value='5' label={t('lb_acc_balacesheet')} />
+                    <Tab value='6' label={t('lb_acc_income_statement')} />
+                </TabList>
+                <TabPanel value='1'>
+                    <LatestTransactions />
+                </TabPanel>
+                <TabPanel value='2'>
+                    <Journal />
+                </TabPanel>
+                <TabPanel value='3'>
+                    <Ledger />
+                </TabPanel>
+                <TabPanel value='4'>
+                    <TrialBalance />
+                </TabPanel>
+                <TabPanel value='5'>
+                    <Balancesheet />
+                </TabPanel>
+                <TabPanel value='6'>
+                    <IncomeStatement />
+                </TabPanel>
+            </TabContext>
+        </Card>
     )
 }
 

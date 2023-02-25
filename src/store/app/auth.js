@@ -14,7 +14,9 @@ import {
     FISCAL_YEAR_START_MONTH,
     CURRENCY,
     TIME_ZONE,
-    COLOR_CODE
+    COLOR_CODE,
+    DEPARTMENTS,
+    DESIGNATIONS
 } from 'src/store/endpoints'
 
 const authSlice = createSlice({
@@ -41,21 +43,30 @@ const authSlice = createSlice({
             auth.user.client = action.payload.responseData.client
             auth.user.config = action.payload.responseData.config
             auth.user.data = action.payload.responseData.user
-            auth.user.departments = action.payload.responseData.departments
-            auth.user.designations = action.payload.responseData.designations
-            auth.user.taxes = action.payload.responseData.taxes
             auth.user.lastFetch = Date.now()
         },
 
         userLoggedOut: auth => {
             auth.user = {}
+        },
+
+        departmentsRecieved: (auth, action) => {
+            auth.user.departments = action.payload.responseData
+        },
+
+        designationsRecieved: (auth, action) => {
+            auth.user.designations = action.payload.responseData
+        },
+
+        taxesRecieved: (auth, action) => {
+            auth.user.taxes = action.payload.responseData.taxes
         }
     }
 })
 
 export default authSlice.reducer
 
-export const { userLoggedIn, userLoggedOut } = authSlice.actions
+export const { userLoggedIn, userLoggedOut, departmentsRecieved, designationsRecieved, taxesRecieved } = authSlice.actions
 
 //-- Action Creators
 
@@ -76,6 +87,36 @@ export const loadProfile = (successHandler, errorHandler) => (dispatch, getState
         apiCallBegan({
             url: USER_PROFILE,
             onSuccess: { actions: [userLoggedIn.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadDepartments = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: DEPARTMENTS,
+            onSuccess: { actions: [departmentsRecieved.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadDesignations = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: DESIGNATIONS,
+            onSuccess: { actions: [designationsRecieved.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadTaxes = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: TAXES,
+            onSuccess: { actions: [taxesRecieved.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

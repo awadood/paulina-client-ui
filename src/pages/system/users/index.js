@@ -1,244 +1,329 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
-import DataTable from "react-data-table-component"
-import { Link } from "react-router-dom"
-import { connect } from "react-redux"
-import toast from "react-hot-toast"
-import { useFormik } from "formik"
-import * as yup from "yup"
-import { Trans, useTranslation } from "react-i18next"
-import { Copy, ChevronDown, HelpCircle, Info, Plus, Sliders } from "react-feather"
-import { Badge, Button, Card, CardBody, Col, Input, Label, Modal, ModalBody, ModalHeader, Row, Table, UncontrolledTooltip } from "reactstrap"
+import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { AvatarGroup, Box, Button, Card, CardContent, Grid, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
-// import Swal from "sweetalert2"
-// import withReactContent from "sweetalert2-react-content"
-import illustration from "@src/assets/images/illustration/faq-illustrations.svg"
-import { useForm, Controller } from "react-hook-form"
-// ** Source Import
-import AvatarGroup from "@components/avatar-group"
-import Breadcrumbs from "@src/views/util/breadcrumbs"
-import RoleModalForm from "./RoleModalForm"
-import UserModalForm from "./UserModalForm"
-import UserSettingModalForm from "./UserSettingModalForm"
-import UILoader from "@components/ui-loader"
-import { GrowSpinner } from "@src/views/util/spinner"
-import CustomPagination from "@src/views/util/datatable/CustomPagination"
-import { loadRoles, loadUsers } from "@store/users"
-import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-// ** Style Imports
-import "@styles/react/libs/tables/react-dataTable-component.scss"
-
-const perPage = 25
+// ** Source Imports
+import RoleModalForm from './RoleModalForm'
+import UserModalForm from './UserModalForm'
+import UserSettingModalForm from './UserSettingModalForm'
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import PageHeader from 'src/@core/components/page-header'
+import { loadEmployees } from 'src/store/app/employees'
+import { deleteUser, loadRoles, loadUsers } from 'src/store/app/users'
+import { filterData } from 'src/utility/Utils'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
-    SYSTEM_USER: "light-success",
-    TERMINATED: "light-secondary",
-    SUSPENDED: "light-danger"
+    SYSTEM_USER: 'success',
+    TERMINATED: 'secondary',
+    SUSPENDED: 'error'
 }
 
-const data = [
-    {
-        totalUsers: 2,
-        title: "Owner"
-    },
-    {
-        totalUsers: 4,
-        title: "Manager"
-    },
-    {
-        totalUsers: 7,
-        title: "Supervisor"
-    },
-    {
-        totalUsers: 5,
-        title: "Worker"
-    }
-]
-
-const Roles = (props) => {
+const Users = props => {
     // ** States
     const { t } = useTranslation()
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
+    const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
     const [roleFormModal, setRoleFormModal] = useState(false)
     const [userFormModal, setUserFormModal] = useState(false)
     const [userSettingFormModal, setUserSettingFormModal] = useState(false)
     const [role, setRole] = useState()
     const [user, setUser] = useState()
-    const [show, setShow] = useState(false)
-    const [modalType, setModalType] = useState("Add New")
 
     useEffect(() => {
         const updateDataTable = ({ response }) => {
-            const data = response.data.filter((user) => {
-                return user.user_status_code !== "TERMINATED"
+            const data = response.data.filter(user => {
+                return user.user_status_code !== 'TERMINATED'
             })
             setFilteredData(data)
         }
 
         props.loadRoles()
         props.loadUsers(updateDataTable)
+        props.loadEmployees()
     }, [])
 
-    // const handleDeleteRole = ({ payload, response }) => {
-    //     setSearchValue("")
-    //     props.createToast({ message: t("msg_deleted"), type: TOAST_SUCCESS, id: "msg_role_deleted" })
-    // }
+    const handleDeleteUser = (/*{ payload, response }*/) => {
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
+    }
 
-    // const MySwal = withReactContent(Swal)
-    // const handleConfirmText = (roleId) => {
-    //     return MySwal.fire({
-    //         title: t("lb_confirmation"),
-    //         text: t("msg_role_delete_alert"),
-    //         icon: "warning",
-    //         showCancelButton: true,
-    //         confirmButtonText: t("btn_delete"),
-    //         customClass: {
-    //             confirmButton: "btn btn-danger",
-    //             cancelButton: "btn btn-outline-success ms-1"
-    //         },
-    //         buttonsStyling: false
-    //     }).then(function (result) {
-    //         if (result.value) {
-    //             props.deleteRole(roleId, handleDeleteRole)
-    //         }
-    //     })
-    // }
+    const handleDeleteRole = ({ payload, response }) => {
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
+    }
 
-    const displayRoleModalForm = (roleId) => {
-        const index = props.roles.findIndex((role) => {
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = userId => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            text: t('msg_user_delete_alert'),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: t('btn_delete')
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteUser(userId, handleDeleteUser)
+            }
+        })
+    }
+
+    const displayRoleModalForm = roleId => {
+        const index = props.roles.findIndex(role => {
             return role.id === roleId
         })
         setRole(index >= 0 ? props.roles[index] : null)
         setRoleFormModal(true)
     }
 
-    const displayUserModalForm = (userId) => {
-        const index = props.users.findIndex((user) => {
-            return user.id === userId
+    const displayUserModalForm = () => {
+        const availableEmployeesToAdd = []
+        props.employees.map(employee => {
+            const isAdded = props.users.find(user => user.email === employee.email && employee.services.length > 0)
+            if (!isAdded) availableEmployeesToAdd.push(employee)
         })
-        setUser(index >= 0 ? props.users[index] : null)
-        setUserFormModal(true)
+
+        availableEmployeesToAdd.length > 0
+            ? setUserFormModal(true)
+            : MySwal.fire({ title: t('lb_unavailable_emplyee'), text: t('lb_unavailable_emplyee_desc'), icon: 'info' })
     }
 
-    const displayUserSettingModalForm = (userId) => {
-        const user = props.users.find((user) => {
+    const displayUserSettingModalForm = userId => {
+        const user = props.users.find(user => {
             return user.id === userId
         })
         setUser(user)
         setUserSettingFormModal(true)
     }
 
-    const getColumns = () => {
-        return [
-            {
-                maxWidth: "50px",
-                cell: (row, index) => (
-                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_u_name'),
+            field: 'name',
+            renderCell: ({ row }) => {
+                const textDecoration = row.user_status_code === t('lb_us_terminated') ? 'line-through' : 'none'
+                return (
+                    <Typography variant='body2' sx={{ textDecoration, ...longTextSx }}>
+                        {row.name}
+                    </Typography>
                 )
-            },
-            {
-                name: <Trans i18nKey="dt_u_name" />,
-                selector: (row) => row.name,
-                sortable: true,
-                cell: (row) => (
-                    <span className={row.user_status_code === t("lb_us_terminated") ? "text-danger strikethrough" : ""}>{row.name}</span>
-                )
-            },
-            {
-                name: <Trans i18nKey="dt_u_email" />,
-                selector: (row) => row.email,
-                sortable: true
-            },
-            {
-                name: <Trans i18nKey="dt_u_role_name" />,
-                selector: (row) => row.role_name,
-                sortable: true
-            },
-            {
-                name: <Trans i18nKey="dt_status_code" />,
-                selector: (row) => row.user_status_code,
-                sortable: true,
-                cell: (row) => {
-                    return (
-                        <Badge color={status[row.user_status_code]} pill>
-                            <Trans i18nKey={`lb_us_${row.user_status_code.toLowerCase()}`} />
-                        </Badge>
-                    )
-                }
-            },
-            // {
-            //     name: <Trans i18nKey="dt_status_reason" />,
-            //     selector: (row) => row.status_reason",
-            //     sortable: true
-            // },
-            {
-                name: <Trans i18nKey="dt_actions" />,
-                allowOverflow: true,
-                cell: (row) => {
-                    return (
-                        <div className="column-action d-flex">
-                            <Button
-                                color="flat-none"
-                                onClick={() => displayUserSettingModalForm(row.id)}
-                                id={`su_view_${row.id}`}
-                                className="btn-icon"
-                            >
-                                <Sliders size={17} />
-                            </Button>
-                            <UncontrolledTooltip placement="top" target={`su_view_${row.id}`}>
-                                <Trans i18nKey="tt_u_edit" />
-                            </UncontrolledTooltip>
-                        </div>
-                    )
-                }
             }
-        ]
-    }
-
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
-
-        if (value.length) {
-            updatedData = props.users.filter((item) => {
-                const statusTitle = t(`lb_us_$tem.user_status_code.toLowerCase()`)
-                const startsWith =
-                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.email.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.role_name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    statusTitle.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.status_reason?.toLowerCase().startsWith(value.toLowerCase())
-
-                const includes =
-                    item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.email.toLowerCase().includes(value.toLowerCase()) ||
-                    item.role_name.toLowerCase().includes(value.toLowerCase()) ||
-                    statusTitle.toLowerCase().includes(value.toLowerCase()) ||
-                    item.status_reason?.toLowerCase().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_u_email'),
+            field: 'email',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.email}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_u_role_name'),
+            field: 'role_name',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.role_name}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_status_code'),
+            field: 'user_status_code',
+            renderCell: ({ row }) => (
+                <CustomChip label={t(`lb_us_${row.user_status_code.toLowerCase()}`)} skin='light' color={status[row.user_status_code]} />
+            )
+        },
+        // {
+        //     flex: 1,
+        //     minWidth: 120,
+        //     headerName: t('dt_status_reason'),
+        //     field: 'status_reason',
+        //     renderCell: ({ row }) => (
+        //         <Typography variant='body2' sx={{ color: 'text.primary' }}>
+        //             {row.status_reason}
+        //         </Typography>
+        //     )
+        // },
+        {
+            flex: 0.7,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={t('tt_u_edit')}>
+                            <IconButton size='small' onClick={() => displayUserSettingModalForm(row.id)}>
+                                <Icon icon='lucide:sliders' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
         }
-    }
+    ]
 
     return (
-        <Fragment>
+        <Grid container spacing={6}>
+            <PageHeader
+                title={
+                    <Typography variant='h5' sx={{ mb: 2 }}>
+                        <Trans i18nKey='lb_roles' />
+                    </Typography>
+                }
+                subtitle={
+                    <Typography sx={{ color: 'text.secondary' }}>
+                        <Trans i18nKey='lb_roles_description' />
+                    </Typography>
+                }
+            />
+            <Grid item xs={12}>
+                <Grid container spacing={6} className='match-height'>
+                    {props.roles.map((role, index) => (
+                        <Grid item xs={12} sm={6} lg={4} key={index}>
+                            <Card>
+                                <CardContent>
+                                    <Typography sx={{ color: 'text.secondary' }}>
+                                        {t('lb_total_users', { total: role.total_users })}
+                                    </Typography>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+                                        <Box sx={{ display: 'flex', alignItems: 'flex-start', flexDirection: 'column' }}>
+                                            <Typography variant='h5' sx={{ mb: 1 }}>
+                                                {role.name}
+                                            </Typography>
+                                            <Typography
+                                                href=''
+                                                component={Link}
+                                                sx={{ color: 'primary.main', textDecoration: 'none' }}
+                                                onClick={() => displayRoleModalForm(role.id)}
+                                            >
+                                                <Trans i18nKey='lb_edit_role' />
+                                            </Typography>
+                                        </Box>
+                                        <Tooltip title={t('tt_duplicate_role')}>
+                                            <IconButton size='small' sx={{ color: 'text.disabled' }}>
+                                                <Icon icon='tabler:copy' />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </Box>
+                                </CardContent>
+                            </Card>
+                        </Grid>
+                    ))}
+                    <Grid item xs={12} sm={6} lg={4}>
+                        <Card>
+                            <Grid container sx={{ height: '100%' }}>
+                                <Grid item xs={5}>
+                                    <Box
+                                        sx={{
+                                            height: '100%',
+                                            minHeight: 140,
+                                            display: 'flex',
+                                            alignItems: 'flex-end',
+                                            justifyContent: 'center'
+                                        }}
+                                    >
+                                        <img height={122} alt='add-role' src='/images/pages/add-new-role-illustration.png' />
+                                    </Box>
+                                </Grid>
+                                <Grid item xs={7}>
+                                    <CardContent sx={{ pl: 0, height: '100%' }}>
+                                        <Box sx={{ textAlign: 'right' }}>
+                                            <Button variant='contained' sx={{ mb: 3, whiteSpace: 'nowrap' }} onClick={displayRoleModalForm}>
+                                                <Trans i18nKey='btn_new_role' />
+                                            </Button>
+                                            <Typography sx={{ color: 'text.secondary' }}>
+                                                <Trans i18nKey='lb_new_role_description' />
+                                            </Typography>
+                                        </Box>
+                                    </CardContent>
+                                </Grid>
+                            </Grid>
+                        </Card>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <PageHeader
+                title={
+                    <Typography variant='h5' sx={{ mb: 2, mt: 4 }}>
+                        <Trans i18nKey='lb_users' />
+                    </Typography>
+                }
+                subtitle={
+                    <Typography sx={{ color: 'text.secondary' }}>
+                        <Trans i18nKey='lb_users_description' />
+                    </Typography>
+                }
+            />
+            <Grid item xs={12}>
+                <Grid container spacing={6}>
+                    <Grid item xs={12}>
+                        <Card>
+                            {props.api.loading && <LinearProgress />}
+                            <DataGrid
+                                autoHeight
+                                disableColumnMenu
+                                disableSelectionOnClick
+                                columns={columns}
+                                pageSize={pageSize}
+                                rowsPerPageOptions={rowsPerPageOptions}
+                                rows={searchValue.length ? filteredData : props.users}
+                                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                                components={{ Toolbar: DataGridToolbar }}
+                                componentsProps={{
+                                    toolbar: {
+                                        search: searchValue,
+                                        buttons: [{ label: t('btn_new_user'), icon: 'ion:list', clickHandler: displayUserModalForm }],
+                                        clearSearch: () => filterData(props.users, '', setSearchValue, setFilteredData),
+                                        onSearchChange: event =>
+                                            filterData(props.users, event.target.value, setSearchValue, setFilteredData)
+                                    }
+                                }}
+                            />
+                        </Card>
+                    </Grid>
+                </Grid>
+            </Grid>
+
             <RoleModalForm formModal={roleFormModal} setFormModal={setRoleFormModal} role={role} />
 
-            <UserModalForm formModal={userFormModal} setFormModal={setUserFormModal} user={user} setSearchValue={setSearchValue} />
+            <UserModalForm formModal={userFormModal} setFormModal={setUserFormModal} setSearchValue={setSearchValue} />
 
             <UserSettingModalForm
                 formModal={userSettingFormModal}
@@ -246,143 +331,22 @@ const Roles = (props) => {
                 user={user}
                 setSearchValue={setSearchValue}
             />
-
-            <h3>
-                <Trans i18nKey="lb_roles" />
-                <HelpCircle size={17} className="ms-1" id="roles_help" />
-                <UncontrolledTooltip placement="top" target="roles_help">
-                    <Trans i18nKey="tt_u_roles_help" />
-                </UncontrolledTooltip>
-            </h3>
-            <p>
-                <Trans i18nKey="lb_roles_description" />
-            </p>
-            <Row>
-                {props.roles.map((role, index) => {
-                    return (
-                        <Col key={index} xl={3} md={6}>
-                            <Card>
-                                <CardBody>
-                                    <div className="d-flex justify-content-between">
-                                        <span>{`Total ${role.totalUsers} users`}</span>
-                                    </div>
-                                    <div className="d-flex justify-content-between align-items-end mt-1 pt-25">
-                                        <div className="role-heading">
-                                            <h4 className="fw-bolder">{role.name}</h4>
-                                            <Link
-                                                to="#"
-                                                className="role-edit-modal"
-                                                onClick={(e) => {
-                                                    e.preventDefault()
-                                                    displayRoleModalForm(role)
-                                                }}
-                                            >
-                                                <small className="fw-bolder">Edit Role</small>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </CardBody>
-                            </Card>
-                        </Col>
-                    )
-                })}
-                <Col xl={4} md={6}>
-                    <Card>
-                        <Row>
-                            <Col sm={5}>
-                                <div className="d-flex align-items-end justify-content-center h-100 mb-25">
-                                    <img className="img-fluid mt-2" src={illustration} alt="Image" width={85} />
-                                </div>
-                            </Col>
-                            <Col sm={7}>
-                                <CardBody className="text-sm-end text-center ps-sm-0">
-                                    <Button color="primary" className="text-nowrap mb-1" onClick={() => displayRoleModalForm()}>
-                                        Add New Role
-                                    </Button>
-                                    <p className="mb-0">Want more roles? Add!</p>
-                                </CardBody>
-                            </Col>
-                        </Row>
-                    </Card>
-                </Col>
-            </Row>
-
-            <h3>
-                <Trans i18nKey="lb_users" />
-                <HelpCircle size={17} className="ms-1" id="users_help" />
-                <UncontrolledTooltip placement="top" target="users_help">
-                    <Trans i18nKey="tt_u_users_help" />
-                </UncontrolledTooltip>
-            </h3>
-            <p>
-                <Trans i18nKey="lb_users_description" />
-            </p>
-
-            <Card>
-                <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
-                        <div className="d-flex mt-md-0 mt-1">
-                            <Button color="primary" onClick={() => displayUserModalForm()}>
-                                <Plus size={15} />
-                                <span className="align-middle ms-50">
-                                    <Trans i18nKey="btn_new_user" />
-                                </span>
-                            </Button>
-                        </div>
-                    </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                            <Input
-                                className="dataTable-filter"
-                                type="text"
-                                bsSize="sm"
-                                id="search-input"
-                                value={searchValue}
-                                placeholder={t("lb_search")}
-                                onChange={handleFilter}
-                            />
-                        </UILoader>
-                    </Col>
-                </Row>
-
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                    <div className="react-dataTable">
-                        <DataTable
-                            noHeader
-                            pagination
-                            striped={true}
-                            columns={getColumns()}
-                            paginationPerPage={perPage}
-                            className="react-dataTable"
-                            sortIcon={<ChevronDown size={10} />}
-                            paginationDefaultPage={currentPage + 1}
-                            data={searchValue.length ? filteredData : props.users}
-                            paginationComponent={() => (
-                                <CustomPagination
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={searchValue.length ? filteredData.length / perPage : props.users.length / perPage || 1}
-                                    recordCount={searchValue.length ? filteredData.length : props.users.length}
-                                />
-                            )}
-                        />
-                    </div>
-                </UILoader>
-            </Card>
-        </Fragment>
+        </Grid>
     )
 }
 
-const mapStateToProps = (state) => ({
+const mapStateToProps = state => ({
+    employees: state.employees.data,
     roles: state.users.roles.data,
     users: state.users.data,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
+const mapDispatchToProps = dispatch => ({
+    loadEmployees: () => dispatch(loadEmployees()),
     loadRoles: () => dispatch(loadRoles()),
-    loadUsers: (successHandler) => dispatch(loadUsers(successHandler))
+    loadUsers: successHandler => dispatch(loadUsers(successHandler))
     //deleteRole: (roleId, callback) => dispatch(deleteRole(roleId, callback))
 })
 
-export default connect(mapStateToProps, mapDispatchToProps)(Roles)
+export default connect(mapStateToProps, mapDispatchToProps)(Users)

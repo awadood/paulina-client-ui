@@ -9,7 +9,6 @@ import { Trans, useTranslation } from 'react-i18next'
 import {
     Button,
     Dialog,
-    TextField,
     DialogTitle,
     DialogContent,
     DialogActions,
@@ -18,13 +17,14 @@ import {
     Grid,
     InputLabel,
     MenuItem,
-    Select
+    Select,
+    TextField
 } from '@mui/material'
 
 // ** Source Import
-import LoadingSm from 'src/views/pages/progress'
 import { createExpense, updateExpense } from 'src/store/app/expenses'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
+import LoadingSm from 'src/views/pages/progress'
 import TransitionUp from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
@@ -34,7 +34,7 @@ const ExpenseModalForm = props => {
     const { t } = useTranslation()
     let formikResetForm = null
 
-    const handleCreateOrUpdateExpense = (/*{ payload, response }*/) => {
+    const handleUpsertExpense = (/*{ payload, response }*/) => {
         let messageId = 'msg_created'
         if (props.expense) {
             messageId = 'msg_updated'
@@ -46,16 +46,15 @@ const ExpenseModalForm = props => {
         if (formikResetForm) formikResetForm()
     }
 
-    /* prettier-ignore */
     const formik = useFormik({
         enableReinitialize: true,
-        initialValues: props.expense ? { ...props.expense } : { name: "", description: "" },
+        initialValues: props.expense ? { ...props.expense } : { name: '', description: '' },
 
         validationSchema: yup.object().shape({
             name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH)
         }),
-        onSubmit: (values, {setErrors, resetForm, setSubmitting}) => {
+        onSubmit: (values, { setErrors, resetForm, setSubmitting }) => {
             formikResetForm = resetForm
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) setErrors(error.data.errors)
@@ -63,13 +62,12 @@ const ExpenseModalForm = props => {
             }
 
             if (props.expense) {
-                props.updateExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
+                props.updateExpense(values, handleUpsertExpense, handleValidationErrors)
             } else {
-                props.createExpense(values, handleCreateOrUpdateExpense, handleValidationErrors)
+                props.createExpense(values, handleUpsertExpense, handleValidationErrors)
             }
         }
     })
-    /* prettier-ignore-end */
 
     return (
         <Dialog
@@ -90,10 +88,10 @@ const ExpenseModalForm = props => {
                                     id='name'
                                     label={t('lb_title')}
                                     placeholder={t('ph_e_name')}
-                                    error={Boolean(formik.errors?.name)}
+                                    error={Boolean(formik.errors.name)}
                                     {...formik.getFieldProps('name')}
                                 />
-                                <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.name}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.name}</FormHelperText>
                             </FormControl>
                         </Grid>
                         {props.expense && (
@@ -122,10 +120,10 @@ const ExpenseModalForm = props => {
                                     id='description'
                                     label={t('lb_e_description')}
                                     placeholder={t('ph_e_description')}
-                                    error={Boolean(formik.errors?.description)}
+                                    error={Boolean(formik.errors.description)}
                                     {...formik.getFieldProps('description')}
                                 />
-                                <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.description}</FormHelperText>
+                                <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.description}</FormHelperText>
                             </FormControl>
                         </Grid>
                     </Grid>
@@ -133,7 +131,7 @@ const ExpenseModalForm = props => {
 
                 <DialogActions>
                     <Button variant='contained' type='submit' disabled={formik.isSubmitting}>
-                        {formik.isSubmitting ? <LoadingSm color='inherit' size='1.5rem' /> : <Trans i18nKey='btn_save' />}
+                        {formik.isSubmitting ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
                     </Button>
                     <Button variant='outlined' onClick={() => props.setFormModal(!props.formModal)}>
                         <Trans i18nKey='btn_cancel' />

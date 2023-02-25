@@ -12,65 +12,66 @@ const questionnaireSlice = createSlice({
     },
 
     reducers: {
-        expensesReceived: (expenses, action) => {
-            expenses.data = action.payload.responseData
-            expenses.lastFetch = Date.now()
+        questionnairesReceived: (questionnaires, action) => {
+            questionnaires.data = action.payload.responseData
+            questionnaires.lastFetch = Date.now()
         },
 
-        expenseCreated: (expenses, action) => {
-            expenses.data.splice(0, 0, action.payload.responseData)
+        questionnaireCreated: (questionnaires, action) => {
+            questionnaires.data.splice(0, 0, action.payload.responseData)
         },
 
-        expenseUpdated: (expenses, action) => {
-            const index = expenses.data.findIndex(expense => {
-                return expense.id === action.payload.responseData.id
+        questionnaireUpdated: (questionnaires, action) => {
+            const index = questionnaires.data.findIndex(questionnaire => {
+                return questionnaire.id === action.payload.responseData.id
             })
 
-            expenses.data[index] = { ...action.payload.responseData }
+            questionnaires.data[index] = { ...action.payload.responseData }
         },
 
-        expenseDeleted: (expenses, action) => {
-            const index = expenses.data.findIndex(expense => {
-                return expense.id === action.payload.requestPayload
+        questionnaireDeleted: (questionnaires, action) => {
+            const index = questionnaires.data.findIndex(questionnaire => {
+                return questionnaire.id === action.payload.requestPayload
             })
 
-            expenses.data.splice(index, 1)
+            questionnaires.data.splice(index, 1)
         }
     }
 })
 
 export default questionnaireSlice.reducer
 
-export const { expensesReceived, expenseCreated, expenseFound, expenseUpdated, expenseDeleted } = questionnaireSlice.actions
+export const { questionnairesReceived, questionnaireCreated, questionnaireFound, questionnaireUpdated, questionnaireDeleted } =
+    questionnaireSlice.actions
 
 //-- Action Creators
 
-export const loadExpenses = () => (dispatch, getState) => {
+export const loadQuestionnaires = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES,
-            onSuccess: { actions: [expensesReceived.type] },
-            lastFetch: getState().expenses.lastFetch
+            onSuccess: { actions: [questionnairesReceived.type] },
+            lastFetch: getState().questionnaires.lastFetch
         })
     )
 }
 
-export const createExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const createQuestionnaire = (questionnaire, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: EXPENSES,
             method: 'post',
-            data: expense,
-            onSuccess: { actions: [expenseCreated.type], callback: successHandler },
+            data: questionnaire,
+            onSuccess: { actions: [questionnaireCreated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const findExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const findQuestionnaire = (questionnaireId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${EXPENSES}/${expenseId}`,
+            url: `${EXPENSES}/${questionnaireId}`,
             method: 'get',
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
@@ -78,25 +79,25 @@ export const findExpense = (expenseId, successHandler, errorHandler) => (dispatc
     )
 }
 
-export const updateExpense = (expense, successHandler, errorHandler) => (dispatch, getState) => {
+export const updateQuestionnaire = (questionnaire, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${EXPENSES}/${expense.id}`,
+            url: `${EXPENSES}/${questionnaire.id}`,
             method: 'put',
-            data: expense,
-            onSuccess: { actions: [expenseUpdated.type], callback: successHandler },
+            data: questionnaire,
+            onSuccess: { actions: [questionnaireUpdated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
 }
 
-export const deleteExpense = (expenseId, successHandler, errorHandler) => (dispatch, getState) => {
+export const deleteQuestionnaire = (questionnaireId, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${EXPENSES}/${expenseId}`,
+            url: `${EXPENSES}/${questionnaireId}`,
             method: 'delete',
-            data: expenseId,
-            onSuccess: { actions: [expenseDeleted.type], callback: successHandler },
+            data: questionnaireId,
+            onSuccess: { actions: [questionnaireDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

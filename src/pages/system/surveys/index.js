@@ -1,46 +1,42 @@
-import { Fragment, useState } from "react"
-import { useTranslation } from "react-i18next"
-import { Row, Col, TabContent, TabPane } from "reactstrap"
+// ** React Imports
+import { Fragment, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-import Breadcrumbs from "@src/views/util/breadcrumbs"
+// ** MUI Imports
+import { Card, Tab, Typography } from '@mui/material'
+import { TabList, TabPanel, TabContext } from '@mui/lab'
 
-import Tabs from "./Tabs"
-import ManualSurveys from "./manual"
-import Questionnaires from "./questionnaire"
-import { ROUTE_SYSTEM } from "../../../router/routes/Modules"
+// ** Source Imports
+import ManualSurveys from './manual'
+import Questionnaires from './questionnaire'
+import Icon from 'src/@core/components/icon'
+import { ROUTE_SYSTEM } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
 
-import "@styles/react/libs/flatpickr/flatpickr.scss"
-import "@styles/react/pages/page-account-settings.scss"
-
-const FeedbackForms = () => {
-    const [activeTab, setActiveTab] = useState("1")
+const Surveys = () => {
     const { t } = useTranslation()
-
-    const toggleTab = (tab) => {
-        setActiveTab(tab)
-    }
+    const [value, setValue] = useState('1')
 
     return (
         <Fragment>
-            <Breadcrumbs title={t("Surveys")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("Customers Feedback") }]} />
+            <Breadcrumbs title={t('system_questionnaires')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
-            <Row>
-                <Col className="mb-2 mb-md-0" md="2">
-                    <Tabs activeTab={activeTab} toggleTab={toggleTab} />
-                </Col>
-                <Col md="10">
-                    <TabContent activeTab={activeTab}>
-                        <TabPane tabId="1">
-                            <Questionnaires />
-                        </TabPane>
-                        <TabPane tabId="2">
-                            <ManualSurveys />
-                        </TabPane>
-                    </TabContent>
-                </Col>
-            </Row>
+            <Card>
+                <TabContext value={value}>
+                    <TabList scrollButtons variant='scrollable' onChange={(event, newValue) => setValue(newValue)}>
+                        <Tab value='1' label={t('lb_questionnaires')} icon={<Icon icon='ic:outline-question-answer' />} />
+                        <Tab value='2' label={t('lb_third_party_survey')} icon={<Icon icon='carbon:license-third-party' />} />
+                    </TabList>
+                    <TabPanel value='1' sx={{ px: 0 }}>
+                        <Questionnaires />
+                    </TabPanel>
+                    <TabPanel value='2' sx={{ px: 0 }}>
+                        <ManualSurveys />
+                    </TabPanel>
+                </TabContext>
+            </Card>
         </Fragment>
     )
 }
 
-export default FeedbackForms
+export default Surveys

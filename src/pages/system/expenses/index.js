@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { connect } from 'react-redux'
 
 // ** MUI Imports
-import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
@@ -20,9 +20,7 @@ import { deleteExpense, loadExpenses } from 'src/store/app/expenses'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
-
-const longTextSx = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const Expenses = props => {
     // ** States
@@ -140,7 +138,9 @@ const Expenses = props => {
     return (
         <Fragment>
             <Breadcrumbs title={t('system_expenses')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
+
             <Card>
+                {props.api.loading && <LinearProgress />}
                 <DataGrid
                     autoHeight
                     disableColumnMenu
@@ -155,8 +155,8 @@ const Expenses = props => {
                         toolbar: {
                             search: searchValue,
                             buttons: [{ label: t('btn_new_expense'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                            clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
+                            clearSearch: () => filterData(props.expenses, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(props.expenses, event.target.value, setSearchValue, setFilteredData)
                         }
                     }}
                 />

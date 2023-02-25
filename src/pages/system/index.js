@@ -62,7 +62,7 @@ const settings = [
             {
                 title: 'system_schedules',
                 subtitle: 'system_schedules_desc',
-                href: '/system/schedules'
+                href: '/system/business-hours'
             }
         ]
     },
@@ -77,7 +77,7 @@ const settings = [
             {
                 title: 'system_questionnaires',
                 subtitle: 'system_questionnaires_desc',
-                href: '/system/questionnaires'
+                href: '/system/surveys'
             },
             {
                 title: 'system_marketing',

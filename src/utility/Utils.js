@@ -55,7 +55,7 @@ export const formatDateToMonthShort = (value, toTimeForCurrentDay = true) => {
 export const isUserLoggedIn = () => localStorage.getItem('userData')
 export const setUserData = userData => localStorage.setItem('userData', JSON.stringify(userData))
 export const getUserData = () => JSON.parse(localStorage.getItem('userData'))
-export const getCurrency = () => JSON.parse(localStorage.getItem('userData')).user.config.CURRENCY
+export const getCurrency = () => JSON.parse(localStorage.getItem('userData')).config.CURRENCY
 
 /**
  ** This function is used for demo purpose route navigation
@@ -77,7 +77,7 @@ export const filterData = (data, searchValue, setSearchValue, setFilteredData) =
     const searchRegex = new RegExp(escapeRegExp, 'i')
     setSearchValue(searchValue)
 
-    const filteredRows = data.filter(row => Object.keys(row).some(field => searchRegex.test(row[field].toString())))
+    const filteredRows = data.filter(row => Object.keys(row).some(field => searchRegex.test(row[field]?.toString())))
 
     searchValue.length ? setFilteredData(filteredRows) : setFilteredData([])
 }

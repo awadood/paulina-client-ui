@@ -71,7 +71,7 @@ const LayoutAppBar = props => {
       elevation={0}
       color='default'
       className='layout-navbar'
-      sx={{ ...appBarBlurEffect, ...userAppBarStyle }}
+      sx={{ ...appBarBlurEffect, ...userAppBarStyle, zIndex: 2 }}
       position={appBar === 'fixed' ? 'sticky' : 'static'}
       {...userAppBarProps}
     >

@@ -1,13 +1,17 @@
 // ** React Imports
 import { useEffect, useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
-// ** Source Imports
+// ** Redux Imports
+import { useDispatch, useSelector } from 'react-redux'
+
+// ** Hooks
 import { useSettings } from 'src/@core/hooks/useSettings'
+
+// ** FullCalendar & App Components Imports
 import CalendarWrapper from 'src/@core/styles/libs/fullcalendar'
 import Calendar from 'src/pages/calendar/Calendar'
 import SidebarLeft from 'src/pages/calendar/SidebarLeft'
@@ -22,7 +26,7 @@ import {
     handleSelectEvent,
     handleAllCalendars,
     handleCalendarsUpdate
-} from 'src/store/apps/calendar'
+} from 'src/store/app/calendar'
 
 // ** CalendarColors
 const calendarsColor = {

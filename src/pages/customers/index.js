@@ -1,77 +1,176 @@
-// ** MUI Components
-import Button from '@mui/material/Button'
-import { styled } from '@mui/material/styles'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
+// ** React Imports
+import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
+
+// ** Extensions Imports
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
-import FooterIllustrations from 'src/views/pages/misc/FooterIllustrations'
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteCustomer, loadCustomers } from 'src/store/app/customers'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_SYSTEM, ROUTE_CUSTOMERS, ROUTE_CUSTOMERS_GROUPS } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
-// ** Styled Components
-const BoxWrapper = styled(Box)(({ theme }) => ({
-    [theme.breakpoints.down('md')]: {
-        width: '90vw'
+const Customers = props => {
+    // ** States
+    const { t } = useTranslation()
+    const [searchValue, setSearchValue] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
+
+    useEffect(() => {
+        props.loadCustomers()
+    }, [])
+
+    const handleDeleteCustomer = (/*{ payload, response }*/) => {
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
     }
-}))
 
-const Img = styled('img')(({ theme }) => ({
-    [theme.breakpoints.down('lg')]: {
-        height: 450,
-        marginTop: theme.spacing(10)
-    },
-    [theme.breakpoints.down('md')]: {
-        height: 400
-    },
-    [theme.breakpoints.up('lg')]: {
-        marginTop: theme.spacing(20)
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = customerId => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            text: t('msg_customer_delete_alert'),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: t('btn_delete')
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteCustomer(customerId, handleDeleteCustomer)
+            }
+        })
     }
-}))
 
-const Customers = () => {
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1.5,
+            minWidth: 120,
+            headerName: t('dt_c_name'),
+            field: 'name',
+            renderCell: ({ row }) => {
+                return (
+                    <Typography variant='body2' sx={{ color: 'text.primary', ...longTextSx }}>
+                        {row.name}
+                    </Typography>
+                )
+            }
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_c_contact_number'),
+            field: 'contact_number',
+            renderCell: ({ row }) => (
+                <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+                    <Icon icon='tabler:phone-call' fontSize={18} />
+                    <Typography variant='subtitle2' sx={{ mx: 1 }}>
+                        {row.contact_number}
+                    </Typography>
+                </Box>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_c_email'),
+            field: 'email',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.email}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_cg_name'),
+            field: 'group_name',
+            renderCell: ({ row }) => <CustomChip label={row.group_name} skin='light' />
+        },
+        {
+            flex: 0.7,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='tt_c_edit' />}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_CUSTOMERS}/${row.id}`}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
+        }
+    ]
+
     return (
-        <Box className='content-center'>
-            <Box sx={{ p: 5, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <BoxWrapper>
-                    <Box sx={{ mb: 6, textAlign: 'center' }}>
-                        <Typography variant='h4' sx={{ mb: 1.5 }}>
-                            We are launching soon
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary' }}>
-                            We're creating something awesome. Please subscribe to get notified when it's ready!
-                        </Typography>
-                    </Box>
-                    <Box
-                        noValidate
-                        component='form'
-                        autoComplete='off'
-                        onSubmit={e => e.preventDefault()}
-                        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                        <TextField
-                            autoFocus
-                            size='small'
-                            type='email'
-                            placeholder='Enter your email'
-                            sx={{
-                                '& .MuiInputBase-input': { py: 1.875 },
-                                '& .MuiInputBase-root': {
-                                    borderTopRightRadius: 0,
-                                    borderBottomRightRadius: 0,
-                                    backgroundColor: 'background.paper'
-                                }
-                            }}
-                        />
-                        <Button type='submit' variant='contained' sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
-                            Notify
-                        </Button>
-                    </Box>
-                </BoxWrapper>
-                <Img height='500' alt='coming-soon-illustration' src='/images/pages/misc-coming-soon.png' />
-            </Box>
-            <FooterIllustrations />
-        </Box>
+        <Fragment>
+            <Breadcrumbs title={t('customers')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
+
+            <Card>
+                {props.api.loading && <LinearProgress />}
+                <DataGrid
+                    autoHeight
+                    disableColumnMenu
+                    disableSelectionOnClick
+                    columns={columns}
+                    pageSize={pageSize}
+                    rowsPerPageOptions={rowsPerPageOptions}
+                    rows={searchValue.length ? filteredData : props.customers}
+                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    components={{ Toolbar: DataGridToolbar }}
+                    componentsProps={{
+                        toolbar: {
+                            search: searchValue,
+                            buttons: [
+                                { label: t('btn_customer_groups'), icon: 'ion:list', href: `${ROUTE_CUSTOMERS_GROUPS}` },
+                                { label: t('btn_new_customer'), icon: 'ic:baseline-plus', href: `${ROUTE_CUSTOMERS}/${0}` }
+                            ],
+                            clearSearch: () => filterData(props.customers, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(props.customers, event.target.value, setSearchValue, setFilteredData)
+                        }
+                    }}
+                />
+            </Card>
+        </Fragment>
     )
 }
 
-export default Customers
+const mapStateToProps = state => ({
+    customers: state.customers.data,
+    api: state.api
+})
+
+const mapDispatchToProps = dispatch => ({
+    loadCustomers: () => dispatch(loadCustomers()),
+    deleteCustomer: (customerId, callback) => dispatch(deleteCustomer(customerId, callback))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Customers)

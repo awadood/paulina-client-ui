@@ -56,6 +56,7 @@ import 'src/iconify-bundle/icons-bundle-react'
 
 // ** Global css styles
 import '../../styles/globals.css'
+import '../../styles/scheduler.css'
 
 const clientSideEmotionCache = createEmotionCache()
 

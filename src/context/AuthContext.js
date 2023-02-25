@@ -5,7 +5,7 @@ import { createContext, useEffect, useState } from 'react'
 
 // ** Source Imports
 import authConfig from 'src/configs/auth'
-import { LOGIN } from 'src/store/endpoints'
+import { LOGIN, LOGOUT } from 'src/store/endpoints'
 import httpClient from 'src/store/http-client'
 
 // ** Defaults
@@ -86,10 +86,11 @@ const AuthProvider = ({ children }) => {
     }
 
     const handleLogout = () => {
+        httpClient.post(LOGOUT).catch(error => console.log(error))
         setUser(null)
         window.localStorage.removeItem('userData')
         window.localStorage.removeItem(authConfig.storageTokenKeyName)
-        router.push('/login')
+        router.replace('/login')
     }
 
     const handleRegister = (params, errorCallback) => {

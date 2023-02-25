@@ -1,232 +1,188 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
-import DataTable from "react-data-table-component"
-import { Link } from "react-router-dom"
-import { connect } from "react-redux"
-import toast from "react-hot-toast"
-import { Trans, useTranslation } from "react-i18next"
-import { ChevronDown, Edit2, Plus, X } from "react-feather"
-import { Badge, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
+import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
-import Swal from "sweetalert2"
-import withReactContent from "sweetalert2-react-content"
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-// ** Source Import
-import Breadcrumbs from "@src/views/util/breadcrumbs"
-import UILoader from "@components/ui-loader"
-import { GrowSpinner } from "@src/views/util/spinner"
-import CustomPagination from "@src/views/util/datatable/CustomPagination"
-import { deleteDiscount, loadDiscounts } from "@store/discounts"
-import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM_DISCOUNTS, ROUTE_SYSTEM } from "@src/router/routes/Modules"
+// ** Source Imports
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteDiscount, loadDiscounts } from 'src/store/app/discounts'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_SYSTEM, ROUTE_SYSTEM_DISCOUNTS } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
-// ** Style Imports
-import "@styles/react/libs/tables/react-dataTable-component.scss"
-
-const perPage = 10
-
-const Discounts = (props) => {
+const Discounts = props => {
     // ** States
     const { t } = useTranslation()
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
+    const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
 
     useEffect(() => {
         props.loadDiscounts()
     }, [])
 
     const handleDeleteDiscount = (/*{ payload, response }*/) => {
-        toast.success(t("msg_deleted"))
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
     }
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = (serviceId) => {
+    const handleConfirmText = discountId => {
         return MySwal.fire({
-            title: t("lb_confirmation"),
-            text: t("msg_discount_delete_alert"),
-            icon: "warning",
+            title: t('lb_confirmation'),
+            text: t('msg_discount_delete_alert'),
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: t("btn_delete"),
-            customClass: {
-                confirmButton: "btn btn-danger",
-                cancelButton: "btn btn-outline-success ms-1"
-            },
-            buttonsStyling: false
+            confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteDiscount(serviceId, handleDeleteDiscount)
+                props.deleteDiscount(discountId, handleDeleteDiscount)
             }
         })
     }
 
-    const getColumns = () => {
-        return [
-            {
-                maxWidth: "50px",
-                cell: (row, index) => (
-                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_d_name'),
+            field: 'name',
+            renderCell: ({ row }) => {
+                const color = row.active ? 'text.primary' : 'error.main'
+                const textDecoration = row.active ? 'none' : 'line-through'
+                return (
+                    <Typography variant='body2' sx={{ color, textDecoration, ...longTextSx }}>
+                        {row.name}
+                    </Typography>
                 )
-            },
-            {
-                name: <Trans i18nKey="dt_d_name" />,
-                selector: (row) => row.name,
-                sortable: true,
-                cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.name}</span>
-            },
-            {
-                name: <Trans i18nKey="dt_d_amount" />,
-                selector: (row) => row.amount,
-                sortable: true
-            },
-            {
-                name: <Trans i18nKey="dt_d_type_code" />,
-                selector: (row) => row.discount_type_code,
-                sortable: true
-            },
-            {
-                name: <Trans i18nKey="dt_d_customer_group" />,
-                selector: (row) => row.customer_group_name,
-                sortable: true,
-                minWidth: "220px"
-            },
-            {
-                name: <Trans i18nKey="dt_active" />,
-                selector: (row) => row.active,
-                sortable: true,
-                cell: (row) => {
-                    return (
-                        <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <Trans i18nKey="btn_no" /> : <Trans i18nKey="btn_yes" />}
-                        </Badge>
-                    )
-                }
-            },
-            {
-                name: <Trans i18nKey="dt_actions" />,
-                allowOverflow: true,
-                cell: (row) => {
-                    return (
-                        <div className="column-action d-flex">
-                            <Link to={`${ROUTE_SYSTEM_DISCOUNTS}/${row.id}`} id={`sd_view_${row.id}`}>
-                                <Edit2 size={17} className="me-1" />
-                            </Link>
-                            <Link to="#" onClick={() => handleConfirmText(row.id)} id={`sd_cancel_${row.id}`}>
-                                <X size={17} className="me-1" />
-                            </Link>
-                            <UncontrolledTooltip placement="top" target={`sd_view_${row.id}`}>
-                                <Trans i18nKey="tt_d_edit" />
-                            </UncontrolledTooltip>
-                            <UncontrolledTooltip placement="top" target={`sd_cancel_${row.id}`}>
-                                <Trans i18nKey="tt_d_delete" />
-                            </UncontrolledTooltip>
-                        </div>
-                    )
-                }
             }
-        ]
-    }
-
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
-
-        if (value.length) {
-            updatedData = props.discounts.data.filter((item) => {
-                const startsWith =
-                    item.name.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.amount.toString().toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.discount_type_code.toLowerCase().startsWith(value.toLowerCase()) ||
-                    item.customer_group_name?.toLowerCase().startsWith(value.toLowerCase())
-
-                const includes =
-                    item.name.toLowerCase().includes(value.toLowerCase()) ||
-                    item.amount.toString().toLowerCase().includes(value.toLowerCase()) ||
-                    item.discount_type_code.toLowerCase().includes(value.toLowerCase()) ||
-                    item.customer_group_name?.toLowerCase().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_d_amount'),
+            field: 'amount',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.amount}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_d_type_code'),
+            field: 'discount_type_code',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.discount_type_code}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_d_customer_group'),
+            field: 'customer_group_name',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.customer_group_name}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.4,
+            minWidth: 140,
+            headerName: t('dt_active'),
+            field: 'active',
+            renderCell: ({ row }) => (
+                <CustomChip label={row.active ? t('btn_no') : t('btn_yes')} skin='light' color={row.active ? 'success' : 'error'} />
+            )
+        },
+        {
+            flex: 0.7,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='tt_d_edit' />}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_SYSTEM_DISCOUNTS}/${row.id}`}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='tt_d_delete' />}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:trash' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
         }
-    }
+    ]
 
     return (
         <Fragment>
-            <Breadcrumbs
-                title={t("system_discounts")}
-                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_discounts") }]}
-            />
+            <Breadcrumbs title={t('system_discounts')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
+
             <Card>
-                <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
-                        <div className="d-flex mt-md-0 mt-1">
-                            <Link to={`${ROUTE_SYSTEM_DISCOUNTS}/${0}`} className="btn btn-primary">
-                                <Plus size={15} />
-                                <span className="align-middle ms-50">
-                                    <Trans i18nKey="btn_new_discount" />
-                                </span>
-                            </Link>
-                        </div>
-                    </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                            <Input
-                                className="dataTable-filter mb-50"
-                                type="text"
-                                bsSize="sm"
-                                id="search-input"
-                                value={searchValue}
-                                placeholder={t("lb_search")}
-                                onChange={handleFilter}
-                            />
-                        </UILoader>
-                    </Col>
-                </Row>
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                    <div className="react-dataTable">
-                        <DataTable
-                            noHeader
-                            pagination
-                            striped={true}
-                            columns={getColumns()}
-                            paginationPerPage={perPage}
-                            className="react-dataTable"
-                            sortIcon={<ChevronDown size={10} />}
-                            paginationDefaultPage={currentPage + 1}
-                            paginationComponent={() => (
-                                <CustomPagination
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={
-                                        searchValue.length ? filteredData.length / perPage : props.discounts.data.length / perPage || 1
-                                    }
-                                    recordCount={searchValue.length ? filteredData.length : props.discounts.data.length}
-                                />
-                            )}
-                            data={searchValue.length ? filteredData : props.discounts.data}
-                        />
-                    </div>
-                </UILoader>
+                {props.api.loading && <LinearProgress />}
+                <DataGrid
+                    autoHeight
+                    disableColumnMenu
+                    disableSelectionOnClick
+                    columns={columns}
+                    pageSize={pageSize}
+                    rowsPerPageOptions={rowsPerPageOptions}
+                    rows={searchValue.length ? filteredData : props.discounts}
+                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    components={{ Toolbar: DataGridToolbar }}
+                    componentsProps={{
+                        toolbar: {
+                            search: searchValue,
+                            buttons: [{ label: t('btn_new_discount'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_DISCOUNTS}/${0}` }],
+                            clearSearch: () => filterData(props.discounts, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(props.discounts, event.target.value, setSearchValue, setFilteredData)
+                        }
+                    }}
+                />
             </Card>
         </Fragment>
     )
 }
 
-const mapStateToProps = (state) => ({
-    discounts: state.discounts,
+const mapStateToProps = state => ({
+    discounts: state.discounts.data,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
+const mapDispatchToProps = dispatch => ({
     loadDiscounts: () => dispatch(loadDiscounts()),
     deleteDiscount: (discountId, callback) => dispatch(deleteDiscount(discountId, callback))
 })

@@ -1,51 +1,63 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
-import Select from "react-select"
-import { connect } from "react-redux"
-import { Trans, useTranslation } from "react-i18next"
-import { useFormik } from "formik"
-import { Alert, Card, CardBody, FormFeedback, Row, Col, Input, InputGroup, InputGroupText, Form, Label } from "reactstrap"
-import * as yup from "yup"
+import { Fragment, useEffect, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+import { useFormik } from 'formik'
+import * as yup from 'yup'
+
+// ** MUI Imports
+import {
+    Alert,
+    AlertTitle,
+    Card,
+    CardContent,
+    FormControl,
+    FormHelperText,
+    Grid,
+    InputAdornment,
+    InputLabel,
+    LinearProgress,
+    MenuItem,
+    Select,
+    TextField
+} from '@mui/material'
 
 // ** Extensions Imports
-import Swal from "sweetalert2"
-import withReactContent from "sweetalert2-react-content"
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-// ** Source Import
-import Breadcrumbs from "@src/views/util/breadcrumbs"
-import UILoader from "@components/ui-loader"
-import { GrowSpinner } from "@src/views/util/spinner"
-import { loadProfile, updateCoreConfig } from "@store/auth"
-import { overlayColor } from "@utils"
-import { MONTHS } from "../users/constants"
-import { MESSAGES } from "@src/utility/validation"
-import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
+// ** Source Imports
+import { CURRENCIES, MONTHS, TIME_ZONES } from 'src/pages/system/users/constants'
+import { loadProfile, updateCoreConfig } from 'src/store/app/auth'
+import { ROUTE_SYSTEM } from 'src/utility/routes'
+import { MESSAGES } from 'src/utility/validation'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
 
 yup.setLocale(MESSAGES)
 
-const Setup = (props) => {
+const Setup = props => {
     const { t } = useTranslation()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        time_slot_length: "",
-        credit_card_rate: "",
-        debit_card_rate: "",
-        gst_rate: "",
-        vat_rate: "",
-        month_closing_date: "",
-        fiscal_year_start_month: "",
-        currency: "",
-        time_zone: "",
-        color_code: "#FFFFFF"
+        time_slot_length: '',
+        credit_card_rate: '',
+        debit_card_rate: '',
+        gst_rate: '',
+        vat_rate: '',
+        month_closing_date: '',
+        fiscal_year_start_month: '',
+        currency: '',
+        time_zone: '',
+        color_code: '#FFFFFF'
     })
 
     const handleLoadProfile = ({ response }) => {
-        const config = response.data.user.config
+        const config = response.data.config
         setFormikInitialValues({
             time_slot_length: config.TIME_SLOT_LENGTH,
-            credit_card_rate: config.CREDIT_CARD_RATE,
-            debit_card_rate: config.DEBIT_CARD_RATE,
-            gst_rate: config.GST_RATE,
-            vat_rate: config.VAT_RATE,
+            credit_card_rate: +config.CREDIT_CARD_RATE,
+            debit_card_rate: +config.DEBIT_CARD_RATE,
+            gst_rate: +config.GST_RATE,
+            vat_rate: +config.VAT_RATE,
             month_closing_date: config.MONTH_CLOSING_DATE,
             fiscal_year_start_month: config.FISCAL_YEAR_START_MONTH,
             currency: config.CURRENCY,
@@ -54,15 +66,16 @@ const Setup = (props) => {
         })
     }
 
-    /* prettier-ignore */
+    const MySwal = withReactContent(Swal)
+
     const formik = useFormik({
         enableReinitialize: true,
         initialValues: formikInitialValues,
 
         validationSchema: yup.object().shape({
-            time_slot_length: yup.number().required().positive().integer().test("", t("msg_duration"), function (value) {
-                return value % 5 === 0
-            }),
+            // prettier-ignore
+            time_slot_length: yup.number().required().positive().integer().test('', t('msg_duration'), (value) => value % 5 === 0),
+            // prettier-ignore-end
             credit_card_rate: yup.number().required(),
             debit_card_rate: yup.number().required(),
             gst_rate: yup.number().required(),
@@ -72,49 +85,40 @@ const Setup = (props) => {
             currency: yup.string().required().length(3),
             time_zone: yup.string().required(),
             color_code: yup.string().required()
-        })
-    })
-    /* prettier-ignore-end */
+        }),
+        onSubmit: () => {
+            const handleValidationErrors = ({ payload, error }) => {
+                if (error.status === 422) formik.setErrors({ [payload.config_code]: error.data.errors.config_value })
+            }
 
-    const handleValidationErrors = ({ payload, error }) => {
-        if (error.status === 422) formik.setErrors({ [payload.config_code]: error.data.errors.config_value })
-    }
+            const handleConfigUpdated = (/*{ payload, response }*/) => {
+                return MySwal.fire({
+                    title: t('msg_updated'),
+                    icon: 'success',
+                    showConfirmButton: false,
+                    showCancelButton: true,
+                    cancelButtonText: t('btn_ok')
+                })
+            }
 
-    const MySwal = withReactContent(Swal)
-    const handleConfigUpdated = (/*{ payload, response }*/) => {
-        return MySwal.fire({
-            title: t("msg_updated"),
-            icon: "success",
-            customClass: {
-                confirmButton: "btn btn-success"
-            },
-            buttonsStyling: false
-        })
-    }
+            const updateConfigValue = (code, value) => {
+                if (props.config[code.toUpperCase()] !== value) {
+                    props.updateCoreConfig(code, value, handleConfigUpdated, handleValidationErrors)
+                }
+            }
 
-    const updateConfigValue = (code, value) => {
-        if (props.config[code.toUpperCase()] !== value) {
-            props.updateCoreConfig(code, value, handleConfigUpdated, handleValidationErrors)
+            Object.keys(props.config).forEach(key => {
+                if (props.config[key] !== `${formik.values[key.toLowerCase()]}`) {
+                    updateConfigValue(key.toLowerCase(), `${formik.values[key.toLowerCase()]}`, handleConfigUpdated, handleValidationErrors)
+                }
+            })
         }
-    }
-
-    const timeslotOptions = []
-    timeslotOptions.push({ value: 5, label: "5 minutes" })
-    timeslotOptions.push({ value: 10, label: "10 minutes" })
-    timeslotOptions.push({ value: 15, label: "15 minutes" })
-    timeslotOptions.push({ value: 20, label: "20 minutes" })
-    timeslotOptions.push({ value: 25, label: "25 minutes" })
-    timeslotOptions.push({ value: 30, label: "30 minutes" })
+    })
 
     const dateOptions = []
     for (let i = 1; i <= 30; i++) {
-        dateOptions.push({ value: i.toLocaleString("en-US", { minimumIntegerDigits: 2 }), label: i })
+        dateOptions.push({ value: i.toLocaleString('en-US', { minimumIntegerDigits: 2 }), label: i })
     }
-
-    const monthOptions = []
-    MONTHS.map((month) => {
-        monthOptions.push({ value: month, label: t(`lb_month_${month}`) })
-    })
 
     useEffect(() => {
         props.loadProfile(handleLoadProfile, null)
@@ -122,213 +126,237 @@ const Setup = (props) => {
 
     return (
         <Fragment>
-            <Breadcrumbs title={t("system_setup")} data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_setup") }]} />
+            <Breadcrumbs title={t('system_setup')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
             <Card>
-                <CardBody>
-                    <Alert color="warning">
-                        <h4 className="alert-heading">
-                            <Trans i18nKey="lb_warning" />
-                        </h4>
-                        <div className="alert-body">
-                            <Trans i18nKey="lb_warning_desc" />
-                        </div>
-                    </Alert>
-
-                    <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                        <Form>
-                            <Row className="mb-1">
-                                <Label sm="3" for="time_slot_length">
-                                    <Trans i18nKey="lb_time_slot_length" />
-                                </Label>
-                                <Col sm="9">
+                {props.api.loading && <LinearProgress />}
+                <form>
+                    <CardContent>
+                        <Alert severity='warning'>
+                            <AlertTitle>
+                                <Trans i18nKey='lb_warning' />
+                            </AlertTitle>
+                            <Trans i18nKey='lb_warning_desc' />
+                        </Alert>
+                    </CardContent>
+                    <CardContent>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_time_slot_length' />
+                                    </InputLabel>
                                     <Select
-                                        id="time_slot_length"
-                                        className="react-select"
-                                        classNamePrefix="select"
-                                        value={timeslotOptions.find((tsOption) => tsOption.value === formik.values.time_slot_length)}
-                                        options={timeslotOptions}
-                                        isClearable={false}
-                                        onChange={(tsOption) => {
-                                            formik.setFieldValue("time_slot_length", tsOption ? tsOption.value : null)
-                                            if (tsOption) updateConfigValue("time_slot_length", tsOption.value)
+                                        id='time_slot_length'
+                                        label={t('lb_time_slot_length')}
+                                        value={formik.values.time_slot_length}
+                                        error={Boolean(formik.error?.time_slot_length)}
+                                        onChange={event => {
+                                            formik.setFieldValue('time_slot_length', event.target.value)
+                                            formik.submitForm()
+                                        }}
+                                    >
+                                        <MenuItem value={10}>{'10 minutes'}</MenuItem>
+                                        <MenuItem value={15}>{'15 minutes'}</MenuItem>
+                                        <MenuItem value={20}>{'20 minutes'}</MenuItem>
+                                        <MenuItem value={25}>{'25 minutes'}</MenuItem>
+                                        <MenuItem value={30}>{'30 minutes'}</MenuItem>
+                                    </Select>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.time_slot_length}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <TextField
+                                        id='credit_card_rate'
+                                        type='number'
+                                        label={t('lb_credit_card_rate')}
+                                        placeholder={t('ph_credit_card_rate')}
+                                        InputProps={{ startAdornment: <InputAdornment position='start'>%</InputAdornment> }}
+                                        error={Boolean(formik.errors.name)}
+                                        value={formik.values.credit_card_rate}
+                                        onChange={event => formik.setFieldValue('credit_card_rate', +event.target.value)}
+                                        onBlur={() => formik.submitForm()}
+                                    />
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.credit_card_rate}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <TextField
+                                        id='debit_card_rate'
+                                        type='number'
+                                        label={t('lb_debit_card_rate')}
+                                        placeholder={t('ph_debit_card_rate')}
+                                        InputProps={{ startAdornment: <InputAdornment position='start'>%</InputAdornment> }}
+                                        error={Boolean(formik.errors.name)}
+                                        value={formik.values.debit_card_rate}
+                                        onChange={event => formik.setFieldValue('debit_card_rate', +event.target.value)}
+                                        onBlur={() => formik.submitForm()}
+                                    />
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.debit_card_rate}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <TextField
+                                        id='gst_rate'
+                                        type='number'
+                                        label={t('lb_gst_rate')}
+                                        placeholder={t('ph_gst_rate')}
+                                        InputProps={{ startAdornment: <InputAdornment position='start'>%</InputAdornment> }}
+                                        error={Boolean(formik.errors.name)}
+                                        value={formik.values.gst_rate}
+                                        onChange={event => formik.setFieldValue('gst_rate', +event.target.value)}
+                                        onBlur={() => formik.submitForm()}
+                                    />
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.gst_rate}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <TextField
+                                        id='vat_rate'
+                                        type='number'
+                                        label={t('lb_vat_rate')}
+                                        placeholder={t('ph_vat_rate')}
+                                        InputProps={{ startAdornment: <InputAdornment position='start'>%</InputAdornment> }}
+                                        error={Boolean(formik.errors.name)}
+                                        value={formik.values.vat_rate}
+                                        onChange={event => formik.setFieldValue('vat_rate', +event.target.value)}
+                                        onBlur={() => formik.submitForm()}
+                                    />
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.vat_rate}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_month_closing_date' />
+                                    </InputLabel>
+                                    <Select
+                                        id='month_closing_date'
+                                        label={t('lb_month_closing_date')}
+                                        value={formik.values.month_closing_date}
+                                        error={Boolean(formik.error?.month_closing_date)}
+                                        onChange={event => {
+                                            formik.setFieldValue('month_closing_date', event.target.value)
+                                            formik.submitForm()
+                                        }}
+                                    >
+                                        {dateOptions.map((option, index) => (
+                                            <MenuItem key={`do_${index}`} value={option.value}>
+                                                {option.label}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.month_closing_date}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_fiscal_year_start_month' />
+                                    </InputLabel>
+                                    <Select
+                                        id='fiscal_year_start_month'
+                                        label={t('lb_fiscal_year_start_month')}
+                                        value={formik.values.fiscal_year_start_month}
+                                        error={Boolean(formik.error?.fiscal_year_start_month)}
+                                        onChange={event => {
+                                            formik.setFieldValue('fiscal_year_start_month', event.target.value)
+                                            formik.submitForm()
+                                        }}
+                                    >
+                                        {MONTHS.map((month, index) => (
+                                            <MenuItem key={`mo_${index}`} value={month}>
+                                                {t(`lb_month_${month}`)}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.fiscal_year_start_month}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_currency' />
+                                    </InputLabel>
+                                    <Select
+                                        id='currency'
+                                        label={t('lb_currency')}
+                                        value={formik.values.currency}
+                                        error={Boolean(formik.error?.currency)}
+                                        onChange={event => {
+                                            formik.setFieldValue('currency', event.target.value)
+                                            formik.submitForm()
+                                        }}
+                                    >
+                                        {CURRENCIES.map((currency, index) => (
+                                            <MenuItem key={`cu_${index}`} value={currency.code}>
+                                                {`${currency.code}  -  ${currency.name}`}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.currency}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <InputLabel>
+                                        <Trans i18nKey='lb_time_zone' />
+                                    </InputLabel>
+                                    <Select
+                                        id='time_zone'
+                                        label={t('lb_time_zone')}
+                                        value={formik.values.time_zone}
+                                        error={Boolean(formik.error?.time_zone)}
+                                        onChange={event => {
+                                            formik.setFieldValue('time_zone', event.target.value)
+                                            formik.submitForm()
+                                        }}
+                                    >
+                                        {TIME_ZONES.map((tz, index) => (
+                                            <MenuItem key={`cu_${index}`} value={tz}>
+                                                {tz}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.time_zone}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                            <Grid item xs={12} sm={6}>
+                                <FormControl fullWidth sx={{ mb: 1 }}>
+                                    <TextField
+                                        id='color_code'
+                                        type='color'
+                                        label={t('lb_color_code')}
+                                        placeholder={t('ph_color_code')}
+                                        InputProps={{ startAdornment: <InputAdornment position='start'>%</InputAdornment> }}
+                                        error={Boolean(formik.errors.color_code)}
+                                        value={formik.values.color_code}
+                                        onChange={event => {
+                                            formik.setFieldValue('color_code', event.target.value)
+                                            formik.submitForm()
                                         }}
                                     />
-                                    <FormFeedback>{formik.errors.time_slot_length}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="credit_card_rate">
-                                    <Trans i18nKey="lb_credit_card_rate" />
-                                </Label>
-                                <Col sm="9">
-                                    <InputGroup>
-                                        <InputGroupText>%</InputGroupText>
-                                        <Input
-                                            id="credit_card_rate"
-                                            type="number"
-                                            placeholder={t("ph_credit_card_rate")}
-                                            className={formik.errors && formik.errors.credit_card_rate && "is-invalid"}
-                                            {...formik.getFieldProps("credit_card_rate")}
-                                            onBlur={() => updateConfigValue("credit_card_rate", formik.values.credit_card_rate)}
-                                        />
-                                    </InputGroup>
-                                    <FormFeedback>{formik.errors.credit_card_rate}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="debit_card_rate">
-                                    <Trans i18nKey="lb_debit_card_rate" />
-                                </Label>
-                                <Col sm="9">
-                                    <InputGroup>
-                                        <InputGroupText>%</InputGroupText>
-                                        <Input
-                                            id="debit_card_rate"
-                                            type="number"
-                                            placeholder={t("ph_debit_card_rate")}
-                                            className={formik.errors && formik.errors.debit_card_rate && "is-invalid"}
-                                            {...formik.getFieldProps("debit_card_rate")}
-                                            onBlur={() => updateConfigValue("debit_card_rate", formik.values.debit_card_rate)}
-                                        />
-                                    </InputGroup>
-                                    <FormFeedback>{formik.errors.debit_card_rate}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="gst_rate">
-                                    <Trans i18nKey="lb_gst_rate" />
-                                </Label>
-                                <Col sm="9">
-                                    <InputGroup>
-                                        <InputGroupText>%</InputGroupText>
-                                        <Input
-                                            id="gst_rate"
-                                            type="number"
-                                            placeholder={t("ph_gst_rate")}
-                                            className={formik.errors && formik.errors.gst_rate && "is-invalid"}
-                                            {...formik.getFieldProps("gst_rate")}
-                                            onBlur={() => updateConfigValue("gst_rate", formik.values.gst_rate)}
-                                        />
-                                    </InputGroup>
-                                    <FormFeedback>{formik.errors.gst_rate}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="vat_rate">
-                                    <Trans i18nKey="lb_vat_rate" />
-                                </Label>
-                                <Col sm="9">
-                                    <InputGroup>
-                                        <InputGroupText>%</InputGroupText>
-                                        <Input
-                                            id="vat_rate"
-                                            type="number"
-                                            placeholder={t("ph_vat_rate")}
-                                            className={formik.errors && formik.errors.vat_rate && "is-invalid"}
-                                            {...formik.getFieldProps("vat_rate")}
-                                            onBlur={() => updateConfigValue("vat_rate", formik.values.vat_rate)}
-                                        />
-                                    </InputGroup>
-                                    <FormFeedback>{formik.errors.vat_rate}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="month_closing_date">
-                                    <Trans i18nKey="lb_month_closing_date" />
-                                </Label>
-                                <Col sm="9">
-                                    <Select
-                                        id="month_closing_date"
-                                        className={`react-select ${formik.errors && formik.errors.month_closing_date && "is-invalid"}`}
-                                        classNamePrefix="select"
-                                        value={dateOptions.find((dateOption) => dateOption.value === formik.values.month_closing_date)}
-                                        options={dateOptions}
-                                        isClearable={false}
-                                        onChange={(dateOption) => {
-                                            formik.setFieldValue("month_closing_date", dateOption ? dateOption.value : null)
-                                            if (dateOption) updateConfigValue("month_closing_date", dateOption.value)
-                                        }}
-                                    />
-                                    <FormFeedback>{formik.errors.month_closing_date}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="fiscal_year_start_month">
-                                    <Trans i18nKey="lb_fiscal_year_start_month" />
-                                </Label>
-                                <Col sm="9">
-                                    <Select
-                                        id="fiscal_year_start_month"
-                                        className="react-select"
-                                        classNamePrefix="select"
-                                        value={monthOptions.find((month) => month.value === formik.values.fiscal_year_start_month)}
-                                        options={monthOptions}
-                                        isClearable={false}
-                                        onChange={(month) => {
-                                            formik.setFieldValue("fiscal_year_start_month", month ? month.value : null)
-                                            if (month) updateConfigValue("fiscal_year_start_month", month.value)
-                                        }}
-                                    />
-                                    <FormFeedback>{formik.errors.fiscal_year_start_month}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="currency">
-                                    <Trans i18nKey="lb_currency" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input id="currency" disabled {...formik.getFieldProps("currency")} />
-                                    <FormFeedback>{formik.errors.currency}</FormFeedback>
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="time_zone">
-                                    <Trans i18nKey="lb_time_zone" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input id="time_zone" disabled {...formik.getFieldProps("time_zone")} />
-                                </Col>
-                            </Row>
-
-                            <Row className="mb-1">
-                                <Label sm="3" for="color_code">
-                                    <Trans i18nKey="lb_color_code" />
-                                </Label>
-                                <Col sm="9">
-                                    <Input
-                                        id="color_code"
-                                        type="color"
-                                        className={formik.errors && formik.errors.color_code && "is-invalid"}
-                                        {...formik.getFieldProps("color_code")}
-                                        onBlur={() => updateConfigValue("color_code", formik.values.color_code)}
-                                    />
-                                    <FormFeedback>{formik.errors.color_code}</FormFeedback>
-                                </Col>
-                            </Row>
-                            <div className="mt-5 pb-5" />
-                        </Form>
-                    </UILoader>
-                </CardBody>
+                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.color_code}</FormHelperText>
+                                </FormControl>
+                            </Grid>
+                        </Grid>
+                    </CardContent>
+                </form>
             </Card>
         </Fragment>
     )
 }
 
-const mapStateToProps = (state) => ({
+const mapStateToProps = state => ({
     config: state.auth.user.config,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
+const mapDispatchToProps = dispatch => ({
     loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler)),
     updateCoreConfig: (code, value, successHandler, errorHandler) => dispatch(updateCoreConfig(code, value, successHandler, errorHandler)),
     logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler))

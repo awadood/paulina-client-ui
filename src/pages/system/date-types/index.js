@@ -1,234 +1,170 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from "react"
-import DataTable from "react-data-table-component"
-import { connect } from "react-redux"
-import toast from "react-hot-toast"
-import { Trans, useTranslation } from "react-i18next"
-import { ChevronDown, Edit2, Plus, X } from "react-feather"
-import { Badge, Button, Card, Col, Input, Row, UncontrolledTooltip } from "reactstrap"
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
-import Swal from "sweetalert2"
-import withReactContent from "sweetalert2-react-content"
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
-// ** Source Import
-import DateTypeModalForm from "./DateTypeModalForm"
-import Breadcrumbs from "@src/views/util/breadcrumbs"
-import UILoader from "@components/ui-loader"
-import { GrowSpinner } from "@src/views/util/spinner"
-import CustomPagination from "@src/views/util/datatable/CustomPagination"
-import { deleteDateType, loadDateTypes } from "@store/date-types"
-import { overlayColor } from "@utils"
-import { ROUTE_SYSTEM } from "@src/router/routes/Modules"
+// ** Source Imports
+import DateTypeModalForm from './DateTypeModalForm'
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteDateType, loadDateTypes } from 'src/store/app/date-types'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_SYSTEM } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
-// ** Style Imports
-import "@styles/react/libs/tables/react-dataTable-component.scss"
-
-const perPage = 25
-
-const DateTypes = (props) => {
+const DateTypes = props => {
     // ** States
     const { t } = useTranslation()
-    const [currentPage, setCurrentPage] = useState(0)
-    const [searchValue, setSearchValue] = useState("")
+    const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
     const [formModal, setFormModal] = useState(false)
-    const [dateType, setdDateType] = useState()
+    const [dateType, setDateType] = useState()
 
     useEffect(() => {
         props.loadDateTypes()
     }, [])
 
     const handleDeletedDateType = (/*{ payload, response }*/) => {
-        setSearchValue("")
-        toast.success(t("msg_deleted"))
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
     }
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = (serviceId) => {
+    const handleConfirmText = dateTypeId => {
         return MySwal.fire({
-            title: t("lb_confirmation"),
-            text: t("msg_date_type_delete_alert"),
-            icon: "warning",
+            title: t('lb_confirmation'),
+            text: t('msg_date_type_delete_alert'),
+            icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: t("btn_delete"),
-            customClass: {
-                confirmButton: "btn btn-danger",
-                cancelButton: "btn btn-outline-success ms-1"
-            },
-            buttonsStyling: false
+            confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteDateType(serviceId, handleDeletedDateType)
+                props.deleteDateType(dateTypeId, handleDeletedDateType)
             }
         })
     }
 
-    const displayModalForm = (dateTypeId) => {
-        const index = props.dateTypes.data.findIndex((group) => {
-            return group.id === dateTypeId
+    const displayModalForm = dateTypeId => {
+        const index = props.dateTypes.findIndex(dateType => {
+            return dateType.id === dateTypeId
         })
-        setdDateType(index >= 0 ? props.dateTypes.data[index] : null)
+        setDateType(index >= 0 ? props.dateTypes[index] : null)
         setFormModal(true)
     }
 
-    const getColumns = () => {
-        return [
-            {
-                maxWidth: "50px",
-                cell: (row, index) => (
-                    <span className="d-block font-weight-bold">{/*prettier-ignore */ (currentPage * perPage) + (index + 1)}</span>
+    const columns = [
+        {
+            flex: 0.1,
+            minWidth: 50,
+            headerName: '',
+            sortable: false,
+            field: 'none',
+            renderCell: ({ api, row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                    {api.getRowIndex(row.id) + 1}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_date_title'),
+            field: 'title',
+            renderCell: ({ row }) => {
+                const color = row.active ? 'text.primary' : 'error.main'
+                const textDecoration = row.active ? 'none' : 'line-through'
+                return (
+                    <Typography variant='body2' sx={{ color, textDecoration, ...longTextSx }}>
+                        {row.title}
+                    </Typography>
                 )
-            },
-            {
-                name: <Trans i18nKey="dt_date_title" />,
-                selector: (row) => row.title,
-                sortable: true,
-                cell: (row) => <span className={row.active ? "" : "text-danger strikethrough"}>{row.title}</span>
-            },
-            {
-                name: <Trans i18nKey="dt_active" />,
-                selector: (row) => row.active,
-                sortable: true,
-                cell: (row) => {
-                    return (
-                        <Badge color={row.active ? "light-success" : "light-danger"} pill>
-                            {row.active ? <Trans i18nKey="btn_no" /> : <Trans i18nKey="btn_yes" />}
-                        </Badge>
-                    )
-                }
-            },
-            {
-                name: <Trans i18nKey="dt_actions" />,
-                allowOverflow: true,
-                cell: (row) => {
-                    return (
-                        <div className="column-action d-flex">
-                            <Button color="flat-none" onClick={() => displayModalForm(row.id)} id={`sd_view_${row.id}`} className="btn-icon">
-                                <Edit2 size={17} />
-                            </Button>
-                            <Button
-                                color="flat-none"
-                                onClick={() => handleConfirmText(row.id)}
-                                id={`sd_cancel_${row.id}`}
-                                className="btn-icon"
-                            >
-                                <X size={17} color={"light-success"} />
-                            </Button>
-                            <UncontrolledTooltip placement="top" target={`sd_view_${row.id}`}>
-                                <Trans i18nKey="tt_date_edit" />
-                            </UncontrolledTooltip>
-                            <UncontrolledTooltip placement="top" target={`sd_cancel_${row.id}`}>
-                                <Trans i18nKey="tt_date_delete" />
-                            </UncontrolledTooltip>
-                        </div>
-                    )
-                }
             }
-        ]
-    }
-
-    // ** Function to handle filter
-    const handleFilter = (e) => {
-        const value = e.target.value
-        let updatedData = []
-        setSearchValue(value)
-
-        if (value.length) {
-            updatedData = props.dateTypes.data.filter((item) => {
-                const startsWith = item.title.toLowerCase().startsWith(value.toLowerCase())
-
-                const includes = item.title.toLowerCase().includes(value.toLowerCase())
-
-                if (startsWith) {
-                    return startsWith
-                } else if (!startsWith && includes) {
-                    return includes
-                } else return null
-            })
-            setFilteredData(updatedData)
-            setSearchValue(value)
+        },
+        {
+            flex: 0.5,
+            minWidth: 140,
+            headerName: t('dt_active'),
+            field: 'active',
+            type: 'date',
+            renderCell: ({ row }) => (
+                <CustomChip label={row.active ? t('btn_no') : t('btn_yes')} skin='light' color={row.active ? 'success' : 'error'} />
+            )
+        },
+        {
+            flex: 0.5,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='tt_date_edit' />}>
+                            <IconButton size='small' onClick={() => displayModalForm(row.id)}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='tt_date_delete' />}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:trash' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
         }
-    }
+    ]
 
     return (
         <Fragment>
-            <Breadcrumbs
-                title={t("system_date_types")}
-                data={[{ title: t("system"), link: ROUTE_SYSTEM }, { title: t("system_date_types") }]}
-            />
-            <Card>
-                <Row className="justify-content-end mx-0">
-                    <Col className="d-flex align-items-center justify-content-start mt-2 mb-2" md="6" sm="12">
-                        <div className="d-flex mt-md-0 mt-1">
-                            <Button color="primary" onClick={() => displayModalForm()}>
-                                <Plus size={15} />
-                                <span className="align-middle ms-50">
-                                    <Trans i18nKey="btn_new_date_type" />
-                                </span>
-                            </Button>
-                            <DateTypeModalForm
-                                formModal={formModal}
-                                setFormModal={setFormModal}
-                                dateType={dateType}
-                                setSearchValue={setSearchValue}
-                            />
-                        </div>
-                    </Col>
-                    <Col className="d-flex align-items-center justify-content-end mt-1 pb-50" md="6" sm="12">
-                        <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                            <Input
-                                className="dataTable-filter"
-                                type="text"
-                                bsSize="sm"
-                                id="search-input"
-                                value={searchValue}
-                                placeholder={t("lb_search")}
-                                onChange={handleFilter}
-                            />
-                        </UILoader>
-                    </Col>
-                </Row>
+            <Breadcrumbs title={t('system_date_types')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
-                <UILoader blocking={props.api.loading} overlayColor={overlayColor} loader={<GrowSpinner />}>
-                    <div className="react-dataTable">
-                        <DataTable
-                            noHeader
-                            pagination
-                            striped={true}
-                            columns={getColumns()}
-                            paginationPerPage={perPage}
-                            className="react-dataTable"
-                            sortIcon={<ChevronDown size={10} />}
-                            paginationDefaultPage={currentPage + 1}
-                            data={searchValue.length ? filteredData : props.dateTypes.data}
-                            paginationComponent={() => (
-                                <CustomPagination
-                                    currentPage={currentPage}
-                                    setCurrentPage={setCurrentPage}
-                                    pageCount={
-                                        searchValue.length ? filteredData.length / perPage : props.dateTypes.data.length / perPage || 1
-                                    }
-                                    recordCount={searchValue.length ? filteredData.length : props.dateTypes.data.length}
-                                />
-                            )}
-                        />
-                    </div>
-                </UILoader>
+            <Card>
+                {props.api.loading && <LinearProgress />}
+                <DataGrid
+                    autoHeight
+                    disableColumnMenu
+                    disableSelectionOnClick
+                    columns={columns}
+                    pageSize={pageSize}
+                    rowsPerPageOptions={rowsPerPageOptions}
+                    rows={searchValue.length ? filteredData : props.dateTypes}
+                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    components={{ Toolbar: DataGridToolbar }}
+                    componentsProps={{
+                        toolbar: {
+                            search: searchValue,
+                            buttons: [{ label: t('btn_new_date_type'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                            clearSearch: () => filterData(props.dateTypes, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(props.dateTypes, event.target.value, setSearchValue, setFilteredData)
+                        }
+                    }}
+                />
+                <DateTypeModalForm formModal={formModal} setFormModal={setFormModal} dateType={dateType} setSearchValue={setSearchValue} />
             </Card>
         </Fragment>
     )
 }
 
-const mapStateToProps = (state) => ({
-    dateTypes: state.dateTypes,
+const mapStateToProps = state => ({
+    dateTypes: state.dateTypes.data,
     api: state.api
 })
 
-const mapDispatchToProps = (dispatch) => ({
+const mapDispatchToProps = dispatch => ({
     loadDateTypes: () => dispatch(loadDateTypes()),
     deleteDateType: (serviceId, callback) => dispatch(deleteDateType(serviceId, callback)),
-    createToast: (payload) => dispatch(createToast(payload))
+    createToast: payload => dispatch(createToast(payload))
 })
 
 export default connect(mapStateToProps, mapDispatchToProps)(DateTypes)

@@ -1,77 +1,191 @@
-// ** MUI Components
-import Button from '@mui/material/Button'
-import { styled } from '@mui/material/styles'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
+// ** React Imports
+import Link from 'next/link'
+import { Fragment, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
+import { Trans, useTranslation } from 'react-i18next'
+import { connect } from 'react-redux'
+
+// ** MUI Imports
+import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { DataGrid } from '@mui/x-data-grid'
+
+// ** Extensions Imports
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
-import FooterIllustrations from 'src/views/pages/misc/FooterIllustrations'
+import CustomChip from 'src/@core/components/mui/chip'
+import Icon from 'src/@core/components/icon'
+import { deleteEmployee, loadEmployees } from 'src/store/app/employees'
+import { filterData } from 'src/utility/Utils'
+import { ROUTE_EMPLOYEES } from 'src/utility/routes'
+import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
-// ** Styled Components
-const BoxWrapper = styled(Box)(({ theme }) => ({
-    [theme.breakpoints.down('md')]: {
-        width: '90vw'
+const Employees = props => {
+    // ** States
+    const { t } = useTranslation()
+    const [searchValue, setSearchValue] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+    const [pageSize, setPageSize] = useState(10)
+
+    useEffect(() => {
+        props.loadEmployees()
+    }, [])
+
+    const handleDeleteEmployee = (/*{ payload, response }*/) => {
+        setSearchValue('')
+        toast.success(t('msg_deleted'))
     }
-}))
 
-const Img = styled('img')(({ theme }) => ({
-    [theme.breakpoints.down('lg')]: {
-        height: 450,
-        marginTop: theme.spacing(10)
-    },
-    [theme.breakpoints.down('md')]: {
-        height: 400
-    },
-    [theme.breakpoints.up('lg')]: {
-        marginTop: theme.spacing(20)
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = employeeId => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            text: t('msg_employee_delete_alert'),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: t('btn_delete')
+        }).then(function (result) {
+            if (result.value) {
+                props.deleteEmployee(employeeId, handleDeleteEmployee)
+            }
+        })
     }
-}))
 
-const Employees = () => {
+    const columns = [
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_employee_number'),
+            field: 'employee_number',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.employee_number}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_name'),
+            field: 'name',
+            renderCell: ({ row }) => (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                    <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                        {row.name}
+                    </Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+                        <Icon icon='tabler:phone-call' fontSize={18} />
+                        <Typography variant='subtitle2' sx={{ mx: 1 }}>
+                            {row.contact_number}
+                        </Typography>
+                    </Box>
+                </Box>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_resident_id'),
+            field: 'resident_id',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.resident_id}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_joining_date'),
+            field: 'joining_date',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.joining_date}
+                </Typography>
+            )
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_user_status_code'),
+            field: 'user_status_code',
+            renderCell: ({ row }) => <CustomChip label={row.user_status_code} skin='light' />
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_emp_termination_reason'),
+            field: 'termination_reason',
+            renderCell: ({ row }) => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {row.termination_reason}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.7,
+            minWidth: 120,
+            headerName: t('dt_actions'),
+            field: 'actions',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Tooltip title={<Trans i18nKey='tt_s_edit' />}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_EMPLOYEES}/${row.id}`}>
+                                <Icon icon='tabler:eye' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='tt_s_edit' />}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_EMPLOYEES}/profile/1}`}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title={<Trans i18nKey='tt_s_delete' />}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                <Icon icon='tabler:trash' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                )
+            }
+        }
+    ]
+
     return (
-        <Box className='content-center'>
-            <Box sx={{ p: 5, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <BoxWrapper>
-                    <Box sx={{ mb: 6, textAlign: 'center' }}>
-                        <Typography variant='h4' sx={{ mb: 1.5 }}>
-                            We are launching soon
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary' }}>
-                            We're creating something awesome. Please subscribe to get notified when it's ready!
-                        </Typography>
-                    </Box>
-                    <Box
-                        noValidate
-                        component='form'
-                        autoComplete='off'
-                        onSubmit={e => e.preventDefault()}
-                        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                        <TextField
-                            autoFocus
-                            size='small'
-                            type='email'
-                            placeholder='Enter your email'
-                            sx={{
-                                '& .MuiInputBase-input': { py: 1.875 },
-                                '& .MuiInputBase-root': {
-                                    borderTopRightRadius: 0,
-                                    borderBottomRightRadius: 0,
-                                    backgroundColor: 'background.paper'
-                                }
-                            }}
-                        />
-                        <Button type='submit' variant='contained' sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
-                            Notify
-                        </Button>
-                    </Box>
-                </BoxWrapper>
-                <Img height='500' alt='coming-soon-illustration' src='/images/pages/misc-coming-soon.png' />
-            </Box>
-            <FooterIllustrations />
-        </Box>
+        <Card>
+            {props.api.loading && <LinearProgress />}
+            <DataGrid
+                autoHeight
+                disableColumnMenu
+                disableSelectionOnClick
+                columns={columns}
+                pageSize={pageSize}
+                rowsPerPageOptions={rowsPerPageOptions}
+                rows={searchValue.length ? filteredData : props.employees}
+                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                components={{ Toolbar: DataGridToolbar }}
+                componentsProps={{
+                    toolbar: {
+                        search: searchValue,
+                        buttons: [{ label: t('btn_new_employee'), icon: 'ic:baseline-plus', href: `${ROUTE_EMPLOYEES}/${0}` }],
+                        clearSearch: () => filterData(props.employees, '', setSearchValue, setFilteredData),
+                        onSearchChange: event => filterData(props.employees, event.target.value, setSearchValue, setFilteredData)
+                    }
+                }}
+            />
+        </Card>
     )
 }
 
-export default Employees
+const mapStateToProps = state => ({
+    employees: state.employees.data,
+    api: state.api
+})
+
+const mapDispatchToProps = dispatch => ({
+    loadEmployees: () => dispatch(loadEmployees()),
+    deleteEmployee: (employeeId, callback) => dispatch(deleteEmployee(employeeId, callback))
+})
+
+export default connect(mapStateToProps, mapDispatchToProps)(Employees)
