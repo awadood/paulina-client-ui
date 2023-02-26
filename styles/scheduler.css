@@ -96,7 +96,7 @@
     z-index: 0;
 }
 
-.zero-radius {
+.zero-radius fieldset {
     border-radius: 0px !important;
 }
 

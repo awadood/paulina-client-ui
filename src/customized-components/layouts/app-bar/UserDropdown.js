@@ -10,8 +10,9 @@ import { Avatar, Badge, Box, Divider, Menu, MenuItem, styled, Typography } from 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
 import { useAuth } from 'src/hooks/useAuth'
+import { loadProfile } from 'src/store/app/auth'
 import { isUserLoggedIn } from 'src/utility/Utils'
-import { ROUTE_FAQ, ROUTE_LOGIN, ROUTE_PRICING, ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from 'src/utility/routes'
+import { ROUTE_FAQ, ROUTE_PRICING, ROUTE_USER_PROFILE, ROUTE_USER_GUIDE } from 'src/utility/routes'
 
 // ** Styled Components
 const BadgeContentSpan = styled('span')(({ theme }) => ({
@@ -42,9 +43,9 @@ const UserDropdown = props => {
     useEffect(() => {
         if (isUserLoggedIn() !== null) {
             setUserData(JSON.parse(localStorage.getItem('userData')))
+            props.loadProfile()
         }
 
-        // props.loadProfile()
         //call APIs immediately for faster retrieval of data
         // props.loadResources()
         // props.loadServices()
@@ -165,8 +166,8 @@ const mapStateToProps = state => ({
 })
 
 const mapDispatchToProps = dispatch => ({
+    loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler))
     // logout: (successHandler, errorHandler) => dispatch(logout(successHandler, errorHandler)),
-    // loadProfile: (successHandler, errorHandler) => dispatch(loadProfile(successHandler, errorHandler))
     // loadServices: () => dispatch(loadServices()),
     // loadPromotions: () => dispatch(loadPromotions()),
     // loadDiscounts: () => dispatch(loadDiscounts()),

@@ -1,7 +1,7 @@
 // ** React Imports
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { connect } from 'react-redux'
 import toast from 'react-hot-toast'

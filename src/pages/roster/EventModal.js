@@ -38,6 +38,7 @@ import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Import
 import BillModal from './BillModal'
+import BillPreview from './bill/Preview'
 import CreatableCustomer from './CreatableCustomer'
 import CustomerModal from './CustomerModal'
 // import RefundModal from './RefundModal'
@@ -63,9 +64,10 @@ const colors = {
 }
 
 const EventModal = props => {
-    const { formModal, setFormModal, selectedEvent, services, resources, api } = { ...props }
+    const { formModal, setFormModal, selectedEvent, services, resources } = { ...props }
     const { t } = useTranslation()
     const [billModal, setBillModal] = useState(false)
+    const [previewModal, setPreviewModal] = useState(false)
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
     const [refundModal, setRefundModal] = useState(false)
@@ -298,6 +300,7 @@ const EventModal = props => {
                                         {selectedCustomer && selectedCustomer.customer_id > 0 ? (
                                             <TextField
                                                 fullWidth
+                                                size='small'
                                                 disabled
                                                 label={t('lb_r_type_mobile_number')}
                                                 defaultValue={formik.values.contact_number}
@@ -325,12 +328,6 @@ const EventModal = props => {
                                                 placeholder={t('ph_r_customer_name')}
                                                 error={Boolean(formik.errors.customer_name)}
                                                 {...formik.getFieldProps('customer_name')}
-                                            />
-                                            <TextField
-                                                id='customer_name'
-                                                label={t('lb_r_customer_name')}
-                                                placeholder={t('ph_r_customer_name')}
-                                                className='zero-radius'
                                             />
                                             {formik.errors.customer_name && (
                                                 <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.customer_name}</FormHelperText>
@@ -469,7 +466,7 @@ const EventModal = props => {
                                     {formik.isSubmitting ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
                                 </Button>
                             )}
-                            {paymentStatuses.UNPAID === formik.values.payment_status && (
+                            {!formik.values.bill_id && (
                                 <Button
                                     variant='contained'
                                     type='submit'
@@ -479,19 +476,16 @@ const EventModal = props => {
                                     {formik.isSubmitting ? <LoadingSm /> : <Trans i18nKey='btn_make_payment' />}
                                 </Button>
                             )}
-                            {![paymentStatuses.REFUNDED, paymentStatuses.UNPAID].includes(formik.values.payment_status) && (
+                            {formik.values.bill_id > 0 && (
                                 <Button variant='contained' onClick={() => setRefundModal(true)}>
                                     <Trans i18nKey='btn_refund' />
                                 </Button>
                             )}
-                            {paymentStatuses.UNPAID !== formik.values.payment_status && (
-                                <Button variant='contained'>
+                            {formik.values.bill_id > 0 && (
+                                <Button variant='outlined' onClick={() => setPreviewModal(true)}>
                                     <Trans i18nKey='btn_view_bill' />
                                 </Button>
                             )}
-                            <Button variant='outlined' onClick={() => props.setFormModal(!props.formModal)}>
-                                <Trans i18nKey='btn_cancel' />
-                            </Button>
                         </DialogActions>
                     </form>
                 </DatePickerWrapper>
@@ -516,12 +510,38 @@ const EventModal = props => {
             <BillModal
                 billModal={billModal}
                 setBillModal={setBillModal}
+                billId={selectedEvent.bill_id}
                 {...{
                     customerId: selectedCustomer?.customer_id,
                     customerGroupId: selectedCustomer?.group_id,
                     agendaDate: selectedEvent.agenda_date
                 }}
             />
+
+            <Dialog
+                fullScreen
+                open={previewModal}
+                onClose={() => setPreviewModal(false)}
+                TransitionComponent={TransitionUp}
+                fullWidth={true}
+            >
+                <DialogTitle>
+                    <Typography variant='h6' component='span'>
+                        {t('lb_bill_header', { customer: selectedEvent.customer_name, contactNumber: selectedEvent.contact_number })}
+                    </Typography>
+                    <IconButton
+                        aria-label='close'
+                        onClick={() => setPreviewModal(false)}
+                        sx={{ top: 8, right: 10, position: 'absolute', color: 'grey.500' }}
+                    >
+                        <Icon icon='tabler:x' />
+                    </IconButton>
+                </DialogTitle>
+
+                <DialogContent>
+                    <BillPreview billId={selectedEvent.bill_id} />
+                </DialogContent>
+            </Dialog>
 
             {/* <RefundModal refundModal={refundModal} setRefundModal={setRefundModal} booking={selectedEvent} /> */}
         </Fragment>
@@ -531,8 +551,7 @@ const EventModal = props => {
 const mapStateToProps = state => ({
     resources: state.agenda.resources.data,
     services: state.services.data,
-    events: state.agenda.events.data,
-    api: state.api
+    events: state.agenda.events.data
 })
 
 const mapDispatchToProps = dispatch => ({

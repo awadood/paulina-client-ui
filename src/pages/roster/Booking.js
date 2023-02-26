@@ -35,6 +35,7 @@ export const blankBooking = {
     reserved_duration: 0,
     current_state: '',
     payment_status: paymentStatuses.UNPAID,
+    bill_id: 0,
     employee_id: 0,
     employee_name: '',
     service_id: '',

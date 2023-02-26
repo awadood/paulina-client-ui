@@ -42,6 +42,7 @@ const authSlice = createSlice({
             auth.user.permissions = action.payload.responseData.permissions
             auth.user.client = action.payload.responseData.client
             auth.user.config = action.payload.responseData.config
+            auth.user.taxes = action.payload.responseData.taxes
             auth.user.data = action.payload.responseData.user
             auth.user.lastFetch = Date.now()
         },

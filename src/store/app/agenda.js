@@ -249,6 +249,17 @@ export const createBill = (payload, successHandler, errorHandler) => (dispatch, 
     )
 }
 
+export const findBill = (billId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS}/${billId}`,
+            method: 'get',
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
 export const refundBooking = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({

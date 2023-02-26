@@ -42,7 +42,6 @@ const InvoiceAction = styled(Box)(({ theme }) => ({
 }))
 
 export const blankProduct = {
-    value: null,
     label: null,
     product_id: 0,
     maxQuantity: 0,
@@ -57,12 +56,12 @@ const OUT_OF_STOCK = 'OUT_OF_STOCK'
 const ProductItem = props => {
     const { index, products, updateItem, removeItem, inventory } = { ...props }
     const { t } = useTranslation()
+    const [selectedProduct, setSelectedProduct] = useState('')
     const MySwal = withReactContent(Swal)
 
     const productOptions = []
     inventory.map(product => {
         productOptions.push({
-            value: product.id,
             label: `${product.name}${product.stock_status === OUT_OF_STOCK ? ' [Out Of Stock]' : ''}`,
             product_id: product.id,
             maxQuantity: product.quantity,
@@ -73,7 +72,7 @@ const ProductItem = props => {
     })
 
     const handleRemoveItem = () => {
-        if (products[index].value === null) {
+        if (products[index].product_id === null) {
             removeItem(null, index)
             return
         }
@@ -84,7 +83,7 @@ const ProductItem = props => {
             showCloseButton: true,
             showCancelButton: true,
             cancelButtonText: t('btn_no'),
-            confirmButtonText: t('btn_remove')
+            confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
                 removeItem(null, index)
@@ -95,8 +94,6 @@ const ProductItem = props => {
     const onSelectProduct = productId => {
         const productOption = productOptions.find(option => option.product_id === productId)
         if (productOption.stock_status === OUT_OF_STOCK) return
-        console.log(productOption)
-        console.log(productId)
         const newPrice = productOption.quantity * productOption.retail_price
         updateItem(index, { ...productOption, final_price: newPrice })
     }
@@ -110,7 +107,10 @@ const ProductItem = props => {
 
     useEffect(() => {
         props.loadProducts()
-    }, [])
+        if (products.length) {
+            setSelectedProduct(products[index].product_id)
+        }
+    }, [products])
 
     return (
         <Grid container>
@@ -120,7 +120,12 @@ const ProductItem = props => {
                         <Typography className='col-title' sx={{ mb: { md: 2, xs: 0 }, color: 'text.secondary' }}>
                             <Trans i18nKey='lb_item_product' />
                         </Typography>
-                        <Select fullWidth defaultValue='' variant='standard' onChange={event => onSelectProduct(+event.target.value)}>
+                        <Select
+                            fullWidth
+                            value={selectedProduct || ''}
+                            variant='standard'
+                            onChange={event => onSelectProduct(+event.target.value)}
+                        >
                             {productOptions.map((product, index) => (
                                 <MenuItem key={`pr_${index}`} value={product.product_id}>
                                     {product.label}
@@ -132,7 +137,7 @@ const ProductItem = props => {
                         <Typography className='col-title' sx={{ mb: { md: 2, xs: 0 }, color: 'text.secondary' }}>
                             <Trans i18nKey='lb_psi_quantity' />
                         </Typography>
-                        {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK && (
+                        {products[index].product_id !== null && products[index].stock_status !== OUT_OF_STOCK && (
                             <TextField
                                 fullWidth
                                 type='number'
@@ -149,7 +154,7 @@ const ProductItem = props => {
                             <Trans i18nKey='lb_price_on_bill' />
                         </Typography>
                         <Typography sx={{ color: 'text.primary' }}>
-                            {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK
+                            {products[index].product_id !== null && products[index].stock_status !== OUT_OF_STOCK
                                 ? products[index].retail_price
                                 : ''}
                         </Typography>
@@ -159,7 +164,7 @@ const ProductItem = props => {
                             <Trans i18nKey='lb_price_on_bill' />
                         </Typography>
                         <Typography sx={{ color: 'text.primary' }}>
-                            {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK
+                            {products[index].product_id !== null && products[index].stock_status !== OUT_OF_STOCK
                                 ? products[index].final_price
                                 : ''}
                         </Typography>
@@ -171,68 +176,6 @@ const ProductItem = props => {
                     </IconButton>
                 </InvoiceAction>
             </RepeatingContent>
-            {/* <Row className="repeater-wrapper">
-                <Col className="d-flex product-details-border position-relative pe-0" sm="12">
-                    <Row className="w-100 pe-lg-0 pe-1 py-50">
-                        <Col className="mb-lg-0 mt-lg-0 mt-1" lg="6" sm="12">
-                            <CardText className="col-title mb-0">
-                                <Trans i18nKey="lb_item_product" />
-                            </CardText>
-                            <div>
-                                <Select
-                                    className="react-select"
-                                    classNamePrefix="select"
-                                    options={productOptions}
-                                    value={productOptions.filter((option) => option.value === products[index].product_id)}
-                                    onChange={(productOption) => onSelectProduct(productOption)}
-                                />
-                            </div>
-                        </Col>
-                        <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
-                            <CardText className="col-title mb-0">
-                                <Trans i18nKey="lb_psi_quantity" />
-                            </CardText>
-                            <div className="d-flex align-items-center h-100">
-                                {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK && (
-                                    <InputNumber
-                                        className="input-lg"
-                                        min={1}
-                                        max={products[index].maxQuantity}
-                                        step={1}
-                                        upHandler={<Plus />}
-                                        downHandler={<Minus />}
-                                        value={products[index].quantity || ""}
-                                        onChange={(value) => onChangeQuantity(+value)}
-                                    />
-                                )}
-                            </div>
-                        </Col>
-                        <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
-                            <CardText className="col-title mb-0">
-                                <Trans i18nKey="lb_psi_retail_price" />
-                            </CardText>
-                            <div className="d-flex align-items-center h-100">
-                                {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK
-                                    ? products[index].retail_price
-                                    : ""}
-                            </div>
-                        </Col>
-                        <Col className="my-lg-0 mt-1 px-2" lg="2" sm="12">
-                            <CardText className="col-title mb-0">
-                                <Trans i18nKey="lb_price_on_bill" />
-                            </CardText>
-                            <div className="d-flex align-items-center h-100">
-                                {products[index].value !== null && products[index].stock_status !== OUT_OF_STOCK
-                                    ? products[index].final_price
-                                    : ""}
-                            </div>
-                        </Col>
-                    </Row>
-                    <div className="d-flex justify-content-center border-start invoice-product-actions py-50 px-25">
-                        <X size={18} className="cursor-pointer" onClick={handleRemoveItem} />
-                    </div>
-                </Col>
-            </Row> */}
         </Grid>
     )
 }

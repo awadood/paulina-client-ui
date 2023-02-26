@@ -40,7 +40,7 @@ import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import Repeater from 'src/@core/components/repeater'
-import { createBill, loadBillableBookings, loadResources, loadEvents, updateBookingState } from 'src/store/app/agenda'
+import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
@@ -108,11 +108,11 @@ const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => 
 
     const totalTax = round(gst + vat + otherTaxAmount)
 
-    return totalTax ? totalTax : null
+    return totalTax ? totalTax : 0
 }
 
 const BillForm = props => {
-    const { setBillModal, customerId, customerGroupId, agendaDate, discounts, promotions, coreConfig, taxes } = { ...props }
+    const { setBillModal, billId, customerId, customerGroupId, agendaDate, discounts, promotions, coreConfig, taxes } = { ...props }
     const { t } = useTranslation()
     const theme = useTheme()
     const [billingDate, setBillingDate] = useState(new Date())
@@ -124,9 +124,9 @@ const BillForm = props => {
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
     const [adjustBalance, setAdjustBalance] = useState(false)
+    const [loading, setLoading] = useState(false)
 
     const [invoiceNumber, setInvoiceNumber] = useState()
-    const [open, setOpen] = useState(false)
 
     //discountOption and promotionOption must be undefined if no calculation needed
     const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption) => {
@@ -134,8 +134,8 @@ const BillForm = props => {
         const newPromotion = undefined === promotionOption ? (selectedPromotion ? { ...selectedPromotion } : null) : promotionOption
         if (updatedBookings !== null) setBookings(updatedBookings)
         if (updatedProducts !== null) setProducts(updatedProducts)
-        setSelectedDiscount(discountOption)
-        setSelectedPromotion(promotionOption)
+        setSelectedDiscount(newDiscount)
+        setSelectedPromotion(newPromotion)
 
         const subtotal = calculateSubtotal(
             updatedBookings === null ? bookings : updatedBookings,
@@ -161,7 +161,7 @@ const BillForm = props => {
 
         const parsedProducts = JSON.parse(JSON.stringify(products))
         parsedProducts[index] = { ...product }
-        updateItems(null, parsedProducts, null, null)
+        updateItems(null, parsedProducts)
     }
 
     const onChangePrice = (id, finalPrice) => {
@@ -227,8 +227,8 @@ const BillForm = props => {
                 sold.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
             }
         })
-        const discount = selectedDiscount ? { id: selectedDiscount.value, amount: summary.discount } : null
-        const promotion = selectedPromotion ? { id: selectedPromotion.value, amount: summary.promotion } : null
+        const discount = selectedDiscount ? { id: selectedDiscount.id, amount: summary.discount } : null
+        const promotion = selectedPromotion ? { id: selectedPromotion.id, amount: summary.promotion } : null
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
         const { subtotal, pending, total, tax } = { ...summary }
@@ -258,7 +258,41 @@ const BillForm = props => {
     }
 
     useEffect(() => {
-        if (agendaDate && customerId) {
+        if (billId) {
+            const updateStates = ({ response }) => {
+                const bill = response.data
+                setBookings(bill['bookings_serialized'] || [])
+                setProducts(bill['products_serialized'] || [])
+                setBillingDate(moment(bill['billing_date'], 'YYYY-MM-DD').toDate())
+                setNotes(bill['notes'])
+                setAdjustBalance(bill['adjust_balance'])
+                if (bill['discount']) setSelectedDiscount(bill['discount_serialized']['id'])
+                if (bill['promotion']) setSelectedPromotion(bill['promotion_serialized']['id'])
+                setSummary({
+                    subtotal: bill['subtotal'],
+                    discount: bill['discount'],
+                    promotion: bill['promotion'],
+                    tax: bill['tax'],
+                    pending: bill['previous_balance'],
+                    total: bill['total']
+                })
+                setPaymentVia({
+                    cash: round(bill['cash'] + bill['balance']),
+                    credit_card: bill['credit_card'],
+                    debit_card: bill['debit_card'],
+                    balance: bill['balance']
+                })
+                setLoading(false)
+            }
+
+            const billNotFound = error => {
+                console.log(error)
+                toast.error('Bill not found')
+                setLoading(false)
+            }
+            setLoading(true)
+            props.findBill(billId, updateStates, billNotFound)
+        } else if (agendaDate && customerId) {
             props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null))
         }
         props.loadResources()
@@ -268,7 +302,7 @@ const BillForm = props => {
 
     return (
         <Grid container spacing={6}>
-            <Backdrop sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }} open={open} onClick={() => setOpen(false)}>
+            <Backdrop sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }} open={loading} onClick={() => setLoading(false)}>
                 <CircularProgress color='inherit' />
             </Backdrop>
             <Grid item xl={9} md={8} xs={12}>
@@ -382,7 +416,7 @@ const BillForm = props => {
                                     </InputLabel>
                                     <Select
                                         label={t('lb_apply_promotion')}
-                                        defaultValue=''
+                                        value={selectedPromotion || ''}
                                         onChange={event => onPromotionSelected(+event.target.value)}
                                     >
                                         {promotions.map((promotion, index) => (
@@ -400,7 +434,7 @@ const BillForm = props => {
                                     </InputLabel>
                                     <Select
                                         label={t('lb_apply_discount')}
-                                        defaultValue=''
+                                        value={selectedDiscount || ''}
                                         onChange={event => onDiscountSelected(+event.target.value)}
                                     >
                                         {discounts.map((discount, index) => {
@@ -418,9 +452,12 @@ const BillForm = props => {
                                     </Select>
                                 </FormControl>
                             </Grid>
-                            <Grid item xs={12}>
-                                <TextField multiline fullWidth rows={1} label={t('lb_comments')} placeholder={t('ph_comments')} />
-                            </Grid>
+
+                            {billId > 0 && (
+                                <Grid item xs={12}>
+                                    <TextField multiline fullWidth rows={1} label={t('lb_comments')} placeholder={t('ph_comments')} />
+                                </Grid>
+                            )}
                         </Grid>
                     </CardContent>
                     {/* /Discount & Promotion */}
@@ -500,7 +537,7 @@ const BillForm = props => {
                                     type='number'
                                     variant='standard'
                                     InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
-                                    placeholder={paymentVia.cash}
+                                    placeholder={`${paymentVia.cash}`}
                                     error={Boolean(isNaN(paymentVia.cash))}
                                     onChange={e => onPaymentReceived(paymentMethods.CASH, +e.target.value)}
                                 />
@@ -513,7 +550,7 @@ const BillForm = props => {
                                     type='number'
                                     variant='standard'
                                     InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
-                                    placeholder={paymentVia.credit_card}
+                                    placeholder={`${paymentVia.credit_card}`}
                                     error={Boolean(isNaN(paymentVia.credit_card))}
                                     onChange={e => onPaymentReceived(paymentMethods.CREDIT_CARD, +e.target.value)}
                                 />
@@ -526,7 +563,7 @@ const BillForm = props => {
                                     type='number'
                                     variant='standard'
                                     InputProps={{ startAdornment: <InputAdornment position='start'>$</InputAdornment> }}
-                                    placeholder={paymentVia.debit_card}
+                                    placeholder={`${paymentVia.debit_card}`}
                                     error={Boolean(isNaN(paymentVia.debit_card))}
                                     onChange={e => onPaymentReceived(paymentMethods.DEBIT_CARD, +e.target.value)}
                                 />
@@ -578,14 +615,14 @@ const mapStateToProps = state => ({
     discounts: state.discounts.data,
     promotions: state.promotions.data,
     coreConfig: state.auth.user.config,
-    taxes: state.auth.user.taxes,
-    api: state.api
+    taxes: state.auth.user.taxes
 })
 
 const mapDispatchToProps = dispatch => ({
     loadPromotions: () => dispatch(loadPromotions()),
     loadDiscounts: () => dispatch(loadDiscounts()),
     loadResources: () => dispatch(loadResources()),
+    findBill: (billId, successHandler, errorHandler) => dispatch(findBill(billId, successHandler, errorHandler)),
     loadEvents: agendaDate => dispatch(loadEvents(agendaDate)),
     loadBillableBookings: (payload, successHandler) => dispatch(loadBillableBookings(payload, successHandler)),
     updateBookingState: payload => dispatch(updateBookingState(payload)),
