@@ -99,7 +99,7 @@ const ProductItem = props => {
     }
 
     const onChangeQuantity = newQuantity => {
-        console.log(newQuantity)
+        //TODO add this condition to alert the user. max: products[index].maxQuantity
         if (isNaN(newQuantity) || newQuantity == 0) newQuantity = 1
         const newPrice = newQuantity * products[index].retail_price
         updateItem(index, { ...products[index], quantity: newQuantity, final_price: newPrice })

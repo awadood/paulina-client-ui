@@ -97,7 +97,7 @@ const calculatePromotion = (promotionOption, subtotal) => {
 }
 
 const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => {
-    const taxable = subtotal - discount - promotion
+    const taxable = round(subtotal - discount - promotion)
     const gst = round((taxable * coreConfig[GST_RATE]) / 100)
     const vat = round((taxable * coreConfig[VAT_RATE]) / 100)
     let otherTaxAmount = 0
@@ -206,6 +206,7 @@ const BillForm = props => {
     //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onDiscountSelected = discountId => {
         const discount = discounts.find(discount => discount.id === discountId)
+        setSelectedDiscount(discount)
         updateItems(null, null, discount, undefined)
     }
 
@@ -333,10 +334,7 @@ const BillForm = props => {
                                             disabled
                                             defaultValue={invoiceNumber}
                                             sx={{ width: '10rem' }}
-                                            InputProps={{
-                                                disabled: true,
-                                                startAdornment: <InputAdornment position='start'>#</InputAdornment>
-                                            }}
+                                            InputProps={{ startAdornment: <InputAdornment position='start'>#</InputAdornment> }}
                                         />
                                     </Box>
                                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -434,7 +432,7 @@ const BillForm = props => {
                                     </InputLabel>
                                     <Select
                                         label={t('lb_apply_discount')}
-                                        value={selectedDiscount || ''}
+                                        value={selectedDiscount?.id || ''}
                                         onChange={event => onDiscountSelected(+event.target.value)}
                                     >
                                         {discounts.map((discount, index) => {
@@ -577,7 +575,7 @@ const BillForm = props => {
                                 </Typography>
                             </Box>
                             <Box sx={{ ...summarySx }}>
-                                <RadioGroup col value={adjustBalance} name='balance'>
+                                <RadioGroup value={adjustBalance} name='balance'>
                                     <FormControlLabel
                                         value={false}
                                         control={<Radio />}
@@ -587,7 +585,6 @@ const BillForm = props => {
                                     <FormControlLabel
                                         value={true}
                                         control={<Radio />}
-                                        InputProps={{ sx: { py: 0 } }}
                                         label={t('lb_balance_adjust')}
                                         onChange={() => setAdjustBalance(true)}
                                     />
