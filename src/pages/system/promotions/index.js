@@ -2,17 +2,19 @@
 import Link from 'next/link'
 import { Fragment, useState, useEffect } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import moment from 'moment'
 
 // ** MUI Imports
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 
 // ** Source Imports
-import { data } from './data'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
+import { loadPromotions } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_DASHBOARD } from 'src/utility/routes'
+import { ROUTE_DASHBOARD, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
@@ -24,13 +26,15 @@ const status = {
 
 const Promotions = props => {
     // ** States
+    const promotions = useSelector(state => state.promotions.data)
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [pageSize, setPageSize] = useState(7)
 
     useEffect(() => {
-        //serviceFetchPromotions(dispatch)
+        dispatch(loadPromotions())
     }, [])
 
     const columns = [
@@ -59,23 +63,23 @@ const Promotions = props => {
         },
         {
             flex: 0.35,
-            minWidth: 120,
+            minWidth: 130,
             headerName: 'Start',
-            field: 'from',
+            field: 'from_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {row.from}
+                    {moment(row.from_date, 'YYYY-MM-DD').format('MMM DD, YYYY')}
                 </Typography>
             )
         },
         {
             flex: 0.35,
-            minWidth: 120,
+            minWidth: 130,
             headerName: 'End',
-            field: 'to',
+            field: 'to_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {row.to}
+                    {moment(row.to_date, 'YYYY-MM-DD').format('MMM DD, YYYY')}
                 </Typography>
             )
         },
@@ -136,15 +140,15 @@ const Promotions = props => {
                     columns={columns}
                     pageSize={pageSize}
                     rowsPerPageOptions={rowsPerPageOptions}
-                    rows={searchValue.length ? filteredData : data}
+                    rows={searchValue.length ? filteredData : promotions}
                     onPageSizeChange={newPageSize => setPageSize(newPageSize)}
                     components={{ Toolbar: DataGridToolbar }}
                     componentsProps={{
                         toolbar: {
                             search: searchValue,
-                            buttons: [{ label: t('btn_new_promotion'), icon: 'ic:baseline-plus', href: ROUTE_DASHBOARD }],
-                            clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
+                            buttons: [{ label: t('btn_new_promotion'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_PROMOTIONS}/${0}` }],
+                            clearSearch: () => filterData(promotions, '', setSearchValue, setFilteredData),
+                            onSearchChange: event => filterData(promotions, event.target.value, setSearchValue, setFilteredData)
                         }
                     }}
                 />
