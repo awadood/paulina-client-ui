@@ -1,26 +1,26 @@
 // ** React Imports
 import { useRouter } from 'next/router'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // ** MUI Imports
 import {
     Card,
-    Grid,
     Button,
     Checkbox,
-    TextField,
-    CardHeader,
-    Typography,
-    InputLabel,
-    IconButton,
     CardContent,
+    CardHeader,
+    Divider,
     FormControl,
-    OutlinedInput,
+    FormControlLabel,
+    Grid,
     InputAdornment,
-    FormControlLabel
+    IconButton,
+    InputLabel,
+    OutlinedInput,
+    TextField,
+    Typography
 } from '@mui/material'
-import { styled } from '@mui/material/styles'
 
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 
@@ -28,30 +28,78 @@ import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Icon from 'src/@core/components/icon'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 
-// Styled component for the form
-const Form = styled('form')(({ theme }) => ({
-    maxWidth: 400,
-    padding: theme.spacing(12),
-    borderRadius: theme.shape.borderRadius,
-    border: `1px solid ${theme.palette.divider}`
-}))
+const rules = [
+    {
+        conditions: [
+            {
+                type: 'rule_condition_combine',
+                aggregator: 'all',
+                value: true,
+                conditions: [
+                    { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
+                    { type: 'rule_condition_product', operator: 'belongs to', value: [2] },
+                    {
+                        type: 'rule_condition_combine',
+                        aggregator: 'any',
+                        value: true,
+                        conditions: [
+                            { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] },
+                            { type: 'rule_condition_customer', operator: 'does not belong to', value: [1] }
+                        ]
+                    }
+                ]
+            }
+        ],
+        actions: [
+            { discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
+            { discount_type: 'percentage', discount_value: 100, services: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } }
+        ]
+    },
+    {
+        conditions: [
+            {
+                type: 'rule_condition_combine',
+                value: true,
+                aggregator: 'all',
+                conditions: [{ type: 'rule_condition_service', operator: 'belongs to', value: [1] }]
+            }
+        ],
+        actions: [{ discount_type: 'percentage', discount_value: 50, services: ['all'] }]
+    },
+    {
+        conditions: [
+            {
+                type: 'rule_condition_combine',
+                value: true,
+                aggregator: 'any',
+                conditions: [
+                    { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
+                    { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
+                    { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] }
+                ]
+            }
+        ],
+        actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
+    }
+]
 
-const FormLayoutsAlignment = () => {
+const PromotionForm = () => {
     // ** State
     const router = useRouter()
     const { t } = useTranslation()
-    const [values, setValues] = useState({
-        password: '',
-        showPassword: false
-    })
 
-    // Handle Password
-    const handleChange = prop => event => {
-        setValues({ ...values, [prop]: event.target.value })
-    }
-
-    const handleClickShowPassword = () => {
-        setValues({ ...values, showPassword: !values.showPassword })
+    const renderRule = rule => {
+        return rules.map((rule, r) => {
+            return rule['conditions'].map((condition, c1) => {
+                if (condition['type'] === 'rule_condition_combine') {
+                    return condition['conditions'].map((conditionL2, c2) => {
+                        return <Typography>{conditionL2['type']}</Typography>
+                    })
+                } else {
+                    return <Typography>{condition['type']}</Typography>
+                }
+            })
+        })
     }
 
     return (
@@ -64,58 +112,59 @@ const FormLayoutsAlignment = () => {
                 ]}
             />
             <Card>
-                <CardHeader title='Form Alignment' />
-                <CardContent sx={{ minHeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <Form onSubmit={e => e.preventDefault()}>
-                        <Grid container spacing={5}>
-                            <Grid item xs={12}>
-                                <Typography variant='h5'>Sign In</Typography>
-                            </Grid>
-                            <Grid item xs={12}>
-                                <TextField fullWidth label='Username' placeholder='carterLeonard' />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <FormControl fullWidth>
-                                    <InputLabel htmlFor='form-layouts-alignment-password'>Password</InputLabel>
-                                    <OutlinedInput
-                                        label='Password'
-                                        value={values.password}
-                                        onChange={handleChange('password')}
-                                        id='form-layouts-alignment-password'
-                                        type={values.showPassword ? 'text' : 'password'}
-                                        endAdornment={
-                                            <InputAdornment position='end'>
-                                                <IconButton
-                                                    edge='end'
-                                                    onClick={handleClickShowPassword}
-                                                    onMouseDown={e => e.preventDefault()}
-                                                    aria-label='toggle password visibility'
-                                                >
-                                                    <Icon icon={values.showPassword ? 'tabler:eye' : 'tabler:eye-off'} />
-                                                </IconButton>
-                                            </InputAdornment>
-                                        }
+                <CardContent>
+                    <Grid container spacing={6}>
+                        <Grid item xs={12} md={8} xl={6}>
+                            <Grid container spacing={6}>
+                                <Grid item xs={12}>
+                                    <TextField fullWidth id='descripton' value={''} label={t('lb_pr_desc')} placeholder={t('ph_pr_desc')} />
+                                </Grid>
+                                <Grid item xs={6}>
+                                    <TextField
+                                        fullWidth
+                                        name='expiry'
+                                        value={'expiry'}
+                                        autoComplete='off'
+                                        label='Expiry Date'
+                                        placeholder='MM/YY'
                                     />
-                                </FormControl>
-                            </Grid>
-                            <Grid item xs={12}>
-                                <FormControlLabel
-                                    label='Remember me'
-                                    control={<Checkbox name='form-layouts-alignment-checkbox' />}
-                                    sx={{ '& .MuiButtonBase-root': { pt: 0, pb: 0 } }}
-                                />
-                            </Grid>
-                            <Grid item xs={12}>
-                                <Button size='large' type='submit' variant='contained' sx={{ width: '100%' }}>
-                                    Login
-                                </Button>
+                                </Grid>
+                                <Grid item xs={6}>
+                                    <TextField fullWidth name='cvc' value={'cvc'} label='CVC Code' autoComplete='off' />
+                                </Grid>
                             </Grid>
                         </Grid>
-                    </Form>
+                    </Grid>
+                </CardContent>
+
+                <CardContent>
+                    <Grid container spacing={6}>
+                        <Grid item xs={12} md={8} xl={6}>
+                            <Grid container spacing={6}>
+                                <Grid item xs={12}>
+                                    <Typography variant='subtitle2' sx={{ fontWeight: 500 }}>
+                                        {t('lb_criteria')}
+                                    </Typography>
+                                </Grid>
+                            </Grid>
+                            <Divider sx={{ m: '0 !important' }} />
+                        </Grid>
+                        <Grid item xs={12} md={8} xl={6}>
+                            <Grid container spacing={6}>
+                                <Grid item xs={12}>
+                                    <Typography variant='body1'>
+                                        If the sold items matches any of the following rule(s) | Add Rule
+                                    </Typography>
+
+                                    {renderRule(rules[0])}
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    </Grid>
                 </CardContent>
             </Card>
         </Fragment>
     )
 }
 
-export default FormLayoutsAlignment
+export default PromotionForm
