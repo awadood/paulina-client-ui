@@ -1,10 +1,13 @@
 // ** React Imports
+import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // ** MUI Imports
 import {
+    Avatar,
+    Box,
     Card,
     Button,
     Checkbox,
@@ -21,12 +24,25 @@ import {
     TextField,
     Typography
 } from '@mui/material'
+import { styled } from '@mui/material/styles'
+import { Timeline, TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab'
 
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
+
+const RulesLine = styled(Timeline)({
+    paddingLeft: 0,
+    paddingRight: 0,
+    '& .MuiTimelineItem-root': {
+        width: '100%',
+        '&:before': {
+            display: 'none'
+        }
+    }
+})
 
 const rules = [
     {
@@ -152,11 +168,50 @@ const PromotionForm = () => {
                         <Grid item xs={12} md={8} xl={6}>
                             <Grid container spacing={6}>
                                 <Grid item xs={12}>
-                                    <Typography variant='body1'>
-                                        If the sold items matches any of the following rule(s) | Add Rule
-                                    </Typography>
+                                    <Typography variant='body1'>If the sold items matches any of the following rule(s)</Typography>
 
-                                    {renderRule(rules[0])}
+                                    <RulesLine sx={{ my: 0, py: 0 }}>
+                                        <TimelineItem>
+                                            <TimelineSeparator>
+                                                <TimelineDot color='warning' sx={{ mt: 1.5 }} />
+                                                <TimelineConnector />
+                                            </TimelineSeparator>
+                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
+                                                <Typography variant='body1'>client meeting</Typography>
+                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
+                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
+                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
+                                                </Box>
+                                            </TimelineContent>
+                                        </TimelineItem>
+
+                                        <TimelineItem>
+                                            <TimelineSeparator>
+                                                <TimelineDot color='primary' sx={{ mt: 1.5 }} />
+                                                <TimelineConnector />
+                                            </TimelineSeparator>
+                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
+                                                <Typography variant='body1'>client meeting</Typography>
+                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
+                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
+                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
+                                                </Box>
+                                            </TimelineContent>
+                                        </TimelineItem>
+
+                                        <TimelineItem sx={{ minHeight: 0 }}>
+                                            <TimelineSeparator>
+                                                <TimelineDot color='primary' sx={{ mt: 1.5 }} />
+                                            </TimelineSeparator>
+                                            <TimelineContent sx={{ pt: 0, mt: 0 }}>
+                                                <Button variant='text' size='small' sx={{ left: -10 }}>
+                                                    Add Rule
+                                                </Button>
+                                            </TimelineContent>
+                                        </TimelineItem>
+                                    </RulesLine>
                                 </Grid>
                             </Grid>
                         </Grid>
