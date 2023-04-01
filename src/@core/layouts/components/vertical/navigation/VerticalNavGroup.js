@@ -8,10 +8,10 @@ import { useRouter } from 'next/router'
 import Chip from '@mui/material/Chip'
 import Collapse from '@mui/material/Collapse'
 import ListItem from '@mui/material/ListItem'
+import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import ListItemIcon from '@mui/material/ListItemIcon'
-import { styled, useTheme } from '@mui/material/styles'
 import ListItemButton from '@mui/material/ListItemButton'
 
 // ** Third Party Imports
@@ -60,10 +60,9 @@ const VerticalNavGroup = props => {
   } = props
 
   // ** Hooks & Vars
-  const theme = useTheme()
   const router = useRouter()
   const currentURL = router.asPath
-  const { direction, mode, navCollapsed, verticalNavToggleType } = settings
+  const { direction, navCollapsed, verticalNavToggleType } = settings
 
   // ** Accordion menu group open toggle
   const toggleActiveGroup = (item, parent) => {
@@ -153,52 +152,6 @@ const VerticalNavGroup = props => {
   const icon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon
   const menuGroupCollapsedStyles = navCollapsed && !navHover ? { opacity: 0 } : { opacity: 1 }
 
-  const conditionalColors = () => {
-    if (mode === 'semi-dark') {
-      return {
-        '&:hover': {
-          backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.04)`
-        },
-        '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
-          color: `rgba(${theme.palette.customColors.dark}, 0.6)`
-        },
-        '&.Mui-selected': {
-          backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.08)`,
-          '&:hover': {
-            backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.12)`
-          },
-          '& .MuiTypography-root': {
-            fontWeight: 500
-          },
-          '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
-            color: `rgba(${theme.palette.customColors.dark}, 0.87)`
-          },
-          '& .menu-item-meta > svg': {
-            color: `rgba(${theme.palette.customColors.dark}, 0.6)`
-          }
-        }
-      }
-    } else {
-      return {
-        '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
-          color: 'text.secondary'
-        },
-        '&.Mui-selected': {
-          backgroundColor: 'action.hover',
-          '&:hover': {
-            backgroundColor: 'action.hover'
-          },
-          '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
-            color: 'text.primary'
-          },
-          '& .menu-item-meta > svg': {
-            color: 'text.secondary'
-          }
-        }
-      }
-    }
-  }
-
   return (
     <CanViewNavGroup navGroup={item}>
       <Fragment>
@@ -216,14 +169,28 @@ const VerticalNavGroup = props => {
               py: 2,
               mx: 3.5,
               borderRadius: 1,
-              ...conditionalColors(),
-              width: `calc(100% - ${theme.spacing(3.5 * 2)})`,
+              width: theme => `calc(100% - ${theme.spacing(3.5 * 2)})`,
               transition: 'padding-left .25s ease-in-out, padding-right .25s ease-in-out',
               px: navCollapsed && !navHover ? (collapsedNavWidth - navigationBorderWidth - 22 - 28) / 8 : 4,
-              '&.Mui-selected.Mui-focusVisible': {
-                backgroundColor: 'action.focus',
+              '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
+                color: 'text.secondary'
+              },
+              '&.Mui-selected': {
+                backgroundColor: 'action.hover',
                 '&:hover': {
-                  backgroundColor: 'action.focus'
+                  backgroundColor: 'action.hover'
+                },
+                '& .MuiTypography-root, & :not(.menu-item-meta) > svg': {
+                  color: 'text.primary'
+                },
+                '& .menu-item-meta > svg': {
+                  color: 'text.secondary'
+                },
+                '&.Mui-focusVisible': {
+                  backgroundColor: 'action.focus',
+                  '&:hover': {
+                    backgroundColor: 'action.focus'
+                  }
                 }
               }
             }}
@@ -252,8 +219,8 @@ const VerticalNavGroup = props => {
                   display: 'flex',
                   alignItems: 'center',
                   '& svg': {
+                    color: 'text.disabled',
                     transition: 'transform .25s ease-in-out',
-                    color: mode === 'semi-dark' ? `rgba(${theme.palette.customColors.dark}, 0.38)` : 'text.disabled',
                     ...(groupActive.includes(item.title) && {
                       transform: direction === 'ltr' ? 'rotate(90deg)' : 'rotate(-90deg)'
                     })

@@ -34,7 +34,7 @@ const VerticalNavSectionTitle = props => {
   const { item, navHover, settings, collapsedNavWidth, navigationBorderWidth } = props
 
   // ** Vars
-  const { mode, navCollapsed } = settings
+  const { navCollapsed } = settings
 
   return (
     <CanViewNavSectionTitle navTitle={item}>
@@ -45,7 +45,7 @@ const VerticalNavSectionTitle = props => {
             ? { py: 0.5, px: (collapsedNavWidth - navigationBorderWidth - 22) / 8 }
             : { px: 7.5 }),
           '& .MuiTypography-root, & svg': {
-            color: theme => (mode === 'semi-dark' ? `rgba(${theme.palette.customColors.dark}, 0.38)` : 'text.disabled')
+            color: 'text.disabled'
           }
         }}
       >

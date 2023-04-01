@@ -1,0 +1,43 @@
+wed,Mar 29, 2023, 2: 26 AM by Abdul Wadood (9fa9f1d) public and style folders updated .rbc-allday-cell {
+    display: none;
+}
+
+.rbc-time-view .rbc-header {
+    border-bottom: none;
+}
+
+.rbc-toolbar-label {
+    font-weight: 700;
+}
+
+[dir] .rbc-day-slot .rbc-event,
+[dir] .rbc-day-slot .rbc-background-event {
+    border: 0pt;
+}
+
+/* // .hasTime {
+//     width: 150px;
+// }
+
+// .offcanvas-header {
+//     background-color: #f8f8f8;
+// } */
+
+/* //dropdown overlaps input fields on modal -- fix */
+.rc-input-number {
+    z-index: 0;
+}
+
+.zero-radius fieldset {
+    border-radius: 0px !important;
+}
+
+.blink {
+    animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+    50% {
+        opacity: 0.2;
+    }
+}

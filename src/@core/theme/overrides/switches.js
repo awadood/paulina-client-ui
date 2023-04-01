@@ -1,8 +1,8 @@
-const Switch = theme => {
+const Switch = () => {
   return {
     MuiSwitch: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           width: 54,
           height: 42,
           '& .MuiSwitch-track': {
@@ -14,8 +14,8 @@ const Switch = theme => {
             border: `1px solid ${theme.palette.text.disabled}`,
             transition: 'box-shadow 0.15s ease-in-out, background-color 0.15s ease-in-out'
           }
-        },
-        switchBase: {
+        }),
+        switchBase: ({ theme }) => ({
           top: 5,
           left: 6,
           padding: `${theme.spacing(2.5)} !important`,
@@ -70,13 +70,13 @@ const Switch = theme => {
               backgroundColor: theme.palette.info.main
             }
           }
-        },
+        }),
         thumb: {
           width: 12,
           height: 12,
           boxShadow: 'none'
         },
-        sizeSmall: {
+        sizeSmall: ({ theme }) => ({
           width: 38,
           height: 30,
           '& .MuiSwitch-track': {
@@ -95,7 +95,7 @@ const Switch = theme => {
               transform: 'translateX(7px)'
             }
           }
-        }
+        })
       }
     }
   }

@@ -1,5 +1,5 @@
 // ** MUI Imports
-import { styled, useTheme } from '@mui/material/styles'
+import { styled } from '@mui/material/styles'
 import MuiSwipeableDrawer from '@mui/material/SwipeableDrawer'
 
 const SwipeableDrawer = styled(MuiSwipeableDrawer)({
@@ -36,23 +36,9 @@ const Drawer = props => {
     navigationBorderWidth
   } = props
 
-  // ** Hook
-  const theme = useTheme()
-
   // ** Vars
-  const { mode, skin, navCollapsed } = settings
+  const { skin, navCollapsed } = settings
   let flag = true
-
-  const drawerColors = () => {
-    if (mode === 'semi-dark') {
-      return {
-        backgroundColor: 'customColors.darkPaperBg'
-      }
-    } else
-      return {
-        backgroundColor: 'background.paper'
-      }
-  }
 
   // Drawer Props for Mobile & Tablet screens
   const MobileDrawerProps = {
@@ -101,10 +87,11 @@ const Drawer = props => {
       {...(hidden ? { ...MobileDrawerProps } : { ...DesktopDrawerProps })}
       PaperProps={{
         sx: {
-          ...drawerColors(),
+          backgroundColor: 'background.paper',
           ...(!hidden && skin !== 'bordered' && { boxShadow: 6 }),
           width: navCollapsed && !navHover ? collapsedNavWidth : navWidth,
-          borderRight: navigationBorderWidth === 0 ? 0 : `${navigationBorderWidth}px solid ${theme.palette.divider}`,
+          borderRight: theme =>
+            navigationBorderWidth === 0 ? 0 : `${navigationBorderWidth}px solid ${theme.palette.divider}`,
           ...userNavMenuPaperStyle
         },
         ...navMenuProps?.PaperProps

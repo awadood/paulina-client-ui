@@ -9,6 +9,9 @@ import LanguageDropdown from 'src/customized-components/layouts/app-bar/Language
 import NotificationDropdown from 'src/customized-components/layouts/app-bar/NotificationDropdown'
 import ShortcutsDropdown from 'src/customized-components/layouts/app-bar/ShortcutsDropdown'
 
+// ** Hook Import
+import { useAuth } from 'src/hooks/useAuth'
+
 const notifications = [
     {
         meta: 'Today',
@@ -109,14 +112,21 @@ const AppBarContent = props => {
     // ** Props
     const { hidden, settings, saveSettings } = props
 
+    // ** Hook
+    const auth = useAuth()
+
     return (
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <Autocomplete hidden={hidden} settings={settings} />
+            {auth.user && <Autocomplete hidden={hidden} settings={settings} />}
             <LanguageDropdown settings={settings} saveSettings={saveSettings} />
             <ModeToggler settings={settings} saveSettings={saveSettings} />
-            <ShortcutsDropdown settings={settings} shortcuts={shortcuts} />
-            <NotificationDropdown settings={settings} notifications={notifications} />
-            <UserDropdown settings={settings} />
+            {auth.user && (
+                <>
+                    <ShortcutsDropdown settings={settings} shortcuts={shortcuts} />
+                    <NotificationDropdown settings={settings} notifications={notifications} />
+                    <UserDropdown settings={settings} />
+                </>
+            )}
         </Box>
     )
 }

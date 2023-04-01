@@ -1,36 +1,51 @@
-const Radio = theme => {
+// ** MUI Import
+import { useTheme } from '@mui/material/styles'
+
+const CheckedIcon = () => {
+  const theme = useTheme()
+
+  return (
+    <svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
+      <path
+        fillRule='evenodd'
+        clipRule='evenodd'
+        fill={theme.palette.primary.main}
+        d='M12 3C16.9705 3 21 7.02944 21 12C21 16.9705 16.9705 21 12 21C7.02944 21 3 16.9705 3 12C3 7.02944 7.02944 3 12 3Z'
+      />
+      <path
+        fill={theme.palette.common.white}
+        d='M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z'
+      />
+    </svg>
+  )
+}
+
+const Icon = () => {
+  const theme = useTheme()
+
+  return (
+    <svg
+      width='24'
+      height='24'
+      fill='none'
+      viewBox='0 0 24 24'
+      xmlns='http://www.w3.org/2000/svg'
+      stroke={theme.palette.text.disabled}
+    >
+      <path d='M12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12C3.5 7.30558 7.30558 3.5 12 3.5Z' />
+    </svg>
+  )
+}
+
+const Radio = () => {
   return {
     MuiRadio: {
       defaultProps: {
-        checkedIcon: (
-          <svg width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
-            <path
-              fillRule='evenodd'
-              clipRule='evenodd'
-              fill={theme.palette.primary.main}
-              d='M12 3C16.9705 3 21 7.02944 21 12C21 16.9705 16.9705 21 12 21C7.02944 21 3 16.9705 3 12C3 7.02944 7.02944 3 12 3Z'
-            />
-            <path
-              fill={theme.palette.common.white}
-              d='M16 12C16 14.2091 14.2091 16 12 16C9.79086 16 8 14.2091 8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12Z'
-            />
-          </svg>
-        ),
-        icon: (
-          <svg
-            width='24'
-            height='24'
-            fill='none'
-            viewBox='0 0 24 24'
-            xmlns='http://www.w3.org/2000/svg'
-            stroke={theme.palette.text.disabled}
-          >
-            <path d='M12 3.5C16.6944 3.5 20.5 7.30558 20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12C3.5 7.30558 7.30558 3.5 12 3.5Z' />
-          </svg>
-        )
+        icon: <Icon />,
+        checkedIcon: <CheckedIcon />
       },
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&.Mui-checked': {
             '& svg': {
               fill: theme.palette.primary.main,
@@ -69,7 +84,7 @@ const Radio = theme => {
           '&.Mui-checked.MuiRadio-colorInfo svg path:first-of-type': {
             fill: theme.palette.info.main
           }
-        }
+        })
       }
     }
   }

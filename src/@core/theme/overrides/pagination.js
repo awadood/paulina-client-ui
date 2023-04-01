@@ -1,11 +1,11 @@
 // ** Util Import
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
-const Pagination = theme => {
+const Pagination = () => {
   return {
     MuiPaginationItem: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&:not(.MuiPaginationItem-outlined):not(.Mui-disabled)': {
             transition: theme.transitions.create(['color', 'background-color', 'box-shadow'], {
               duration: 250,
@@ -15,20 +15,20 @@ const Pagination = theme => {
               boxShadow: theme.shadows[2]
             }
           }
-        },
-        outlined: {
+        }),
+        outlined: ({ theme }) => ({
           borderColor: `rgba(${theme.palette.customColors.main}, 0.22)`
-        },
-        outlinedPrimary: {
+        }),
+        outlinedPrimary: ({ theme }) => ({
           '&.Mui-selected': {
             backgroundColor: hexToRGBA(theme.palette.primary.main, 0.16)
           }
-        },
-        outlinedSecondary: {
+        }),
+        outlinedSecondary: ({ theme }) => ({
           '&.Mui-selected': {
             backgroundColor: hexToRGBA(theme.palette.secondary.main, 0.16)
           }
-        }
+        })
       }
     }
   }

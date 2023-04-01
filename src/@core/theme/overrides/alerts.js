@@ -1,11 +1,11 @@
 // ** Util Import
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
-const Alert = theme => {
+const Alert = () => {
   return {
     MuiAlert: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           fontWeight: 500,
           fontSize: '1rem',
           lineHeight: 1.375,
@@ -18,8 +18,8 @@ const Alert = theme => {
             fontWeight: 700,
             color: 'inherit'
           }
-        },
-        icon: {
+        }),
+        icon: ({ theme }) => ({
           opacity: 1,
           fontSize: '1.125rem',
           padding: theme.spacing(1),
@@ -32,14 +32,14 @@ const Alert = theme => {
           '& ~ .MuiAlert-action': {
             paddingTop: theme.spacing(1.25)
           }
-        },
-        message: {
+        }),
+        message: ({ theme }) => ({
           padding: theme.spacing(1.75, 0)
-        },
-        action: {
+        }),
+        action: ({ theme }) => ({
           paddingTop: theme.spacing(0.75)
-        },
-        standardSuccess: {
+        }),
+        standardSuccess: ({ theme }) => ({
           color: theme.palette.success.main,
           backgroundColor: hexToRGBA(theme.palette.success.main, 0.16),
           '& .MuiAlertTitle-root': {
@@ -48,8 +48,8 @@ const Alert = theme => {
           '& .MuiAlert-icon': {
             color: theme.palette.success.main
           }
-        },
-        standardInfo: {
+        }),
+        standardInfo: ({ theme }) => ({
           color: theme.palette.info.main,
           backgroundColor: hexToRGBA(theme.palette.info.main, 0.16),
           '& .MuiAlertTitle-root': {
@@ -58,8 +58,8 @@ const Alert = theme => {
           '& .MuiAlert-icon': {
             color: theme.palette.info.main
           }
-        },
-        standardWarning: {
+        }),
+        standardWarning: ({ theme }) => ({
           color: theme.palette.warning.main,
           backgroundColor: hexToRGBA(theme.palette.warning.main, 0.16),
           '& .MuiAlertTitle-root': {
@@ -68,8 +68,8 @@ const Alert = theme => {
           '& .MuiAlert-icon': {
             color: theme.palette.warning.main
           }
-        },
-        standardError: {
+        }),
+        standardError: ({ theme }) => ({
           color: theme.palette.error.main,
           backgroundColor: hexToRGBA(theme.palette.error.main, 0.16),
           '& .MuiAlertTitle-root': {
@@ -78,11 +78,11 @@ const Alert = theme => {
           '& .MuiAlert-icon': {
             color: theme.palette.error.main
           }
-        },
-        outlined: {
+        }),
+        outlined: ({ theme }) => ({
           padding: theme.spacing(1, 3.25)
-        },
-        outlinedSuccess: {
+        }),
+        outlinedSuccess: ({ theme }) => ({
           borderColor: theme.palette.success.main,
           color: theme.palette.success.main,
           '& .MuiAlertTitle-root': {
@@ -92,8 +92,8 @@ const Alert = theme => {
             color: theme.palette.common.white,
             backgroundColor: theme.palette.success.main
           }
-        },
-        outlinedInfo: {
+        }),
+        outlinedInfo: ({ theme }) => ({
           borderColor: theme.palette.info.main,
           color: theme.palette.info.main,
           '& .MuiAlertTitle-root': {
@@ -103,8 +103,8 @@ const Alert = theme => {
             color: theme.palette.common.white,
             backgroundColor: theme.palette.info.main
           }
-        },
-        outlinedWarning: {
+        }),
+        outlinedWarning: ({ theme }) => ({
           borderColor: theme.palette.warning.main,
           color: theme.palette.warning.main,
           '& .MuiAlertTitle-root': {
@@ -114,8 +114,8 @@ const Alert = theme => {
             color: theme.palette.common.white,
             backgroundColor: theme.palette.warning.main
           }
-        },
-        outlinedError: {
+        }),
+        outlinedError: ({ theme }) => ({
           borderColor: theme.palette.error.main,
           color: theme.palette.error.main,
           '& .MuiAlertTitle-root': {
@@ -125,30 +125,30 @@ const Alert = theme => {
             color: theme.palette.common.white,
             backgroundColor: theme.palette.error.main
           }
-        },
-        filled: {
+        }),
+        filled: ({ theme }) => ({
           color: theme.palette.common.white
-        },
-        filledSuccess: {
+        }),
+        filledSuccess: ({ theme }) => ({
           '& .MuiAlert-icon': {
             color: theme.palette.success.main
           }
-        },
-        filledInfo: {
+        }),
+        filledInfo: ({ theme }) => ({
           '& .MuiAlert-icon': {
             color: theme.palette.info.main
           }
-        },
-        filledWarning: {
+        }),
+        filledWarning: ({ theme }) => ({
           '& .MuiAlert-icon': {
             color: theme.palette.warning.main
           }
-        },
-        filledError: {
+        }),
+        filledError: ({ theme }) => ({
           '& .MuiAlert-icon': {
             color: theme.palette.error.main
           }
-        }
+        })
       }
     },
     MuiAlertTitle: {

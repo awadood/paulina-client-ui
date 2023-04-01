@@ -1,8 +1,8 @@
-const Dialog = (theme, skin) => {
+const Dialog = skin => {
   return {
     MuiDialog: {
       styleOverrides: {
-        paper: {
+        paper: ({ theme }) => ({
           boxShadow: theme.shadows[skin === 'bordered' ? 0 : 9],
           ...(skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` }),
           '&:not(.MuiDialog-paperFullScreen)': {
@@ -16,31 +16,31 @@ const Dialog = (theme, skin) => {
             paddingLeft: theme.spacing(1),
             paddingRight: theme.spacing(1)
           }
-        }
+        })
       }
     },
     MuiDialogTitle: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(5, 6, 1)
-        }
+        })
       }
     },
     MuiDialogContent: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: `${theme.spacing(5, 6)} !important`
-        }
+        })
       }
     },
     MuiDialogActions: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(1, 6, 5),
           '&.dialog-actions-dense': {
             padding: theme.spacing(1, 2.5, 2.5)
           }
-        }
+        })
       }
     }
   }

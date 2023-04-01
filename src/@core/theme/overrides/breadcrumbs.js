@@ -1,19 +1,19 @@
-const Breadcrumbs = theme => {
+const Breadcrumbs = () => {
   return {
     MuiBreadcrumbs: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '& a': {
             textDecoration: 'none',
             color: theme.palette.primary.main
           }
-        },
-        li: {
+        }),
+        li: ({ theme }) => ({
           color: theme.palette.text.secondary,
           '& .MuiTypography-root': {
             color: 'inherit'
           }
-        }
+        })
       }
     }
   }

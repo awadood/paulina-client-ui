@@ -1,22 +1,22 @@
-const DataGrid = theme => {
+const DataGrid = () => {
   return {
     MuiDataGrid: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           border: 0,
           color: theme.palette.text.primary,
           '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': {
             outline: 'none'
           }
-        },
-        toolbarContainer: {
+        }),
+        toolbarContainer: ({ theme }) => ({
           paddingRight: `${theme.spacing(6)} !important`,
           paddingLeft: `${theme.spacing(3.25)} !important`
-        },
-        columnHeaders: {
+        }),
+        columnHeaders: ({ theme }) => ({
           backgroundColor: theme.palette.customColors.tableHeaderBg
-        },
-        columnHeader: {
+        }),
+        columnHeader: ({ theme }) => ({
           '&:not(.MuiDataGrid-columnHeaderCheckbox)': {
             paddingLeft: theme.spacing(4),
             paddingRight: theme.spacing(4),
@@ -27,7 +27,7 @@ const DataGrid = theme => {
           '&:last-of-type': {
             paddingRight: theme.spacing(6)
           }
-        },
+        }),
         columnHeaderCheckbox: {
           maxWidth: '58px !important',
           minWidth: '58px !important'
@@ -41,9 +41,9 @@ const DataGrid = theme => {
           letterSpacing: '1px',
           textTransform: 'uppercase'
         },
-        columnSeparator: {
+        columnSeparator: ({ theme }) => ({
           color: theme.palette.divider
-        },
+        }),
         row: {
           '&:last-child': {
             '& .MuiDataGrid-cell': {
@@ -51,7 +51,7 @@ const DataGrid = theme => {
             }
           }
         },
-        cell: {
+        cell: ({ theme }) => ({
           borderColor: theme.palette.divider,
           '&:not(.MuiDataGrid-cellCheckbox)': {
             paddingLeft: theme.spacing(4),
@@ -66,19 +66,19 @@ const DataGrid = theme => {
           '&:focus, &:focus-within': {
             outline: 'none'
           }
-        },
+        }),
         cellCheckbox: {
           maxWidth: '58px !important',
           minWidth: '58px !important'
         },
-        editInputCell: {
+        editInputCell: ({ theme }) => ({
           padding: 0,
           color: theme.palette.text.primary,
           '& .MuiInputBase-input': {
             padding: 0
           }
-        },
-        footerContainer: {
+        }),
+        footerContainer: ({ theme }) => ({
           borderTop: `1px solid ${theme.palette.divider}`,
           '& .MuiTablePagination-toolbar': {
             paddingLeft: `${theme.spacing(4)} !important`,
@@ -87,12 +87,12 @@ const DataGrid = theme => {
           '& .MuiTablePagination-displayedRows, & .MuiTablePagination-selectLabel': {
             color: theme.palette.text.primary
           }
-        },
-        selectedRowCount: {
+        }),
+        selectedRowCount: ({ theme }) => ({
           margin: 0,
           paddingLeft: theme.spacing(4),
           paddingRight: theme.spacing(4)
-        }
+        })
       }
     }
   }

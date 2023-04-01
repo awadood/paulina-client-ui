@@ -1,15 +1,15 @@
-const input = theme => {
+const input = () => {
   return {
     MuiInputLabel: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           color: theme.palette.text.secondary
-        }
+        })
       }
     },
     MuiInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&:before': {
             borderBottom: `1px solid rgba(${theme.palette.customColors.main}, 0.22)`
           },
@@ -19,12 +19,12 @@ const input = theme => {
           '&.Mui-disabled:before': {
             borderBottomStyle: 'solid'
           }
-        }
+        })
       }
     },
     MuiFilledInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           backgroundColor: `rgba(${theme.palette.customColors.main}, 0.04)`,
           '&:hover:not(.Mui-disabled)': {
             backgroundColor: `rgba(${theme.palette.customColors.main}, 0.08)`
@@ -35,12 +35,12 @@ const input = theme => {
           '&:hover:not(.Mui-disabled):before': {
             borderBottom: `1px solid rgba(${theme.palette.customColors.main}, 0.32)`
           }
-        }
+        })
       }
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&:hover:not(.Mui-focused):not(.Mui-disabled):not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
             borderColor: `rgba(${theme.palette.customColors.main}, 0.32)`
           },
@@ -56,7 +56,7 @@ const input = theme => {
           '&.Mui-focused': {
             boxShadow: `0 2px 3px 0 rgba(${theme.palette.customColors.main}, 0.1)`
           }
-        }
+        })
       }
     }
   }

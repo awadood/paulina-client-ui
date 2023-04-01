@@ -501,209 +501,216 @@ const searchData = [
   },
   {
     id: 72,
+    url: '/components/progress',
+    icon: 'tabler:chart-donut',
+    title: 'Progress',
+    category: 'userInterface'
+  },
+  {
+    id: 73,
     url: '/components/ratings',
     icon: 'tabler:star',
     title: 'Ratings',
     category: 'userInterface'
   },
   {
-    id: 73,
+    id: 74,
     url: '/components/snackbar',
     icon: 'tabler:message-dots',
     title: 'Snackbar',
     category: 'userInterface'
   },
   {
-    id: 74,
+    id: 75,
     url: '/components/swiper',
     icon: 'tabler:swipe',
     title: 'Swiper',
     category: 'userInterface'
   },
   {
-    id: 75,
+    id: 76,
     url: '/components/tabs',
     icon: 'tabler:browser',
     title: 'Tabs',
     category: 'userInterface'
   },
   {
-    id: 76,
+    id: 77,
     url: '/components/timeline',
     icon: 'tabler:timeline-event',
     title: 'Timeline',
     category: 'userInterface'
   },
   {
-    id: 77,
+    id: 78,
     url: '/components/toast',
     icon: 'tabler:bell',
     title: 'Toast',
     category: 'userInterface'
   },
   {
-    id: 78,
+    id: 79,
     url: '/components/tree-view',
     icon: 'tabler:git-merge',
     title: 'Tree View',
     category: 'userInterface'
   },
   {
-    id: 79,
+    id: 80,
     url: '/components/more',
     icon: 'tabler:layout-grid-add',
     title: 'More Components',
     category: 'userInterface'
   },
   {
-    id: 80,
+    id: 81,
     url: '/forms/form-elements/text-field',
     icon: 'tabler:forms',
     title: 'TextField',
     category: 'formsTables'
   },
   {
-    id: 81,
+    id: 82,
     url: '/forms/form-elements/select',
     icon: 'tabler:list-check',
     title: 'Select',
     category: 'formsTables'
   },
   {
-    id: 82,
+    id: 83,
     url: '/forms/form-elements/checkbox',
     icon: 'tabler:checkbox',
     title: 'Checkbox',
     category: 'formsTables'
   },
   {
-    id: 83,
+    id: 84,
     url: '/forms/form-elements/radio',
     icon: 'tabler:circle-dot',
     title: 'Radio',
     category: 'formsTables'
   },
   {
-    id: 84,
+    id: 85,
     icon: 'tabler:list-details',
     title: 'Custom Inputs',
     category: 'formsTables',
     url: '/forms/form-elements/custom-inputs'
   },
   {
-    id: 85,
+    id: 86,
     url: '/forms/form-elements/textarea',
     icon: 'tabler:forms',
     title: 'Textarea',
     category: 'formsTables'
   },
   {
-    id: 86,
+    id: 87,
     url: '/forms/form-elements/autocomplete',
     icon: 'tabler:space',
     title: 'Autocomplete',
     category: 'formsTables'
   },
   {
-    id: 87,
+    id: 88,
     url: '/forms/form-elements/pickers',
     icon: 'tabler:calendar-event',
     title: 'Date Pickers',
     category: 'formsTables'
   },
   {
-    id: 88,
+    id: 89,
     url: '/forms/form-elements/switch',
     icon: 'tabler:toggle-right',
     title: 'Switch',
     category: 'formsTables'
   },
   {
-    id: 89,
+    id: 90,
     url: '/forms/form-elements/file-uploader',
     icon: 'tabler:upload',
     title: 'File Uploader',
     category: 'formsTables'
   },
   {
-    id: 90,
+    id: 91,
     url: '/forms/form-elements/editor',
     icon: 'tabler:edit',
     title: 'Editor',
     category: 'formsTables'
   },
   {
-    id: 91,
+    id: 92,
     url: '/forms/form-elements/slider',
     icon: 'tabler:adjustments-horizontal',
     title: 'Slider',
     category: 'formsTables'
   },
   {
-    id: 92,
+    id: 93,
     url: '/forms/form-elements/input-mask',
     icon: 'tabler:forms',
     title: 'Input Mask',
     category: 'formsTables'
   },
   {
-    id: 93,
+    id: 94,
     url: '/forms/form-layouts',
     icon: 'tabler:box',
     title: 'Form Layouts',
     category: 'formsTables'
   },
   {
-    id: 94,
+    id: 95,
     url: '/forms/form-validation',
     icon: 'tabler:checkbox',
     title: 'Form Validation',
     category: 'formsTables'
   },
   {
-    id: 95,
+    id: 96,
     url: '/forms/form-wizard',
     icon: 'tabler:text-wrap-disabled',
     title: 'Form Wizard',
     category: 'formsTables'
   },
   {
-    id: 96,
+    id: 97,
     url: '/tables/mui',
     icon: 'tabler:table',
     title: 'Table',
     category: 'formsTables'
   },
   {
-    id: 97,
+    id: 98,
     url: '/tables/data-grid',
     icon: 'tabler:layout-grid',
     title: 'Mui DataGrid',
     category: 'formsTables'
   },
   {
-    id: 98,
+    id: 99,
     url: '/charts/apex-charts',
     icon: 'tabler:chart-sankey',
     title: 'Apex Charts',
     category: 'chartsMisc'
   },
   {
-    id: 99,
+    id: 100,
     url: '/charts/recharts',
     icon: 'tabler:chart-ppf',
     title: 'Recharts',
     category: 'chartsMisc'
   },
   {
-    id: 100,
+    id: 101,
     url: '/charts/chartjs',
     icon: 'tabler:chart-line',
     title: 'ChartJS',
     category: 'chartsMisc'
   },
   {
-    id: 101,
+    id: 102,
     url: '/acl',
     icon: 'tabler:shield',
     title: 'Access Control (ACL)',

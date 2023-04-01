@@ -1,16 +1,16 @@
-const Avatar = theme => {
+const Avatar = () => {
   return {
     MuiAvatar: {
       styleOverrides: {
-        colorDefault: {
+        colorDefault: ({ theme }) => ({
           color: theme.palette.text.secondary,
           backgroundColor: theme.palette.customColors.avatarBg
-        }
+        })
       }
     },
     MuiAvatarGroup: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&.pull-up': {
             '& .MuiAvatar-root': {
               cursor: 'pointer',
@@ -26,7 +26,7 @@ const Avatar = theme => {
           '.MuiCard-root & .MuiAvatar-root': {
             borderColor: theme.palette.background.paper
           }
-        }
+        })
       }
     }
   }

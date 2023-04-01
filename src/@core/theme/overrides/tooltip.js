@@ -1,14 +1,22 @@
-const Tooltip = theme => {
+// ** Util Import
+import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
+
+const Tooltip = () => {
   return {
     MuiTooltip: {
       styleOverrides: {
-        tooltip: {
-          backgroundColor: `rgba(${theme.palette.customColors.main}, 0.9)`,
-          color: theme.palette.common[theme.palette.mode === 'light' ? 'white' : 'black']
-        },
-        arrow: {
-          color: `rgba(${theme.palette.customColors.main}, 0.9)`
-        }
+        tooltip: ({ theme }) => ({
+          backgroundColor:
+            theme.palette.mode === 'light'
+              ? `rgba(${theme.palette.customColors.main}, 0.9)`
+              : hexToRGBA(theme.palette.customColors.trackBg, 0.9)
+        }),
+        arrow: ({ theme }) => ({
+          color:
+            theme.palette.mode === 'light'
+              ? `rgba(${theme.palette.customColors.main}, 0.9)`
+              : hexToRGBA(theme.palette.customColors.trackBg, 0.9)
+        })
       }
     }
   }

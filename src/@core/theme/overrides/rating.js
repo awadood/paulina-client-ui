@@ -1,13 +1,13 @@
-const Rating = theme => {
+const Rating = () => {
   return {
     MuiRating: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           color: theme.palette.warning.main,
           '& svg': {
             flexShrink: 0
           }
-        }
+        })
       }
     }
   }

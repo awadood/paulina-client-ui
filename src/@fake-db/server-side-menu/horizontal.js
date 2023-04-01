@@ -205,6 +205,10 @@ const navigation = [
             path: '/components/pagination'
           },
           {
+            title: 'Progress',
+            path: '/components/progress'
+          },
+          {
             title: 'Ratings',
             path: '/components/ratings'
           },
@@ -627,7 +631,7 @@ const navigation = [
         icon: 'tabler:file-text',
         externalLink: true,
         openInNewTab: true,
-        path: 'https://pixinvent.com/demo/vuexy-react-admin-dashboard-template/documentation/'
+        path: 'https://demos.pixinvent.com/vuexy-nextjs-admin-template/documentation'
       }
     ]
   }

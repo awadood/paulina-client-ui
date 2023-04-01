@@ -1,10 +1,11 @@
+// ** Util Import
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
-const Slider = theme => {
+const Slider = () => {
   return {
     MuiSlider: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '&:not(.MuiSlider-vertical)': {
             height: 6
           },
@@ -33,15 +34,15 @@ const Slider = theme => {
               boxShadow: `0 0 0 8px ${hexToRGBA(theme.palette.secondary.main, 0.16)} !important`
             }
           }
-        },
-        rail: {
+        }),
+        rail: ({ theme }) => ({
           opacity: 1,
           backgroundColor: theme.palette.action.selected
-        },
+        }),
         track: {
           border: 0
         },
-        thumb: {
+        thumb: ({ theme }) => ({
           width: 14,
           height: 14,
           '&:before': {
@@ -63,7 +64,7 @@ const Slider = theme => {
               height: 38
             }
           }
-        },
+        }),
         sizeSmall: {
           '&:not(.MuiSlider-vertical)': {
             height: 4
@@ -72,7 +73,7 @@ const Slider = theme => {
             width: 4
           }
         },
-        thumbSizeSmall: {
+        thumbSizeSmall: ({ theme }) => ({
           width: 12,
           height: 12,
           '&:before': {
@@ -93,7 +94,7 @@ const Slider = theme => {
               height: 30
             }
           }
-        }
+        })
       }
     }
   }

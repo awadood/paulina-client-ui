@@ -1,12 +1,12 @@
-const Progress = theme => {
+const Progress = () => {
   return {
     MuiLinearProgress: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           height: 12,
           borderRadius: '10px',
           backgroundColor: theme.palette.customColors.trackBg
-        },
+        }),
         bar: {
           borderRadius: '10px'
         }

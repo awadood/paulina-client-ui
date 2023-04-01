@@ -1,8 +1,8 @@
-const Card = (theme, skin) => {
+const Card = skin => {
   return {
     MuiCard: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           ...(skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` }),
           '& .card-more-options': {
             marginTop: theme.spacing(-1),
@@ -11,7 +11,7 @@ const Card = (theme, skin) => {
           '& .MuiTableContainer-root, & .MuiDataGrid-root, & .MuiDataGrid-columnHeaders': {
             borderRadius: 0
           }
-        }
+        })
       },
       defaultProps: {
         elevation: skin === 'bordered' ? 0 : 6
@@ -19,7 +19,7 @@ const Card = (theme, skin) => {
     },
     MuiCardHeader: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(6),
           '& + .MuiCardContent-root, & + .MuiCardActions-root, & + .MuiCollapse-root .MuiCardContent-root': {
             paddingTop: 0
@@ -29,7 +29,7 @@ const Card = (theme, skin) => {
             marginTop: theme.spacing(1),
             color: theme.palette.text.disabled
           }
-        },
+        }),
         title: {
           lineHeight: 1.6,
           fontWeight: 500,
@@ -47,7 +47,7 @@ const Card = (theme, skin) => {
     },
     MuiCardContent: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(6),
           '& + .MuiCardHeader-root, & + .MuiCardContent-root, & + .MuiCardActions-root': {
             paddingTop: 0
@@ -55,12 +55,12 @@ const Card = (theme, skin) => {
           '&:last-of-type': {
             paddingBottom: theme.spacing(6)
           }
-        }
+        })
       }
     },
     MuiCardActions: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(6),
           '& .MuiButton-text': {
             paddingLeft: theme.spacing(3),
@@ -78,7 +78,7 @@ const Card = (theme, skin) => {
               paddingTop: 0
             }
           }
-        }
+        })
       }
     }
   }

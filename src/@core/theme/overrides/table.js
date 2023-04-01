@@ -1,11 +1,11 @@
-const Table = theme => {
+const Table = () => {
   return {
     MuiTableContainer: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           boxShadow: theme.shadows[0],
           borderTopColor: theme.palette.divider
-        }
+        })
       }
     },
     MuiTableHead: {
@@ -22,7 +22,7 @@ const Table = theme => {
     },
     MuiTableBody: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '& .MuiTableCell-body': {
             letterSpacing: '0.25px',
             color: theme.palette.text.secondary,
@@ -31,12 +31,12 @@ const Table = theme => {
               paddingBottom: theme.spacing(3.5)
             }
           }
-        }
+        })
       }
     },
     MuiTableRow: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '& .MuiTableCell-head:not(.MuiTableCell-paddingCheckbox):first-child, & .MuiTableCell-root:not(.MuiTableCell-paddingCheckbox):first-child ':
             {
               paddingLeft: theme.spacing(6)
@@ -44,20 +44,20 @@ const Table = theme => {
           '& .MuiTableCell-head:last-child, & .MuiTableCell-root:last-child': {
             paddingRight: theme.spacing(6)
           }
-        }
+        })
       }
     },
     MuiTableCell: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           borderBottom: `1px solid ${theme.palette.divider}`
-        },
-        paddingCheckbox: {
+        }),
+        paddingCheckbox: ({ theme }) => ({
           paddingLeft: theme.spacing(3.25)
-        },
-        stickyHeader: {
+        }),
+        stickyHeader: ({ theme }) => ({
           backgroundColor: theme.palette.customColors.tableHeaderBg
-        }
+        })
       }
     }
   }

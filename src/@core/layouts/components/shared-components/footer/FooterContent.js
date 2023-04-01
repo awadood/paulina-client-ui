@@ -1,8 +1,16 @@
+// ** Next Import
+import Link from 'next/link'
+
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import MuiLink from '@mui/material/Link'
+import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
+
+const LinkStyled = styled(Link)(({ theme }) => ({
+  textDecoration: 'none',
+  color: theme.palette.primary.main
+}))
 
 const FooterContent = () => {
   // ** Var
@@ -16,24 +24,24 @@ const FooterContent = () => {
           ❤️
         </Box>
         {` by `}
-        <MuiLink target='_blank' href='https://pixinvent.com'>
+        <LinkStyled target='_blank' href='https://pixinvent.com'>
           Pixinvent
-        </MuiLink>
+        </LinkStyled>
       </Typography>
       {hidden ? null : (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', '& :not(:last-child)': { mr: 4 } }}>
-          <MuiLink target='_blank' href='https://themeforest.net/licenses/standard'>
+          <LinkStyled target='_blank' href='https://themeforest.net/licenses/standard'>
             License
-          </MuiLink>
-          <MuiLink target='_blank' href='https://1.envato.market/pixinvent_portfolio'>
+          </LinkStyled>
+          <LinkStyled target='_blank' href='https://1.envato.market/pixinvent_portfolio'>
             More Themes
-          </MuiLink>
-          <MuiLink target='_blank' href='https://pixinvent.com/demo/vuexy-react-admin-dashboard-template/documentation'>
+          </LinkStyled>
+          <LinkStyled target='_blank' href='https://demos.pixinvent.com/vuexy-nextjs-admin-template/documentation'>
             Documentation
-          </MuiLink>
-          <MuiLink target='_blank' href='https://pixinvent.ticksy.com'>
+          </LinkStyled>
+          <LinkStyled target='_blank' href='https://pixinvent.ticksy.com'>
             Support
-          </MuiLink>
+          </LinkStyled>
         </Box>
       )}
     </Box>

@@ -5,10 +5,10 @@ import { useRouter } from 'next/router'
 // ** MUI Imports
 import Chip from '@mui/material/Chip'
 import ListItem from '@mui/material/ListItem'
+import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import Box from '@mui/material/Box'
 import ListItemIcon from '@mui/material/ListItemIcon'
-import { styled, useTheme } from '@mui/material/styles'
 import ListItemButton from '@mui/material/ListItemButton'
 
 // ** Configs Import
@@ -73,30 +73,11 @@ const VerticalNavLink = ({
   navigationBorderWidth
 }) => {
   // ** Hooks
-  const theme = useTheme()
   const router = useRouter()
 
   // ** Vars
-  const { mode, navCollapsed } = settings
+  const { navCollapsed } = settings
   const icon = parent && !item.icon ? themeConfig.navSubItemIcon : item.icon
-
-  const conditionalColors = () => {
-    if (mode === 'semi-dark') {
-      return {
-        '&:hover': {
-          backgroundColor: `rgba(${theme.palette.customColors.dark}, 0.04)`
-        },
-        '& .MuiTypography-root, & svg': {
-          color: `rgba(${theme.palette.customColors.dark}, 0.6)`
-        }
-      }
-    } else
-      return {
-        '& .MuiTypography-root, & svg': {
-          color: 'text.secondary'
-        }
-      }
-  }
 
   const isNavLinkActive = () => {
     if (router.pathname === item.path || handleURLQueries(router, item.path)) {
@@ -131,9 +112,11 @@ const VerticalNavLink = ({
           }}
           sx={{
             py: 2,
-            ...conditionalColors(),
             ...(item.disabled ? { pointerEvents: 'none' } : { cursor: 'pointer' }),
-            px: navCollapsed && !navHover ? (collapsedNavWidth - navigationBorderWidth - 22 - 28) / 8 : 4
+            px: navCollapsed && !navHover ? (collapsedNavWidth - navigationBorderWidth - 22 - 28) / 8 : 4,
+            '& .MuiTypography-root, & svg': {
+              color: 'text.secondary'
+            }
           }}
         >
           <ListItemIcon

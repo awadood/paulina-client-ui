@@ -18,6 +18,9 @@ const CalendarWrapper = styled(Box)(({ theme }) => {
     borderRadius: theme.shape.borderRadius,
     '& .fc': {
       zIndex: 1,
+      '.fc-col-header, .fc-daygrid-body, .fc-scrollgrid-sync-table, .fc-timegrid-body, .fc-timegrid-body table': {
+        width: '100% !important'
+      },
 
       // ** Toolbar
       '& .fc-toolbar': {

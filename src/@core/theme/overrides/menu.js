@@ -1,8 +1,8 @@
 // ** Util Import
 import { hexToRGBA } from 'src/@core/utils/hex-to-rgba'
 
-const Menu = (theme, skin) => {
-  const boxShadow = () => {
+const Menu = skin => {
+  const boxShadow = theme => {
     if (skin === 'bordered') {
       return theme.shadows[0]
     } else if (theme.palette.mode === 'light') {
@@ -13,17 +13,17 @@ const Menu = (theme, skin) => {
   return {
     MuiMenu: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '& .MuiMenu-paper': {
-            boxShadow: boxShadow(),
+            boxShadow: boxShadow(theme),
             ...(skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` })
           }
-        }
+        })
       }
     },
     MuiMenuItem: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           margin: theme.spacing(0, 2, 1),
           padding: theme.spacing(1.75, 4),
           borderRadius: theme.shape.borderRadius,
@@ -41,7 +41,7 @@ const Menu = (theme, skin) => {
               backgroundColor: `${theme.palette.primary.dark} !important`
             }
           }
-        }
+        })
       }
     }
   }

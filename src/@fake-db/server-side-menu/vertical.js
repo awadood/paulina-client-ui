@@ -375,7 +375,7 @@ const navigation = [
     ]
   },
   {
-    badgeContent: '18',
+    badgeContent: '19',
     title: 'Components',
     icon: 'tabler:archive',
     badgeColor: 'primary',
@@ -423,6 +423,10 @@ const navigation = [
       {
         title: 'Pagination',
         path: '/components/pagination'
+      },
+      {
+        title: 'Progress',
+        path: '/components/progress'
       },
       {
         title: 'Ratings',
@@ -609,7 +613,7 @@ const navigation = [
         title: 'Documentation',
         externalLink: true,
         openInNewTab: true,
-        path: 'https://pixinvent.com/demo/vuexy-react-admin-dashboard-template/documentation/'
+        path: 'https://demos.pixinvent.com/vuexy-nextjs-admin-template/documentation'
       }
     ]
   }

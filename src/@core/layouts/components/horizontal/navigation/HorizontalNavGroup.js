@@ -106,10 +106,7 @@ const HorizontalNavGroup = props => {
       },
       {
         enabled: true,
-        name: 'flip',
-        options: {
-          boundary: document.body
-        }
+        name: 'flip'
       }
     ]
   })

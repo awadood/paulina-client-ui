@@ -1,11 +1,9 @@
 // ** React Imports
-import axios from 'axios'
 import { useRouter } from 'next/router'
 import { createContext, useEffect, useState } from 'react'
 
 // ** Source Imports
 import authConfig from 'src/configs/auth'
-import { LOGIN, LOGOUT } from 'src/store/endpoints'
 import httpClient from 'src/store/http-client'
 
 // ** Defaults
@@ -15,8 +13,7 @@ const defaultProvider = {
     setUser: () => null,
     setLoading: () => Boolean,
     login: () => Promise.resolve(),
-    logout: () => Promise.resolve(),
-    register: () => Promise.resolve()
+    logout: () => Promise.resolve()
 }
 const AuthContext = createContext(defaultProvider)
 
@@ -24,37 +21,36 @@ const AuthProvider = ({ children }) => {
     // ** States
     const [user, setUser] = useState(defaultProvider.user)
     const [loading, setLoading] = useState(defaultProvider.loading)
-    // console.log(user?.role)
+
     // ** Hooks
     const router = useRouter()
     useEffect(() => {
         const initAuth = async () => {
             const storedToken = window.localStorage.getItem(authConfig.storageTokenKeyName)
             if (storedToken) {
-                // console.log(JSON.parse(window.localStorage.getItem('userData')).role)
-                setUser(JSON.parse(window.localStorage.getItem('userData')))
-                setLoading(false)
-                // setLoading(true)
-                // await axios
-                //     .get(authConfig.meEndpoint, {
-                //         headers: {
-                //             Authorization: storedToken
-                //         }
-                //     })
-                //     .then(async response => {
-                //         setLoading(false)
-                //         setUser({ ...response.data.userData })
-                //     })
-                //     .catch(() => {
-                //         localStorage.removeItem('userData')
-                //         localStorage.removeItem('refreshToken')
-                //         localStorage.removeItem('accessToken')
-                //         setUser(null)
-                //         setLoading(false)
-                //         if (authConfig.onTokenExpiration === 'logout' && !router.pathname.includes('login')) {
-                //             router.replace('/login')
-                //         }
-                //     })
+                setLoading(true)
+                await httpClient
+                    .get(authConfig.meEndpoint, {
+                        headers: {
+                            // it is not in use as of now
+                            Authorization: storedToken
+                        }
+                    })
+                    .then(async response => {
+                        setLoading(false)
+                        setUser({ ...response.data, role: 'admin', accessToken: 'accessToken' })
+                    })
+                    .catch(() => {
+                        localStorage.removeItem('userData')
+                        localStorage.removeItem('refreshToken')
+                        localStorage.removeItem('accessToken')
+                        setUser(null)
+                        setLoading(false)
+                        if (authConfig.onTokenExpiration === 'logout' && !router.pathname.includes('login')) {
+                            console.log('i am going to login')
+                            router.replace('/login')
+                        }
+                    })
             } else {
                 setLoading(false)
             }
@@ -65,15 +61,20 @@ const AuthProvider = ({ children }) => {
 
     const handleLogin = (params, errorCallback) => {
         httpClient
-            .post(LOGIN, params)
+            .post(authConfig.loginEndpoint, params)
             .then(async response => {
                 console.log(response)
+                // i should not add role and access token, it should already be there in userData
                 const userData = { ...response.data, role: 'admin', accessToken: 'accessToken' }
+                setUser(userData)
                 // params.remember_me ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
                 window.localStorage.setItem(authConfig.storageTokenKeyName, userData.accessToken)
-                setUser(userData)
-                // params.remember_me ? window.localStorage.setItem('userData', JSON.stringify(userData)) : null
                 window.localStorage.setItem('userData', JSON.stringify(userData))
+
+                // default code
+                // params.rememberMe ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
+                // setUser({ ...response.data.userData })
+                // params.rememberMe ? window.localStorage.setItem('userData', JSON.stringify(response.data.userData)) : null
                 const returnUrl = router.query.returnUrl
                 const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
                 router.replace(redirectURL)
@@ -86,24 +87,11 @@ const AuthProvider = ({ children }) => {
     }
 
     const handleLogout = () => {
-        httpClient.post(LOGOUT).catch(error => console.log(error))
+        httpClient.post(authConfig.logoutEndpoint).catch(error => console.log(error))
         setUser(null)
         window.localStorage.removeItem('userData')
         window.localStorage.removeItem(authConfig.storageTokenKeyName)
         router.replace('/login')
-    }
-
-    const handleRegister = (params, errorCallback) => {
-        axios
-            .post(authConfig.registerEndpoint, params)
-            .then(res => {
-                if (res.data.error) {
-                    if (errorCallback) errorCallback(res.data.error)
-                } else {
-                    handleLogin({ email: params.email, password: params.password })
-                }
-            })
-            .catch(err => (errorCallback ? errorCallback(err) : null))
     }
 
     const values = {
@@ -112,8 +100,7 @@ const AuthProvider = ({ children }) => {
         setUser,
         setLoading,
         login: handleLogin,
-        logout: handleLogout,
-        register: handleRegister
+        logout: handleLogout
     }
 
     return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>

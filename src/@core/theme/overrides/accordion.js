@@ -1,7 +1,7 @@
 // ** Hook Import
 import { useSettings } from 'src/@core/hooks/useSettings'
 
-const Accordion = theme => {
+const Accordion = () => {
   // Hook & Var
   const { settings } = useSettings()
   const { skin } = settings
@@ -9,7 +9,7 @@ const Accordion = theme => {
   return {
     MuiAccordion: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           margin: theme.spacing(2, 0),
           '&:before': { display: 'none' },
           borderRadius: theme.shape.borderRadius,
@@ -30,12 +30,12 @@ const Accordion = theme => {
               height: 'auto !important'
             }
           }
-        }
+        })
       }
     },
     MuiAccordionSummary: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           fontWeight: 500,
           borderRadius: 'inherit',
           padding: `0 ${theme.spacing(4.5)}`,
@@ -55,23 +55,23 @@ const Accordion = theme => {
           '& .MuiTypography-root': {
             fontWeight: 500
           }
-        },
-        content: {
+        }),
+        content: ({ theme }) => ({
           margin: theme.spacing(3, 0)
-        },
-        expandIconWrapper: {
+        }),
+        expandIconWrapper: ({ theme }) => ({
           color: theme.palette.text.primary
-        }
+        })
       }
     },
     MuiAccordionDetails: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           padding: theme.spacing(4.5),
           '& + .MuiAccordionDetails-root': {
             paddingTop: 0
           }
-        }
+        })
       }
     }
   }

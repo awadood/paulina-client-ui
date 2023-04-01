@@ -1,3 +1,6 @@
+// ** React Import
+import { useEffect } from 'react'
+
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
@@ -14,6 +17,11 @@ const LanguageDropdown = ({ settings, saveSettings }) => {
     const handleLangItemClick = lang => {
         i18n.changeLanguage(lang)
     }
+
+    // ** Change html `lang` attribute when changing locale
+    useEffect(() => {
+        document.documentElement.setAttribute('lang', i18n.language)
+    }, [i18n.language])
 
     return (
         <OptionsMenu

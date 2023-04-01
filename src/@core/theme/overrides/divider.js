@@ -1,14 +1,14 @@
-const Divider = theme => {
+const Divider = () => {
   return {
     MuiDivider: {
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           '.MuiStack-root &:not(.MuiDivider-vertical)': {
             marginTop: theme.spacing(2),
             marginBottom: theme.spacing(2)
           }
-        },
-        middle: {
+        }),
+        middle: ({ theme }) => ({
           '&:not(.MuiDivider-vertical)': {
             marginLeft: theme.spacing(5),
             marginRight: theme.spacing(5)
@@ -17,7 +17,7 @@ const Divider = theme => {
             marginTop: theme.spacing(2),
             marginBottom: theme.spacing(2)
           }
-        }
+        })
       }
     }
   }

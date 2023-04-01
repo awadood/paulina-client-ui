@@ -33,7 +33,11 @@ const UserDropdown = props => {
     // ** Props
     const { settings } = props
     const [userData, setUserData] = useState(null)
+
+    // ** States
     const [anchorEl, setAnchorEl] = useState(null)
+
+    // ** Hooks
     const router = useRouter()
     const { logout } = useAuth()
 
