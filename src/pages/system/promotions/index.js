@@ -14,7 +14,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { loadPromotions } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_DASHBOARD, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
+import { ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
