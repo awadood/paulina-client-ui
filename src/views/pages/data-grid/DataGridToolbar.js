@@ -8,7 +8,7 @@ import { Box, TextField, Button, IconButton } from '@mui/material'
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
 
-export const rowsPerPageOptions = [7, 10, 25, 50]
+export const pageSizeOptions = [7, 10, 25, 50]
 
 export const longTextSx = { display: 'block', overflow: 'hidden', textOverflow: 'ellipsis' }
 

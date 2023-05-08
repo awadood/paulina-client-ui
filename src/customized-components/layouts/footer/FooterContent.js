@@ -1,10 +1,27 @@
+// ** Next Import
+import Link from 'next/link'
+import MuiLink from '@mui/material/Link'
+import { Trans } from 'react-i18next'
+
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import MuiLink from '@mui/material/Link'
+import { styled } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
-import { Trans } from 'react-i18next'
+const StyledCompanyName = styled(Link)(({ theme }) => ({
+    fontWeight: 500,
+    textDecoration: 'none',
+    color: `${theme.palette.primary.main} !important`
+}))
+
+const LinkStyled = styled(Link)(({ theme }) => ({
+    textDecoration: 'none',
+    color: `${theme.palette.text.secondary} !important`,
+    '&:hover': {
+        color: `${theme.palette.primary.main} !important`
+    }
+}))
 
 const FooterContent = () => {
     // ** Var
@@ -13,20 +30,20 @@ const FooterContent = () => {
     return (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography sx={{ mr: 2 }}>
-                <MuiLink target='_blank' href='https://paulina.care'>
+                <Typography target='_blank' component={LinkStyled} href='https://paulina.care'>
                     <img src='/images/logos/paulina.svg' height={11} />
-                </MuiLink>
+                </Typography>
                 {` © `}
                 <Trans i18nKey='lb_rights_reserved' />
             </Typography>
             {hidden ? null : (
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', '& :not(:last-child)': { mr: 4 } }}>
-                    <MuiLink target='_blank' href='https://paulina.care/privacy-policy'>
+                    <Typography target='_blank' component={LinkStyled} href='https://paulina.care/privacy-policy'>
                         <Trans i18nKey='lb_privacy_policy' />
-                    </MuiLink>
-                    <MuiLink target='_blank' href='https://paulina.care/documentation'>
+                    </Typography>
+                    <Typography target='_blank' component={LinkStyled} href='https://paulina.care/documentation'>
                         Help & Support
-                    </MuiLink>
+                    </Typography>
                 </Box>
             )}
         </Box>

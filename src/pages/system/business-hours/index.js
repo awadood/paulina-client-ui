@@ -36,14 +36,14 @@ import { deleteSchedule, loadSchedules } from 'src/store/app/schedules'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const BusinessHours = props => {
     // ** States
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(10)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
 
     useEffect(() => {
         props.loadSchedules()
@@ -78,7 +78,7 @@ const BusinessHours = props => {
             field: 'none',
             renderCell: ({ api, row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {api.getRowIndex(row.id) + 1}
+                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
                 </Typography>
             )
         },
@@ -198,11 +198,11 @@ const BusinessHours = props => {
                     disableColumnMenu
                     disableSelectionOnClick
                     columns={columns}
-                    pageSize={pageSize}
-                    rowHeight={72}
-                    rowsPerPageOptions={rowsPerPageOptions}
                     rows={searchValue.length ? filteredData : props.schedules}
-                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    rowHeight={72}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={setPaginationModel}
+                    pageSizeOptions={pageSizeOptions}
                     components={{ Toolbar: DataGridToolbar }}
                     componentsProps={{
                         toolbar: {

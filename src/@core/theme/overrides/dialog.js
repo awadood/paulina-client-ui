@@ -3,7 +3,7 @@ const Dialog = skin => {
     MuiDialog: {
       styleOverrides: {
         paper: ({ theme }) => ({
-          boxShadow: theme.shadows[skin === 'bordered' ? 0 : 9],
+          boxShadow: theme.shadows[skin === 'bordered' ? 0 : 18],
           ...(skin === 'bordered' && { border: `1px solid ${theme.palette.divider}` }),
           '&:not(.MuiDialog-paperFullScreen)': {
             [theme.breakpoints.down('sm')]: {

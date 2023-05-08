@@ -22,14 +22,14 @@ import { deleteQuestionnaire, loadQuestionnaires } from 'src/store/app/questionn
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_QUESTIONNAIRES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const Questionnaires = props => {
     // ** States
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(10)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
 
     useEffect(() => {
         props.loadQuestionnaires()
@@ -64,7 +64,7 @@ const Questionnaires = props => {
             field: 'none',
             renderCell: ({ api, row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {api.getRowIndex(row.id) + 1}
+                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
                 </Typography>
             )
         },
@@ -122,10 +122,10 @@ const Questionnaires = props => {
                 disableColumnMenu
                 disableSelectionOnClick
                 columns={columns}
-                pageSize={pageSize}
-                rowsPerPageOptions={rowsPerPageOptions}
                 rows={searchValue.length ? filteredData : props.questionnaires}
-                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                paginationModel={paginationModel}
+                onPaginationModelChange={setPaginationModel}
+                pageSizeOptions={pageSizeOptions}
                 components={{ Toolbar: DataGridToolbar }}
                 componentsProps={{
                     toolbar: {

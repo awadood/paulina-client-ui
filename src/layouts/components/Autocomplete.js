@@ -18,13 +18,15 @@ import useMediaQuery from '@mui/material/useMediaQuery'
 import { styled, useTheme } from '@mui/material/styles'
 import ListItemButton from '@mui/material/ListItemButton'
 import InputAdornment from '@mui/material/InputAdornment'
-import MuiAutocomplete from '@mui/material/Autocomplete'
 
 // ** Third Party Imports
 import axios from 'axios'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
+
+// ** Custom Component Import
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 
 // ** Configs Imports
 import themeConfig from 'src/configs/themeConfig'
@@ -141,7 +143,7 @@ const categoryTitle = {
 }
 
 // ** Styled Autocomplete component
-const Autocomplete = styled(MuiAutocomplete)(({ theme }) => ({
+const Autocomplete = styled(CustomAutocomplete)(({ theme }) => ({
     '& fieldset': {
         border: 0
     },
@@ -159,19 +161,16 @@ const Autocomplete = styled(MuiAutocomplete)(({ theme }) => ({
                 color: theme.palette.text.disabled
             }
         },
-        '& .MuiAutocomplete-paper': {
+        '& .MuiPaper-root': {
             border: 0,
             height: '100%',
             borderRadius: 0,
-            boxShadow: 'none'
+            boxShadow: 'none !important'
         },
         '& .MuiListItem-root.suggestion': {
             padding: 0,
             '& .MuiListItemSecondaryAction-root': {
                 display: 'flex'
-            },
-            '&.Mui-focused.Mui-focusVisible, &:hover': {
-                backgroundColor: theme.palette.action.hover
             },
             '& .MuiListItemButton-root: hover': {
                 backgroundColor: 'transparent'
@@ -223,9 +222,9 @@ const NoResult = ({ value, setOpenDialog }) => {
             <Box sx={{ mb: 2.5, color: 'text.primary' }}>
                 <Icon icon='tabler:file-off' fontSize='5rem' />
             </Box>
-            <Typography variant='h6' sx={{ mb: 11.5, wordWrap: 'break-word' }}>
+            <Typography variant='h5' sx={{ mb: 11.5, wordWrap: 'break-word' }}>
                 No results for{' '}
-                <Typography variant='h6' component='span' sx={{ wordWrap: 'break-word' }}>
+                <Typography variant='h5' component='span' sx={{ wordWrap: 'break-word' }}>
                     {`"${value}"`}
                 </Typography>
             </Typography>
@@ -246,11 +245,9 @@ const NoResult = ({ value, setOpenDialog }) => {
                         }}
                     >
                         <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-                            <Icon icon='tabler:shopping-cart' fontSize='1.25rem' />
+                            <Icon icon='tabler:shopping-cart' />
                         </Box>
-                        <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                            eCommerce Dashboard
-                        </Typography>
+                        <Typography>eCommerce Dashboard</Typography>
                     </Box>
                 </ListItem>
                 <ListItem sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
@@ -265,11 +262,9 @@ const NoResult = ({ value, setOpenDialog }) => {
                         }}
                     >
                         <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-                            <Icon icon='tabler:user' fontSize='1.25rem' />
+                            <Icon icon='tabler:user' />
                         </Box>
-                        <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                            User Profile
-                        </Typography>
+                        <Typography>User Profile</Typography>
                     </Box>
                 </ListItem>
                 <ListItem sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
@@ -284,11 +279,9 @@ const NoResult = ({ value, setOpenDialog }) => {
                         }}
                     >
                         <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-                            <Icon icon='tabler:settings' fontSize='1.25rem' />
+                            <Icon icon='tabler:settings' />
                         </Box>
-                        <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                            Account Settings
-                        </Typography>
+                        <Typography>Account Settings</Typography>
                     </Box>
                 </ListItem>
             </List>
@@ -320,10 +313,8 @@ const DefaultSuggestions = ({ setOpenDialog }) => {
                                         '&:hover > *': { color: 'primary.main' }
                                     }}
                                 >
-                                    <Icon icon={suggestionItem.icon} fontSize='1.25rem' />
-                                    <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                                        {suggestionItem.suggestion}
-                                    </Typography>
+                                    <Icon icon={suggestionItem.icon} />
+                                    <Typography>{suggestionItem.suggestion}</Typography>
                                 </Box>
                             </ListItem>
                         ))}
@@ -422,7 +413,7 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                 sx={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
             >
                 <IconButton color='inherit' sx={!hidden && layout === 'vertical' ? { mr: 0.5, ml: -2.75 } : {}}>
-                    <Icon fontSize='1.5rem' icon='tabler:search' />
+                    <Icon fontSize='1.625rem' icon='tabler:search' />
                 </IconButton>
                 {!hidden && layout === 'vertical' ? (
                     <Typography sx={{ userSelect: 'none', color: 'text.disabled' }}>Search (Ctrl+/)</Typography>
@@ -448,8 +439,8 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                                                   overflow: 'auto',
                                                   maxHeight: 'calc(100vh - 69px)',
                                                   borderTop: `1px solid ${theme.palette.divider}`,
-                                                  height: fullScreenDialog ? 'calc(100vh - 69px)' : 481,
-                                                  '& .MuiListSubheader-root': { p: theme.spacing(3.75, 6, 0.75) }
+                                                  height: fullScreenDialog ? 'calc(100vh - 69px)' : 483,
+                                                  '& .MuiListSubheader-root': { p: theme.spacing(3.75, 6, 1.75) }
                                               }
                                             : {
                                                   '& .MuiAutocomplete-listbox': { pb: 0 }
@@ -516,15 +507,13 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                                         >
                                             <ListItemButton
                                                 sx={{
-                                                    py: 2.5,
+                                                    py: 2,
                                                     px: `${theme.spacing(6)} !important`,
                                                     '& svg': { mr: 2.5, color: 'text.primary' }
                                                 }}
                                             >
-                                                <Icon fontSize='1.25rem' icon={option.icon || themeConfig.navSubItemIcon} />
-                                                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                                                    {option.title}
-                                                </Typography>
+                                                <Icon icon={option.icon || themeConfig.navSubItemIcon} />
+                                                <Typography>{option.title}</Typography>
                                             </ListItemButton>
                                         </ListItem>
                                     ) : null

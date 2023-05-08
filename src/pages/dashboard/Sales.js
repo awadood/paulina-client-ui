@@ -109,7 +109,7 @@ const defaultColumns = [
 const Sales = () => {
     // ** State
     const [value, setValue] = useState('')
-    const [pageSize, setPageSize] = useState(6)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 7, page: 0 })
     const [statusValue, setStatusValue] = useState('')
 
     // ** Hooks
@@ -202,7 +202,9 @@ const Sales = () => {
                 rowHeight={44}
                 rows={[]}
                 columns={columns}
-                pageSize={pageSize}
+                paginationModel={paginationModel}
+                onPaginationModelChange={setPaginationModel}
+                pageSizeOptions={pageSizeOptions}
                 disableSelectionOnClick
                 rowsPerPageOptions={[6, 10, 25, 50]}
                 onPageSizeChange={newPageSize => setPageSize(newPageSize)}

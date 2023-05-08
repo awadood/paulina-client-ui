@@ -20,14 +20,14 @@ import { deleteDateType, loadDateTypes } from 'src/store/app/date-types'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const DateTypes = props => {
     // ** States
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(10)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
     const [formModal, setFormModal] = useState(false)
     const [dateType, setDateType] = useState()
 
@@ -72,7 +72,7 @@ const DateTypes = props => {
             field: 'none',
             renderCell: ({ api, row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {api.getRowIndex(row.id) + 1}
+                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
                 </Typography>
             )
         },
@@ -96,7 +96,6 @@ const DateTypes = props => {
             minWidth: 140,
             headerName: t('dt_active'),
             field: 'active',
-            type: 'date',
             renderCell: ({ row }) => (
                 <CustomChip label={row.active ? t('btn_no') : t('btn_yes')} skin='light' color={row.active ? 'success' : 'error'} />
             )
@@ -136,10 +135,10 @@ const DateTypes = props => {
                     disableColumnMenu
                     disableSelectionOnClick
                     columns={columns}
-                    pageSize={pageSize}
-                    rowsPerPageOptions={rowsPerPageOptions}
                     rows={searchValue.length ? filteredData : props.dateTypes}
-                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={setPaginationModel}
+                    pageSizeOptions={pageSizeOptions}
                     components={{ Toolbar: DataGridToolbar }}
                     componentsProps={{
                         toolbar: {

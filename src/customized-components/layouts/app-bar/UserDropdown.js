@@ -81,7 +81,8 @@ const UserDropdown = props => {
         textDecoration: 'none',
         '& svg': {
             mr: 2.5,
-            color: 'text.primary'
+            fontSize: '1.5rem',
+            color: 'text.secondary'
         }
     }
 
@@ -102,13 +103,13 @@ const UserDropdown = props => {
                     horizontal: 'right'
                 }}
             >
-                <Avatar alt='John Doe' onClick={handleDropdownOpen} sx={{ width: 40, height: 40 }} src='/images/avatars/avatar-blank.png' />
+                <Avatar alt='John Doe' src='/images/avatars/avatar-blank.png' onClick={handleDropdownOpen} sx={{ width: 38, height: 38 }} />
             </Badge>
             <Menu
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl)}
                 onClose={() => handleDropdownClose()}
-                sx={{ '& .MuiMenu-paper': { width: 230, mt: 4.5 } }}
+                sx={{ '& .MuiMenu-paper': { width: 230, mt: 4.75 } }}
                 anchorOrigin={{ vertical: 'bottom', horizontal: direction === 'ltr' ? 'right' : 'left' }}
                 transformOrigin={{ vertical: 'top', horizontal: direction === 'ltr' ? 'right' : 'left' }}
             >
@@ -139,13 +140,13 @@ const UserDropdown = props => {
                 </MenuItemStyled>
                 <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose(ROUTE_USER_GUIDE)}>
                     <Box sx={styles}>
-                        <Icon icon='mdi:help-outline' />
+                        <Icon icon='fluent:style-guide-24-regular' />
                         <Trans i18nKey='lb_user_guide' />
                     </Box>
                 </MenuItemStyled>
                 <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose(ROUTE_FAQ)}>
                     <Box sx={styles}>
-                        <Icon icon='tabler:help' />
+                        <Icon icon='mdi:tooltip-help-outline' />
                         <Trans i18nKey='lb_faq' />
                     </Box>
                 </MenuItemStyled>
@@ -156,9 +157,11 @@ const UserDropdown = props => {
                     </Box>
                 </MenuItemStyled>
                 <Divider sx={{ my: theme => `${theme.spacing(2)} !important` }} />
-                <MenuItemStyled onClick={handleLogout} sx={{ py: 2, '& svg': { mr: 2, fontSize: '1.375rem' } }}>
-                    <Icon icon='tabler:logout' />
-                    <Trans i18nKey='lb_logout' />
+                <MenuItemStyled sx={{ p: 0 }} onClick={handleLogout}>
+                    <Box sx={styles}>
+                        <Icon icon='tabler:logout' />
+                        <Trans i18nKey='lb_logout' />
+                    </Box>
                 </MenuItemStyled>
             </Menu>
         </Fragment>

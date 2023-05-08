@@ -90,7 +90,7 @@ const settings = [
 
 const StyledCardContent = styled(CardContent)(({ theme }) => ({
     paddingTop: `${theme.spacing(20)}`,
-    paddingBottom: `${theme.spacing(20)} !important`,
+    paddingBottom: `${theme.spacing(0)} !important`,
     [theme.breakpoints.up('sm')]: {
         paddingLeft: `${theme.spacing(20)} !important`,
         paddingRight: `${theme.spacing(20)} !important`
@@ -148,7 +148,7 @@ const renderSettings = () => {
 }
 
 const System = () => {
-    return <Card>{renderSettings()}</Card>
+    return <Card sx={{ pb: 20 }}>{renderSettings()}</Card>
 }
 
 export default System

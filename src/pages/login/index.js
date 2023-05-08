@@ -160,20 +160,20 @@ const LoginPage = () => {
                                     label={t('lb_email')}
                                     value={formik.values.username}
                                     placeholder={t('ph_email')}
-                                    error={Boolean(formik.errors.username)}
+                                    error={Boolean(formik.errors?.username)}
                                     {...formik.getFieldProps('username')}
                                 />
                                 {formik.errors && <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.username}</FormHelperText>}
                             </FormControl>
                             <FormControl fullWidth sx={{ mb: 1.5 }}>
-                                <InputLabel htmlFor='password' error={Boolean(formik.errors.password)}>
+                                <InputLabel htmlFor='password' error={Boolean(formik.errors?.password)}>
                                     <Trans i18nKey='lb_password' />
                                 </InputLabel>
                                 <OutlinedInput
                                     id='password'
                                     label={t('lb_password')}
                                     value={formik.values.password}
-                                    error={Boolean(formik.errors.password)}
+                                    error={Boolean(formik.errors?.password)}
                                     type={showPassword ? 'text' : 'password'}
                                     endAdornment={
                                         <InputAdornment position='end'>

@@ -1,6 +1,7 @@
 // ** React Imports
 import { useRouter } from 'next/router'
 import { createContext, useEffect, useState } from 'react'
+import toast from 'react-hot-toast'
 
 // ** Source Imports
 import authConfig from 'src/configs/auth'
@@ -38,6 +39,7 @@ const AuthProvider = ({ children }) => {
                     })
                     .then(async response => {
                         setLoading(false)
+                        // role and access token should not be added here. e.g setUser({ ...response.data.userData })
                         setUser({ ...response.data, role: 'admin', accessToken: 'accessToken' })
                     })
                     .catch(() => {
@@ -80,7 +82,8 @@ const AuthProvider = ({ children }) => {
                 router.replace(redirectURL)
             })
             .catch(error => {
-                console.log('error while login')
+                if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
+                if ([422].includes(error.response?.status)) toast.error(error.response.data.message)
                 console.log(error)
                 if (errorCallback) errorCallback(error)
             })
@@ -91,7 +94,7 @@ const AuthProvider = ({ children }) => {
         setUser(null)
         window.localStorage.removeItem('userData')
         window.localStorage.removeItem(authConfig.storageTokenKeyName)
-        router.replace('/login')
+        router.push('/login')
     }
 
     const values = {

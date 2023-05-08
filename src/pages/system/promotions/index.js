@@ -15,7 +15,7 @@ import Icon from 'src/@core/components/icon'
 import { loadPromotions } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
-import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
     Scheduled: 'warning',
@@ -31,7 +31,7 @@ const Promotions = props => {
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(7)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 7, page: 0 })
 
     useEffect(() => {
         dispatch(loadPromotions())
@@ -44,9 +44,9 @@ const Promotions = props => {
             headerName: '',
             sortable: false,
             field: 'none',
-            renderCell: ({ api, row }) => (
+            renderCell: ({ row, api }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {api.getRowIndex(row.id) + 1}
+                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
                 </Typography>
             )
         },
@@ -138,10 +138,10 @@ const Promotions = props => {
                     disableColumnMenu
                     disableSelectionOnClick
                     columns={columns}
-                    pageSize={pageSize}
-                    rowsPerPageOptions={rowsPerPageOptions}
                     rows={searchValue.length ? filteredData : promotions}
-                    onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={setPaginationModel}
+                    pageSizeOptions={pageSizeOptions}
                     components={{ Toolbar: DataGridToolbar }}
                     componentsProps={{
                         toolbar: {

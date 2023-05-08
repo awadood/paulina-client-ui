@@ -48,7 +48,7 @@ const typography = {
       },
       {
         props: { variant: 'button' },
-        style: ({ theme }) => ({ color: theme.palette.text.primary })
+        style: ({ theme }) => ({ textTransform: 'none', color: theme.palette.text.primary })
       },
       {
         props: { variant: 'caption' },

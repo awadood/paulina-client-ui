@@ -9,7 +9,7 @@ const Breadcrumbs = () => {
           }
         }),
         li: ({ theme }) => ({
-          color: theme.palette.text.secondary,
+          color: theme.palette.text.primary,
           '& .MuiTypography-root': {
             color: 'inherit'
           }

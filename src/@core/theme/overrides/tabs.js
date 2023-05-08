@@ -22,6 +22,7 @@ const Tabs = () => {
       styleOverrides: {
         root: ({ theme }) => ({
           minHeight: 38,
+          textTransform: 'none',
           padding: theme.spacing(1.75, 5)
         }),
         textColorSecondary: ({ theme }) => ({

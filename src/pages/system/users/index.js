@@ -24,7 +24,7 @@ import { loadEmployees } from 'src/store/app/employees'
 import { deleteUser, loadRoles, loadUsers } from 'src/store/app/users'
 import { filterData } from 'src/utility/Utils'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { rowsPerPageOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
     SYSTEM_USER: 'success',
@@ -37,7 +37,7 @@ const Users = props => {
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(10)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
     const [roleFormModal, setRoleFormModal] = useState(false)
     const [userFormModal, setUserFormModal] = useState(false)
     const [userSettingFormModal, setUserSettingFormModal] = useState(false)
@@ -119,7 +119,7 @@ const Users = props => {
             field: 'none',
             renderCell: ({ api, row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {api.getRowIndex(row.id) + 1}
+                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
                 </Typography>
             )
         },
@@ -301,10 +301,10 @@ const Users = props => {
                                 disableColumnMenu
                                 disableSelectionOnClick
                                 columns={columns}
-                                pageSize={pageSize}
-                                rowsPerPageOptions={rowsPerPageOptions}
                                 rows={searchValue.length ? filteredData : props.users}
-                                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                                paginationModel={paginationModel}
+                                onPaginationModelChange={setPaginationModel}
+                                pageSizeOptions={pageSizeOptions}
                                 components={{ Toolbar: DataGridToolbar }}
                                 componentsProps={{
                                     toolbar: {

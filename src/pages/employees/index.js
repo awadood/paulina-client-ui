@@ -19,14 +19,14 @@ import Icon from 'src/@core/components/icon'
 import { deleteEmployee, loadEmployees } from 'src/store/app/employees'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_EMPLOYEES } from 'src/utility/routes'
-import DataGridToolbar, { rowsPerPageOptions } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const Employees = props => {
     // ** States
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [pageSize, setPageSize] = useState(10)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
 
     useEffect(() => {
         props.loadEmployees()
@@ -160,10 +160,10 @@ const Employees = props => {
                 disableColumnMenu
                 disableSelectionOnClick
                 columns={columns}
-                pageSize={pageSize}
-                rowsPerPageOptions={rowsPerPageOptions}
                 rows={searchValue.length ? filteredData : props.employees}
-                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                paginationModel={paginationModel}
+                onPaginationModelChange={setPaginationModel}
+                pageSizeOptions={pageSizeOptions}
                 components={{ Toolbar: DataGridToolbar }}
                 componentsProps={{
                     toolbar: {

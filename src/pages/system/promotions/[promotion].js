@@ -20,17 +20,18 @@ import {
     InputAdornment,
     IconButton,
     InputLabel,
+    LinearProgress,
     OutlinedInput,
     TextField,
     Typography
 } from '@mui/material'
-import { styled } from '@mui/material/styles'
+import { styled, useTheme } from '@mui/material/styles'
 import { Timeline, TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab'
 
-import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
-
-// ** Icon Imports
+// ** Source Imports
 import Icon from 'src/@core/components/icon'
+import CustomAvatar from 'src/@core/components/mui/avatar'
+import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 
 const RulesLine = styled(Timeline)({
@@ -103,6 +104,7 @@ const PromotionForm = () => {
     // ** State
     const router = useRouter()
     const { t } = useTranslation()
+    const theme = useTheme()
 
     const renderRule = rule => {
         return rules.map((rule, r) => {
@@ -117,7 +119,30 @@ const PromotionForm = () => {
             })
         })
     }
-
+    const data = [
+        {
+            progress: 64,
+            stats: '$545.69',
+            title: 'Earnings',
+            avatarIcon: 'tabler:currency-dollar'
+        },
+        {
+            progress: 59,
+            title: 'Profit',
+            stats: '$256.34',
+            avatarColor: 'info',
+            progressColor: 'info',
+            avatarIcon: 'tabler:chart-pie-2'
+        },
+        {
+            progress: 22,
+            stats: '$74.19',
+            title: 'Expense',
+            avatarColor: 'error',
+            progressColor: 'error',
+            avatarIcon: 'tabler:brand-paypal'
+        }
+    ]
     return (
         <Fragment>
             <Breadcrumbs
@@ -154,6 +179,48 @@ const PromotionForm = () => {
                 </CardContent>
 
                 <CardContent>
+                    <Box sx={{ mt: 6, borderRadius: 1, p: theme.spacing(4, 5), border: `1px solid ${theme.palette.divider}` }}>
+                        <Grid container spacing={6}>
+                            <Grid item xs={12}>
+                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'start' }}>
+                                    <RulesLine sx={{ my: 0, py: 0 }}>
+                                        <TimelineItem>
+                                            <TimelineSeparator>
+                                                <TimelineDot color='secondary' sx={{ mt: 1.5 }} />
+                                                <TimelineConnector />
+                                            </TimelineSeparator>
+                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
+                                                <Typography variant='body1'>If __ANY__ of the conditions are __TRUE__ X</Typography>
+                                                <Button variant='text' color='info' size='small' sx={{ left: -10 }}>
+                                                    Add Condition
+                                                </Button>
+                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
+                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
+                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
+                                                </Box>
+                                            </TimelineContent>
+                                        </TimelineItem>
+                                        <TimelineItem>
+                                            <TimelineSeparator>
+                                                <TimelineDot color='secondary' sx={{ mt: 1.5 }} />
+                                                <TimelineConnector />
+                                            </TimelineSeparator>
+                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
+                                                <Typography variant='body1'>Then apply discount(s)</Typography>
+                                                <Button variant='text' color='info' size='small' sx={{ left: -10 }}>
+                                                    Add Item
+                                                </Button>
+                                            </TimelineContent>
+                                        </TimelineItem>
+                                    </RulesLine>
+                                    <Button variant='text' size='small' sx={{ left: -10 }}>
+                                        Delete Rule
+                                    </Button>
+                                </Box>
+                            </Grid>
+                        </Grid>
+                    </Box>
                     <Grid container spacing={6}>
                         <Grid item xs={12} md={8} xl={6}>
                             <Grid container spacing={6}>
@@ -177,22 +244,10 @@ const PromotionForm = () => {
                                                 <TimelineConnector />
                                             </TimelineSeparator>
                                             <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
-                                                <Typography variant='body1'>client meeting</Typography>
-                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
-                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
-                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
-                                                </Box>
-                                            </TimelineContent>
-                                        </TimelineItem>
-
-                                        <TimelineItem>
-                                            <TimelineSeparator>
-                                                <TimelineDot color='primary' sx={{ mt: 1.5 }} />
-                                                <TimelineConnector />
-                                            </TimelineSeparator>
-                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
-                                                <Typography variant='body1'>client meeting</Typography>
+                                                <Typography variant='body1'>If __ANY__ of the conditions are __TRUE__ X</Typography>
+                                                <Button variant='text' size='small' sx={{ left: -10 }}>
+                                                    Add Condition
+                                                </Button>
                                                 <Typography variant='body1'>Project meeting with john @10:15am</Typography>
                                                 <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                                     <Typography variant='body1'>Lester McCarthy (Client)</Typography>

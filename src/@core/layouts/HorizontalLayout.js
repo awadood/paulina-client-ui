@@ -13,7 +13,7 @@ import themeConfig from 'src/configs/themeConfig'
 
 // ** Components
 import Customizer from 'src/@core/components/customizer'
-import Footer from './components/shared-components/footer'
+import Footer from 'src/customized-components/layouts/footer'
 import Navigation from './components/horizontal/navigation'
 import ScrollToTop from 'src/@core/components/scroll-to-top'
 import AppBarContent from './components/horizontal/app-bar-content'
@@ -89,7 +89,7 @@ const HorizontalLayout = props => {
         {/* Navbar (or AppBar) and Navigation Menu Wrapper */}
         <AppBar
           color='default'
-          elevation={skin === 'bordered' ? 0 : 4}
+          elevation={skin === 'bordered' ? 0 : 2}
           className='layout-navbar-and-nav-container'
           position={appBar === 'fixed' ? 'sticky' : 'static'}
           sx={{
@@ -118,7 +118,7 @@ const HorizontalLayout = props => {
               sx={{
                 mx: 'auto',
                 ...(contentWidth === 'boxed' && { '@media (min-width:1440px)': { maxWidth: 1440 } }),
-                minHeight: theme => `${theme.mixins.toolbar.minHeight - 1}px !important`
+                minHeight: theme => `${theme.mixins.toolbar.minHeight - 2}px !important`
               }}
             >
               <AppBarContent

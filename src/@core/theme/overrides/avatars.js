@@ -2,6 +2,9 @@ const Avatar = () => {
   return {
     MuiAvatar: {
       styleOverrides: {
+        root: ({ theme }) => ({
+          fontSize: theme.typography.body1.fontSize
+        }),
         colorDefault: ({ theme }) => ({
           color: theme.palette.text.secondary,
           backgroundColor: theme.palette.customColors.avatarBg
@@ -14,7 +17,7 @@ const Avatar = () => {
           '&.pull-up': {
             '& .MuiAvatar-root': {
               cursor: 'pointer',
-              transition: 'box-shadow 0.2s ease, transform 0.2s ease',
+              transition: 'box-shadow 0.25s ease, transform 0.25s ease',
               '&:hover': {
                 zIndex: 2,
                 boxShadow: theme.shadows[3],

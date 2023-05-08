@@ -22,13 +22,6 @@ const ListSubheader = styled(props => <MuiListSubheader component='li' {...props
   transition: 'padding-left .25s ease-in-out'
 }))
 
-const TypographyHeaderText = styled(Typography)({
-  fontSize: '0.75rem',
-  lineHeight: 'normal',
-  letterSpacing: '0.21px',
-  textTransform: 'uppercase'
-})
-
 const VerticalNavSectionTitle = props => {
   // ** Props
   const { item, navHover, settings, collapsedNavWidth, navigationBorderWidth } = props
@@ -52,9 +45,9 @@ const VerticalNavSectionTitle = props => {
         {navCollapsed && !navHover ? (
           <Icon icon='tabler:separator' />
         ) : (
-          <TypographyHeaderText noWrap>
+          <Typography noWrap variant='caption' sx={{ textTransform: 'uppercase' }}>
             <Translations text={item.sectionTitle} />
-          </TypographyHeaderText>
+          </Typography>
         )}
       </ListSubheader>
     </CanViewNavSectionTitle>
