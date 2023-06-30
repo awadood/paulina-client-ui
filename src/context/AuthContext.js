@@ -34,7 +34,7 @@ const AuthProvider = ({ children }) => {
                     .get(authConfig.meEndpoint)
                     .then(async response => {
                         setLoading(false)
-                        setUser({ ...response.data.userData })
+                        setUser({ ...response.data })
                     })
                     .catch(() => {
                         localStorage.removeItem('userData')
