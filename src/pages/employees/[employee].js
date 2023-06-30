@@ -36,7 +36,7 @@ import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { loadDepartments, loadDesignations } from 'src/store/app/auth'
 import { createEmployee, findEmployee, updateEmployee } from 'src/store/app/employees'
 import { loadServices } from 'src/store/app/services'
-import { ROUTE_EMPLOYEES, ROUTE_SYSTEM } from 'src/utility/routes'
+import { ROUTE_EMPLOYEES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
@@ -187,10 +187,7 @@ const EmployeeForm = props => {
         <DatePickerWrapper>
             <Breadcrumbs
                 title={t(`lb_${+router.query.employee > 0 ? 'update' : 'new'}_employee`)}
-                links={[
-                    { title: t('system'), href: ROUTE_SYSTEM },
-                    { title: t('employees'), href: ROUTE_EMPLOYEES }
-                ]}
+                links={[{ title: t('employees'), href: ROUTE_EMPLOYEES }]}
             />
             <Card>
                 {props.api.loading && <LinearProgress />}

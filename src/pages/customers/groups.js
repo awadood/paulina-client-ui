@@ -18,7 +18,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { deleteCustomerGroup, loadCustomerGroups } from 'src/store/app/customers'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_SYSTEM, ROUTE_CUSTOMERS } from 'src/utility/routes'
+import { ROUTE_CUSTOMERS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
 
@@ -128,13 +128,7 @@ const CustomerGroups = props => {
 
     return (
         <Fragment>
-            <Breadcrumbs
-                title={t('btn_customer_groups')}
-                links={[
-                    { title: t('system'), href: ROUTE_SYSTEM },
-                    { title: t('customers'), href: ROUTE_CUSTOMERS }
-                ]}
-            />
+            <Breadcrumbs title={t('btn_customer_groups')} links={[{ title: t('customers'), href: ROUTE_CUSTOMERS }]} />
 
             <Card>
                 {props.api.loading && <LinearProgress />}

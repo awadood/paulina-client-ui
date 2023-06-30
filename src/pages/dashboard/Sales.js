@@ -204,7 +204,6 @@ const Sales = () => {
                 columns={columns}
                 paginationModel={paginationModel}
                 onPaginationModelChange={setPaginationModel}
-                pageSizeOptions={pageSizeOptions}
                 disableSelectionOnClick
                 rowsPerPageOptions={[6, 10, 25, 50]}
                 onPageSizeChange={newPageSize => setPageSize(newPageSize)}

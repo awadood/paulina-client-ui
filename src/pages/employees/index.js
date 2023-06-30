@@ -1,6 +1,6 @@
 // ** React Imports
 import Link from 'next/link'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { connect } from 'react-redux'
@@ -137,7 +137,7 @@ const Employees = props => {
                             </IconButton>
                         </Tooltip>
                         <Tooltip title={<Trans i18nKey='tt_s_edit' />}>
-                            <IconButton size='small' component={Link} href={`${ROUTE_EMPLOYEES}/profile/1}`}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_EMPLOYEES}/${row.id}`}>
                                 <Icon icon='tabler:pencil' fontSize={20} />
                             </IconButton>
                         </Tooltip>

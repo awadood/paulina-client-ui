@@ -16,7 +16,7 @@ import TrialBalance from './TrialBalance'
 
 const Accounts = () => {
     const { t } = useTranslation()
-    const [value, setValue] = useState('2')
+    const [value, setValue] = useState('1')
 
     return (
         <Card>
