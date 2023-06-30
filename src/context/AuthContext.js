@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 // ** Source Imports
 import authConfig from 'src/configs/auth'
 import httpClient from 'src/store/http-client'
+import { isUserLoggedIn } from 'src/utility/Utils'
 
 // ** Defaults
 const defaultProvider = {
@@ -27,25 +28,16 @@ const AuthProvider = ({ children }) => {
     const router = useRouter()
     useEffect(() => {
         const initAuth = async () => {
-            const storedToken = window.localStorage.getItem(authConfig.storageTokenKeyName)
-            if (storedToken) {
+            if (isUserLoggedIn()) {
                 setLoading(true)
                 await httpClient
-                    .get(authConfig.meEndpoint, {
-                        headers: {
-                            // it is not in use as of now
-                            Authorization: storedToken
-                        }
-                    })
+                    .get(authConfig.meEndpoint)
                     .then(async response => {
                         setLoading(false)
-                        // role and access token should not be added here. e.g setUser({ ...response.data.userData })
-                        setUser({ ...response.data, role: 'admin', accessToken: 'accessToken' })
+                        setUser({ ...response.data.userData })
                     })
                     .catch(() => {
                         localStorage.removeItem('userData')
-                        localStorage.removeItem('refreshToken')
-                        localStorage.removeItem('accessToken')
                         setUser(null)
                         setLoading(false)
                         if (authConfig.onTokenExpiration === 'logout' && !router.pathname.includes('login')) {
@@ -62,35 +54,35 @@ const AuthProvider = ({ children }) => {
     }, [])
 
     const handleLogin = (params, errorCallback) => {
-        httpClient
-            .post(authConfig.loginEndpoint, params)
-            .then(async response => {
-                console.log(response)
-                // i should not add role and access token, it should already be there in userData
-                const userData = { ...response.data, role: 'admin', accessToken: 'accessToken' }
-                setUser(userData)
-                // params.remember_me ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
-                window.localStorage.setItem(authConfig.storageTokenKeyName, userData.accessToken)
-                window.localStorage.setItem('userData', JSON.stringify(userData))
+        httpClient.get(authConfig.csrfCookie).then(() => {
+            httpClient
+                .post(authConfig.loginEndpoint, params)
+                .then(async response => {
+                    console.log(response)
+                    const userData = { ...response.data }
+                    setUser(userData)
+                    //i should consider refreshing cookie on cookie expiry if remember_me is checked. Or remove remeber me
+                    // params.remember_me ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
+                    window.localStorage.setItem(authConfig.storageTokenKeyName, userData.accessToken)
+                    window.localStorage.setItem('userData', JSON.stringify(userData))
 
-                // default code
-                // params.rememberMe ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
-                // setUser({ ...response.data.userData })
-                // params.rememberMe ? window.localStorage.setItem('userData', JSON.stringify(response.data.userData)) : null
-                const returnUrl = router.query.returnUrl
-                const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
-                router.replace(redirectURL)
-            })
-            .catch(error => {
-                if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
-                if ([422].includes(error.response?.status)) toast.error(error.response.data.message)
-                console.log(error)
-                if (errorCallback) errorCallback(error)
-            })
+                    const returnUrl = router.query.returnUrl
+                    const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
+                    router.replace(redirectURL)
+                })
+                .catch(error => {
+                    if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
+                    if ([422].includes(error.response?.status)) toast.error(error.response.data.message)
+                    console.log(error)
+                    if (errorCallback) errorCallback(error)
+                })
+        })
     }
 
     const handleLogout = () => {
-        httpClient.post(authConfig.logoutEndpoint).catch(error => console.log(error))
+        httpClient.get(authConfig.csrfCookie).then(() => {
+            httpClient.post(authConfig.logoutEndpoint).catch(error => console.log(error))
+        })
         setUser(null)
         window.localStorage.removeItem('userData')
         window.localStorage.removeItem(authConfig.storageTokenKeyName)

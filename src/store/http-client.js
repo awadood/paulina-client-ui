@@ -3,7 +3,7 @@ import axios from 'axios'
 const httpClientConfig = {
     baseURL: process.env.API_BASE_URL,
     timeout: 30000,
-    withCredentials: true,
+    withCredentials: true
     // xsrfHeaderName: "X-XSRF-Token",
     /*transformResponse: [
         function (data) {
@@ -15,10 +15,10 @@ const httpClientConfig = {
             return data
         }
     ],*/
-    headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-    }
+    // headers: {
+    //     'Content-Type': 'application/json',
+    //     'X-Requested-With': 'XMLHttpRequest'
+    // }
 }
 
 // define the api
