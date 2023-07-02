@@ -47,7 +47,6 @@ const UserDropdown = props => {
     useEffect(() => {
         if (isUserLoggedIn() !== null) {
             setUserData(JSON.parse(localStorage.getItem('userData')))
-            props.loadProfile()
         }
 
         //call APIs immediately for faster retrieval of data
