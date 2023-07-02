@@ -41,7 +41,6 @@ const AuthProvider = ({ children }) => {
                         setUser(null)
                         setLoading(false)
                         if (authConfig.onTokenExpiration === 'logout' && !router.pathname.includes('login')) {
-                            console.log('i am going to login')
                             router.replace('/login')
                         }
                     })
@@ -54,29 +53,32 @@ const AuthProvider = ({ children }) => {
     }, [])
 
     const handleLogin = (params, errorCallback) => {
-        httpClient.get(authConfig.csrfCookie).then(() => {
-            httpClient
-                .post(authConfig.loginEndpoint, params)
-                .then(async response => {
-                    console.log(response)
-                    const userData = { ...response.data }
-                    setUser(userData)
-                    //i should consider refreshing cookie on cookie expiry if remember_me is checked. Or remove remeber me
-                    // params.remember_me ? window.localStorage.setItem(authConfig.storageTokenKeyName, response.data.accessToken) : null
-                    window.localStorage.setItem(authConfig.storageTokenKeyName, userData.accessToken)
-                    window.localStorage.setItem('userData', JSON.stringify(userData))
+        httpClient
+            .get(authConfig.csrfCookie)
+            .then(() => {
+                httpClient
+                    .post(authConfig.loginEndpoint, params)
+                    .then(async response => {
+                        console.log(response)
+                        const userData = { ...response.data }
+                        setUser(userData)
+                        //i should consider refreshing cookie on cookie expiry if remember_me is checked. Or remove remeber me
+                        window.localStorage.setItem('userData', JSON.stringify(userData))
 
-                    const returnUrl = router.query.returnUrl
-                    const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
-                    router.replace(redirectURL)
-                })
-                .catch(error => {
-                    if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
-                    if ([422].includes(error.response?.status)) toast.error(error.response.data.message)
-                    console.log(error)
-                    if (errorCallback) errorCallback(error)
-                })
-        })
+                        const returnUrl = router.query.returnUrl
+                        const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
+                        router.replace(redirectURL)
+                    })
+                    .catch(error => {
+                        if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
+                        if ([422].includes(error.response?.status)) toast.error(error.response.data.message)
+                        console.log(error)
+                        if (errorCallback) errorCallback(error)
+                    })
+            })
+            .catch(error => {
+                if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
+            })
     }
 
     const handleLogout = () => {

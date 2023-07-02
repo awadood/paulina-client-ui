@@ -38,6 +38,7 @@ const authSlice = createSlice({
 
     reducers: {
         userLoggedIn: (auth, action) => {
+            //TODO should use spread operator. update config object if a single config value is updated
             auth.user.ability = action.payload.responseData.ability
             auth.user.permissions = action.payload.responseData.permissions
             auth.user.client = action.payload.responseData.client

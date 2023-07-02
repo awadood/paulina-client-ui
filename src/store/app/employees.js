@@ -45,6 +45,7 @@ export const { employeesReceived, employeeCreated, employeeFound, employeeUpdate
 
 //-- Action Creators
 
+//TODO what to do with departments
 export const loadDepartments = () => (dispatch, getState) => {
     dispatch(
         apiCallBegan({

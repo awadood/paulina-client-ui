@@ -1,6 +1,7 @@
 import moment from 'moment'
 import toast from 'react-hot-toast'
 
+import authConfig from 'src/configs/auth'
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from 'src/store/app/api'
 import { logout } from 'src/store/app/auth'
 import httpClient from 'src/store/http-client'
@@ -36,13 +37,10 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         let response = null
         switch (method) {
             case "delete":
-                response = await httpClient.delete(url)
-                break
             case "post":
-                response = await httpClient.post(url, data || [])
-                break
             case "put":
-                response = await httpClient.put(url, data || [])
+                await httpClient.get(authConfig.csrfCookie)
+                response = await httpClient[method](url, data || {})
                 break
             default:
                 response = await httpClient.get(url, data || {})

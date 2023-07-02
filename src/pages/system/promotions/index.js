@@ -14,7 +14,8 @@ import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { loadPromotions } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
+import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
+import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
 
 const status = {
@@ -132,6 +133,8 @@ const Promotions = props => {
 
     return (
         <Fragment>
+            <Breadcrumbs title={t('system_promotions')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
+
             <Card>
                 <DataGrid
                     autoHeight
