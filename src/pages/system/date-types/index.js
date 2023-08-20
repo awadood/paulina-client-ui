@@ -6,7 +6,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteDateType, loadDateTypes } from 'src/store/app/date-types'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const DateTypes = props => {
     // ** States
@@ -131,22 +130,15 @@ const DateTypes = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.dateTypes}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_date_type'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                            clearSearch: () => filterData(props.dateTypes, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.dateTypes, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_date_type'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                        clearSearch: () => filterData(props.dateTypes, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.dateTypes, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
                 <DateTypeModalForm formModal={formModal} setFormModal={setFormModal} dateType={dateType} setSearchValue={setSearchValue} />

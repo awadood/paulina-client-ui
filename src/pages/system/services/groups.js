@@ -6,7 +6,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteServiceGroup, loadServiceGroups } from 'src/store/app/services'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SERVICES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const ServiceGroups = props => {
     // ** States
@@ -137,22 +136,15 @@ const ServiceGroups = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.serviceGroups}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_service_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                            clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_service_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                        clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
                 <GroupModalForm

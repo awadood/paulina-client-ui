@@ -6,8 +6,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { connect } from 'react-redux'
 
 // ** MUI Imports
-import { AvatarGroup, Box, Button, Card, CardContent, Grid, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import { Box, Button, Card, CardContent, Grid, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -24,7 +23,7 @@ import { loadEmployees } from 'src/store/app/employees'
 import { deleteUser, loadRoles, loadUsers } from 'src/store/app/users'
 import { filterData } from 'src/utility/Utils'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const status = {
     SYSTEM_USER: 'success',
@@ -297,23 +296,15 @@ const Users = props => {
                         <Card>
                             {props.api.loading && <LinearProgress />}
                             <DataGrid
-                                autoHeight
-                                disableColumnMenu
-                                disableSelectionOnClick
                                 columns={columns}
                                 rows={searchValue.length ? filteredData : props.users}
                                 paginationModel={paginationModel}
-                                onPaginationModelChange={setPaginationModel}
-                                pageSizeOptions={pageSizeOptions}
-                                components={{ Toolbar: DataGridToolbar }}
-                                componentsProps={{
-                                    toolbar: {
-                                        search: searchValue,
-                                        buttons: [{ label: t('btn_new_user'), icon: 'ion:list', clickHandler: displayUserModalForm }],
-                                        clearSearch: () => filterData(props.users, '', setSearchValue, setFilteredData),
-                                        onSearchChange: event =>
-                                            filterData(props.users, event.target.value, setSearchValue, setFilteredData)
-                                    }
+                                setPaginationModel={setPaginationModel}
+                                toolbar={{
+                                    value: searchValue,
+                                    buttons: [{ label: t('btn_new_user'), icon: 'ion:list', clickHandler: displayUserModalForm }],
+                                    clearSearch: () => filterData(props.users, '', setSearchValue, setFilteredData),
+                                    onChange: event => filterData(props.users, event.target.value, setSearchValue, setFilteredData)
                                 }}
                             />
                         </Card>

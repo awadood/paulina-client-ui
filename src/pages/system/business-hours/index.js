@@ -6,23 +6,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { connect } from 'react-redux'
 
 // ** MUI Imports
-import {
-    Box,
-    Card,
-    Collapse,
-    IconButton,
-    LinearProgress,
-    Paper,
-    Table,
-    TableRow,
-    TableHead,
-    TableBody,
-    TableCell,
-    TableContainer,
-    Typography,
-    Tooltip
-} from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
+import { Box, Card, IconButton, LinearProgress, Typography, Tooltip } from '@mui/material'
 
 // ** Extensions Imports
 import moment from 'moment'
@@ -36,7 +20,7 @@ import { deleteSchedule, loadSchedules } from 'src/store/app/schedules'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
 const BusinessHours = props => {
     // ** States
@@ -194,23 +178,16 @@ const BusinessHours = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.schedules}
                     rowHeight={72}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_schedule'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_SCHEDULES}/${0}` }],
-                            clearSearch: () => filterData(props.schedules, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.schedules, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_schedule'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_SCHEDULES}/${0}` }],
+                        clearSearch: () => filterData(props.schedules, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.schedules, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>

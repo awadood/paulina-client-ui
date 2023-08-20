@@ -9,25 +9,12 @@ import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
 
 // ** MUI Imports
-import {
-    Button,
-    Card,
-    CardActions,
-    CardContent,
-    TextField,
-    FormControl,
-    FormHelperText,
-    Grid,
-    InputLabel,
-    LinearProgress,
-    MenuItem,
-    Select
-} from '@mui/material'
+import { Button, Card, CardActions, CardContent, TextField, FormControl, FormHelperText, Grid, LinearProgress } from '@mui/material'
 
 // ** Source Import
 import { addItems, findProduct } from 'src/store/app/inventory'
 import { ROUTE_SYSTEM_INVENTORY, ROUTE_SYSTEM } from 'src/utility/routes'
-import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
+import { MESSAGES, STR_MAX_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
 

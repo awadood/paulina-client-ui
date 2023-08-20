@@ -6,7 +6,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteProductGroup, loadProductGroups } from 'src/store/app/inventory'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_INVENTORY } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const ProductGroups = props => {
     // ** States
@@ -137,22 +136,15 @@ const ProductGroups = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.productGroups}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_product_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                            clearSearch: () => filterData(props.productGroups, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.productGroups, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_product_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                        clearSearch: () => filterData(props.productGroups, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.productGroups, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
                 <GroupModalForm

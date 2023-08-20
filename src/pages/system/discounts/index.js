@@ -7,7 +7,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteDiscount, loadDiscounts } from 'src/store/app/discounts'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_DISCOUNTS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const Discounts = props => {
     // ** States
@@ -154,22 +153,15 @@ const Discounts = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.discounts}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_discount'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_DISCOUNTS}/${0}` }],
-                            clearSearch: () => filterData(props.discounts, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.discounts, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_discount'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_DISCOUNTS}/${0}` }],
+                        clearSearch: () => filterData(props.discounts, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.discounts, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>

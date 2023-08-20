@@ -7,7 +7,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteService, loadServices } from 'src/store/app/services'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SERVICES, ROUTE_SYSTEM_SERVICES_GROUPS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const Services = props => {
     // ** States
@@ -174,25 +173,18 @@ const Services = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.services}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [
-                                { label: t('btn_service_groups'), icon: 'ion:list', href: `${ROUTE_SYSTEM_SERVICES_GROUPS}` },
-                                { label: t('btn_new_service'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_SERVICES}/${0}` }
-                            ],
-                            clearSearch: () => filterData(props.services, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.services, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [
+                            { label: t('btn_service_groups'), icon: 'ion:list', href: `${ROUTE_SYSTEM_SERVICES_GROUPS}` },
+                            { label: t('btn_new_service'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_SERVICES}/${0}` }
+                        ],
+                        clearSearch: () => filterData(props.services, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.services, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>

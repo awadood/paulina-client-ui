@@ -6,7 +6,6 @@ import { connect } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -20,7 +19,7 @@ import { deleteExpense, loadExpenses } from 'src/store/app/expenses'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions, longTextSx } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
 const Expenses = props => {
     // ** States
@@ -142,22 +141,15 @@ const Expenses = props => {
             <Card>
                 {props.api.loading && <LinearProgress />}
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : props.expenses}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_expense'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                            clearSearch: () => filterData(props.expenses, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(props.expenses, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_expense'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                        clearSearch: () => filterData(props.expenses, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(props.expenses, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
                 <ExpenseModalForm formModal={formModal} setFormModal={setFormModal} expense={expense} setSearchValue={setSearchValue} />

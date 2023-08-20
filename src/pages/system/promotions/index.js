@@ -7,7 +7,6 @@ import moment from 'moment'
 
 // ** MUI Imports
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
-import { DataGrid } from '@mui/x-data-grid'
 
 // ** Source Imports
 import CustomChip from 'src/@core/components/mui/chip'
@@ -16,7 +15,7 @@ import { loadPromotions } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import DataGridToolbar, { pageSizeOptions } from 'src/views/pages/data-grid/DataGridToolbar'
+import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
 const status = {
     Scheduled: 'warning',
@@ -137,22 +136,15 @@ const Promotions = props => {
 
             <Card>
                 <DataGrid
-                    autoHeight
-                    disableColumnMenu
-                    disableSelectionOnClick
                     columns={columns}
                     rows={searchValue.length ? filteredData : promotions}
                     paginationModel={paginationModel}
-                    onPaginationModelChange={setPaginationModel}
-                    pageSizeOptions={pageSizeOptions}
-                    components={{ Toolbar: DataGridToolbar }}
-                    componentsProps={{
-                        toolbar: {
-                            search: searchValue,
-                            buttons: [{ label: t('btn_new_promotion'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_PROMOTIONS}/${0}` }],
-                            clearSearch: () => filterData(promotions, '', setSearchValue, setFilteredData),
-                            onSearchChange: event => filterData(promotions, event.target.value, setSearchValue, setFilteredData)
-                        }
+                    setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        value: searchValue,
+                        buttons: [{ label: t('btn_new_promotion'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_PROMOTIONS}/${0}` }],
+                        clearSearch: () => filterData(promotions, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(promotions, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>
