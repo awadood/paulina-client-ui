@@ -90,7 +90,7 @@ const settings = [
 
 const StyledCardContent = styled(CardContent)(({ theme }) => ({
     paddingTop: `${theme.spacing(20)}`,
-    paddingBottom: `${theme.spacing(0)} !important`,
+    paddingBottom: `${theme.spacing(10)} !important`,
     [theme.breakpoints.up('sm')]: {
         paddingLeft: `${theme.spacing(20)} !important`,
         paddingRight: `${theme.spacing(20)} !important`
