@@ -7,5 +7,5 @@ export default {
     csrfCookie: CSRF_COOKIE,
     registerEndpoint: '/jwt/register',
     storageTokenKeyName: 'accessToken',
-    onTokenExpiration: 'refreshToken' // logout | refreshToken
+    onTokenExpiration: 'logout' // logout | refreshToken
 }
