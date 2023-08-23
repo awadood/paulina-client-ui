@@ -104,7 +104,7 @@ const VerticalNavHeader = props => {
             />
           </svg>
           <HeaderTitle variant='h4' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
-            {themeConfig.templateName}
+            <img src='/images/logos/paulina.svg' height={20} />
           </HeaderTitle>
         </LinkStyled>
       )}
