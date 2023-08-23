@@ -23,7 +23,7 @@ code[class*='language-'] {
     padding: 0;
 }
 
-/*.swal2-container {
+.swal2-container {
     z-index: 1500 !important;
 }
 
@@ -33,4 +33,4 @@ code[class*='language-'] {
 
 .swal2-styled.swal2-cancel {
     background-color: #28c76f !important;
-}*/
+}
