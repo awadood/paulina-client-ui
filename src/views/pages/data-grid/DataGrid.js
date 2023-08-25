@@ -16,7 +16,7 @@ const MuiDataGrid = props => {
         <DataGrid
             autoHeight
             disableColumnMenu
-            disableSelectionOnClick
+            disableRowSelectionOnClick
             pageSizeOptions={pageSizes || pageSizeOptions}
             slots={{ toolbar: DataGridToolbar }}
             slotProps={{ toolbar }}
