@@ -77,6 +77,7 @@ const VerticalNavHeader = props => {
         <LinkStyled href='/'>
           <img src='/images/logos/logo.svg' height={25} />
           <HeaderTitle variant='h4' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
+            <img src="/images/logos/paulina.svg" height={18} />
           </HeaderTitle>
         </LinkStyled>
       )}
