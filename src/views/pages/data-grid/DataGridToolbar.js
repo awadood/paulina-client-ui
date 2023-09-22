@@ -49,7 +49,7 @@ const DataGridToolbar = props => {
                 flexWrap: 'wrap',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                p: theme => theme.spacing(2, 5, 4, 5)
+                p: theme => theme.spacing(4, 5, 4, 5)
             }}
         >
             <Box sx={{ gap: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'start', justifyContent: 'start' }}>{renderButtons()}</Box>
