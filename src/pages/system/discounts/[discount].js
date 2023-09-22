@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Fragment, useEffect, useState } from 'react'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
@@ -38,8 +38,10 @@ const FIXED = 'FIXED'
 const PERCENTAGE = 'PERCENTAGE'
 const NEW_PRICE = 'NEW_PRICE'
 
-//{ formModal, setFormModal, discounts, createDiscount, updateDiscount } = props
-const DiscountForm = props => {
+const DiscountForm = () => {
+    const customerGroups = useSelector(state => state.customers.groups.data)
+    const api = useSelector(state => state.api)
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const router = useRouter()
     const [formikInitialValues, setFormikInitialValues] = useState({
@@ -89,17 +91,17 @@ const DiscountForm = props => {
             }
 
             if (+router.query.discount > 0) {
-                props.updateDiscount(payload, handleUpsertDiscount, handleValidationErrors)
+                dispatch(updateDiscount(payload, handleUpsertDiscount, handleValidationErrors))
             } else {
-                props.createDiscount(payload, handleUpsertDiscount, handleValidationErrors)
+                dispatch(createDiscount(payload, handleUpsertDiscount, handleValidationErrors))
             }
         }
     })
 
     useEffect(() => {
-        props.loadCustomerGroups()
+        dispatch(loadCustomerGroups())
 
-        if (router.isReady && +router.query.discount > 0) props.findDiscount(router.query.discount, handleFindDiscount, null)
+        if (router.isReady && +router.query.discount > 0) dispatch(findDiscount(router.query.discount, handleFindDiscount, null))
     }, [router.isReady])
 
     return (
@@ -112,7 +114,7 @@ const DiscountForm = props => {
                 ]}
             />
             <Card>
-                {props.api.loading && <LinearProgress />}
+                {api.loading && <LinearProgress />}
                 <form onSubmit={formik.handleSubmit}>
                     <CardContent>
                         <Grid container spacing={5}>
@@ -141,7 +143,7 @@ const DiscountForm = props => {
                                         onChange={event => formik.setFieldValue('customer_group_id', +event.target.value)}
                                     >
                                         <MenuItem value={-1}>{t('lb_any')}</MenuItem>
-                                        {props.customerGroups.map((group, index) => (
+                                        {customerGroups.map((group, index) => (
                                             <MenuItem key={index} value={group.id}>
                                                 {group.name}
                                             </MenuItem>
@@ -202,8 +204,8 @@ const DiscountForm = props => {
                         </Grid>
                     </CardContent>
                     <CardActions sx={{ mb: 2 }}>
-                        <Button variant='contained' type='submit' disabled={props.api.loading} sx={{ mr: 4 }}>
-                            {props.api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
+                        <Button variant='contained' type='submit' disabled={api.loading} sx={{ mr: 4 }}>
+                            {api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
                         </Button>
                         <Button variant='outlined' component={Link} href={ROUTE_SYSTEM_DISCOUNTS}>
                             <Trans i18nKey='btn_cancel' />
@@ -215,17 +217,4 @@ const DiscountForm = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    discounts: state.discounts,
-    customerGroups: state.customers.groups.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadCustomerGroups: () => dispatch(loadCustomerGroups()),
-    createDiscount: (payload, successHandler, errorHandler) => dispatch(createDiscount(payload, successHandler, errorHandler)),
-    updateDiscount: (payload, successHandler, errorHandler) => dispatch(updateDiscount(payload, successHandler, errorHandler)),
-    findDiscount: (payload, successHandler, errorHandler) => dispatch(findDiscount(payload, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(DiscountForm)
+export default DiscountForm

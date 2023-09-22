@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
@@ -21,15 +21,18 @@ import { ROUTE_SYSTEM, ROUTE_SYSTEM_DISCOUNTS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
-const Discounts = props => {
+const Discounts = () => {
     // ** States
+    const discounts = useSelector(state => state.discounts.data)
+    const api = useSelector(state => state.api)
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
 
     useEffect(() => {
-        props.loadDiscounts()
+        dispatch(loadDiscounts())
     }, [])
 
     const handleDeleteDiscount = (/*{ payload, response }*/) => {
@@ -47,7 +50,7 @@ const Discounts = props => {
             confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteDiscount(discountId, handleDeleteDiscount)
+                dispatch(deleteDiscount(discountId, handleDeleteDiscount))
             }
         })
     }
@@ -151,17 +154,17 @@ const Discounts = props => {
             <Breadcrumbs title={t('system_discounts')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
             <Card>
-                {props.api.loading && <LinearProgress />}
+                {api.loading && <LinearProgress />}
                 <DataGrid
                     columns={columns}
-                    rows={searchValue.length ? filteredData : props.discounts}
+                    rows={searchValue.length ? filteredData : discounts}
                     paginationModel={paginationModel}
                     setPaginationModel={setPaginationModel}
                     toolbar={{
                         value: searchValue,
                         buttons: [{ label: t('btn_new_discount'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_DISCOUNTS}/${0}` }],
-                        clearSearch: () => filterData(props.discounts, '', setSearchValue, setFilteredData),
-                        onChange: event => filterData(props.discounts, event.target.value, setSearchValue, setFilteredData)
+                        clearSearch: () => filterData(discounts, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(discounts, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>
@@ -169,14 +172,4 @@ const Discounts = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    discounts: state.discounts.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadDiscounts: () => dispatch(loadDiscounts()),
-    deleteDiscount: (discountId, callback) => dispatch(deleteDiscount(discountId, callback))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(Discounts)
+export default Discounts
