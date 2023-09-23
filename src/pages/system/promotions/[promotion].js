@@ -2,50 +2,44 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Fragment, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import toast from 'react-hot-toast'
+import { useFormik } from 'formik'
+import * as yup from 'yup'
 
 // ** MUI Imports
 import {
-    Avatar,
     Box,
     Card,
     Button,
-    Checkbox,
+    CardActions,
     CardContent,
     CardHeader,
+    Checkbox,
     Divider,
     FormControl,
     FormControlLabel,
-    Grid,
-    InputAdornment,
+    FormHelperText,
     IconButton,
     InputLabel,
-    LinearProgress,
-    OutlinedInput,
+    Grid,
+    MenuItem,
+    Select,
     TextField,
+    Tooltip,
     Typography
 } from '@mui/material'
-import { styled, useTheme } from '@mui/material/styles'
-import { Timeline, TimelineConnector, TimelineContent, TimelineDot, TimelineItem, TimelineSeparator } from '@mui/lab'
+import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
-import CustomAvatar from 'src/@core/components/mui/avatar'
+import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import LoadingSm from 'src/views/pages/progress'
 
-const RulesLine = styled(Timeline)({
-    paddingLeft: 0,
-    paddingRight: 0,
-    '& .MuiTimelineItem-root': {
-        width: '100%',
-        '&:before': {
-            display: 'none'
-        }
-    }
-})
-
-const rules = [
+const sampleRules = [
     {
         conditions: [
             {
@@ -102,47 +96,195 @@ const rules = [
 
 const PromotionForm = () => {
     // ** State
+    const api = useSelector(state => state.api)
     const router = useRouter()
+    const dispatch = useDispatch()
     const { t } = useTranslation()
-    const theme = useTheme()
+    const [rules, setRules] = useState(sampleRules)
+    const coreTheme = useTheme()
+    // const [formikInitialValues, setFormikInitialValues] = useState({
+    //     name: ''
+    // })
 
-    const renderRule = rule => {
-        return rules.map((rule, r) => {
-            return rule['conditions'].map((condition, c1) => {
-                if (condition['type'] === 'rule_condition_combine') {
-                    return condition['conditions'].map((conditionL2, c2) => {
-                        return <Typography>{conditionL2['type']}</Typography>
-                    })
-                } else {
-                    return <Typography>{condition['type']}</Typography>
-                }
+    // const handleUpsertPromotion = (/*{ payload, response }*/) => {
+    //     router.replace(ROUTE_SYSTEM_PROMOTIONS)
+
+    //     let messageId = 'msg_created'
+    //     if (+router.query.promotion > 0) {
+    //         messageId = 'msg_updated'
+    //     }
+    //     toast.success(t(messageId))
+    // }
+
+    const handleFindPromotion = ({ response }) => {
+        const promotion = response.data
+        if (promotion) {
+            setFormikInitialValues({
+                id: promotion.id,
+                name: promotion.name,
+                amount: promotion.amount,
+                promotion_type_code: promotion.promotion_type_code,
+                customer_group_id: promotion.customer_group_id ?? -1,
+                active: promotion.active
             })
+        }
+    }
+
+    // const formik = useFormik({
+    //     enableReinitialize: true,
+    //     initialValues: formikInitialValues,
+
+    //     validationSchema: yup.object().shape({
+    //         name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+    //         amount: yup.number().required().positive(),
+    //         promotion_type_code: yup.string().required()
+    //     }),
+    //     onSubmit: (values, { setErrors }) => {
+    //         const payload = { ...values, customer_group_id: values.customer_group_id === -1 ? null : values.customer_group_id }
+    //         const handleValidationErrors = ({ /*payload,*/ error }) => {
+    //             if (error.status === 422) setErrors(error.data.errors)
+    //         }
+
+    //         if (+router.query.promotion > 0) {
+    //             dispatch(updatePromotion(payload, handleUpsertPromotion, handleValidationErrors))
+    //         } else {
+    //             dispatch(createPromotion(payload, handleUpsertPromotion, handleValidationErrors))
+    //         }
+    //     }
+    // })
+
+    const addRule = () => {
+        const newRules = JSON.parse(JSON.stringify(rules))
+        newRules.push(newRules[newRules.length - 1])
+        setRules(newRules)
+    }
+
+    const deleteRule = ruleIndex => {
+        const newRules = JSON.parse(JSON.stringify(rules))
+        newRules.splice(ruleIndex, 1)
+        setRules(newRules)
+    }
+
+    const Conditions = ({ conditions }) => {
+        if (conditions.length === 0) {
+            return (
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
+                        <Tooltip title='Remove this and its nested conditions'>
+                            <IconButton>
+                                <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                </Box>
+            )
+        }
+        return conditions.map((condition, i) => {
+            return (
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
+                        {condition.type === 'rule_condition_combine' && (
+                            <>
+                                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                                <FormControl size='small'>
+                                    <Select defaultValue=''>
+                                        <MenuItem value={10}>any</MenuItem>
+                                        <MenuItem value={20}>all</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
+                                <FormControl size='small'>
+                                    <Select defaultValue=''>
+                                        <MenuItem value={true}>true</MenuItem>
+                                        <MenuItem value={false}>false</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <Tooltip title='Remove this and its nested conditions'>
+                                    <IconButton>
+                                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                                    </IconButton>
+                                </Tooltip>
+                            </>
+                        )}
+
+                        {condition.type !== 'rule_condition_combine' && (
+                            <>
+                                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                                <FormControl size='small'>
+                                    <Select defaultValue=''>
+                                        <MenuItem value={10}>the service</MenuItem>
+                                        <MenuItem value={20}>the product</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <FormControl size='small'>
+                                    <Select defaultValue=''>
+                                        <MenuItem value='is'>is</MenuItem>
+                                        <MenuItem value='is not'>is not</MenuItem>
+                                        <MenuItem value='is one of'>is one of</MenuItem>
+                                        <MenuItem value='is not one of'>is not one of</MenuItem>
+                                        <MenuItem value='belongs to'>belongs to</MenuItem>
+                                        <MenuItem value='does not belong to'>does not belong to</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <FormControl size='small'>
+                                    <Select defaultValue=''>
+                                        <MenuItem value='Hair Cut'>Hair Cut</MenuItem>
+                                        <MenuItem value='Hair Color'>Hair Color</MenuItem>
+                                        <MenuItem value='Manicure'>Manicure</MenuItem>
+                                        <MenuItem value='Pedicure'>Pedicure</MenuItem>
+                                    </Select>
+                                </FormControl>
+                                <Tooltip title='Remove this and its nested conditions'>
+                                    <IconButton>
+                                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                                    </IconButton>
+                                </Tooltip>
+                            </>
+                        )}
+                    </Box>
+                    {condition.type === 'rule_condition_combine' && <Conditions conditions={condition.conditions} />}
+                </Box>
+            )
         })
     }
-    const data = [
-        {
-            progress: 64,
-            stats: '$545.69',
-            title: 'Earnings',
-            avatarIcon: 'tabler:currency-dollar'
-        },
-        {
-            progress: 59,
-            title: 'Profit',
-            stats: '$256.34',
-            avatarColor: 'info',
-            progressColor: 'info',
-            avatarIcon: 'tabler:chart-pie-2'
-        },
-        {
-            progress: 22,
-            stats: '$74.19',
-            title: 'Expense',
-            avatarColor: 'error',
-            progressColor: 'error',
-            avatarIcon: 'tabler:brand-paypal'
-        }
-    ]
+
+    const Actions = ({ actions }) => {
+        //{ discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
+        return actions.map((action, i) => {
+            return (
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(0, 8, 0, 8) }}>
+                        <FormControl size='small'>
+                            <Select defaultValue=''>
+                                <MenuItem value={20}>A percentage of</MenuItem>
+                                <MenuItem value={10}>A fixed value of</MenuItem>
+                                <MenuItem value={20}>A new price of</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <FormControl>
+                            <TextField size='small' value={''} label='value' />
+                        </FormControl>
+                        <FormControl size='small'>
+                            <Select defaultValue=''>
+                                <MenuItem value={10}>on the service</MenuItem>
+                                <MenuItem value={20}>on the product</MenuItem>
+                            </Select>
+                        </FormControl>
+                        <Tooltip title='Remove this discount'>
+                            <IconButton>
+                                <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                </Box>
+            )
+        })
+    }
+
+    useEffect(() => {
+        if (router.isReady && +router.query.promotion > 0) dispatch(findPromotion(router.query.promotion, handleFindPromotion, null))
+    }, [router.isReady])
+
     return (
         <Fragment>
             <Breadcrumbs
@@ -153,125 +295,80 @@ const PromotionForm = () => {
                 ]}
             />
             <Card>
-                <CardContent>
-                    <Grid container spacing={6}>
-                        <Grid item xs={12} md={8} xl={6}>
-                            <Grid container spacing={6}>
-                                <Grid item xs={12}>
-                                    <TextField fullWidth id='descripton' value={''} label={t('lb_pr_desc')} placeholder={t('ph_pr_desc')} />
-                                </Grid>
-                                <Grid item xs={6}>
-                                    <TextField
-                                        fullWidth
-                                        name='expiry'
-                                        value={'expiry'}
-                                        autoComplete='off'
-                                        label='Expiry Date'
-                                        placeholder='MM/YY'
-                                    />
-                                </Grid>
-                                <Grid item xs={6}>
-                                    <TextField fullWidth name='cvc' value={'cvc'} label='CVC Code' autoComplete='off' />
+                <form onSubmit={e => e.preventDefault()}>
+                    <CardHeader title={t('lb_basic_info')} />
+                    <CardContent>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} md={8} xl={6}>
+                                <Grid container spacing={5}>
+                                    <Grid item xs={12}>
+                                        <FormControl fullWidth required sx={{ mb: 1 }}>
+                                            <TextField
+                                                fullWidth
+                                                id='descripton'
+                                                value={''}
+                                                label={t('lb_pr_desc')}
+                                                placeholder={t('ph_pr_desc')}
+                                            />
+                                            <FormHelperText sx={{ color: 'error.main' }}>formik.errors.name</FormHelperText>
+                                        </FormControl>
+                                    </Grid>
+                                    <Grid item xs={6}>
+                                        <FormControl fullWidth required sx={{ mb: 1 }}>
+                                            <TextField
+                                                fullWidth
+                                                name='expiry'
+                                                value={'expiry'}
+                                                autoComplete='off'
+                                                label='Expiry Date'
+                                                placeholder='MM/YY'
+                                            />
+                                        </FormControl>
+                                    </Grid>
+                                    <Grid item xs={6}>
+                                        <FormControl fullWidth required sx={{ mb: 1 }}>
+                                            <TextField fullWidth name='cvc' value={'cvc'} label='CVC Code' autoComplete='off' />
+                                        </FormControl>
+                                    </Grid>
                                 </Grid>
                             </Grid>
                         </Grid>
-                    </Grid>
-                </CardContent>
+                    </CardContent>
 
-                <CardContent>
-                    <Box sx={{ mt: 6, borderRadius: 1, p: theme.spacing(4, 5), border: `1px solid ${theme.palette.divider}` }}>
-                        <Grid container spacing={6}>
-                            <Grid item xs={12}>
-                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'start' }}>
-                                    <RulesLine sx={{ my: 0, py: 0 }}>
-                                        <TimelineItem>
-                                            <TimelineSeparator>
-                                                <TimelineDot color='secondary' sx={{ mt: 1.5 }} />
-                                                <TimelineConnector />
-                                            </TimelineSeparator>
-                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
-                                                <Typography variant='body1'>If __ANY__ of the conditions are __TRUE__ X</Typography>
-                                                <Button variant='text' color='info' size='small' sx={{ left: -10 }}>
-                                                    Add Condition
-                                                </Button>
-                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
-                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
-                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
-                                                </Box>
-                                            </TimelineContent>
-                                        </TimelineItem>
-                                        <TimelineItem>
-                                            <TimelineSeparator>
-                                                <TimelineDot color='secondary' sx={{ mt: 1.5 }} />
-                                                <TimelineConnector />
-                                            </TimelineSeparator>
-                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
-                                                <Typography variant='body1'>Then apply discount(s)</Typography>
-                                                <Button variant='text' color='info' size='small' sx={{ left: -10 }}>
-                                                    Add Item
-                                                </Button>
-                                            </TimelineContent>
-                                        </TimelineItem>
-                                    </RulesLine>
-                                    <Button variant='text' size='small' sx={{ left: -10 }}>
-                                        Delete Rule
+                    <CardHeader title={t('lb_criteria')} />
+                    <CardContent>
+                        <Typography variant='body1'>If the sold items matches any of the following rule(s)</Typography>
+
+                        {rules.map((rule, i) => (
+                            <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
+                                <Conditions conditions={rule['conditions']} />
+                                <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
+                                    Apply discount(s)
+                                </Typography>
+                                <Actions actions={rule['actions']} />
+                                <CardContent sx={{ px: 8 }}>
+                                    <Button variant='tonal' size='small' color='error' onClick={() => deleteRule(i)}>
+                                        <Trans i18nKey='btn_delete_rule' />
                                     </Button>
-                                </Box>
-                            </Grid>
-                        </Grid>
-                    </Box>
-                    <Grid container spacing={6}>
-                        <Grid item xs={12} md={8} xl={6}>
-                            <Grid container spacing={6}>
-                                <Grid item xs={12}>
-                                    <Typography variant='subtitle2' sx={{ fontWeight: 500 }}>
-                                        {t('lb_criteria')}
-                                    </Typography>
-                                </Grid>
-                            </Grid>
-                            <Divider sx={{ m: '0 !important' }} />
-                        </Grid>
-                        <Grid item xs={12} md={8} xl={6}>
-                            <Grid container spacing={6}>
-                                <Grid item xs={12}>
-                                    <Typography variant='body1'>If the sold items matches any of the following rule(s)</Typography>
+                                </CardContent>
+                            </Card>
+                        ))}
+                        <Button variant='tonal' size='small' onClick={() => addRule()}>
+                            <Trans i18nKey='btn_add_rule' />
+                        </Button>
+                    </CardContent>
 
-                                    <RulesLine sx={{ my: 0, py: 0 }}>
-                                        <TimelineItem>
-                                            <TimelineSeparator>
-                                                <TimelineDot color='warning' sx={{ mt: 1.5 }} />
-                                                <TimelineConnector />
-                                            </TimelineSeparator>
-                                            <TimelineContent sx={{ pt: 0, mt: 0, mb: theme => `${theme.spacing(2)} !important` }}>
-                                                <Typography variant='body1'>If __ANY__ of the conditions are __TRUE__ X</Typography>
-                                                <Button variant='text' size='small' sx={{ left: -10 }}>
-                                                    Add Condition
-                                                </Button>
-                                                <Typography variant='body1'>Project meeting with john @10:15am</Typography>
-                                                <Box sx={{ pl: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                                    <Typography variant='body1'>Lester McCarthy (Client)</Typography>
-                                                    <Typography variant='body1'>CEO of Infibeam</Typography>
-                                                </Box>
-                                            </TimelineContent>
-                                        </TimelineItem>
+                    <Divider sx={{ m: '0 !important' }} />
 
-                                        <TimelineItem sx={{ minHeight: 0 }}>
-                                            <TimelineSeparator>
-                                                <TimelineDot color='primary' sx={{ mt: 1.5 }} />
-                                            </TimelineSeparator>
-                                            <TimelineContent sx={{ pt: 0, mt: 0 }}>
-                                                <Button variant='text' size='small' sx={{ left: -10 }}>
-                                                    Add Rule
-                                                </Button>
-                                            </TimelineContent>
-                                        </TimelineItem>
-                                    </RulesLine>
-                                </Grid>
-                            </Grid>
-                        </Grid>
-                    </Grid>
-                </CardContent>
+                    <CardActions sx={{ mb: 2 }}>
+                        <Button variant='contained' type='submit' disabled={api.loading} sx={{ mr: 4 }}>
+                            {api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
+                        </Button>
+                        <Button variant='outlined' component={Link} href={ROUTE_SYSTEM_PROMOTIONS}>
+                            <Trans i18nKey='btn_cancel' />
+                        </Button>
+                    </CardActions>
+                </form>
             </Card>
         </Fragment>
     )

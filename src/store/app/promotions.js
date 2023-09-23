@@ -41,7 +41,7 @@ const promotionSlice = createSlice({
 
 export default promotionSlice.reducer
 
-export const { promotionsReceived } = promotionSlice.actions
+export const { promotionsReceived, promotionCreated, promotionUpdated, promotionDeleted } = promotionSlice.actions
 
 //-- Action Creators
 
