@@ -165,84 +165,108 @@ const PromotionForm = () => {
         setRules(newRules)
     }
 
+    const ConditionCombine = ({ condition }) => {
+        return (
+            <>
+                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                <FormControl size='small'>
+                    <Select defaultValue=''>
+                        <MenuItem value={10}>any</MenuItem>
+                        <MenuItem value={20}>all</MenuItem>
+                    </Select>
+                </FormControl>
+                <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
+                <FormControl size='small'>
+                    <Select defaultValue=''>
+                        <MenuItem value={true}>true</MenuItem>
+                        <MenuItem value={false}>false</MenuItem>
+                    </Select>
+                </FormControl>
+                <Tooltip title={t('tt_rm_condition_combine')}>
+                    <IconButton>
+                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                    </IconButton>
+                </Tooltip>
+            </>
+        )
+    }
+
+    const ConditionSingle = ({ condition }) => {
+        return (
+            <>
+                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                <FormControl size='small'>
+                    <Select defaultValue=''>
+                        <MenuItem value={10}>the service</MenuItem>
+                        <MenuItem value={20}>the product</MenuItem>
+                    </Select>
+                </FormControl>
+                <FormControl size='small'>
+                    <Select defaultValue=''>
+                        <MenuItem value='is'>is</MenuItem>
+                        <MenuItem value='is not'>is not</MenuItem>
+                        <MenuItem value='is one of'>is one of</MenuItem>
+                        <MenuItem value='is not one of'>is not one of</MenuItem>
+                        <MenuItem value='belongs to'>belongs to</MenuItem>
+                        <MenuItem value='does not belong to'>does not belong to</MenuItem>
+                    </Select>
+                </FormControl>
+                <FormControl size='small'>
+                    <Select defaultValue=''>
+                        <MenuItem value='Hair Cut'>Hair Cut</MenuItem>
+                        <MenuItem value='Hair Color'>Hair Color</MenuItem>
+                        <MenuItem value='Manicure'>Manicure</MenuItem>
+                        <MenuItem value='Pedicure'>Pedicure</MenuItem>
+                    </Select>
+                </FormControl>
+                <Tooltip title={t('tt_rm_condition_single')}>
+                    <IconButton>
+                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                    </IconButton>
+                </Tooltip>
+            </>
+        )
+    }
+
+    const ButtonAddCondition = props => {
+        return (
+            <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
+                    <Tooltip title={t('tt_add_condition')} placement='right'>
+                        <Button
+                            variant='text'
+                            color='primary'
+                            size='small'
+                            startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
+                        >
+                            <Trans i18nKey='btn_add_condition' />
+                        </Button>
+                    </Tooltip>
+                </Box>
+            </Box>
+        )
+    }
+
     const Conditions = ({ conditions }) => {
         if (conditions.length === 0) {
-            return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
-                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
-                        <Tooltip title='Remove this and its nested conditions'>
-                            <IconButton>
-                                <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
-                            </IconButton>
-                        </Tooltip>
-                    </Box>
-                </Box>
-            )
+            return <ButtonAddCondition />
         }
+
         return conditions.map((condition, i) => {
             return (
                 <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
-                        {condition.type === 'rule_condition_combine' && (
-                            <>
-                                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
-                                <FormControl size='small'>
-                                    <Select defaultValue=''>
-                                        <MenuItem value={10}>any</MenuItem>
-                                        <MenuItem value={20}>all</MenuItem>
-                                    </Select>
-                                </FormControl>
-                                <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
-                                <FormControl size='small'>
-                                    <Select defaultValue=''>
-                                        <MenuItem value={true}>true</MenuItem>
-                                        <MenuItem value={false}>false</MenuItem>
-                                    </Select>
-                                </FormControl>
-                                <Tooltip title='Remove this and its nested conditions'>
-                                    <IconButton>
-                                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
-                                    </IconButton>
-                                </Tooltip>
-                            </>
-                        )}
+                        {condition.type === 'rule_condition_combine' && <ConditionCombine condition={condition} />}
 
-                        {condition.type !== 'rule_condition_combine' && (
-                            <>
-                                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
-                                <FormControl size='small'>
-                                    <Select defaultValue=''>
-                                        <MenuItem value={10}>the service</MenuItem>
-                                        <MenuItem value={20}>the product</MenuItem>
-                                    </Select>
-                                </FormControl>
-                                <FormControl size='small'>
-                                    <Select defaultValue=''>
-                                        <MenuItem value='is'>is</MenuItem>
-                                        <MenuItem value='is not'>is not</MenuItem>
-                                        <MenuItem value='is one of'>is one of</MenuItem>
-                                        <MenuItem value='is not one of'>is not one of</MenuItem>
-                                        <MenuItem value='belongs to'>belongs to</MenuItem>
-                                        <MenuItem value='does not belong to'>does not belong to</MenuItem>
-                                    </Select>
-                                </FormControl>
-                                <FormControl size='small'>
-                                    <Select defaultValue=''>
-                                        <MenuItem value='Hair Cut'>Hair Cut</MenuItem>
-                                        <MenuItem value='Hair Color'>Hair Color</MenuItem>
-                                        <MenuItem value='Manicure'>Manicure</MenuItem>
-                                        <MenuItem value='Pedicure'>Pedicure</MenuItem>
-                                    </Select>
-                                </FormControl>
-                                <Tooltip title='Remove this and its nested conditions'>
-                                    <IconButton>
-                                        <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
-                                    </IconButton>
-                                </Tooltip>
-                            </>
-                        )}
+                        {condition.type !== 'rule_condition_combine' && <ConditionSingle condition={condition} />}
                     </Box>
-                    {condition.type === 'rule_condition_combine' && <Conditions conditions={condition.conditions} />}
+
+                    {condition.type === 'rule_condition_combine' && (
+                        <>
+                            <Conditions conditions={condition.conditions} />
+                            <ButtonAddCondition />
+                        </>
+                    )}
                 </Box>
             )
         })
@@ -270,7 +294,7 @@ const PromotionForm = () => {
                                 <MenuItem value={20}>on the product</MenuItem>
                             </Select>
                         </FormControl>
-                        <Tooltip title='Remove this discount'>
+                        <Tooltip title={t('tt_pr_rm_discount')}>
                             <IconButton>
                                 <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                             </IconButton>
