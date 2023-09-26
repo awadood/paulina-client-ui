@@ -265,7 +265,7 @@ const PromotionForm = () => {
         )
     }
 
-    const ButtonAddCondition = ({ parent, rule }) => {
+    const ButtonAddCondition = ({ parentId, ruleId }) => {
         const [showPrompt, setShowPrompt] = useState(false)
 
         const handleConditionTypeSelected = selectedType => {
@@ -284,8 +284,8 @@ const PromotionForm = () => {
 
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
-                if (element.id === rule.id) {
-                    addNewCondition(element.conditions, parent.id, createNewCondition(selectedType))
+                if (element.id === ruleId) {
+                    addNewCondition(element.conditions, parentId, createNewCondition(selectedType))
                 }
             })
             setRules(newRules)
@@ -315,21 +315,14 @@ const PromotionForm = () => {
             )
         }
 
-        const AddCondition = ({ parentCondition, rule }) => {
+        const AddCondition = ({ parentId, ruleId }) => {
             const handleAddCondition = () => {
                 // if top level condition, do not prompt, just add combine condition and single condition step by step
-                if (!parentCondition) {
+                if (!parentId) {
                     const newRules = JSON.parse(JSON.stringify(rules))
                     newRules.forEach(element => {
-                        if (element.id === rule.id) {
-                            element.conditions.push({
-                                type: 'rule_condition_combine',
-                                aggregator: 'all',
-                                value: true,
-                                conditions: [{ type: 'rule_condition_service', operator: null, value: null }],
-                                actions: [],
-                                id: ++randomId
-                            })
+                        if (element.id === ruleId) {
+                            element.conditions.push(createNewCondition(COMBINED))
                         }
                     })
 
@@ -357,7 +350,7 @@ const PromotionForm = () => {
             )
         }
 
-        return showPrompt ? <ConditionPrompt /> : <AddCondition parentCondition={parent} rule={rule} />
+        return showPrompt ? <ConditionPrompt /> : <AddCondition parentId={parentId} ruleId={ruleId} />
     }
 
     const ButtonAddAction = ({ ruleId }) => {
@@ -389,9 +382,9 @@ const PromotionForm = () => {
         )
     }
 
-    const Conditions = ({ conditions, rule }) => {
+    const Conditions = ({ conditions, ruleId }) => {
         if (conditions.length === 0) {
-            return <ButtonAddCondition rule={rule} />
+            return <ButtonAddCondition ruleId={ruleId} />
         }
 
         return conditions.map((condition, i) => {
@@ -405,8 +398,8 @@ const PromotionForm = () => {
 
                     {condition.type === 'rule_condition_combine' && (
                         <>
-                            <Conditions conditions={condition.conditions} rule={rule} />
-                            <ButtonAddCondition parent={condition} rule={rule} />
+                            <Conditions conditions={condition.conditions} ruleId={ruleId} />
+                            <ButtonAddCondition parentId={condition.id} ruleId={ruleId} />
                         </>
                     )}
                 </Box>
@@ -506,11 +499,11 @@ const PromotionForm = () => {
 
                         {rules.map((rule, i) => (
                             <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
-                                <Conditions conditions={rule.conditions} rule={rule} />
+                                <Conditions conditions={rule.conditions} ruleId={rule.id} />
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
                                     Apply discount(s)
                                 </Typography>
-                                <Actions actions={rule['actions']} />
+                                <Actions actions={rule.actions} />
                                 <ButtonAddAction ruleId={rule.id} />
 
                                 <CardContent sx={{ px: 8 }}>
