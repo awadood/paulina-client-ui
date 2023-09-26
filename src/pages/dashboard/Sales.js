@@ -10,7 +10,6 @@ import Card from '@mui/material/Card'
 import Button from '@mui/material/Button'
 import Select from '@mui/material/Select'
 import Tooltip from '@mui/material/Tooltip'
-import { DataGrid } from '@mui/x-data-grid'
 import MenuItem from '@mui/material/MenuItem'
 import { styled } from '@mui/material/styles'
 import TextField from '@mui/material/TextField'
@@ -29,6 +28,7 @@ import { useDispatch, useSelector } from 'react-redux'
 // ** Custom Component Imports
 import CustomAvatar from 'src/@core/components/mui/avatar'
 import OptionsMenu from 'src/@core/components/option-menu'
+import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
 const LinkStyled = styled(Link)(({ theme }) => ({
     fontSize: '1rem',
@@ -198,15 +198,11 @@ const Sales = () => {
                 }
             />
             <DataGrid
-                autoHeight
                 rowHeight={44}
                 rows={[]}
                 columns={columns}
                 paginationModel={paginationModel}
-                onPaginationModelChange={setPaginationModel}
-                disableSelectionOnClick
-                rowsPerPageOptions={[6, 10, 25, 50]}
-                onPageSizeChange={newPageSize => setPageSize(newPageSize)}
+                setPaginationModel={setPaginationModel}
             />
         </Card>
     )

@@ -36,63 +36,90 @@ import { useTheme } from '@mui/material/styles'
 import Icon from 'src/@core/components/icon'
 import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
+import { isObjEmpty } from 'src/utility/Utils'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
 
-const sampleRules = [
-    {
-        conditions: [
-            {
-                type: 'rule_condition_combine',
-                aggregator: 'all',
-                value: true,
-                conditions: [
-                    { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                    { type: 'rule_condition_product', operator: 'belongs to', value: [2] },
-                    {
-                        type: 'rule_condition_combine',
-                        aggregator: 'any',
-                        value: true,
-                        conditions: [
-                            { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] },
-                            { type: 'rule_condition_customer', operator: 'does not belong to', value: [1] }
-                        ]
-                    }
-                ]
+const COMBINED = 'combined'
+const SINGLE = 'single'
+
+const getRulesWithId = () => {
+    const rules = [
+        {
+            conditions: [],
+            conditionss: [
+                {
+                    type: 'rule_condition_combine',
+                    aggregator: 'all',
+                    value: true,
+                    conditions: [
+                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
+                        { type: 'rule_condition_product', operator: 'belongs to', value: [2] },
+                        {
+                            type: 'rule_condition_combine',
+                            aggregator: 'any',
+                            value: true,
+                            conditions: [
+                                { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] },
+                                { type: 'rule_condition_customer', operator: 'does not belong to', value: [1] }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            actions: [
+                { discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
+                { discount_type: 'percentage', discount_value: 100, services: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } }
+            ]
+        },
+        {
+            conditions: [
+                {
+                    type: 'rule_condition_combine',
+                    value: true,
+                    aggregator: 'all',
+                    conditions: [{ type: 'rule_condition_service', operator: 'belongs to', value: [1] }]
+                }
+            ],
+            actions: [{ discount_type: 'percentage', discount_value: 50, services: ['all'] }]
+        },
+        {
+            conditions: [
+                {
+                    type: 'rule_condition_combine',
+                    value: true,
+                    aggregator: 'any',
+                    conditions: [
+                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
+                        { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
+                        { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] }
+                    ]
+                }
+            ],
+            actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
+        }
+    ]
+    let randomId = 99
+    const appendId = elements => {
+        elements.map(element => {
+            element['id'] = ++randomId
+            if (element.type === 'rule_condition_combine') {
+                appendId(element['conditions'])
             }
-        ],
-        actions: [
-            { discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
-            { discount_type: 'percentage', discount_value: 100, services: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } }
-        ]
-    },
-    {
-        conditions: [
-            {
-                type: 'rule_condition_combine',
-                value: true,
-                aggregator: 'all',
-                conditions: [{ type: 'rule_condition_service', operator: 'belongs to', value: [1] }]
-            }
-        ],
-        actions: [{ discount_type: 'percentage', discount_value: 50, services: ['all'] }]
-    },
-    {
-        conditions: [
-            {
-                type: 'rule_condition_combine',
-                value: true,
-                aggregator: 'any',
-                conditions: [
-                    { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                    { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
-                    { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] }
-                ]
-            }
-        ],
-        actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
+        })
     }
-]
+
+    rules.map((rule, index) => {
+        rule['id'] = ++randomId
+        appendId(rule['conditions'])
+        appendId(rule.actions)
+    })
+
+    console.log('after')
+    console.log(rules)
+
+    return rules
+}
 
 const PromotionForm = () => {
     // ** State
@@ -100,7 +127,7 @@ const PromotionForm = () => {
     const router = useRouter()
     const dispatch = useDispatch()
     const { t } = useTranslation()
-    const [rules, setRules] = useState(sampleRules)
+    const [rules, setRules] = useState(getRulesWithId())
     const coreTheme = useTheme()
     // const [formikInitialValues, setFormikInitialValues] = useState({
     //     name: ''
@@ -229,22 +256,76 @@ const PromotionForm = () => {
     }
 
     const ButtonAddCondition = props => {
-        return (
-            <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
-                <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
-                    <Tooltip title={t('tt_add_condition')} placement='right'>
-                        <Button
-                            variant='text'
-                            color='primary'
-                            size='small'
-                            startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
-                        >
-                            <Trans i18nKey='btn_add_condition' />
-                        </Button>
-                    </Tooltip>
+        const [data, setData] = useState({ showPrompt: false, conditionType: null })
+
+        const handleConditionTypeSelected = selectedCondition => {
+            setData({ showPrompt: false, conditionType: selectedCondition })
+        }
+
+        const ConditionPrompt = props => {
+            return (
+                <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', width: '15rem' }}>
+                        <FormControl required fullWidth size='small'>
+                            <InputLabel>
+                                <Trans i18nKey='lb_condition_type' />
+                            </InputLabel>
+                            <Select
+                                id='condition_type'
+                                label={t('lb_condition_type')}
+                                value=''
+                                onChange={event => handleConditionTypeSelected(event.target.value)}
+                                open={true}
+                            >
+                                <MenuItem value={SINGLE}>{t('lb_condition_single')}</MenuItem>
+                                <MenuItem value={COMBINED}>{t('lb_condition_combine')}</MenuItem>
+                            </Select>
+                        </FormControl>
+                    </Box>
                 </Box>
-            </Box>
-        )
+            )
+        }
+
+        const AddCondition = props => {
+            const handleAddCondition = () => {
+                // if top level condition, do not prompt, just add combine condition and single condition step by step
+                if (rules[0].conditions.length === 0) {
+                    const newRules = JSON.parse(JSON.stringify(rules))
+                    newRules[0].conditions = [
+                        {
+                            type: 'rule_condition_combine',
+                            aggregator: 'all',
+                            value: true,
+                            conditions: [{ type: 'rule_condition_service', operator: null, value: null }]
+                        }
+                    ]
+                    setRules(newRules)
+                } else {
+                    //otherwise display condition type prompt
+                    setData({ ...data, showPrompt: true })
+                }
+            }
+
+            return (
+                <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
+                        <Tooltip title={t('tt_add_condition')} placement='right'>
+                            <Button
+                                variant='text'
+                                color='primary'
+                                size='small'
+                                startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
+                                onClick={() => handleAddCondition()}
+                            >
+                                <Trans i18nKey='btn_add_condition' />
+                            </Button>
+                        </Tooltip>
+                    </Box>
+                </Box>
+            )
+        }
+
+        return data.showPrompt ? <ConditionPrompt /> : <AddCondition />
     }
 
     const Conditions = ({ conditions }) => {
