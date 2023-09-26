@@ -416,19 +416,19 @@ const PromotionForm = () => {
                 <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
                     <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 8, 0, 8) }}>
                         <FormControl size='small'>
-                            <Select defaultValue=''>
-                                <MenuItem value={20}>A percentage of</MenuItem>
-                                <MenuItem value={10}>A fixed value of</MenuItem>
-                                <MenuItem value={20}>A new price of</MenuItem>
+                            <Select defaultValue={action.discount_type}>
+                                <MenuItem value='percentage'>A percentage of</MenuItem>
+                                <MenuItem value='fixed'>A fixed value of</MenuItem>
+                                <MenuItem value='new_price'>A new price of</MenuItem>
                             </Select>
                         </FormControl>
                         <FormControl>
-                            <TextField size='small' value={''} label='value' />
+                            <TextField size='small' value={action.discount_value} label='value' sx={{ width: '6rem' }} />
                         </FormControl>
                         <FormControl size='small'>
-                            <Select defaultValue=''>
-                                <MenuItem value={10}>on the service</MenuItem>
-                                <MenuItem value={20}>on the product</MenuItem>
+                            <Select defaultValue={'services' in action ? 'services' : 'products'}>
+                                <MenuItem value='services'>on service(s)</MenuItem>
+                                <MenuItem value='products'>on product(s)</MenuItem>
                             </Select>
                         </FormControl>
                         <Tooltip title={t('tt_pr_rm_discount')}>

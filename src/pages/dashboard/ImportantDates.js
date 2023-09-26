@@ -82,7 +82,7 @@ const ImportantDates = () => {
                             </Box>
                             <Typography sx={{ mb: 2.5, color: 'text.secondary' }}>Project meeting with john @10:15am</Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <Avatar src='/images/avatars/3.png' sx={{ mr: 3, width: 38, height: 38 }} />
+                                <Avatar src='/images/avatars/avatar-blank.png' sx={{ mr: 3, width: 38, height: 38 }} />
                                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                                     <Typography sx={{ fontWeight: 500 }}>Lester McCarthy (Client)</Typography>
                                     <Typography sx={{ color: 'text.secondary' }}>CEO of Infibeam</Typography>
