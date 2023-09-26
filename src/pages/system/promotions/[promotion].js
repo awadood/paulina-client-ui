@@ -56,6 +56,8 @@ const createNewAction = () => {
     return { discount_type: 'fixed', discount_value: 100, id: ++randomId }
 }
 
+const createNewRule = () => ({ conditions: [], actions: [], id: ++randomId })
+
 // append randdom id to each rule, condition, action recursively
 const getRulesWithId = () => {
     const rules = [
@@ -192,7 +194,7 @@ const PromotionForm = () => {
 
     const addRule = () => {
         const newRules = JSON.parse(JSON.stringify(rules))
-        newRules.push(newRules[newRules.length - 1])
+        newRules.push(createNewRule())
         setRules(newRules)
     }
 
@@ -207,14 +209,14 @@ const PromotionForm = () => {
             <>
                 <Typography sx={{ alignSelf: 'center' }}>If</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue=''>
-                        <MenuItem value={10}>any</MenuItem>
-                        <MenuItem value={20}>all</MenuItem>
+                    <Select defaultValue={condition.aggregator}>
+                        <MenuItem value='any'>any</MenuItem>
+                        <MenuItem value='all'>all</MenuItem>
                     </Select>
                 </FormControl>
                 <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue=''>
+                    <Select defaultValue={condition.value}>
                         <MenuItem value={true}>true</MenuItem>
                         <MenuItem value={false}>false</MenuItem>
                     </Select>
@@ -233,13 +235,14 @@ const PromotionForm = () => {
             <>
                 <Typography sx={{ alignSelf: 'center' }}>If</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue=''>
-                        <MenuItem value={10}>the service</MenuItem>
-                        <MenuItem value={20}>the product</MenuItem>
+                    <Select defaultValue={condition.type}>
+                        <MenuItem value='rule_condition_service'>the service</MenuItem>
+                        <MenuItem value='rule_condition_product'>the product</MenuItem>
+                        <MenuItem value='rule_condition_customer'>the customer</MenuItem>
                     </Select>
                 </FormControl>
                 <FormControl size='small'>
-                    <Select defaultValue=''>
+                    <Select defaultValue={condition.operator}>
                         <MenuItem value='is'>is</MenuItem>
                         <MenuItem value='is not'>is not</MenuItem>
                         <MenuItem value='is one of'>is one of</MenuItem>
@@ -249,7 +252,7 @@ const PromotionForm = () => {
                     </Select>
                 </FormControl>
                 <FormControl size='small'>
-                    <Select defaultValue=''>
+                    <Select defaultValue={condition.value}>
                         <MenuItem value='Hair Cut'>Hair Cut</MenuItem>
                         <MenuItem value='Hair Color'>Hair Color</MenuItem>
                         <MenuItem value='Manicure'>Manicure</MenuItem>
