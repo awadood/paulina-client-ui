@@ -133,6 +133,35 @@ const getRulesWithId = () => {
     return rules
 }
 
+const updateRules = (rules, updatedCondition, updatedAction) => {
+    const newRules = JSON.parse(JSON.stringify(rules))
+
+    const traverseAndUpdate = conditions => {
+        if (!conditions) return
+
+        conditions.forEach(condition => {
+            if (condition.id === updatedCondition.id) {
+                Object.assign(condition, JSON.parse(JSON.stringify(updatedCondition)))
+            }
+
+            if (condition.type === 'rule_condition_combine') {
+                traverseAndUpdate(condition.conditions)
+            }
+        })
+    }
+
+    newRules.forEach(rule => {
+        updatedCondition && traverseAndUpdate(rules.conditions)
+
+        updatedAction &&
+            rule.actions.forEach((action, index, actions) => {
+                if (action.id === updatedAction.id) {
+                    actions.splice(index, 1, JSON.parse(JSON.stringify(updatedAction)))
+                }
+            })
+    })
+}
+
 const PromotionForm = () => {
     // ** State
     const api = useSelector(state => state.api)
@@ -205,18 +234,24 @@ const PromotionForm = () => {
     }
 
     const ConditionCombine = ({ condition }) => {
+        const modifyCondition = (value, key) => {
+            const newCondition = JSON.parse(JSON.stringify(condition))
+            newCondition[key] = value
+            updateRules(rules, newCondition, null)
+        }
+
         return (
             <>
                 <Typography sx={{ alignSelf: 'center' }}>If</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue={condition.aggregator}>
+                    <Select defaultValue={condition.aggregator} onChange={event => modifyCondition(event.target.value, 'aggregator')}>
                         <MenuItem value='any'>any</MenuItem>
                         <MenuItem value='all'>all</MenuItem>
                     </Select>
                 </FormControl>
                 <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue={condition.value}>
+                    <Select defaultValue={condition.value} onChange={event => modifyCondition(event.target.value, 'value')}>
                         <MenuItem value={true}>true</MenuItem>
                         <MenuItem value={false}>false</MenuItem>
                     </Select>
