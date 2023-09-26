@@ -36,7 +36,6 @@ import { useTheme } from '@mui/material/styles'
 import Icon from 'src/@core/components/icon'
 import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
-import { isObjEmpty } from 'src/utility/Utils'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
 
@@ -50,6 +49,11 @@ const createNewCondition = type => {
 
     //return combined condition
     return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id: ++randomId }
+}
+
+const createNewAction = () => {
+    //{ discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
+    return { discount_type: 'fixed', discount_value: 100, id: ++randomId }
 }
 
 // append randdom id to each rule, condition, action recursively
@@ -289,7 +293,7 @@ const PromotionForm = () => {
 
         const ConditionPrompt = () => {
             return (
-                <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', width: '15rem' }}>
                         <FormControl required fullWidth size='small'>
                             <InputLabel>
@@ -337,25 +341,52 @@ const PromotionForm = () => {
             }
 
             return (
-                <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
-                    <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
-                        <Tooltip title={t('tt_add_condition')} placement='right'>
-                            <Button
-                                variant='text'
-                                color='primary'
-                                size='small'
-                                startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
-                                onClick={() => handleAddCondition()}
-                            >
-                                <Trans i18nKey='btn_add_condition' />
-                            </Button>
-                        </Tooltip>
-                    </Box>
+                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
+                    <Tooltip title={t('tt_add_condition')} placement='right'>
+                        <Button
+                            variant='text'
+                            color='primary'
+                            size='small'
+                            startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
+                            onClick={() => handleAddCondition()}
+                        >
+                            <Trans i18nKey='btn_add_condition' />
+                        </Button>
+                    </Tooltip>
                 </Box>
             )
         }
 
         return showPrompt ? <ConditionPrompt /> : <AddCondition parentCondition={parent} rule={rule} />
+    }
+
+    const ButtonAddAction = ({ ruleId }) => {
+        const handleAddAction = ruleId => {
+            const newRules = JSON.parse(JSON.stringify(rules))
+            newRules.forEach(element => {
+                if (element.id === ruleId) {
+                    element.actions.push(createNewAction())
+                }
+            })
+
+            setRules(newRules)
+        }
+
+        return (
+            <Box sx={{ gap: 2, p: theme => theme.spacing(1, 16, 0, 16) }}>
+                <Tooltip title={t('tt_add_discount')} placement='right'>
+                    <Button
+                        variant='text'
+                        color='primary'
+                        size='small'
+                        startIcon={<Icon icon='carbon:add-filled' color={coreTheme.palette.primary.main} />}
+                        onClick={() => handleAddAction(ruleId)}
+                    >
+                        <Trans i18nKey='btn_add_discount' />
+                    </Button>
+                </Tooltip>
+            </Box>
+        )
     }
 
     const Conditions = ({ conditions, rule }) => {
@@ -365,7 +396,7 @@ const PromotionForm = () => {
 
         return conditions.map((condition, i) => {
             return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
                         {condition.type === 'rule_condition_combine' && <ConditionCombine condition={condition} />}
 
@@ -384,11 +415,10 @@ const PromotionForm = () => {
     }
 
     const Actions = ({ actions }) => {
-        //{ discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
         return actions.map((action, i) => {
             return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
-                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(0, 8, 0, 8) }}>
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
+                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 8, 0, 8) }}>
                         <FormControl size='small'>
                             <Select defaultValue=''>
                                 <MenuItem value={20}>A percentage of</MenuItem>
@@ -476,11 +506,13 @@ const PromotionForm = () => {
 
                         {rules.map((rule, i) => (
                             <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
-                                <Conditions conditions={rule['conditions']} rule={rule} />
+                                <Conditions conditions={rule.conditions} rule={rule} />
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
                                     Apply discount(s)
                                 </Typography>
                                 <Actions actions={rule['actions']} />
+                                <ButtonAddAction ruleId={rule.id} />
+
                                 <CardContent sx={{ px: 8 }}>
                                     <Button variant='tonal' size='small' color='error' onClick={() => deleteRule(i)}>
                                         <Trans i18nKey='btn_delete_rule' />
