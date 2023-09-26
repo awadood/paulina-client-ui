@@ -42,7 +42,17 @@ import LoadingSm from 'src/views/pages/progress'
 
 const COMBINED = 'combined'
 const SINGLE = 'single'
+let randomId = 99
 
+const createNewCondition = type => {
+    const single = { type: null, operator: null, value: [], id: ++randomId }
+    if (type === SINGLE) return single
+
+    //return combined condition
+    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id: ++randomId }
+}
+
+// append randdom id to each rule, condition, action recursively
 const getRulesWithId = () => {
     const rules = [
         {
@@ -99,7 +109,6 @@ const getRulesWithId = () => {
             actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
         }
     ]
-    let randomId = 99
     const appendId = elements => {
         elements.map(element => {
             element['id'] = ++randomId
@@ -109,14 +118,11 @@ const getRulesWithId = () => {
         })
     }
 
-    rules.map((rule, index) => {
+    rules.map(rule => {
         rule['id'] = ++randomId
         appendId(rule['conditions'])
         appendId(rule.actions)
     })
-
-    console.log('after')
-    console.log(rules)
 
     return rules
 }
@@ -255,14 +261,33 @@ const PromotionForm = () => {
         )
     }
 
-    const ButtonAddCondition = props => {
-        const [data, setData] = useState({ showPrompt: false, conditionType: null })
+    const ButtonAddCondition = ({ parent, rule }) => {
+        const [showPrompt, setShowPrompt] = useState(false)
 
-        const handleConditionTypeSelected = selectedCondition => {
-            setData({ showPrompt: false, conditionType: selectedCondition })
+        const handleConditionTypeSelected = selectedType => {
+            setShowPrompt(false)
+            const addNewCondition = (conditions, parentId, newCondition) => {
+                conditions.forEach(condition => {
+                    if (condition.type === 'rule_condition_combine') {
+                        if (condition.id === parentId) {
+                            condition.conditions.push(newCondition)
+                        } else {
+                            addNewCondition(condition.conditions, parentId, newCondition)
+                        }
+                    }
+                })
+            }
+
+            const newRules = JSON.parse(JSON.stringify(rules))
+            newRules.forEach(element => {
+                if (element.id === rule.id) {
+                    addNewCondition(element.conditions, parent.id, createNewCondition(selectedType))
+                }
+            })
+            setRules(newRules)
         }
 
-        const ConditionPrompt = props => {
+        const ConditionPrompt = () => {
             return (
                 <Box sx={{ gap: 2, p: theme => theme.spacing(2, 8, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', width: '15rem' }}>
@@ -286,23 +311,28 @@ const PromotionForm = () => {
             )
         }
 
-        const AddCondition = props => {
+        const AddCondition = ({ parentCondition, rule }) => {
             const handleAddCondition = () => {
                 // if top level condition, do not prompt, just add combine condition and single condition step by step
-                if (rules[0].conditions.length === 0) {
+                if (!parentCondition) {
                     const newRules = JSON.parse(JSON.stringify(rules))
-                    newRules[0].conditions = [
-                        {
-                            type: 'rule_condition_combine',
-                            aggregator: 'all',
-                            value: true,
-                            conditions: [{ type: 'rule_condition_service', operator: null, value: null }]
+                    newRules.forEach(element => {
+                        if (element.id === rule.id) {
+                            element.conditions.push({
+                                type: 'rule_condition_combine',
+                                aggregator: 'all',
+                                value: true,
+                                conditions: [{ type: 'rule_condition_service', operator: null, value: null }],
+                                actions: [],
+                                id: ++randomId
+                            })
                         }
-                    ]
+                    })
+
                     setRules(newRules)
                 } else {
                     //otherwise display condition type prompt
-                    setData({ ...data, showPrompt: true })
+                    setShowPrompt(true)
                 }
             }
 
@@ -325,12 +355,12 @@ const PromotionForm = () => {
             )
         }
 
-        return data.showPrompt ? <ConditionPrompt /> : <AddCondition />
+        return showPrompt ? <ConditionPrompt /> : <AddCondition parentCondition={parent} rule={rule} />
     }
 
-    const Conditions = ({ conditions }) => {
+    const Conditions = ({ conditions, rule }) => {
         if (conditions.length === 0) {
-            return <ButtonAddCondition />
+            return <ButtonAddCondition rule={rule} />
         }
 
         return conditions.map((condition, i) => {
@@ -344,8 +374,8 @@ const PromotionForm = () => {
 
                     {condition.type === 'rule_condition_combine' && (
                         <>
-                            <Conditions conditions={condition.conditions} />
-                            <ButtonAddCondition />
+                            <Conditions conditions={condition.conditions} rule={rule} />
+                            <ButtonAddCondition parent={condition} rule={rule} />
                         </>
                     )}
                 </Box>
@@ -446,7 +476,7 @@ const PromotionForm = () => {
 
                         {rules.map((rule, i) => (
                             <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
-                                <Conditions conditions={rule['conditions']} />
+                                <Conditions conditions={rule['conditions']} rule={rule} />
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
                                     Apply discount(s)
                                 </Typography>
