@@ -258,6 +258,15 @@ const PromotionForm = () => {
         setRules(newRules)
     }
 
+    const deleteAction = actionId => {
+        const newRules = JSON.parse(JSON.stringify(rules))
+        newRules.forEach(rule => {
+            const index = rule.actions.findIndex(action => action.id === actionId)
+            if (index >= 0) rule.actions.splice(index, 1)
+        })
+        setRules(newRules)
+    }
+
     const ConditionCombine = ({ condition }) => {
         const modifyCondition = (value, key) => {
             const newCondition = JSON.parse(JSON.stringify(condition))
@@ -496,8 +505,8 @@ const PromotionForm = () => {
                                 <MenuItem value='products'>on product(s)</MenuItem>
                             </Select>
                         </FormControl>
-                        <Tooltip title={t('tt_pr_rm_discount')}>
-                            <IconButton>
+                        <Tooltip title={t('tt_rm_discount')}>
+                            <IconButton onClick={() => deleteAction(action.id)}>
                                 <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                             </IconButton>
                         </Tooltip>
