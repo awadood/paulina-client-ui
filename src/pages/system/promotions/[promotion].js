@@ -242,14 +242,14 @@ const PromotionForm = () => {
 
         return (
             <>
-                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                <Typography sx={{ lineHeight: '2.5rem' }}>If</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.aggregator} onChange={event => modifyCondition(event.target.value, 'aggregator')}>
-                        <MenuItem value='any'>any</MenuItem>
                         <MenuItem value='all'>all</MenuItem>
+                        <MenuItem value='any'>any</MenuItem>
                     </Select>
                 </FormControl>
-                <Typography sx={{ alignSelf: 'center' }}>of the conditions are</Typography>
+                <Typography sx={{ lineHeight: '2.5rem' }}>of the conditions are</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.value} onChange={event => modifyCondition(event.target.value, 'value')}>
                         <MenuItem value={true}>true</MenuItem>
@@ -268,7 +268,7 @@ const PromotionForm = () => {
     const ConditionSingle = ({ condition }) => {
         return (
             <>
-                <Typography sx={{ alignSelf: 'center' }}>If</Typography>
+                <Typography sx={{ lineHeight: '2.5rem' }}>If</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.type}>
                         <MenuItem value='rule_condition_service'>the service</MenuItem>
@@ -331,7 +331,7 @@ const PromotionForm = () => {
 
         const ConditionPrompt = () => {
             return (
-                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
+                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', width: '15rem' }}>
                         <FormControl required fullWidth size='small'>
                             <InputLabel>
@@ -372,7 +372,7 @@ const PromotionForm = () => {
             }
 
             return (
-                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
+                <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Tooltip title={t('tt_add_condition')} placement='right'>
                         <Button
                             variant='text'
@@ -404,7 +404,7 @@ const PromotionForm = () => {
         }
 
         return (
-            <Box sx={{ gap: 2, p: theme => theme.spacing(1, 16, 0, 16) }}>
+            <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 16) }}>
                 <Tooltip title={t('tt_add_discount')} placement='right'>
                     <Button
                         variant='text'
@@ -427,7 +427,7 @@ const PromotionForm = () => {
 
         return conditions.map((condition, i) => {
             return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
                         {condition.type === 'rule_condition_combine' && <ConditionCombine condition={condition} />}
 
