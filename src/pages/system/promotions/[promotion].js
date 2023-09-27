@@ -155,7 +155,7 @@ const updateRules = (rules, updatedCondition, updatedAction) => {
     }
 
     newRules.forEach(rule => {
-        updatedCondition && traverseAndUpdate(rules.conditions)
+        updatedCondition && traverseAndUpdate(rule.conditions)
 
         updatedAction &&
             rule.actions.forEach((action, index, actions) => {
@@ -242,6 +242,22 @@ const PromotionForm = () => {
         setRules(newRules)
     }
 
+    const deleteCondition = conditionId => {
+        const newRules = JSON.parse(JSON.stringify(rules))
+
+        const findAndDelete = conditions => {
+            if (!conditions) return
+
+            const index = conditions.findIndex(condition => condition.id === conditionId)
+            const nestedCondition = conditions.find(condition => condition.type === 'rule_condition_combine')
+            index === -1 ? findAndDelete(nestedCondition?.conditions) : conditions.splice(index, 1)
+        }
+
+        newRules.forEach(rule => conditionId && findAndDelete(rule.conditions))
+
+        setRules(newRules)
+    }
+
     const ConditionCombine = ({ condition }) => {
         const modifyCondition = (value, key) => {
             const newCondition = JSON.parse(JSON.stringify(condition))
@@ -251,14 +267,14 @@ const PromotionForm = () => {
 
         return (
             <>
-                <Typography sx={{ lineHeight: '2.5rem' }}>If</Typography>
+                <Typography sx={{ lineHeight: '2.45rem' }}>If</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.aggregator} onChange={event => modifyCondition(event.target.value, 'aggregator')}>
                         <MenuItem value='all'>all</MenuItem>
                         <MenuItem value='any'>any</MenuItem>
                     </Select>
                 </FormControl>
-                <Typography sx={{ lineHeight: '2.5rem' }}>of the conditions are</Typography>
+                <Typography sx={{ lineHeight: '2.45rem' }}>of the conditions are</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.value} onChange={event => modifyCondition(event.target.value, 'value')}>
                         <MenuItem value={true}>true</MenuItem>
@@ -266,7 +282,7 @@ const PromotionForm = () => {
                     </Select>
                 </FormControl>
                 <Tooltip title={t('tt_rm_condition_combine')}>
-                    <IconButton>
+                    <IconButton onClick={() => deleteCondition(condition.id)}>
                         <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                     </IconButton>
                 </Tooltip>
@@ -277,12 +293,12 @@ const PromotionForm = () => {
     const ConditionSingle = ({ condition }) => {
         return (
             <>
-                <Typography sx={{ lineHeight: '2.5rem' }}>If</Typography>
+                <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
                 <FormControl size='small'>
                     <Select defaultValue={condition.type}>
-                        <MenuItem value='rule_condition_service'>the service</MenuItem>
-                        <MenuItem value='rule_condition_product'>the product</MenuItem>
-                        <MenuItem value='rule_condition_customer'>the customer</MenuItem>
+                        <MenuItem value='rule_condition_service'>service</MenuItem>
+                        <MenuItem value='rule_condition_product'>product</MenuItem>
+                        <MenuItem value='rule_condition_customer'>customer</MenuItem>
                     </Select>
                 </FormControl>
                 <FormControl size='small'>
@@ -311,7 +327,7 @@ const PromotionForm = () => {
                     />
                 </FormControl>
                 <Tooltip title={t('tt_rm_condition_single')} sx={{ alignSelf: 'center' }}>
-                    <IconButton>
+                    <IconButton onClick={() => deleteCondition(condition.id)}>
                         <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                     </IconButton>
                 </Tooltip>
@@ -349,7 +365,7 @@ const PromotionForm = () => {
             return (
                 <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', width: '15rem' }}>
-                        <FormControl required fullWidth size='small'>
+                        <FormControl fullWidth size='small' sx={{ mt: 1 }}>
                             <InputLabel>
                                 <Trans i18nKey='lb_condition_type' />
                             </InputLabel>
@@ -358,7 +374,6 @@ const PromotionForm = () => {
                                 label={t('lb_condition_type')}
                                 value=''
                                 onChange={event => handleConditionTypeSelected(event.target.value)}
-                                open={true}
                             >
                                 <MenuItem value={SINGLE}>{t('lb_condition_single')}</MenuItem>
                                 <MenuItem value={COMBINED}>{t('lb_condition_combine')}</MenuItem>
@@ -437,10 +452,6 @@ const PromotionForm = () => {
     }
 
     const Conditions = ({ conditions, ruleId }) => {
-        if (conditions.length === 0) {
-            return <ButtonAddCondition ruleId={ruleId} />
-        }
-
         return conditions.map((condition, i) => {
             return (
                 <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
@@ -466,7 +477,7 @@ const PromotionForm = () => {
             return (
                 <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
-                        <Typography sx={{ lineHeight: '2.5rem' }}>A</Typography>
+                        <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
                         <FormControl size='small'>
                             <Select defaultValue={action.discount_type}>
                                 <MenuItem value='percentage'>percentage</MenuItem>
@@ -474,11 +485,11 @@ const PromotionForm = () => {
                                 <MenuItem value='new_price'>new price</MenuItem>
                             </Select>
                         </FormControl>
-                        <Typography sx={{ lineHeight: '2.5rem' }}>of</Typography>
+                        <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>
                         <FormControl>
                             <TextField size='small' value={action.discount_value} placeholder='e.g 100' sx={{ width: '6rem' }} />
                         </FormControl>
-                        <Typography sx={{ lineHeight: '2.5rem' }}>on</Typography>
+                        <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
                         <FormControl size='small'>
                             <Select defaultValue={'services' in action ? 'services' : 'products'}>
                                 <MenuItem value='services'>on service(s)</MenuItem>
@@ -563,6 +574,7 @@ const PromotionForm = () => {
                         {rules.map((rule, i) => (
                             <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
                                 <Conditions conditions={rule.conditions} ruleId={rule.id} />
+                                {rule.conditions.length === 0 && <ButtonAddCondition ruleId={rule.id} />}
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
                                     Apply discount(s)
                                 </Typography>
