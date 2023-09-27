@@ -448,18 +448,21 @@ const PromotionForm = () => {
     const Actions = ({ actions }) => {
         return actions.map((action, i) => {
             return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 8, 0, 8) }}>
-                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 8, 0, 8) }}>
+                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
+                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
+                        <Typography sx={{ lineHeight: '2.5rem' }}>A</Typography>
                         <FormControl size='small'>
                             <Select defaultValue={action.discount_type}>
-                                <MenuItem value='percentage'>A percentage of</MenuItem>
-                                <MenuItem value='fixed'>A fixed value of</MenuItem>
-                                <MenuItem value='new_price'>A new price of</MenuItem>
+                                <MenuItem value='percentage'>percentage</MenuItem>
+                                <MenuItem value='fixed'>fixed value</MenuItem>
+                                <MenuItem value='new_price'>new price</MenuItem>
                             </Select>
                         </FormControl>
+                        <Typography sx={{ lineHeight: '2.5rem' }}>of</Typography>
                         <FormControl>
                             <TextField size='small' value={action.discount_value} label='value' sx={{ width: '6rem' }} />
                         </FormControl>
+                        <Typography sx={{ lineHeight: '2.5rem' }}>on</Typography>
                         <FormControl size='small'>
                             <Select defaultValue={'services' in action ? 'services' : 'products'}>
                                 <MenuItem value='services'>on service(s)</MenuItem>
@@ -490,7 +493,7 @@ const PromotionForm = () => {
                     { title: t('system_promotions'), href: ROUTE_SYSTEM_PROMOTIONS }
                 ]}
             />
-            <Card>
+            <Card sx={{ minWidth: 900 }}>
                 <form onSubmit={e => e.preventDefault()}>
                     <CardHeader title={t('lb_basic_info')} />
                     <CardContent>
