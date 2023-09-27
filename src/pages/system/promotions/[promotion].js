@@ -34,7 +34,12 @@ import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { loadCustomerGroups } from 'src/store/app/customers'
+import { loadProducts, loadProductGroups } from 'src/store/app/inventory'
 import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
+import { loadServices, loadServiceGroups } from 'src/store/app/services'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
@@ -62,8 +67,7 @@ const createNewRule = () => ({ conditions: [], actions: [], id: ++randomId })
 const getRulesWithId = () => {
     const rules = [
         {
-            conditions: [],
-            conditionss: [
+            conditions: [
                 {
                     type: 'rule_condition_combine',
                     aggregator: 'all',
@@ -165,6 +169,11 @@ const updateRules = (rules, updatedCondition, updatedAction) => {
 const PromotionForm = () => {
     // ** State
     const api = useSelector(state => state.api)
+    const customerGroups = useSelector(state => state.customers.groups.data)
+    const productGroups = useSelector(state => state.inventory.groups.data)
+    const products = useSelector(state => state.inventory.data)
+    const services = useSelector(state => state.services.data)
+    const serviceGroups = useSelector(state => state.services.groups.data)
     const router = useRouter()
     const dispatch = useDispatch()
     const { t } = useTranslation()
@@ -286,15 +295,22 @@ const PromotionForm = () => {
                         <MenuItem value='does not belong to'>does not belong to</MenuItem>
                     </Select>
                 </FormControl>
-                <FormControl size='small'>
-                    <Select defaultValue={condition.value}>
-                        <MenuItem value='Hair Cut'>Hair Cut</MenuItem>
-                        <MenuItem value='Hair Color'>Hair Color</MenuItem>
-                        <MenuItem value='Manicure'>Manicure</MenuItem>
-                        <MenuItem value='Pedicure'>Pedicure</MenuItem>
-                    </Select>
+                <FormControl size='small' sx={{ width: '25rem' }}>
+                    <CustomAutocomplete
+                        multiple
+                        disableCloseOnSelect
+                        options={services}
+                        getOptionLabel={option => option.name || ''}
+                        renderInput={params => <CustomTextField {...params} />}
+                        renderOption={(props, option, { selected }) => (
+                            <li {...props}>
+                                <Checkbox checked={selected} sx={{ mr: 2 }} />
+                                {option.name}
+                            </li>
+                        )}
+                    />
                 </FormControl>
-                <Tooltip title={t('tt_rm_condition_single')}>
+                <Tooltip title={t('tt_rm_condition_single')} sx={{ alignSelf: 'center' }}>
                     <IconButton>
                         <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                     </IconButton>
@@ -460,7 +476,7 @@ const PromotionForm = () => {
                         </FormControl>
                         <Typography sx={{ lineHeight: '2.5rem' }}>of</Typography>
                         <FormControl>
-                            <TextField size='small' value={action.discount_value} label='value' sx={{ width: '6rem' }} />
+                            <TextField size='small' value={action.discount_value} placeholder='e.g 100' sx={{ width: '6rem' }} />
                         </FormControl>
                         <Typography sx={{ lineHeight: '2.5rem' }}>on</Typography>
                         <FormControl size='small'>
@@ -481,6 +497,12 @@ const PromotionForm = () => {
     }
 
     useEffect(() => {
+        dispatch(loadCustomerGroups())
+        dispatch(loadProductGroups())
+        dispatch(loadProducts())
+        dispatch(loadServiceGroups())
+        dispatch(loadServices())
+
         if (router.isReady && +router.query.promotion > 0) dispatch(findPromotion(router.query.promotion, handleFindPromotion, null))
     }, [router.isReady])
 
