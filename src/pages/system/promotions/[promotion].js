@@ -445,6 +445,49 @@ const PromotionForm = () => {
         return showPrompt ? <ConditionPrompt /> : <AddCondition parentId={parentId} ruleId={ruleId} />
     }
 
+    const Action = ({ action }) => {
+        const [control, setControl] = useState({ type: !!action.operator, value: 0 })
+
+        const handleOnChange = (key, value) => {
+            const controls = { discount_type: { discount_value: true, value: false }, operator: { operator: true, value: true } }
+            const newAction = JSON.parse(JSON.stringify(action))
+            newAction[key] = value
+            updateRules(rules, null, newAction)
+            setControl(controls[key])
+        }
+
+        return (
+            <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
+                <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
+                    <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
+                    <FormControl size='small'>
+                        <Select defaultValue={action.discount_type} onChange={event => handleOnChange('discount_type', event.target.value)}>
+                            <MenuItem value='percentage'>percentage</MenuItem>
+                            <MenuItem value='fixed'>fixed value</MenuItem>
+                            <MenuItem value='new_price'>new price</MenuItem>
+                        </Select>
+                    </FormControl>
+                    <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>
+                    <FormControl>
+                        <TextField size='small' value={action.discount_value} placeholder='e.g 100' sx={{ width: '6rem' }} />
+                    </FormControl>
+                    <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
+                    <FormControl size='small'>
+                        <Select defaultValue={'services' in action ? 'services' : 'products'}>
+                            <MenuItem value='services'>service(s)</MenuItem>
+                            <MenuItem value='products'>product(s)</MenuItem>
+                        </Select>
+                    </FormControl>
+                    <Tooltip title={t('tt_rm_discount')}>
+                        <IconButton onClick={() => deleteAction(action.id)}>
+                            <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
+            </Box>
+        )
+    }
+
     const ButtonAddAction = ({ ruleId }) => {
         const handleAddAction = ruleId => {
             const newRules = JSON.parse(JSON.stringify(rules))
@@ -475,9 +518,9 @@ const PromotionForm = () => {
     }
 
     const Conditions = ({ conditions, ruleId }) => {
-        return conditions.map((condition, i) => {
+        return conditions.map(condition => {
             return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
+                <Box key={`cond${condition.id}`} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row' }}>
                         {condition.type === 'rule_condition_combine' && <ConditionCombine condition={condition} />}
 
@@ -496,39 +539,7 @@ const PromotionForm = () => {
     }
 
     const Actions = ({ actions }) => {
-        return actions.map((action, i) => {
-            return (
-                <Box key={i} sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
-                    <Box key={i} sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
-                        <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
-                        <FormControl size='small'>
-                            <Select defaultValue={action.discount_type}>
-                                <MenuItem value='percentage'>percentage</MenuItem>
-                                <MenuItem value='fixed'>fixed value</MenuItem>
-                                <MenuItem value='new_price'>new price</MenuItem>
-                            </Select>
-                        </FormControl>
-                        <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>
-                        <FormControl>
-                            <TextField size='small' value={action.discount_value} placeholder='e.g 100' sx={{ width: '6rem' }} />
-                        </FormControl>
-                        <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
-                        <FormControl size='small'>
-                            <Select defaultValue={'services' in action ? 'services' : 'products'}>
-                                <MenuItem value='services'>all items</MenuItem>
-                                <MenuItem value='services'>service(s)</MenuItem>
-                                <MenuItem value='products'>product(s)</MenuItem>
-                            </Select>
-                        </FormControl>
-                        <Tooltip title={t('tt_rm_discount')}>
-                            <IconButton onClick={() => deleteAction(action.id)}>
-                                <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
-                            </IconButton>
-                        </Tooltip>
-                    </Box>
-                </Box>
-            )
-        })
+        return actions.map(action => <Action action={action} key={`action${action.id}`} />)
     }
 
     useEffect(() => {
@@ -596,7 +607,7 @@ const PromotionForm = () => {
                         <Typography variant='body1'>If the sold items matches any of the following rule(s)</Typography>
 
                         {rules.map((rule, i) => (
-                            <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={i}>
+                            <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={`rulecard${i}`}>
                                 <Conditions conditions={rule.conditions} ruleId={rule.id} />
                                 {rule.conditions.length === 0 && <ButtonAddCondition ruleId={rule.id} />}
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
