@@ -57,8 +57,7 @@ const createNewCondition = type => {
 }
 
 const createNewAction = () => {
-    //{ discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
-    return { discount_type: 'fixed', discount_value: 100, id: ++randomId }
+    return { discount_type: null, discount_value: null, id: ++randomId }
 }
 
 const createNewRule = () => ({ conditions: [], actions: [], id: ++randomId })
@@ -145,7 +144,7 @@ const updateRules = (rules, updatedCondition, updatedAction) => {
 
         conditions.forEach(condition => {
             if (condition.id === updatedCondition.id) {
-                Object.assign(condition, JSON.parse(JSON.stringify(updatedCondition)))
+                Object.assign(condition, updatedCondition)
             }
 
             if (condition.type === 'rule_condition_combine') {
@@ -160,10 +159,12 @@ const updateRules = (rules, updatedCondition, updatedAction) => {
         updatedAction &&
             rule.actions.forEach((action, index, actions) => {
                 if (action.id === updatedAction.id) {
-                    actions.splice(index, 1, JSON.parse(JSON.stringify(updatedAction)))
+                    Object.assign(action, updatedAction)
                 }
             })
     })
+
+    return newRules
 }
 
 const PromotionForm = () => {
@@ -271,7 +272,7 @@ const PromotionForm = () => {
         const modifyCondition = (value, key) => {
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
-            updateRules(rules, newCondition, null)
+            setRules(updateRules(rules, newCondition, null))
         }
 
         return (
@@ -306,7 +307,7 @@ const PromotionForm = () => {
             const controls = { type: { operator: true, value: false }, operator: { operator: true, value: true } }
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
-            updateRules(rules, newCondition, null)
+            setRules(updateRules(rules, newCondition, null))
             setControl(controls[key])
         }
 
@@ -446,14 +447,10 @@ const PromotionForm = () => {
     }
 
     const Action = ({ action }) => {
-        const [control, setControl] = useState({ type: !!action.operator, value: 0 })
-
-        const handleOnChange = (key, value) => {
-            const controls = { discount_type: { discount_value: true, value: false }, operator: { operator: true, value: true } }
+        const handleOnChange = (value, key) => {
             const newAction = JSON.parse(JSON.stringify(action))
             newAction[key] = value
-            updateRules(rules, null, newAction)
-            setControl(controls[key])
+            setRules(updateRules(rules, null, newAction, setRules))
         }
 
         return (
@@ -461,7 +458,7 @@ const PromotionForm = () => {
                 <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
                     <FormControl size='small'>
-                        <Select defaultValue={action.discount_type} onChange={event => handleOnChange('discount_type', event.target.value)}>
+                        <Select defaultValue={action.discount_type} onChange={event => handleOnChange(event.target.value, 'discount_type')}>
                             <MenuItem value='percentage'>percentage</MenuItem>
                             <MenuItem value='fixed'>fixed value</MenuItem>
                             <MenuItem value='new_price'>new price</MenuItem>
@@ -469,14 +466,35 @@ const PromotionForm = () => {
                     </FormControl>
                     <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>
                     <FormControl>
-                        <TextField size='small' value={action.discount_value} placeholder='e.g 100' sx={{ width: '6rem' }} />
+                        <TextField
+                            size='small'
+                            sx={{ width: '6rem' }}
+                            defaultValue={action.discount_value}
+                            onBlur={event => handleOnChange(event.target.value, 'discount_value')}
+                            placeholder='e.g 100'
+                        />
                     </FormControl>
                     <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
                     <FormControl size='small'>
-                        <Select defaultValue={'services' in action ? 'services' : 'products'}>
+                        <Select defaultValue={'services' in action ? 'services' : 'products' in action ? 'products' : null}>
                             <MenuItem value='services'>service(s)</MenuItem>
                             <MenuItem value='products'>product(s)</MenuItem>
                         </Select>
+                    </FormControl>
+                    <FormControl size='small' sx={{ width: '25rem' }}>
+                        <CustomAutocomplete
+                            multiple
+                            disableCloseOnSelect
+                            options={products}
+                            getOptionLabel={option => option.name || ''}
+                            renderInput={params => <CustomTextField {...params} />}
+                            renderOption={(props, option, { selected }) => (
+                                <li {...props}>
+                                    <Checkbox checked={selected} sx={{ mr: 2 }} />
+                                    {option.name}
+                                </li>
+                            )}
+                        />
                     </FormControl>
                     <Tooltip title={t('tt_rm_discount')}>
                         <IconButton onClick={() => deleteAction(action.id)}>
