@@ -272,7 +272,7 @@ const PromotionForm = () => {
         const modifyCondition = (value, key) => {
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
-            setRules(updateRules(rules, newCondition, null))
+            Object.assign(condition, newCondition) //it is intentionally done to avoid problems caused by rerenders
         }
 
         return (
@@ -307,7 +307,7 @@ const PromotionForm = () => {
             const controls = { type: { operator: true, value: false }, operator: { operator: true, value: true } }
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
-            setRules(updateRules(rules, newCondition, null))
+            Object.assign(condition, newCondition) //it is intentionally done to avoid problems caused by rerenders
             setControl(controls[key])
         }
 
@@ -450,7 +450,7 @@ const PromotionForm = () => {
         const handleOnChange = (value, key) => {
             const newAction = JSON.parse(JSON.stringify(action))
             newAction[key] = value
-            setRules(updateRules(rules, null, newAction, setRules))
+            Object.assign(action, newAction) //it is intentionally done to avoid problems caused by rerenders
         }
 
         return (
@@ -470,7 +470,7 @@ const PromotionForm = () => {
                             size='small'
                             sx={{ width: '6rem' }}
                             defaultValue={action.discount_value}
-                            onBlur={event => handleOnChange(event.target.value, 'discount_value')}
+                            onChange={event => handleOnChange(event.target.value, 'discount_value')}
                             placeholder='e.g 100'
                         />
                     </FormControl>
