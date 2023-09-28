@@ -300,41 +300,55 @@ const PromotionForm = () => {
     }
 
     const ConditionSingle = ({ condition }) => {
+        const [control, setControl] = useState({ operator: !!condition.operator, value: condition.value.length > 0 })
+
+        const handleOnChange = (key, value) => {
+            const controls = { type: { operator: true, value: false }, operator: { operator: true, value: true } }
+            const newCondition = JSON.parse(JSON.stringify(condition))
+            newCondition[key] = value
+            updateRules(rules, newCondition, null)
+            setControl(controls[key])
+        }
+
         return (
             <>
                 <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue={condition.type}>
+                    <Select defaultValue={condition.type} onChange={event => handleOnChange('type', event.target.value)}>
                         <MenuItem value='rule_condition_service'>service</MenuItem>
                         <MenuItem value='rule_condition_product'>product</MenuItem>
                         <MenuItem value='rule_condition_customer'>customer</MenuItem>
                     </Select>
                 </FormControl>
-                <FormControl size='small'>
-                    <Select defaultValue={condition.operator}>
-                        <MenuItem value='is'>is</MenuItem>
-                        <MenuItem value='is not'>is not</MenuItem>
-                        <MenuItem value='is one of'>is one of</MenuItem>
-                        <MenuItem value='is not one of'>is not one of</MenuItem>
-                        <MenuItem value='belongs to'>belongs to</MenuItem>
-                        <MenuItem value='does not belong to'>does not belong to</MenuItem>
-                    </Select>
-                </FormControl>
-                <FormControl size='small' sx={{ width: '25rem' }}>
-                    <CustomAutocomplete
-                        multiple
-                        disableCloseOnSelect
-                        options={services}
-                        getOptionLabel={option => option.name || ''}
-                        renderInput={params => <CustomTextField {...params} />}
-                        renderOption={(props, option, { selected }) => (
-                            <li {...props}>
-                                <Checkbox checked={selected} sx={{ mr: 2 }} />
-                                {option.name}
-                            </li>
-                        )}
-                    />
-                </FormControl>
+                {control.operator && (
+                    <FormControl size='small'>
+                        <Select defaultValue={condition.operator} onChange={event => handleOnChange('operator', event.target.value)}>
+                            <MenuItem value='is'>is</MenuItem>
+                            <MenuItem value='is not'>is not</MenuItem>
+                            <MenuItem value='is one of'>is one of</MenuItem>
+                            <MenuItem value='is not one of'>is not one of</MenuItem>
+                            <MenuItem value='belongs to'>belongs to</MenuItem>
+                            <MenuItem value='does not belong to'>does not belong to</MenuItem>
+                        </Select>
+                    </FormControl>
+                )}
+                {control.value && (
+                    <FormControl size='small' sx={{ width: '25rem' }}>
+                        <CustomAutocomplete
+                            multiple
+                            disableCloseOnSelect
+                            options={services}
+                            getOptionLabel={option => option.name || ''}
+                            renderInput={params => <CustomTextField {...params} />}
+                            renderOption={(props, option, { selected }) => (
+                                <li {...props}>
+                                    <Checkbox checked={selected} sx={{ mr: 2 }} />
+                                    {option.name}
+                                </li>
+                            )}
+                        />
+                    </FormControl>
+                )}
                 <Tooltip title={t('tt_rm_condition_single')} sx={{ alignSelf: 'center' }}>
                     <IconButton onClick={() => deleteCondition(condition.id)}>
                         <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
@@ -501,8 +515,9 @@ const PromotionForm = () => {
                         <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
                         <FormControl size='small'>
                             <Select defaultValue={'services' in action ? 'services' : 'products'}>
-                                <MenuItem value='services'>on service(s)</MenuItem>
-                                <MenuItem value='products'>on product(s)</MenuItem>
+                                <MenuItem value='services'>all items</MenuItem>
+                                <MenuItem value='services'>service(s)</MenuItem>
+                                <MenuItem value='products'>product(s)</MenuItem>
                             </Select>
                         </FormControl>
                         <Tooltip title={t('tt_rm_discount')}>
