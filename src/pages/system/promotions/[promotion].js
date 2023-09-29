@@ -462,20 +462,49 @@ const PromotionForm = () => {
     }
 
     const Action = ({ action }) => {
-        const [value, setValue] = useState([])
-        const handleOnChange = (value, key) => {
+        const currentItem = 'services' in action ? 'services' : 'products' in action ? 'products' : ''
+        const [control, setControl] = useState({
+            value: !!action.discount_value,
+            item: 'services' in action ? true : 'products' in action,
+            itemValue: ('services' in action && action['services'].length > 0) || ('products' in action && action['products'].length > 0)
+        })
+        const [type, setType] = useState(action.discount_type)
+        const [value, setValue] = useState(action.discount_value)
+        const [item, setItem] = useState(currentItem)
+        const [itemValue, setItemValue] = useState(currentItem ? action[currentItem] : [])
+
+        const updateAction = (key, value) => {
             const newAction = JSON.parse(JSON.stringify(action))
             newAction[key] = value
             Object.assign(action, newAction) //it is intentionally done to avoid problems caused by rerenders
         }
 
-        const onValueChanged = newValue => {
-            setValue(newValue)
-            if (newValue) {
-                const newAction = JSON.parse(JSON.stringify(action))
-                newAction['services' in action ? 'services' : 'products'] = newValue
-                Object.assign(action, newAction) //it is intentionally done to avoid problems caused by rerenders
-            }
+        const onTypeChanged = value => {
+            updateAction('discount_type', value)
+            setType(value)
+            setValue('')
+            setItem('')
+            setItemValue([])
+            setControl({ value: true, item: false, itemValue: false })
+        }
+
+        const onValueChanged = value => {
+            updateAction('discount_value', value)
+            setValue(value)
+            setItem('')
+            setItemValue([])
+            setControl({ value: true, item: true, itemValue: false })
+        }
+
+        const onItemChanged = value => {
+            setItem(value)
+            setItemValue([])
+            setControl({ value: true, item: true, itemValue: true })
+        }
+
+        const onItemValueChanged = value => {
+            setItemValue(value)
+            if (item) updateAction(item, value)
         }
 
         return (
@@ -483,42 +512,48 @@ const PromotionForm = () => {
                 <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
                     <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
                     <FormControl size='small'>
-                        <Select defaultValue={action.discount_type} onChange={event => handleOnChange(event.target.value, 'discount_type')}>
+                        <Select value={type} onChange={event => onTypeChanged(event.target.value)}>
                             <MenuItem value='percentage'>percentage</MenuItem>
                             <MenuItem value='fixed'>fixed value</MenuItem>
                             <MenuItem value='new_price'>new price</MenuItem>
                         </Select>
                     </FormControl>
-                    <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>
-                    <FormControl>
-                        <TextField
-                            size='small'
-                            sx={{ width: '6rem' }}
-                            defaultValue={action.discount_value}
-                            onChange={event => handleOnChange(event.target.value, 'discount_value')}
-                            placeholder='e.g 100'
-                        />
-                    </FormControl>
-                    <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>
-                    <FormControl size='small'>
-                        <Select defaultValue={'services' in action ? 'services' : 'products' in action ? 'products' : null}>
-                            <MenuItem value='services'>service(s)</MenuItem>
-                            <MenuItem value='products'>product(s)</MenuItem>
-                        </Select>
-                    </FormControl>
-                    <FormControl size='small' sx={{ width: '25rem' }}>
-                        <CustomAutocomplete
-                            multiple
-                            disableCloseOnSelect
-                            disableClearable
-                            options={services}
-                            onChange={(event, newValue) => onValueChanged(newValue)}
-                            value={value}
-                            getOptionLabel={option => option.name || ''}
-                            renderInput={params => <CustomTextField {...params} />}
-                            renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                        />
-                    </FormControl>
+                    {control.value && <Typography sx={{ lineHeight: '2.45rem' }}>of</Typography>}
+                    {control.value && (
+                        <FormControl>
+                            <TextField
+                                size='small'
+                                sx={{ width: '6rem' }}
+                                value={value}
+                                onChange={event => onValueChanged(event.target.value, 'discount_value')}
+                                placeholder='e.g 100'
+                            />
+                        </FormControl>
+                    )}
+                    {control.item && <Typography sx={{ lineHeight: '2.45rem' }}>on</Typography>}
+                    {control.item && (
+                        <FormControl size='small'>
+                            <Select value={item} onChange={event => onItemChanged(event.target.value)}>
+                                <MenuItem value='services'>service(s)</MenuItem>
+                                <MenuItem value='products'>product(s)</MenuItem>
+                            </Select>
+                        </FormControl>
+                    )}
+                    {control.itemValue && (
+                        <FormControl size='small' sx={{ width: '25rem' }}>
+                            <CustomAutocomplete
+                                multiple
+                                disableCloseOnSelect
+                                disableClearable
+                                options={services}
+                                onChange={(event, newValue) => onItemValueChanged(newValue)}
+                                value={itemValue}
+                                getOptionLabel={option => option.name || ''}
+                                renderInput={params => <CustomTextField {...params} />}
+                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
+                            />
+                        </FormControl>
+                    )}
                     <Tooltip title={t('tt_rm_discount')}>
                         <IconButton onClick={() => deleteAction(action.id)}>
                             <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
