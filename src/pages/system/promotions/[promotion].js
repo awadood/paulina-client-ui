@@ -253,10 +253,14 @@ const PromotionForm = () => {
                 {control.operator && (
                     <FormControl size='small'>
                         <Select value={operator} onChange={event => onOperatorChanged(event.target.value)}>
-                            <MenuItem value={OPERATORS.is}>{OPERATORS.is}</MenuItem>
-                            <MenuItem value={OPERATORS.isNot}>{OPERATORS.isNot}</MenuItem>
-                            <MenuItem value={OPERATORS.isOneOf}>{OPERATORS.isOneOf}</MenuItem>
-                            <MenuItem value={OPERATORS.isNotOneOf}>{OPERATORS.isNotOneOf}</MenuItem>
+                            {condition.type !== 'rule_condition_customer' && (
+                                <>
+                                    <MenuItem value={OPERATORS.is}>{OPERATORS.is}</MenuItem>
+                                    <MenuItem value={OPERATORS.isNot}>{OPERATORS.isNot}</MenuItem>
+                                    <MenuItem value={OPERATORS.isOneOf}>{OPERATORS.isOneOf}</MenuItem>
+                                    <MenuItem value={OPERATORS.isNotOneOf}>{OPERATORS.isNotOneOf}</MenuItem>
+                                </>
+                            )}
                             <MenuItem value={OPERATORS.belongsTo}>{OPERATORS.belongsTo}</MenuItem>
                             <MenuItem value={OPERATORS.doesNotBelongTo}>{OPERATORS.doesNotBelongTo}</MenuItem>
                         </Select>
