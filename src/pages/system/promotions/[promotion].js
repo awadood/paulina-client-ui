@@ -44,9 +44,22 @@ import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
 
+let randomId = 99
 const COMBINED = 'combined'
 const SINGLE = 'single'
-let randomId = 99
+const OPERATORS = {
+    is: 'is',
+    isNot: 'is not',
+    isOneOf: 'is one of',
+    isNotOneOf: 'is not one of',
+    belongsTo: 'belongs to',
+    doesNotBelongTo: 'does not belong to'
+}
+const PAYMENT_METHODS = {
+    cash: { id: 'CASH', name: 'Cash', code: 'CASH' },
+    creditCard: { id: 'CREDIT_CARD', name: 'Credit Card', code: 'CREDIT_CARD' },
+    debitCard: { id: 'DEBIT_CARD', name: 'Debit Card', code: 'DEBIT_CARD' }
+}
 
 const createNewCondition = type => {
     const single = { type: null, operator: null, value: [], id: ++randomId }
@@ -134,37 +147,6 @@ const getRulesWithId = () => {
     })
 
     return rules
-}
-
-const updateRules = (rules, updatedCondition, updatedAction) => {
-    const newRules = JSON.parse(JSON.stringify(rules))
-
-    const traverseAndUpdate = conditions => {
-        if (!conditions) return
-
-        conditions.forEach(condition => {
-            if (condition.id === updatedCondition.id) {
-                Object.assign(condition, updatedCondition)
-            }
-
-            if (condition.type === 'rule_condition_combine') {
-                traverseAndUpdate(condition.conditions)
-            }
-        })
-    }
-
-    newRules.forEach(rule => {
-        updatedCondition && traverseAndUpdate(rule.conditions)
-
-        updatedAction &&
-            rule.actions.forEach((action, index, actions) => {
-                if (action.id === updatedAction.id) {
-                    Object.assign(action, updatedAction)
-                }
-            })
-    })
-
-    return newRules
 }
 
 const PromotionForm = () => {
@@ -302,8 +284,11 @@ const PromotionForm = () => {
 
     const ConditionSingle = ({ condition }) => {
         const [control, setControl] = useState({ operator: !!condition.operator, value: condition.value.length > 0 })
+        const [multiple, setMultiple] = useState(false)
+        const [singleValue, setSingleValue] = useState(null)
+        const [multiValue, setMultiValue] = useState([])
 
-        const handleOnChange = (key, value) => {
+        const onTypeorOpChanged = (key, value) => {
             const controls = { type: { operator: true, value: false }, operator: { operator: true, value: true } }
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
@@ -311,11 +296,21 @@ const PromotionForm = () => {
             setControl(controls[key])
         }
 
+        const onValueChanged = (newValue, isMulti) => {
+            console.log(newValue)
+            isMulti ? setMultiValue(newValue) : setSingleValue(newValue)
+            if (newValue) {
+                const newCondition = JSON.parse(JSON.stringify(condition))
+                newCondition.vallue = multiple ? newValue : [newValue.id]
+                Object.assign(condition, newCondition) //it is intentionally done to avoid problems caused by rerenders
+            }
+        }
+
         return (
             <>
                 <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue={condition.type} onChange={event => handleOnChange('type', event.target.value)}>
+                    <Select defaultValue={condition.type} onChange={event => onTypeorOpChanged('type', event.target.value)}>
                         <MenuItem value='rule_condition_service'>service</MenuItem>
                         <MenuItem value='rule_condition_product'>product</MenuItem>
                         <MenuItem value='rule_condition_customer'>customer</MenuItem>
@@ -323,31 +318,40 @@ const PromotionForm = () => {
                 </FormControl>
                 {control.operator && (
                     <FormControl size='small'>
-                        <Select defaultValue={condition.operator} onChange={event => handleOnChange('operator', event.target.value)}>
-                            <MenuItem value='is'>is</MenuItem>
-                            <MenuItem value='is not'>is not</MenuItem>
-                            <MenuItem value='is one of'>is one of</MenuItem>
-                            <MenuItem value='is not one of'>is not one of</MenuItem>
-                            <MenuItem value='belongs to'>belongs to</MenuItem>
-                            <MenuItem value='does not belong to'>does not belong to</MenuItem>
+                        <Select defaultValue={condition.operator} onChange={event => onTypeorOpChanged('operator', event.target.value)}>
+                            <MenuItem value={OPERATORS.is}>{OPERATORS.is}</MenuItem>
+                            <MenuItem value={OPERATORS.isNot}>{OPERATORS.isNot}</MenuItem>
+                            <MenuItem value={OPERATORS.isOneOf}>{OPERATORS.isOneOf}</MenuItem>
+                            <MenuItem value={OPERATORS.isNotOneOf}>{OPERATORS.isNotOneOf}</MenuItem>
+                            <MenuItem value={OPERATORS.belongsTo}>{OPERATORS.belongsTo}</MenuItem>
+                            <MenuItem value={OPERATORS.doesNotBelongTo}>{OPERATORS.doesNotBelongTo}</MenuItem>
                         </Select>
                     </FormControl>
                 )}
                 {control.value && (
                     <FormControl size='small' sx={{ width: '25rem' }}>
-                        <CustomAutocomplete
-                            multiple
-                            disableCloseOnSelect
-                            options={services}
-                            getOptionLabel={option => option.name || ''}
-                            renderInput={params => <CustomTextField {...params} />}
-                            renderOption={(props, option, { selected }) => (
-                                <li {...props}>
-                                    <Checkbox checked={selected} sx={{ mr: 2 }} />
-                                    {option.name}
-                                </li>
-                            )}
-                        />
+                        {[OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(condition.operator) ? (
+                            <CustomAutocomplete
+                                multiple
+                                disableCloseOnSelect
+                                options={services}
+                                onChange={(event, newValue) => onValueChanged(newValue, true)}
+                                value={multiValue}
+                                getOptionLabel={option => option.name || ''}
+                                renderInput={params => <CustomTextField {...params} />}
+                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
+                            />
+                        ) : (
+                            <CustomAutocomplete
+                                disableClearable
+                                options={services}
+                                onChange={(event, newValue) => onValueChanged(newValue, false)}
+                                value={singleValue}
+                                getOptionLabel={option => option.name || ''}
+                                renderInput={params => <CustomTextField {...params} />}
+                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
+                            />
+                        )}
                     </FormControl>
                 )}
                 <Tooltip title={t('tt_rm_condition_single')} sx={{ alignSelf: 'center' }}>
