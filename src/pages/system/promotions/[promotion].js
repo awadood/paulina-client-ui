@@ -62,7 +62,7 @@ const PAYMENT_METHODS = {
 }
 
 const createNewCondition = type => {
-    const single = { type: null, operator: null, value: [], id: ++randomId }
+    const single = { type: '', operator: '', value: [], id: ++randomId }
     if (type === SINGLE) return single
 
     //return combined condition
@@ -70,7 +70,7 @@ const createNewCondition = type => {
 }
 
 const createNewAction = () => {
-    return { discount_type: null, discount_value: null, id: ++randomId }
+    return { discount_type: '', discount_value: '', id: ++randomId }
 }
 
 const createNewRule = () => ({ conditions: [], actions: [], id: ++randomId })
@@ -284,33 +284,44 @@ const PromotionForm = () => {
 
     const ConditionSingle = ({ condition }) => {
         const [control, setControl] = useState({ operator: !!condition.operator, value: condition.value.length > 0 })
-        const [multiple, setMultiple] = useState(false)
+        const [type, setType] = useState(condition.type)
+        const [operator, setOperator] = useState(condition.operator)
         const [singleValue, setSingleValue] = useState(null)
         const [multiValue, setMultiValue] = useState([])
 
-        const onTypeorOpChanged = (key, value) => {
-            const controls = { type: { operator: true, value: false }, operator: { operator: true, value: true } }
+        const updateCondition = (key, value) => {
             const newCondition = JSON.parse(JSON.stringify(condition))
             newCondition[key] = value
             Object.assign(condition, newCondition) //it is intentionally done to avoid problems caused by rerenders
-            setControl(controls[key])
+        }
+
+        const onTypeChanged = value => {
+            updateCondition('type', value)
+            setType(value)
+            setOperator('')
+            setSingleValue(null)
+            setMultiValue([])
+            setControl({ operator: true, value: false })
+        }
+
+        const onOperatorChanged = value => {
+            updateCondition('operator', value)
+            setOperator(value)
+            setSingleValue(null)
+            setMultiValue([])
+            setControl({ operator: true, value: true })
         }
 
         const onValueChanged = (newValue, isMulti) => {
-            console.log(newValue)
             isMulti ? setMultiValue(newValue) : setSingleValue(newValue)
-            if (newValue) {
-                const newCondition = JSON.parse(JSON.stringify(condition))
-                newCondition.vallue = multiple ? newValue : [newValue.id]
-                Object.assign(condition, newCondition) //it is intentionally done to avoid problems caused by rerenders
-            }
+            updateCondition('value', newValue || [])
         }
 
         return (
             <>
                 <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
                 <FormControl size='small'>
-                    <Select defaultValue={condition.type} onChange={event => onTypeorOpChanged('type', event.target.value)}>
+                    <Select value={type} onChange={event => onTypeChanged(event.target.value)}>
                         <MenuItem value='rule_condition_service'>service</MenuItem>
                         <MenuItem value='rule_condition_product'>product</MenuItem>
                         <MenuItem value='rule_condition_customer'>customer</MenuItem>
@@ -318,7 +329,7 @@ const PromotionForm = () => {
                 </FormControl>
                 {control.operator && (
                     <FormControl size='small'>
-                        <Select defaultValue={condition.operator} onChange={event => onTypeorOpChanged('operator', event.target.value)}>
+                        <Select value={operator} onChange={event => onOperatorChanged(event.target.value)}>
                             <MenuItem value={OPERATORS.is}>{OPERATORS.is}</MenuItem>
                             <MenuItem value={OPERATORS.isNot}>{OPERATORS.isNot}</MenuItem>
                             <MenuItem value={OPERATORS.isOneOf}>{OPERATORS.isOneOf}</MenuItem>
@@ -451,10 +462,20 @@ const PromotionForm = () => {
     }
 
     const Action = ({ action }) => {
+        const [value, setValue] = useState([])
         const handleOnChange = (value, key) => {
             const newAction = JSON.parse(JSON.stringify(action))
             newAction[key] = value
             Object.assign(action, newAction) //it is intentionally done to avoid problems caused by rerenders
+        }
+
+        const onValueChanged = newValue => {
+            setValue(newValue)
+            if (newValue) {
+                const newAction = JSON.parse(JSON.stringify(action))
+                newAction['services' in action ? 'services' : 'products'] = newValue
+                Object.assign(action, newAction) //it is intentionally done to avoid problems caused by rerenders
+            }
         }
 
         return (
@@ -489,15 +510,13 @@ const PromotionForm = () => {
                         <CustomAutocomplete
                             multiple
                             disableCloseOnSelect
-                            options={products}
+                            disableClearable
+                            options={services}
+                            onChange={(event, newValue) => onValueChanged(newValue)}
+                            value={value}
                             getOptionLabel={option => option.name || ''}
                             renderInput={params => <CustomTextField {...params} />}
-                            renderOption={(props, option, { selected }) => (
-                                <li {...props}>
-                                    <Checkbox checked={selected} sx={{ mr: 2 }} />
-                                    {option.name}
-                                </li>
-                            )}
+                            renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
                         />
                     </FormControl>
                     <Tooltip title={t('tt_rm_discount')}>
