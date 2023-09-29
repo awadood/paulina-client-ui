@@ -33,6 +33,17 @@ import {
 import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
+import {
+    COMBINED,
+    SINGLE,
+    OPERATORS,
+    PAYMENT_METHODS,
+    filterItems,
+    getNewCondition,
+    getNewAction,
+    getNewRule,
+    getRulesWithId
+} from './constants'
 import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -45,122 +56,24 @@ import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import LoadingSm from 'src/views/pages/progress'
 
 let randomId = 99
-const COMBINED = 'combined'
-const SINGLE = 'single'
-const OPERATORS = {
-    is: 'is',
-    isNot: 'is not',
-    isOneOf: 'is one of',
-    isNotOneOf: 'is not one of',
-    belongsTo: 'belongs to',
-    doesNotBelongTo: 'does not belong to'
-}
-const PAYMENT_METHODS = {
-    cash: { id: 'CASH', name: 'Cash', code: 'CASH' },
-    creditCard: { id: 'CREDIT_CARD', name: 'Credit Card', code: 'CREDIT_CARD' },
-    debitCard: { id: 'DEBIT_CARD', name: 'Debit Card', code: 'DEBIT_CARD' }
-}
-
-const createNewCondition = type => {
-    const single = { type: '', operator: '', value: [], id: ++randomId }
-    if (type === SINGLE) return single
-
-    //return combined condition
-    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id: ++randomId }
-}
-
-const createNewAction = () => {
-    return { discount_type: '', discount_value: '', id: ++randomId }
-}
-
-const createNewRule = () => ({ conditions: [], actions: [], id: ++randomId })
-
-// append randdom id to each rule, condition, action recursively
-const getRulesWithId = () => {
-    const rules = [
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    aggregator: 'all',
-                    value: true,
-                    conditions: [
-                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_product', operator: 'belongs to', value: [2] },
-                        {
-                            type: 'rule_condition_combine',
-                            aggregator: 'any',
-                            value: true,
-                            conditions: [
-                                { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] },
-                                { type: 'rule_condition_customer', operator: 'does not belong to', value: [1] }
-                            ]
-                        }
-                    ]
-                }
-            ],
-            actions: [
-                { discount_type: 'fixed', discount_value: 100, products: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } },
-                { discount_type: 'percentage', discount_value: 100, services: { groups: [1, 2], 0: 1, 1: 2, 2: 3 } }
-            ]
-        },
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    value: true,
-                    aggregator: 'all',
-                    conditions: [{ type: 'rule_condition_service', operator: 'belongs to', value: [1] }]
-                }
-            ],
-            actions: [{ discount_type: 'percentage', discount_value: 50, services: ['all'] }]
-        },
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    value: true,
-                    aggregator: 'any',
-                    conditions: [
-                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] }
-                    ]
-                }
-            ],
-            actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
-        }
-    ]
-    const appendId = elements => {
-        elements.map(element => {
-            element['id'] = ++randomId
-            if (element.type === 'rule_condition_combine') {
-                appendId(element['conditions'])
-            }
-        })
-    }
-
-    rules.map(rule => {
-        rule['id'] = ++randomId
-        appendId(rule['conditions'])
-        appendId(rule.actions)
-    })
-
-    return rules
-}
 
 const PromotionForm = () => {
     // ** State
     const api = useSelector(state => state.api)
-    const customerGroups = useSelector(state => state.customers.groups.data)
-    const productGroups = useSelector(state => state.inventory.groups.data)
-    const products = useSelector(state => state.inventory.data)
-    const services = useSelector(state => state.services.data)
-    const serviceGroups = useSelector(state => state.services.groups.data)
+    const data = {
+        customerGroups: useSelector(state => state.customers.groups.data),
+        productGroups: useSelector(state => state.inventory.groups.data),
+        products: useSelector(state => state.inventory.data),
+        services: useSelector(state => state.services.data),
+        serviceGroups: useSelector(state => state.services.groups.data),
+        rule_condition_service: 'services',
+        rule_condition_product: 'products',
+        rule_condition_customer: 'customerGroups'
+    }
     const router = useRouter()
     const dispatch = useDispatch()
     const { t } = useTranslation()
-    const [rules, setRules] = useState(getRulesWithId())
+    const [rules, setRules] = useState(getRulesWithId(randomId))
     const coreTheme = useTheme()
     // const [formikInitialValues, setFormikInitialValues] = useState({
     //     name: ''
@@ -215,7 +128,7 @@ const PromotionForm = () => {
 
     const addRule = () => {
         const newRules = JSON.parse(JSON.stringify(rules))
-        newRules.push(createNewRule())
+        newRules.push(getNewRule(++randomId))
         setRules(newRules)
     }
 
@@ -317,6 +230,16 @@ const PromotionForm = () => {
             updateCondition('value', newValue || [])
         }
 
+        useEffect(() => {
+            const isMulti = [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(condition.operator)
+            const filtered = filterItems(data[data[condition.type]], condition.value)
+            if (isMulti) {
+                setMultiValue(filtered || [])
+            } else {
+                setSingleValue(filtered ? filtered[0] : null)
+            }
+        }, [])
+
         return (
             <>
                 <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
@@ -345,7 +268,7 @@ const PromotionForm = () => {
                             <CustomAutocomplete
                                 multiple
                                 disableCloseOnSelect
-                                options={services}
+                                options={data[data[condition.type]]}
                                 onChange={(event, newValue) => onValueChanged(newValue, true)}
                                 value={multiValue}
                                 getOptionLabel={option => option.name || ''}
@@ -355,7 +278,7 @@ const PromotionForm = () => {
                         ) : (
                             <CustomAutocomplete
                                 disableClearable
-                                options={services}
+                                options={data[data[condition.type]]}
                                 onChange={(event, newValue) => onValueChanged(newValue, false)}
                                 value={singleValue}
                                 getOptionLabel={option => option.name || ''}
@@ -394,7 +317,7 @@ const PromotionForm = () => {
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
                 if (element.id === ruleId) {
-                    addNewCondition(element.conditions, parentId, createNewCondition(selectedType))
+                    addNewCondition(element.conditions, parentId, getNewCondition(selectedType, ++randomId))
                 }
             })
             setRules(newRules)
@@ -430,7 +353,7 @@ const PromotionForm = () => {
                     const newRules = JSON.parse(JSON.stringify(rules))
                     newRules.forEach(element => {
                         if (element.id === ruleId) {
-                            element.conditions.push(createNewCondition(COMBINED))
+                            element.conditions.push(getNewCondition(COMBINED, ++randomId))
                         }
                     })
 
@@ -463,10 +386,11 @@ const PromotionForm = () => {
 
     const Action = ({ action }) => {
         const currentItem = 'services' in action ? 'services' : 'products' in action ? 'products' : ''
+        const currentData = 'services' in action ? data.services : 'products' in action ? data.products : []
         const [control, setControl] = useState({
             value: !!action.discount_value,
-            item: 'services' in action ? true : 'products' in action,
-            itemValue: ('services' in action && action['services'].length > 0) || ('products' in action && action['products'].length > 0)
+            item: !!currentItem,
+            itemValue: action[currentItem].length > 0
         })
         const [type, setType] = useState(action.discount_type)
         const [value, setValue] = useState(action.discount_value)
@@ -545,7 +469,7 @@ const PromotionForm = () => {
                                 multiple
                                 disableCloseOnSelect
                                 disableClearable
-                                options={services}
+                                options={data.services}
                                 onChange={(event, newValue) => onItemValueChanged(newValue)}
                                 value={itemValue}
                                 getOptionLabel={option => option.name || ''}
@@ -569,7 +493,7 @@ const PromotionForm = () => {
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
                 if (element.id === ruleId) {
-                    element.actions.push(createNewAction())
+                    element.actions.push(getNewAction(++randomId))
                 }
             })
 
