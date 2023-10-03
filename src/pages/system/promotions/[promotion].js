@@ -387,7 +387,6 @@ const PromotionForm = () => {
         const [value, setValue] = useState(action.discount_value)
         const [item, setItem] = useState(sop)
         const [itemValue, setItemValue] = useState(util.toItemValue(sop ? action[sop] : [], data.grouped[sop]))
-        const [items, setItems] = useState(data.grouped[sop] || [])
 
         const updateAction = (key, value) => {
             const newAction = JSON.parse(JSON.stringify(action))

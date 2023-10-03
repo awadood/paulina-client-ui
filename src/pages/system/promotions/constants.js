@@ -55,19 +55,18 @@ export const groupItems = items => {
 }
 
 export const toItemValue = (valueArray, items) => {
-    if (!items || items.length == 0) return
     const itemValue = []
     Object.values(valueArray).map(value => {
-        if (Array.isArray(value)) {
-            value.map(v => itemValue.push(items.find(i => i.id === `all_in_${v}`)))
-        } else if (value === 'all') {
-            itemValue.push({ id: 'all', name: 'All', group: null })
+        let found = undefined
+        if (typeof value === 'object' && 'groups' in value) {
+            value.groups.map(v => (found = items.find(i => i.id === `all_in_${v}`)))
         } else {
-            itemValue.push(items.find(i => i.id === value))
+            found = items.find(i => i.id === value)
         }
+
+        if (found !== undefined) itemValue.push(found)
     })
 
-    console.log(itemValue)
     return itemValue
 }
 
