@@ -24,7 +24,7 @@ const MuiDataGrid = props => {
             rows={rows}
             paginationModel={paginationModel}
             onPaginationModelChange={setPaginationModel}
-            rowHeight={rowHeight}
+            {...(rowHeight && { rowHeight })}
         />
     )
 }

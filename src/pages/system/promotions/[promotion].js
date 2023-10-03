@@ -33,17 +33,7 @@ import {
 import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
-import {
-    COMBINED,
-    SINGLE,
-    OPERATORS,
-    PAYMENT_METHODS,
-    filterItems,
-    getNewCondition,
-    getNewAction,
-    getNewRule,
-    getRulesWithId
-} from './constants'
+import * as util from './constants'
 import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -73,7 +63,7 @@ const PromotionForm = () => {
     const router = useRouter()
     const dispatch = useDispatch()
     const { t } = useTranslation()
-    const [rules, setRules] = useState(getRulesWithId(randomId))
+    const [rules, setRules] = useState(util.getRulesWithId(randomId))
     const coreTheme = useTheme()
     // const [formikInitialValues, setFormikInitialValues] = useState({
     //     name: ''
@@ -128,7 +118,7 @@ const PromotionForm = () => {
 
     const addRule = () => {
         const newRules = JSON.parse(JSON.stringify(rules))
-        newRules.push(getNewRule(++randomId))
+        newRules.push(util.getNewRule(++randomId))
         setRules(newRules)
     }
 
@@ -231,9 +221,8 @@ const PromotionForm = () => {
         }
 
         useEffect(() => {
-            const isMulti = [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(condition.operator)
-            const filtered = filterItems(data[data[condition.type]], condition.value)
-            if (isMulti) {
+            const filtered = util.filterItems(data[data[condition.type]], condition.value)
+            if (util.isMultiOp(condition.operator)) {
                 setMultiValue(filtered || [])
             } else {
                 setSingleValue(filtered ? filtered[0] : null)
@@ -245,30 +234,25 @@ const PromotionForm = () => {
                 <Typography sx={{ lineHeight: '2.45rem' }}>If the</Typography>
                 <FormControl size='small'>
                     <Select value={type} onChange={event => onTypeChanged(event.target.value)}>
-                        <MenuItem value='rule_condition_service'>service</MenuItem>
-                        <MenuItem value='rule_condition_product'>product</MenuItem>
-                        <MenuItem value='rule_condition_customer'>customer</MenuItem>
+                        <MenuItem value={util.CONDITION_SERVICE}>service</MenuItem>
+                        <MenuItem value={util.CONDITION_PRODUCT}>product</MenuItem>
+                        <MenuItem value={util.CONDITION_CUSTOMER}>customer</MenuItem>
                     </Select>
                 </FormControl>
                 {control.operator && (
                     <FormControl size='small'>
                         <Select value={operator} onChange={event => onOperatorChanged(event.target.value)}>
-                            {condition.type !== 'rule_condition_customer' && (
-                                <>
-                                    <MenuItem value={OPERATORS.is}>{OPERATORS.is}</MenuItem>
-                                    <MenuItem value={OPERATORS.isNot}>{OPERATORS.isNot}</MenuItem>
-                                    <MenuItem value={OPERATORS.isOneOf}>{OPERATORS.isOneOf}</MenuItem>
-                                    <MenuItem value={OPERATORS.isNotOneOf}>{OPERATORS.isNotOneOf}</MenuItem>
-                                </>
-                            )}
-                            <MenuItem value={OPERATORS.belongsTo}>{OPERATORS.belongsTo}</MenuItem>
-                            <MenuItem value={OPERATORS.doesNotBelongTo}>{OPERATORS.doesNotBelongTo}</MenuItem>
+                            {util.getOperators(condition.type).map(operator => (
+                                <MenuItem key={operator} value={operator}>
+                                    {operator}
+                                </MenuItem>
+                            ))}
                         </Select>
                     </FormControl>
                 )}
                 {control.value && (
                     <FormControl size='small' sx={{ width: '25rem' }}>
-                        {[OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(condition.operator) ? (
+                        {util.isMultiOp(condition.operator) ? (
                             <CustomAutocomplete
                                 multiple
                                 disableCloseOnSelect
@@ -321,7 +305,7 @@ const PromotionForm = () => {
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
                 if (element.id === ruleId) {
-                    addNewCondition(element.conditions, parentId, getNewCondition(selectedType, ++randomId))
+                    addNewCondition(element.conditions, parentId, util.getNewCondition(selectedType, ++randomId))
                 }
             })
             setRules(newRules)
@@ -341,8 +325,8 @@ const PromotionForm = () => {
                                 value=''
                                 onChange={event => handleConditionTypeSelected(event.target.value)}
                             >
-                                <MenuItem value={SINGLE}>{t('lb_condition_single')}</MenuItem>
-                                <MenuItem value={COMBINED}>{t('lb_condition_combine')}</MenuItem>
+                                <MenuItem value={util.SINGLE}>{t('lb_condition_single')}</MenuItem>
+                                <MenuItem value={util.COMBINED}>{t('lb_condition_combine')}</MenuItem>
                             </Select>
                         </FormControl>
                     </Box>
@@ -357,7 +341,7 @@ const PromotionForm = () => {
                     const newRules = JSON.parse(JSON.stringify(rules))
                     newRules.forEach(element => {
                         if (element.id === ruleId) {
-                            element.conditions.push(getNewCondition(COMBINED, ++randomId))
+                            element.conditions.push(util.getNewCondition(util.COMBINED, ++randomId))
                         }
                     })
 
@@ -497,7 +481,7 @@ const PromotionForm = () => {
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
                 if (element.id === ruleId) {
-                    element.actions.push(getNewAction(++randomId))
+                    element.actions.push(util.getNewAction(++randomId))
                 }
             })
 
