@@ -3,14 +3,12 @@ export const SINGLE = 'single'
 export const CONDITION_CUSTOMER = 'rule_condition_customer'
 export const CONDITION_PRODUCT = 'rule_condition_product'
 export const CONDITION_SERVICE = 'rule_condition_service'
-
 export const PAYMENT_METHODS = {
     cash: { id: 'CASH', name: 'Cash', code: 'CASH' },
     creditCard: { id: 'CREDIT_CARD', name: 'Credit Card', code: 'CREDIT_CARD' },
     debitCard: { id: 'DEBIT_CARD', name: 'Debit Card', code: 'DEBIT_CARD' },
     transfer: { id: 'TRANSFER', name: 'Online Transfer', code: 'TRANSFER' }
 }
-
 export const OPERATORS = {
     is: 'is',
     isNot: 'is not',
@@ -19,6 +17,9 @@ export const OPERATORS = {
     belongsTo: 'belongs to',
     doesNotBelongTo: 'does not belong to'
 }
+
+let randomId = 1000
+export const newRandomId = () => ++randomId
 
 export const getOperators = ruleCondition => {
     const operators = {
@@ -29,8 +30,6 @@ export const getOperators = ruleCondition => {
 
     return operators[ruleCondition]
 }
-
-export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
 
 export const groupItems = items => {
     const sortedByGroupAndName = JSON.parse(JSON.stringify(items)).sort((item1, item2) => {
@@ -82,15 +81,19 @@ export const getNewAction = id => ({ discount_type: '', discount_value: '', id }
 
 export const getNewRule = id => ({ conditions: [], actions: [], id })
 
+// ** <ConditionSingle>
+export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
+
 export const filterItems = (items, itemIds) => {
     if (!items || items.length === 0 || !itemIds || itemIds.length === 0) return null
 
     const filtered = items.filter(item => itemIds.includes(item.id))
     return filtered.length === 0 ? null : filtered
 }
+// ** </ConditionSingle>
 
 // append randdom id to each rule, condition, action recursively
-export const getRulesWithId = randomId => {
+export const getRulesWithId = () => {
     const rules = [
         {
             conditions: [
@@ -144,7 +147,7 @@ export const getRulesWithId = randomId => {
     ]
     const appendId = elements => {
         elements.map(element => {
-            element['id'] = ++randomId
+            element['id'] = newRandomId()
             if (element.type === 'rule_condition_combine') {
                 appendId(element['conditions'])
             }
@@ -152,7 +155,7 @@ export const getRulesWithId = randomId => {
     }
 
     rules.map(rule => {
-        rule['id'] = ++randomId
+        rule['id'] = newRandomId()
         appendId(rule['conditions'])
         appendId(rule.actions)
     })
