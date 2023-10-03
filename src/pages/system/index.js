@@ -98,15 +98,15 @@ const StyledCardContent = styled(CardContent)(({ theme }) => ({
 }))
 
 const renderSettings = () => {
-    return settings.map(setting => {
+    return settings.map((setting, i) => {
         return (
-            <StyledCardContent>
+            <StyledCardContent key={`settings${i}`}>
                 <Typography sx={{ mb: 3, fontWeight: 500, textAlign: 'start', fontSize: '1.625rem', lineHeight: 1.385 }}>
                     <Trans i18nKey={setting.title} />
                 </Typography>
                 <Grid container spacing={6}>
-                    {setting.options.map(option => (
-                        <Grid item xs={12} sm={6} md={4}>
+                    {setting.options.map((option, j) => (
+                        <Grid item xs={12} sm={6} md={4} key={`option${j}`}>
                             <Box
                                 sx={{
                                     p: 3,
