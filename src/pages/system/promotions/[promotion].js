@@ -377,11 +377,11 @@ const PromotionForm = () => {
     }
 
     const Action = ({ action }) => {
-        const sop = 'services' in action ? 'services' : 'products' in action ? 'products' : ''
+        const sop = 'services' in action ? 'services' : 'products' in action ? 'products' : null
         const [control, setControl] = useState({
             value: !!action.discount_value,
             item: !!sop,
-            itemValue: action[sop].length > 0
+            itemValue: sop && action[sop].length > 0
         })
         const [type, setType] = useState(action.discount_type)
         const [value, setValue] = useState(action.discount_value)
@@ -456,18 +456,34 @@ const PromotionForm = () => {
                     )}
                     {control.itemValue && (
                         <FormControl size='small' sx={{ width: '25rem' }}>
-                            <CustomAutocomplete
-                                multiple
-                                disableCloseOnSelect
-                                disableClearable
-                                options={data.grouped[sop]}
-                                onChange={(event, newValue) => onItemValueChanged(newValue)}
-                                value={itemValue}
-                                groupBy={option => option.group}
-                                getOptionLabel={option => (option && option.name) || ''}
-                                renderInput={params => <CustomTextField {...params} />}
-                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                            />
+                            {item === 'services' && (
+                                <CustomAutocomplete
+                                    multiple
+                                    disableCloseOnSelect
+                                    disableClearable
+                                    options={data.grouped.services}
+                                    onChange={(event, newValue) => onItemValueChanged(newValue)}
+                                    value={itemValue}
+                                    groupBy={option => option.group}
+                                    getOptionLabel={option => (option && option.name) || ''}
+                                    renderInput={params => <CustomTextField {...params} />}
+                                    renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
+                                />
+                            )}
+                            {item === 'products' && (
+                                <CustomAutocomplete
+                                    multiple
+                                    disableCloseOnSelect
+                                    disableClearable
+                                    options={data.grouped.products}
+                                    onChange={(event, newValue) => onItemValueChanged(newValue)}
+                                    value={itemValue}
+                                    groupBy={option => option.group}
+                                    getOptionLabel={option => (option && option.name) || ''}
+                                    renderInput={params => <CustomTextField {...params} />}
+                                    renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
+                                />
+                            )}
                         </FormControl>
                     )}
                     <Tooltip title={t('tt_rm_discount')}>
