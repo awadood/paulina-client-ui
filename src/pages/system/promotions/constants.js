@@ -1,6 +1,15 @@
 export const COMBINED = 'combined'
-
 export const SINGLE = 'single'
+export const CONDITION_CUSTOMER = 'rule_condition_customer'
+export const CONDITION_PRODUCT = 'rule_condition_product'
+export const CONDITION_SERVICE = 'rule_condition_service'
+
+export const PAYMENT_METHODS = {
+    cash: { id: 'CASH', name: 'Cash', code: 'CASH' },
+    creditCard: { id: 'CREDIT_CARD', name: 'Credit Card', code: 'CREDIT_CARD' },
+    debitCard: { id: 'DEBIT_CARD', name: 'Debit Card', code: 'DEBIT_CARD' },
+    transfer: { id: 'TRANSFER', name: 'Online Transfer', code: 'TRANSFER' }
+}
 
 export const OPERATORS = {
     is: 'is',
@@ -11,11 +20,55 @@ export const OPERATORS = {
     doesNotBelongTo: 'does not belong to'
 }
 
-export const PAYMENT_METHODS = {
-    cash: { id: 'CASH', name: 'Cash', code: 'CASH' },
-    creditCard: { id: 'CREDIT_CARD', name: 'Credit Card', code: 'CREDIT_CARD' },
-    debitCard: { id: 'DEBIT_CARD', name: 'Debit Card', code: 'DEBIT_CARD' },
-    transfer: { id: 'TRANSFER', name: 'Online Transfer', code: 'TRANSFER' }
+export const getOperators = ruleCondition => {
+    const operators = {
+        [CONDITION_CUSTOMER]: [OPERATORS.belongsTo, OPERATORS.doesNotBelongTo],
+        [CONDITION_PRODUCT]: Object.values(OPERATORS),
+        [CONDITION_SERVICE]: Object.values(OPERATORS)
+    }
+
+    return operators[ruleCondition]
+}
+
+export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
+
+export const groupItems = items => {
+    const sortedByGroupAndName = JSON.parse(JSON.stringify(items)).sort((item1, item2) => {
+        if (item1.group_name === item2.group_name) {
+            return item1.name < item2.name ? -1 : item1.name > item2.name ? 1 : 0
+        } else {
+            return item1.group_name < item2.group_name ? -1 : 1
+        }
+    })
+
+    let groupId = null
+    const groupedItems = [{ id: 'all', name: 'All', group: null }]
+    sortedByGroupAndName.map(item => {
+        if (groupId !== item.group_id) {
+            groupId = item.group_id
+            groupedItems.push({ id: `all_in_${item.group_id}`, name: `All in ${item.group_name}`, group: item.group_name })
+        }
+        groupedItems.push({ id: item.id, name: item.name, group: item.group_name })
+    })
+
+    return groupedItems
+}
+
+export const toItemValue = (valueArray, items) => {
+    if (!items || items.length == 0) return
+    const itemValue = []
+    Object.values(valueArray).map(value => {
+        if (Array.isArray(value)) {
+            value.map(v => itemValue.push(items.find(i => i.id === `all_in_${v}`)))
+        } else if (value === 'all') {
+            itemValue.push({ id: 'all', name: 'All', group: null })
+        } else {
+            itemValue.push(items.find(i => i.id === value))
+        }
+    })
+
+    console.log(itemValue)
+    return itemValue
 }
 
 export const getNewCondition = (type, id) => {
@@ -83,11 +136,11 @@ export const getRulesWithId = randomId => {
                     conditions: [
                         { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
                         { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_customer', operator: 'is one of', value: [72, 42] }
+                        { type: 'rule_condition_customer', operator: 'belongs to', value: [1] }
                     ]
                 }
             ],
-            actions: [{ discount_type: 'percentage', discount_value: 30, services: { groups: [1] } }]
+            actions: [{ discount_type: 'percentage', discount_value: 25, services: [{ groups: [1] }, 11, 21] }]
         }
     ]
     const appendId = elements => {

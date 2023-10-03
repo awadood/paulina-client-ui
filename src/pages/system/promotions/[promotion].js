@@ -51,14 +51,18 @@ const PromotionForm = () => {
     // ** State
     const api = useSelector(state => state.api)
     const data = {
-        customerGroups: useSelector(state => state.customers.groups.data),
-        productGroups: useSelector(state => state.inventory.groups.data),
-        products: useSelector(state => state.inventory.data),
-        services: useSelector(state => state.services.data),
+        customerGroups: useSelector(state => state.customers.groups.data.filter(cg => cg.active)),
+        productGroups: useSelector(state => state.inventory.groups.data.filter(pg => pg.active)),
+        products: useSelector(state => state.inventory.data.filter(p => p.active)),
+        services: useSelector(state => state.services.data.filter(s => s.active && s.group_active)),
         serviceGroups: useSelector(state => state.services.groups.data),
-        rule_condition_service: 'services',
-        rule_condition_product: 'products',
-        rule_condition_customer: 'customerGroups'
+        grouped: {
+            services: useSelector(state => util.groupItems(state.services.data.filter(s => s.active && s.group_active))),
+            products: useSelector(state => util.groupItems(state.inventory.data.filter(p => p.active)))
+        },
+        [util.CONDITION_SERVICE]: 'services',
+        [util.CONDITION_PRODUCT]: 'products',
+        [util.CONDITION_CUSTOMER]: 'customerGroups'
     }
     const router = useRouter()
     const dispatch = useDispatch()
@@ -373,17 +377,17 @@ const PromotionForm = () => {
     }
 
     const Action = ({ action }) => {
-        const currentItem = 'services' in action ? 'services' : 'products' in action ? 'products' : ''
-        const currentData = 'services' in action ? data.services : 'products' in action ? data.products : []
+        const sop = 'services' in action ? 'services' : 'products' in action ? 'products' : ''
         const [control, setControl] = useState({
             value: !!action.discount_value,
-            item: !!currentItem,
-            itemValue: action[currentItem].length > 0
+            item: !!sop,
+            itemValue: action[sop].length > 0
         })
         const [type, setType] = useState(action.discount_type)
         const [value, setValue] = useState(action.discount_value)
-        const [item, setItem] = useState(currentItem)
-        const [itemValue, setItemValue] = useState(currentItem ? action[currentItem] : [])
+        const [item, setItem] = useState(sop)
+        const [itemValue, setItemValue] = useState(util.toItemValue(sop ? action[sop] : [], data.grouped[sop]))
+        const [items, setItems] = useState(data.grouped[sop] || [])
 
         const updateAction = (key, value) => {
             const newAction = JSON.parse(JSON.stringify(action))
@@ -422,7 +426,7 @@ const PromotionForm = () => {
         return (
             <Box sx={{ gap: 2, p: theme => theme.spacing(1, 0, 0, 8) }}>
                 <Box sx={{ gap: 2, display: 'flex', flexDirection: 'row', p: theme => theme.spacing(1, 0, 0, 8) }}>
-                    <Typography sx={{ lineHeight: '2.45rem' }}>A</Typography>
+                    <Typography sx={{ lineHeight: '2.45rem' }}>As</Typography>
                     <FormControl size='small'>
                         <Select value={type} onChange={event => onTypeChanged(event.target.value)}>
                             <MenuItem value='percentage'>percentage</MenuItem>
@@ -457,10 +461,11 @@ const PromotionForm = () => {
                                 multiple
                                 disableCloseOnSelect
                                 disableClearable
-                                options={data.services}
+                                options={data.grouped[sop]}
                                 onChange={(event, newValue) => onItemValueChanged(newValue)}
                                 value={itemValue}
-                                getOptionLabel={option => option.name || ''}
+                                groupBy={option => option.group}
+                                getOptionLabel={option => (option && option.name) || ''}
                                 renderInput={params => <CustomTextField {...params} />}
                                 renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
                             />
