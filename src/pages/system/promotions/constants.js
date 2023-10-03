@@ -21,14 +21,48 @@ export const OPERATORS = {
 let randomId = 1000
 export const newRandomId = () => ++randomId
 
+export const getNewCondition = (type, id) => {
+    const single = { type: '', operator: '', value: [], id }
+    if (type === SINGLE) return single
+
+    //return combined condition
+    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id }
+}
+
+export const getNewAction = id => ({ discount_type: '', discount_value: '', id })
+
+export const getNewRule = id => ({ conditions: [], actions: [], id })
+
+export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
+
+export const filterItems = (items, itemIds) => {
+    if (!items || items.length === 0 || !itemIds || itemIds.length === 0) return null
+
+    const filtered = items.filter(item => itemIds.includes(item.id))
+    return filtered.length === 0 ? null : filtered
+}
+
 export const getOperators = ruleCondition => {
     const operators = {
         [CONDITION_CUSTOMER]: [OPERATORS.belongsTo, OPERATORS.doesNotBelongTo],
         [CONDITION_PRODUCT]: Object.values(OPERATORS),
         [CONDITION_SERVICE]: Object.values(OPERATORS)
     }
-
     return operators[ruleCondition]
+}
+
+export const getDataKey = condition => {
+    const belongOps = [OPERATORS.belongsTo, OPERATORS.doesNotBelongTo]
+
+    if (condition.type === CONDITION_CUSTOMER) return 'customerGroups'
+
+    if (condition.type === CONDITION_PRODUCT) {
+        return belongOps.includes(condition.operator) ? 'productGroups' : 'products'
+    }
+
+    if (condition.type === CONDITION_SERVICE) {
+        return belongOps.includes(condition.operator) ? 'serviceGroups' : 'services'
+    }
 }
 
 export const groupItems = items => {
@@ -68,29 +102,6 @@ export const toItemValue = (valueArray, items) => {
 
     return itemValue
 }
-
-export const getNewCondition = (type, id) => {
-    const single = { type: '', operator: '', value: [], id }
-    if (type === SINGLE) return single
-
-    //return combined condition
-    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id }
-}
-
-export const getNewAction = id => ({ discount_type: '', discount_value: '', id })
-
-export const getNewRule = id => ({ conditions: [], actions: [], id })
-
-// ** <ConditionSingle>
-export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
-
-export const filterItems = (items, itemIds) => {
-    if (!items || items.length === 0 || !itemIds || itemIds.length === 0) return null
-
-    const filtered = items.filter(item => itemIds.includes(item.id))
-    return filtered.length === 0 ? null : filtered
-}
-// ** </ConditionSingle>
 
 // append randdom id to each rule, condition, action recursively
 export const getRulesWithId = () => {

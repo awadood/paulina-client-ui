@@ -85,7 +85,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
                         <CustomAutocomplete
                             multiple
                             disableCloseOnSelect
-                            options={data[data[condition.type]]}
+                            options={data[util.getDataKey(condition)]}
                             onChange={(event, newValue) => onValueChanged(newValue, true)}
                             value={multiValue}
                             getOptionLabel={option => option.name || ''}
@@ -95,7 +95,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
                     ) : (
                         <CustomAutocomplete
                             disableClearable
-                            options={data[data[condition.type]]}
+                            options={data[util.getDataKey(condition)]}
                             onChange={(event, newValue) => onValueChanged(newValue, false)}
                             value={singleValue}
                             getOptionLabel={option => option.name || ''}

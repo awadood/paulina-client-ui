@@ -59,10 +59,7 @@ const PromotionForm = () => {
         grouped: {
             services: useSelector(state => util.groupItems(state.services.data.filter(s => s.active && s.group_active))),
             products: useSelector(state => util.groupItems(state.inventory.data.filter(p => p.active)))
-        },
-        [util.CONDITION_SERVICE]: 'services',
-        [util.CONDITION_PRODUCT]: 'products',
-        [util.CONDITION_CUSTOMER]: 'customerGroups'
+        }
     }
     const router = useRouter()
     const dispatch = useDispatch()
