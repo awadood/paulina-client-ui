@@ -79,7 +79,12 @@ export const groupItems = items => {
     sortedByGroupAndName.map(item => {
         if (groupId !== item.group_id) {
             groupId = item.group_id
-            groupedItems.push({ id: `all_in_${item.group_id}`, name: `All in ${item.group_name}`, group: item.group_name })
+            groupedItems.push({
+                id: `all_in_${item.group_id}`,
+                name: `All in ${item.group_name}`,
+                group: item.group_name,
+                groupId: item.group_id
+            })
         }
         groupedItems.push({ id: item.id, name: item.name, group: item.group_name })
     })
@@ -121,6 +126,18 @@ export const removeUnnecessaryData = rules => {
         delete rule['id']
         removeId(rule.conditions)
         removeId(rule.actions)
+
+        rule.actions.forEach(action => {
+            const key = 'services' in action ? 'services' : 'products'
+            const servicesOrProducts = []
+            const groups = []
+            action[key].forEach(value => {
+                'groupId' in value ? groups.push(value.groupId) : servicesOrProducts.push(value.id)
+            })
+
+            servicesOrProducts['groups'] = [...groups]
+            action[key] = servicesOrProducts
+        })
     })
 
     return newRules

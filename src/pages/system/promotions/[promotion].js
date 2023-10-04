@@ -220,10 +220,10 @@ const PromotionForm = () => {
                                                 id='descripton'
                                                 label={t('lb_pr_desc')}
                                                 placeholder={t('ph_pr_desc')}
-                                                error={Boolean(formik.errors.description)}
+                                                error={Boolean(formik.errors?.description)}
                                                 {...formik.getFieldProps('description')}
                                             />
-                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.description}</FormHelperText>
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.description}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                     <Grid item xs={6}>
@@ -235,7 +235,7 @@ const PromotionForm = () => {
                                                 onChange={date => date && formik.setFieldValue('from_date', date)}
                                                 customInput={<CustomInput fullWidth label={t('lb_pr_from')} />}
                                             />
-                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.from_date}</FormHelperText>
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.from_date}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                     <Grid item xs={6}>
@@ -247,7 +247,7 @@ const PromotionForm = () => {
                                                 onChange={date => date && formik.setFieldValue('to_date', date)}
                                                 customInput={<CustomInput fullWidth label={t('lb_pr_to')} />}
                                             />
-                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.to_date}</FormHelperText>
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.to_date}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                 </Grid>
