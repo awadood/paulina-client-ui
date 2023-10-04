@@ -103,6 +103,29 @@ export const toItemValue = (valueArray, items) => {
     return itemValue
 }
 
+export const removeUnnecessaryData = rules => {
+    if (!rules || rules.length === 0) return
+
+    const removeId = conditionsOrActions => {
+        conditionsOrActions.forEach(item => {
+            delete item['id']
+
+            if ('type' in item && item.type === 'rule_condition_combine') {
+                removeId(item.conditions)
+            }
+        })
+    }
+
+    const newRules = JSON.parse(JSON.stringify(rules))
+    newRules.forEach(rule => {
+        delete rule['id']
+        removeId(rule.conditions)
+        removeId(rule.actions)
+    })
+
+    return newRules
+}
+
 // append randdom id to each rule, condition, action recursively
 export const getRulesWithId = () => {
     const rules = [

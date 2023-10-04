@@ -5,7 +5,9 @@ import { Fragment, useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
+import DatePicker from 'react-datepicker'
 import { useFormik } from 'formik'
+import moment from 'moment'
 import * as yup from 'yup'
 
 // ** MUI Imports
@@ -30,7 +32,6 @@ import {
     Tooltip,
     Typography
 } from '@mui/material'
-import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
 import * as util from './constants'
@@ -39,13 +40,18 @@ import ButtonAddAction from './AddAction'
 import ButtonAddCondition from './AddCondition'
 import ConditionCombine from './ConditionCombine'
 import ConditionSingle from './ConditionSingle'
+import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { loadCustomerGroups } from 'src/store/app/customers'
 import { loadProducts, loadProductGroups } from 'src/store/app/inventory'
 import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
 import { loadServices, loadServiceGroups } from 'src/store/app/services'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
+import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
+import CustomInput from 'src/views/pages/pickers/CustomInput'
 import LoadingSm from 'src/views/pages/progress'
+
+yup.setLocale(MESSAGES)
 
 const PromotionForm = () => {
     // ** State
@@ -64,57 +70,59 @@ const PromotionForm = () => {
     const router = useRouter()
     const dispatch = useDispatch()
     const { t } = useTranslation()
-    const [rules, setRules] = useState(util.getRulesWithId())
-    // const [formikInitialValues, setFormikInitialValues] = useState({
-    //     name: ''
-    // })
+    const [rules, setRules] = useState([])
+    const [formikInitialValues, setFormikInitialValues] = useState({ description: '', from_date: null, to_date: null })
 
-    // const handleUpsertPromotion = (/*{ payload, response }*/) => {
-    //     router.replace(ROUTE_SYSTEM_PROMOTIONS)
+    const handleUpsertPromotion = (/*{ payload, response }*/) => {
+        router.replace(ROUTE_SYSTEM_PROMOTIONS)
 
-    //     let messageId = 'msg_created'
-    //     if (+router.query.promotion > 0) {
-    //         messageId = 'msg_updated'
-    //     }
-    //     toast.success(t(messageId))
-    // }
+        let messageId = 'msg_created'
+        if (+router.query.promotion > 0) {
+            messageId = 'msg_updated'
+        }
+        toast.success(t(messageId))
+    }
 
     const handleFindPromotion = ({ response }) => {
         const promotion = response.data
         if (promotion) {
             setFormikInitialValues({
-                id: promotion.id,
-                name: promotion.name,
-                amount: promotion.amount,
-                promotion_type_code: promotion.promotion_type_code,
-                customer_group_id: promotion.customer_group_id ?? -1,
-                active: promotion.active
+                description: promotion.description,
+                from_date: moment(promotion.from_date).toDate(),
+                to_date: moment(promotion.to_date).toDate()
             })
+            setRules(promotion.rules)
         }
     }
 
-    // const formik = useFormik({
-    //     enableReinitialize: true,
-    //     initialValues: formikInitialValues,
+    const formik = useFormik({
+        enableReinitialize: true,
+        initialValues: formikInitialValues,
 
-    //     validationSchema: yup.object().shape({
-    //         name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
-    //         amount: yup.number().required().positive(),
-    //         promotion_type_code: yup.string().required()
-    //     }),
-    //     onSubmit: (values, { setErrors }) => {
-    //         const payload = { ...values, customer_group_id: values.customer_group_id === -1 ? null : values.customer_group_id }
-    //         const handleValidationErrors = ({ /*payload,*/ error }) => {
-    //             if (error.status === 422) setErrors(error.data.errors)
-    //         }
+        validationSchema: yup.object().shape({
+            description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
+            from_date: yup.date().required(),
+            to_date: yup.date().required()
+        }),
+        onSubmit: (values, { setErrors }) => {
+            const payload = {
+                ...values,
+                from_date: moment(values.from_date).format('YYYY-MM-DD 00:00:00'),
+                to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
+                rules: util.removeUnnecessaryData(rules)
+            }
+            console.log(payload)
+            const handleValidationErrors = ({ /*payload,*/ error }) => {
+                if (error.status === 422) setErrors(error.data.errors)
+            }
 
-    //         if (+router.query.promotion > 0) {
-    //             dispatch(updatePromotion(payload, handleUpsertPromotion, handleValidationErrors))
-    //         } else {
-    //             dispatch(createPromotion(payload, handleUpsertPromotion, handleValidationErrors))
-    //         }
-    //     }
-    // })
+            if (+router.query.promotion > 0) {
+                dispatch(updatePromotion(payload, handleUpsertPromotion, handleValidationErrors))
+            } else {
+                dispatch(createPromotion(payload, handleUpsertPromotion, handleValidationErrors))
+            }
+        }
+    })
 
     const addRule = () => {
         const newRules = JSON.parse(JSON.stringify(rules))
@@ -191,7 +199,7 @@ const PromotionForm = () => {
     }, [router.isReady])
 
     return (
-        <Fragment>
+        <DatePickerWrapper>
             <Breadcrumbs
                 title={t(router.query.promotion > 0 ? 'lb_update_promotion' : 'lb_new_promotion')}
                 links={[
@@ -199,8 +207,8 @@ const PromotionForm = () => {
                     { title: t('system_promotions'), href: ROUTE_SYSTEM_PROMOTIONS }
                 ]}
             />
-            <Card sx={{ minWidth: 900 }}>
-                <form onSubmit={e => e.preventDefault()}>
+            <Card sx={{ minWidth: 900, minHeight: 500 }}>
+                <form onSubmit={formik.handleSubmit}>
                     <CardHeader title={t('lb_basic_info')} />
                     <CardContent>
                         <Grid container spacing={5}>
@@ -209,30 +217,37 @@ const PromotionForm = () => {
                                     <Grid item xs={12}>
                                         <FormControl fullWidth required sx={{ mb: 1 }}>
                                             <TextField
-                                                fullWidth
                                                 id='descripton'
-                                                value={''}
                                                 label={t('lb_pr_desc')}
                                                 placeholder={t('ph_pr_desc')}
+                                                error={Boolean(formik.errors.description)}
+                                                {...formik.getFieldProps('description')}
                                             />
-                                            <FormHelperText sx={{ color: 'error.main' }}>formik.errors.name</FormHelperText>
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.description}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                     <Grid item xs={6}>
                                         <FormControl fullWidth required sx={{ mb: 1 }}>
-                                            <TextField
-                                                fullWidth
-                                                name='expiry'
-                                                value={'expiry'}
-                                                autoComplete='off'
-                                                label='Expiry Date'
-                                                placeholder='MM/YY'
+                                            <DatePicker
+                                                id='from_date'
+                                                selected={formik.values.from_date}
+                                                dateFormat='MMM dd, yyyy'
+                                                onChange={date => date && formik.setFieldValue('from_date', date)}
+                                                customInput={<CustomInput fullWidth label={t('lb_pr_from')} />}
                                             />
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.from_date}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                     <Grid item xs={6}>
                                         <FormControl fullWidth required sx={{ mb: 1 }}>
-                                            <TextField fullWidth name='cvc' value={'cvc'} label='CVC Code' autoComplete='off' />
+                                            <DatePicker
+                                                id='to_date'
+                                                selected={formik.values.to_date}
+                                                dateFormat='MMM d, yyyy'
+                                                onChange={date => date && formik.setFieldValue('to_date', date)}
+                                                customInput={<CustomInput fullWidth label={t('lb_pr_to')} />}
+                                            />
+                                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.to_date}</FormHelperText>
                                         </FormControl>
                                     </Grid>
                                 </Grid>
@@ -278,7 +293,7 @@ const PromotionForm = () => {
                     </CardActions>
                 </form>
             </Card>
-        </Fragment>
+        </DatePickerWrapper>
     )
 }
 

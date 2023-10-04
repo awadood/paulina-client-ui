@@ -313,6 +313,8 @@
     "dt_pr_status": "Status",
     "lb_pr_desc": "Describe your promotion",
     "ph_pr_desc": "Describe your promotion",
+    "lb_pr_from": "Promotion starts at",
+    "lb_pr_to": "Promotion ends at",
     "lb_basic_info": "Details",
     "lb_criteria": "Rules Information",
     "lb_condition_type": "Select condition type",
