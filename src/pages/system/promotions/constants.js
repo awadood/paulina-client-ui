@@ -109,7 +109,7 @@ export const toItemValue = (valueArray, items) => {
 }
 
 export const removeUnnecessaryData = rules => {
-    if (!rules || rules.length === 0) return
+    if (!rules || rules.length === 0) return []
 
     const removeId = conditionsOrActions => {
         conditionsOrActions.forEach(item => {
@@ -128,6 +128,7 @@ export const removeUnnecessaryData = rules => {
         removeId(rule.actions)
 
         rule.actions.forEach(action => {
+            if (!('services' in action) && !('products' in action)) return
             const key = 'services' in action ? 'services' : 'products'
             const servicesOrProducts = []
             const groups = []
@@ -141,75 +142,4 @@ export const removeUnnecessaryData = rules => {
     })
 
     return newRules
-}
-
-// append randdom id to each rule, condition, action recursively
-export const getRulesWithId = () => {
-    const rules = [
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    aggregator: 'all',
-                    value: true,
-                    conditions: [
-                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_product', operator: 'belongs to', value: [2] },
-                        {
-                            type: 'rule_condition_combine',
-                            aggregator: 'any',
-                            value: true,
-                            conditions: [{ type: 'rule_condition_customer', operator: 'does not belong to', value: [1] }]
-                        }
-                    ]
-                }
-            ],
-            actions: [
-                { discount_type: 'fixed', discount_value: 100, products: [1, 2, 3] },
-                { discount_type: 'percentage', discount_value: 100, services: [1, 2, 3] }
-            ]
-        },
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    value: true,
-                    aggregator: 'all',
-                    conditions: [{ type: 'rule_condition_service', operator: 'belongs to', value: [1] }]
-                }
-            ],
-            actions: [{ discount_type: 'percentage', discount_value: 50, services: ['all'] }]
-        },
-        {
-            conditions: [
-                {
-                    type: 'rule_condition_combine',
-                    value: true,
-                    aggregator: 'any',
-                    conditions: [
-                        { type: 'rule_condition_service', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_product', operator: 'belongs to', value: [1] },
-                        { type: 'rule_condition_customer', operator: 'belongs to', value: [1] }
-                    ]
-                }
-            ],
-            actions: [{ discount_type: 'percentage', discount_value: 25, services: [{ groups: [1] }, 11, 21] }]
-        }
-    ]
-    const appendId = elements => {
-        elements.map(element => {
-            element['id'] = newRandomId()
-            if (element.type === 'rule_condition_combine') {
-                appendId(element['conditions'])
-            }
-        })
-    }
-
-    rules.map(rule => {
-        rule['id'] = newRandomId()
-        appendId(rule['conditions'])
-        appendId(rule.actions)
-    })
-
-    return rules
 }
