@@ -29,7 +29,7 @@ export const getNewCondition = (type, id) => {
     return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id }
 }
 
-export const getNewAction = id => ({ discount_type: '', discount_value: '', id })
+export const getNewAction = id => ({ discount_type: '', discount_value: '', on: '', id })
 
 export const getNewRule = id => ({ conditions: [], actions: [], id })
 
@@ -92,19 +92,20 @@ export const groupItems = items => {
     return groupedItems
 }
 
-export const toItemValue = (valueArray, items) => {
+export const toItemValue = (valueArray, groupedItems) => {
     const itemValue = []
-    Object.values(valueArray).map(value => {
-        let found = undefined
-        if (typeof value === 'object' && 'groups' in value) {
-            value.groups.map(v => (found = items.find(i => i.id === `all_in_${v}`)))
-        } else {
-            found = items.find(i => i.id === value)
-        }
-
-        if (found !== undefined) itemValue.push(found)
-    })
-
+    if ('group_ids' in valueArray) {
+        valueArray.group_ids.map(value => {
+            const found = groupedItems.find(i => i.id === `all_in_${value}`)
+            if (found) itemValue.push(found)
+        })
+    }
+    if ('ids' in valueArray) {
+        valueArray.ids.map(value => {
+            const found = groupedItems.find(i => i.id === value)
+            if (found) itemValue.push(found)
+        })
+    }
     return itemValue
 }
 
@@ -128,16 +129,15 @@ export const removeUnnecessaryData = rules => {
         removeId(rule.actions)
 
         rule.actions.forEach(action => {
-            if (!('services' in action) && !('products' in action)) return
-            const key = 'services' in action ? 'services' : 'products'
-            const servicesOrProducts = []
-            const groups = []
-            action[key].forEach(value => {
-                'groupId' in value ? groups.push(value.groupId) : servicesOrProducts.push(value.id)
-            })
+            if (!action.on) return
 
-            servicesOrProducts['groups'] = [...groups]
-            action[key] = servicesOrProducts
+            const groupIds = []
+            const ids = []
+            action[action.on].forEach(value => ('groupId' in value ? groupIds.push(value.groupId) : ids.push(value.id)))
+
+            action[action.on] = {}
+            if (groupIds.length > 0) action[action.on]['group_ids'] = groupIds
+            if (ids.length > 0) action[action.on]['ids'] = groupIds
         })
     })
 

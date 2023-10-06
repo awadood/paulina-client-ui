@@ -329,7 +329,7 @@
     "tt_rm_condition_combine": "Remove this condition and its nested conditions too",
     "tt_rm_condition_single": "Remove this condition only",
     "tt_rm_discount": "Remove this discount only",
-    "tt_pr_view": "View or Edit Promotion",
+    "tt_pr_edit": "View or Edit Promotion",
     "tt_pr_renew": "Renew Promotion",
     "tt_pr_stop": "Stop Promotion",
 

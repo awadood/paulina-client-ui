@@ -36,8 +36,8 @@ import {
 // ** Source Imports
 import * as util from './constants'
 import Action from './Action'
-import ButtonAddAction from './AddAction'
-import ButtonAddCondition from './AddCondition'
+import AddAction from './AddAction'
+import AddCondition from './AddCondition'
 import ConditionCombine from './ConditionCombine'
 import ConditionSingle from './ConditionSingle'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
@@ -87,11 +87,12 @@ const PromotionForm = () => {
         const promotion = response.data
         if (promotion) {
             setFormikInitialValues({
+                id: promotion.id,
                 description: promotion.description,
                 from_date: moment(promotion.from_date).toDate(),
                 to_date: moment(promotion.to_date).toDate()
             })
-            setRules(promotion.rules)
+            setRules(promotion.rules_serialized)
         }
     }
 
@@ -102,14 +103,15 @@ const PromotionForm = () => {
         validationSchema: yup.object().shape({
             description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             from_date: yup.date().required(),
-            to_date: yup.date().required()
+            to_date: yup.date().required(),
+            rules: yup.array() //use it for validaiton messages. not in use for now.
         }),
         onSubmit: (values, { setErrors }) => {
             const payload = {
                 ...values,
                 from_date: moment(values.from_date).format('YYYY-MM-DD 00:00:00'),
                 to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
-                rules: util.removeUnnecessaryData(rules)
+                rules_serialized: util.removeUnnecessaryData(rules)
             }
             console.log(payload)
             const handleValidationErrors = ({ /*payload,*/ error }) => {
@@ -176,7 +178,7 @@ const PromotionForm = () => {
                     {condition.type === 'rule_condition_combine' && (
                         <>
                             <Conditions conditions={condition.conditions} ruleId={ruleId} />
-                            <ButtonAddCondition parentId={condition.id} ruleId={ruleId} rules={rules} setRules={setRules} />
+                            <AddCondition parentId={condition.id} ruleId={ruleId} rules={rules} setRules={setRules} />
                         </>
                     )}
                 </Box>
@@ -207,7 +209,7 @@ const PromotionForm = () => {
                     { title: t('system_promotions'), href: ROUTE_SYSTEM_PROMOTIONS }
                 ]}
             />
-            <Card sx={{ minWidth: 900, minHeight: 500 }}>
+            <Card>
                 <form onSubmit={formik.handleSubmit}>
                     <CardHeader title={t('lb_basic_info')} />
                     <CardContent>
@@ -256,18 +258,18 @@ const PromotionForm = () => {
                     </CardContent>
 
                     <CardHeader title={t('lb_criteria')} />
-                    <CardContent>
+                    <CardContent sx={{ minWidth: 900, minHeight: 250 }}>
                         <Typography variant='body1'>If the sold items matches any of the following rule(s)</Typography>
 
                         {rules.map((rule, i) => (
                             <Card sx={{ borderLeft: 2, mb: 3, boxShadow: 0 }} key={`rulecard${i}`}>
                                 <Conditions conditions={rule.conditions} ruleId={rule.id} />
-                                {rule.conditions.length === 0 && <ButtonAddCondition ruleId={rule.id} rules={rules} setRules={setRules} />}
+                                {rule.conditions.length === 0 && <AddCondition ruleId={rule.id} rules={rules} setRules={setRules} />}
                                 <Typography variant='body1' sx={{ px: 8, pt: 6 }}>
                                     Apply discount(s)
                                 </Typography>
                                 <Actions actions={rule.actions} />
-                                <ButtonAddAction ruleId={rule.id} rules={rules} setRules={setRules} />
+                                <AddAction ruleId={rule.id} rules={rules} setRules={setRules} />
 
                                 <CardContent sx={{ px: 8 }}>
                                     <Button variant='tonal' size='small' color='error' onClick={() => deleteRule(i)}>

@@ -13,19 +13,17 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 
 const Action = ({ action, rm, groupedData }) => {
-    const sop = 'services' in action ? 'services' : 'products' in action ? 'products' : null
-
     const { t } = useTranslation()
     const coreTheme = useTheme()
     const [control, setControl] = useState({
         value: !!action.discount_value,
-        item: !!sop,
-        itemValue: sop && action[sop].length > 0
+        item: !!action.on,
+        itemValue: action.on in action
     })
     const [type, setType] = useState(action.discount_type)
     const [value, setValue] = useState(action.discount_value)
-    const [item, setItem] = useState(sop)
-    const [itemValue, setItemValue] = useState(toItemValue(sop ? action[sop] : [], groupedData[sop]))
+    const [item, setItem] = useState(action.on)
+    const [itemValue, setItemValue] = useState(toItemValue(action.on in action ? action[action.on] : [], groupedData[action.on]))
 
     const updateAction = (key, value) => {
         const newAction = JSON.parse(JSON.stringify(action))
@@ -51,6 +49,7 @@ const Action = ({ action, rm, groupedData }) => {
     }
 
     const onItemChanged = value => {
+        updateAction('on', value)
         setItem(value)
         setItemValue([])
         setControl({ value: true, item: true, itemValue: true })
@@ -76,6 +75,7 @@ const Action = ({ action, rm, groupedData }) => {
                 {control.value && (
                     <FormControl>
                         <TextField
+                            type='number'
                             size='small'
                             sx={{ width: '6rem' }}
                             value={value}

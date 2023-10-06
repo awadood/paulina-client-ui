@@ -109,9 +109,9 @@ const Promotions = props => {
             renderCell: ({ row }) => {
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Tooltip title={<Trans i18nKey='tt_pr_view' />}>
-                            <IconButton size='small' onClick={() => dispatch(deleteInvoice(row.id))}>
-                                <Icon icon='tabler:eye' fontSize={20} />
+                        <Tooltip title={<Trans i18nKey='tt_pr_edit' />}>
+                            <IconButton size='small' component={Link} href={`${ROUTE_SYSTEM_PROMOTIONS}/${row.id}`}>
+                                <Icon icon='tabler:pencil' fontSize={20} />
                             </IconButton>
                         </Tooltip>
                         <Tooltip title={<Trans i18nKey='tt_pr_renew' />}>
