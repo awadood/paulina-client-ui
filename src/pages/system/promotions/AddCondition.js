@@ -7,7 +7,7 @@ import { Box, Button, FormControl, InputLabel, MenuItem, Select, Tooltip } from 
 import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
-import { getNewCondition, newRandomId, COMBINED, SINGLE } from './constants'
+import { getNewCondition, COMBINED, SINGLE } from './constants'
 import Icon from 'src/@core/components/icon'
 
 const AddCondition = ({ parentId, ruleId, rules, setRules }) => {
@@ -34,7 +34,7 @@ const AddCondition = ({ parentId, ruleId, rules, setRules }) => {
             const newRules = JSON.parse(JSON.stringify(rules))
             newRules.forEach(element => {
                 if (element.id === ruleId) {
-                    addNewCondition(element.conditions, parentId, getNewCondition(selectedType, newRandomId()))
+                    addNewCondition(element.conditions, parentId, getNewCondition(selectedType))
                 }
             })
             setRules(newRules)
@@ -69,7 +69,7 @@ const AddCondition = ({ parentId, ruleId, rules, setRules }) => {
                 const newRules = JSON.parse(JSON.stringify(rules))
                 newRules.forEach(element => {
                     if (element.id === ruleId) {
-                        element.conditions.push(getNewCondition(COMBINED, newRandomId()))
+                        element.conditions.push(getNewCondition(COMBINED))
                     }
                 })
 

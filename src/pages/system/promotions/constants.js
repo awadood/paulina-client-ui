@@ -21,12 +21,12 @@ export const OPERATORS = {
 let randomId = 1000
 export const newRandomId = () => ++randomId
 
-export const getNewCondition = (type, id) => {
-    const single = { type: '', operator: '', value: [], id }
+export const getNewCondition = type => {
+    const single = { type: '', operator: '', value: [], id: newRandomId() }
     if (type === SINGLE) return single
 
     //return combined condition
-    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id }
+    return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id: newRandomId() }
 }
 
 export const getNewAction = id => ({ discount_type: '', discount_value: '', on: '', id })
