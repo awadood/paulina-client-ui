@@ -6,7 +6,7 @@ import { Box, Button, Tooltip } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
-import { getNewAction, newRandomId } from './constants'
+import { getNewAction } from './constants'
 import Icon from 'src/@core/components/icon'
 
 const AddAction = ({ ruleId, rules, setRules }) => {
@@ -19,7 +19,7 @@ const AddAction = ({ ruleId, rules, setRules }) => {
         const newRules = JSON.parse(JSON.stringify(rules))
         newRules.forEach(element => {
             if (element.id === ruleId) {
-                element.actions.push(getNewAction(newRandomId()))
+                element.actions.push(getNewAction())
             }
         })
         setRules(newRules)

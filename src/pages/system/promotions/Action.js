@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 // ** MUI Imports
@@ -23,7 +23,7 @@ const Action = ({ action, rm, groupedData }) => {
     const [type, setType] = useState(action.discount_type)
     const [value, setValue] = useState(action.discount_value)
     const [item, setItem] = useState(action.on)
-    const [itemValue, setItemValue] = useState(toItemValue(action.on in action ? action[action.on] : [], groupedData[action.on]))
+    const [itemValue, setItemValue] = useState(action.on in action ? action[action.on] : [])
 
     const updateAction = (key, value) => {
         const newAction = JSON.parse(JSON.stringify(action))

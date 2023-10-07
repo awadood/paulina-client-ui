@@ -22,25 +22,18 @@ let randomId = 1000
 export const newRandomId = () => ++randomId
 
 export const getNewCondition = type => {
-    const single = { type: '', operator: '', value: [], id: newRandomId() }
+    const single = { type: '', operator: '', value: null, id: newRandomId() }
     if (type === SINGLE) return single
 
     //return combined condition
     return { type: 'rule_condition_combine', aggregator: 'all', value: true, conditions: [single], id: newRandomId() }
 }
 
-export const getNewAction = id => ({ discount_type: '', discount_value: '', on: '', id })
+export const getNewAction = () => ({ discount_type: '', discount_value: '', on: '', id: newRandomId() })
 
-export const getNewRule = id => ({ conditions: [], actions: [], id })
+export const getNewRule = () => ({ conditions: [], actions: [], id: newRandomId() })
 
 export const isMultiOp = operator => [OPERATORS.isOneOf, OPERATORS.isNotOneOf].includes(operator)
-
-export const filterItems = (items, itemIds) => {
-    if (!items || items.length === 0 || !itemIds || itemIds.length === 0) return null
-
-    const filtered = items.filter(item => itemIds.includes(item.id))
-    return filtered.length === 0 ? null : filtered
-}
 
 export const getOperators = ruleCondition => {
     const operators = {
@@ -92,24 +85,64 @@ export const groupItems = items => {
     return groupedItems
 }
 
-export const toItemValue = (valueArray, groupedItems) => {
-    const itemValue = []
-    if ('group_ids' in valueArray) {
-        valueArray.group_ids.map(value => {
-            const found = groupedItems.find(i => i.id === `all_in_${value}`)
-            if (found) itemValue.push(found)
+export const transformDataForUI = (rules, data) => {
+    const appendId = elements => {
+        elements.map(element => {
+            element['id'] = newRandomId()
+            if (element.type === 'rule_condition_combine') {
+                appendId(element['conditions'])
+            }
         })
     }
-    if ('ids' in valueArray) {
-        valueArray.ids.map(value => {
-            const found = groupedItems.find(i => i.id === value)
-            if (found) itemValue.push(found)
+
+    const transformCondition = conditions => {
+        conditions.forEach(condition => {
+            if (condition.type === 'rule_condition_combine') {
+                transformCondition(condition.conditions)
+            } else {
+                const found = data[getDataKey(condition)].filter(item => condition.value.includes(item.id))
+                condition.value = isMultiOp(condition.operator) ? found : found.length > 0 ? found[0] : null
+            }
         })
     }
-    return itemValue
+
+    const transformAction = action => {
+        const value = []
+        if ('group_ids' in action[action.on]) {
+            action[action.on].group_ids.map(groupId => {
+                const found = data[action.on].find(i => i.id === `all_in_${groupId}`)
+                if (found) value.push(found)
+            })
+        }
+        if ('ids' in action[action.on]) {
+            action[action.on].ids.map(id => {
+                const found = data[action.on].find(i => i.id === id)
+                if (found) value.push(found)
+            })
+        }
+        action[action.on] = value
+    }
+
+    // clone rules
+    const transformedRules = JSON.parse(JSON.stringify(rules))
+
+    // append Id to each element of all the rules recursively
+    transformedRules.forEach(rule => {
+        rule['id'] = newRandomId()
+        appendId(rule['conditions'])
+        appendId(rule.actions)
+    })
+
+    // transform conditions
+    transformedRules.forEach(rule => transformCondition(rule.conditions))
+
+    // transform actions
+    transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
+
+    return transformedRules
 }
 
-export const removeUnnecessaryData = rules => {
+export const transformDataForBE = (rules, data) => {
     if (!rules || rules.length === 0) return []
 
     const removeId = conditionsOrActions => {
@@ -122,24 +155,49 @@ export const removeUnnecessaryData = rules => {
         })
     }
 
-    const newRules = JSON.parse(JSON.stringify(rules))
-    newRules.forEach(rule => {
+    const transformCondition = conditions => {
+        conditions.forEach(condition => {
+            if (condition.type === 'rule_condition_combine') {
+                transformCondition(condition.conditions)
+            } else {
+                const newValue = []
+                if (isMultiOp(condition.operator)) {
+                    condition.value.forEach(v => newValue.push(v.id))
+                } else {
+                    newValue.push(condition.value.id)
+                }
+                condition.value = newValue
+            }
+        })
+    }
+
+    const transformAction = action => {
+        if (!action.on) return
+
+        const groupIds = []
+        const ids = []
+        action[action.on].forEach(value => ('groupId' in value ? groupIds.push(value.groupId) : ids.push(value.id)))
+
+        action[action.on] = {}
+        if (groupIds.length > 0) action[action.on]['group_ids'] = groupIds
+        if (ids.length > 0) action[action.on]['ids'] = groupIds
+    }
+
+    // clone rules
+    const transformedRules = JSON.parse(JSON.stringify(rules))
+
+    // remove id from each element of all the rules recursively
+    transformedRules.forEach(rule => {
         delete rule['id']
         removeId(rule.conditions)
         removeId(rule.actions)
-
-        rule.actions.forEach(action => {
-            if (!action.on) return
-
-            const groupIds = []
-            const ids = []
-            action[action.on].forEach(value => ('groupId' in value ? groupIds.push(value.groupId) : ids.push(value.id)))
-
-            action[action.on] = {}
-            if (groupIds.length > 0) action[action.on]['group_ids'] = groupIds
-            if (ids.length > 0) action[action.on]['ids'] = groupIds
-        })
     })
 
-    return newRules
+    //transform conditions
+    transformedRules.forEach(rule => transformCondition(rule.conditions))
+
+    //transform actions
+    transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
+
+    return transformedRules
 }

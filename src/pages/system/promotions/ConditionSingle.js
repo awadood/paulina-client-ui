@@ -15,11 +15,11 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 const ConditionSingle = ({ condition, data, rm }) => {
     const { t } = useTranslation()
     const coreTheme = useTheme()
-    const [control, setControl] = useState({ operator: !!condition.operator, value: condition.value.length > 0 })
+    const [control, setControl] = useState({ operator: !!condition.operator, value: !!condition.value })
     const [type, setType] = useState(condition.type)
     const [operator, setOperator] = useState(condition.operator)
-    const [singleValue, setSingleValue] = useState(null)
-    const [multiValue, setMultiValue] = useState([])
+    const [singleValue, setSingleValue] = useState(util.isMultiOp(condition.operator) ? null : condition.value)
+    const [multiValue, setMultiValue] = useState(util.isMultiOp(condition.operator) ? condition.value : [])
 
     const updateCondition = (key, value) => {
         const newCondition = JSON.parse(JSON.stringify(condition))
@@ -48,15 +48,6 @@ const ConditionSingle = ({ condition, data, rm }) => {
         isMulti ? setMultiValue(newValue) : setSingleValue(newValue)
         updateCondition('value', newValue || [])
     }
-
-    useEffect(() => {
-        const filtered = util.filterItems(data[data[condition.type]], condition.value)
-        if (util.isMultiOp(condition.operator)) {
-            setMultiValue(filtered || [])
-        } else {
-            setSingleValue(filtered ? filtered[0] : null)
-        }
-    }, [])
 
     return (
         <>

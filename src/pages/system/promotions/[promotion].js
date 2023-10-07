@@ -92,7 +92,7 @@ const PromotionForm = () => {
                 from_date: moment(promotion.from_date).toDate(),
                 to_date: moment(promotion.to_date).toDate()
             })
-            setRules(promotion.rules_serialized)
+            setRules(util.transformDataForUI(promotion.rules_serialized, data))
         }
     }
 
@@ -111,7 +111,7 @@ const PromotionForm = () => {
                 ...values,
                 from_date: moment(values.from_date).format('YYYY-MM-DD 00:00:00'),
                 to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
-                rules_serialized: util.removeUnnecessaryData(rules)
+                rules_serialized: util.transformDataForBE(rules, data)
             }
             console.log(payload)
             const handleValidationErrors = ({ /*payload,*/ error }) => {
@@ -128,7 +128,7 @@ const PromotionForm = () => {
 
     const addRule = () => {
         const newRules = JSON.parse(JSON.stringify(rules))
-        newRules.push(util.getNewRule(util.newRandomId()))
+        newRules.push(util.getNewRule())
         setRules(newRules)
     }
 
