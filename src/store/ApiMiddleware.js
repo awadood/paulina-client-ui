@@ -66,7 +66,6 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         console.error(error)
         if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
         if (knownErrors.includes(error.response?.status)) toast.error(error.response.data.message)
-        if (error.response?.status === 404) window.location = '/404'
 
         //For general purpose for each successful api call
         dispatch(apiCallFailed(error.response?.data?.message))
