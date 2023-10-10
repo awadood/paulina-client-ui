@@ -134,10 +134,10 @@ export const transformDataForUI = (rules, data) => {
     })
 
     // transform conditions
-    transformedRules.forEach(rule => transformCondition(rule.conditions))
+    // transformedRules.forEach(rule => transformCondition(rule.conditions))
 
     // transform actions
-    transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
+    // transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
 
     return transformedRules
 }
@@ -180,7 +180,7 @@ export const transformDataForBE = (rules, data) => {
 
         action[action.on] = {}
         if (groupIds.length > 0) action[action.on]['group_ids'] = groupIds
-        if (ids.length > 0) action[action.on]['ids'] = groupIds
+        if (ids.length > 0) action[action.on]['ids'] = ids
     }
 
     // clone rules

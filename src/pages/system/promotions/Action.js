@@ -101,6 +101,7 @@ const Action = ({ action, rm, groupedData }) => {
                                 disableCloseOnSelect
                                 disableClearable
                                 options={groupedData.services}
+                                isOptionEqualToValue={(option, value) => option.id === value.id}
                                 onChange={(event, newValue) => onItemValueChanged(newValue)}
                                 value={itemValue}
                                 groupBy={option => option.group}
@@ -115,6 +116,7 @@ const Action = ({ action, rm, groupedData }) => {
                                 disableCloseOnSelect
                                 disableClearable
                                 options={groupedData.products}
+                                isOptionEqualToValue={(option, value) => option.id == value.id}
                                 onChange={(event, newValue) => onItemValueChanged(newValue)}
                                 value={itemValue}
                                 groupBy={option => option.group}

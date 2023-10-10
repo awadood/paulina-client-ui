@@ -1,6 +1,7 @@
 // ** React Imports
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
 import { FormControl, IconButton, MenuItem, Select, Tooltip, Typography } from '@mui/material'
@@ -16,10 +17,10 @@ const ConditionSingle = ({ condition, data, rm }) => {
     const { t } = useTranslation()
     const coreTheme = useTheme()
     const [control, setControl] = useState({ operator: !!condition.operator, value: !!condition.value })
+    const [options, setOptions] = useState(data[util.getDataKey(condition)] || [])
     const [type, setType] = useState(condition.type)
     const [operator, setOperator] = useState(condition.operator)
-    const [singleValue, setSingleValue] = useState(util.isMultiOp(condition.operator) ? null : condition.value)
-    const [multiValue, setMultiValue] = useState(util.isMultiOp(condition.operator) ? condition.value : [])
+    const [value, setValue] = useState(util.isMultiOp(condition.operator) ? condition.value : condition.value[0])
 
     const updateCondition = (key, value) => {
         const newCondition = JSON.parse(JSON.stringify(condition))
@@ -31,22 +32,22 @@ const ConditionSingle = ({ condition, data, rm }) => {
         updateCondition('type', value)
         setType(value)
         setOperator('')
-        setSingleValue(null)
-        setMultiValue([])
+        setValue(util.isMultiOp(condition.operator) ? [] : null)
         setControl({ operator: true, value: false })
     }
 
     const onOperatorChanged = value => {
         updateCondition('operator', value)
         setOperator(value)
-        setSingleValue(null)
-        setMultiValue([])
+        setValue(util.isMultiOp(condition.operator) ? [] : null)
         setControl({ operator: true, value: true })
     }
 
     const onValueChanged = (newValue, isMulti) => {
-        isMulti ? setMultiValue(newValue) : setSingleValue(newValue)
-        updateCondition('value', newValue || [])
+        const selected = []
+        isMulti ? newValue.map(v => selected.push(typeof v === 'object' ? v.id : v)) : selected.push(newValue.id)
+        setValue(isMulti ? selected : selected[0])
+        updateCondition('value', selected)
     }
 
     return (
@@ -63,7 +64,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
                 <FormControl size='small'>
                     <Select value={operator} onChange={event => onOperatorChanged(event.target.value)}>
                         {util.getOperators(condition.type).map(operator => (
-                            <MenuItem key={operator} value={operator}>
+                            <MenuItem key={`op${operator}`} value={operator}>
                                 {operator}
                             </MenuItem>
                         ))}
@@ -72,28 +73,22 @@ const ConditionSingle = ({ condition, data, rm }) => {
             )}
             {control.value && (
                 <FormControl size='small' sx={{ width: '25rem' }}>
-                    {util.isMultiOp(condition.operator) ? (
-                        <CustomAutocomplete
-                            multiple
-                            disableCloseOnSelect
-                            options={data[util.getDataKey(condition)]}
-                            onChange={(event, newValue) => onValueChanged(newValue, true)}
-                            value={multiValue}
-                            getOptionLabel={option => option.name || ''}
-                            renderInput={params => <CustomTextField {...params} />}
-                            renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                        />
-                    ) : (
-                        <CustomAutocomplete
-                            disableClearable
-                            options={data[util.getDataKey(condition)]}
-                            onChange={(event, newValue) => onValueChanged(newValue, false)}
-                            value={singleValue}
-                            getOptionLabel={option => option.name || ''}
-                            renderInput={params => <CustomTextField {...params} />}
-                            renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                        />
-                    )}
+                    <CustomAutocomplete
+                        multiple={util.isMultiOp(condition.operator)}
+                        disableCloseOnSelect={util.isMultiOp(condition.operator)}
+                        disableClearable={!util.isMultiOp(condition.operator)}
+                        value={value}
+                        options={options}
+                        isOptionEqualToValue={(option, value) => option.id === value}
+                        getOptionLabel={option => options.find(o => o.id === option)?.name || ''}
+                        onChange={(event, newValue) => onValueChanged(newValue, util.isMultiOp(condition.operator))}
+                        renderInput={params => <CustomTextField {...params} />}
+                        renderOption={(props, option, { selected }) => (
+                            <li {...props} key={`i${util.newRandomId()}`}>
+                                {option.name}
+                            </li>
+                        )}
+                    />
                 </FormControl>
             )}
             <Tooltip title={t('tt_rm_condition_single')} sx={{ alignSelf: 'center' }}>
