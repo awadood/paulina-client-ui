@@ -47,15 +47,17 @@ export const getOperators = ruleCondition => {
 export const getDataKey = condition => {
     const belongOps = [OPERATORS.belongsTo, OPERATORS.doesNotBelongTo]
 
-    if (condition.type === CONDITION_CUSTOMER) return 'customerGroups'
-
+    if (condition.type === CONDITION_CUSTOMER) {
+        return 'customerGroups'
+    }
     if (condition.type === CONDITION_PRODUCT) {
         return belongOps.includes(condition.operator) ? 'productGroups' : 'products'
     }
-
     if (condition.type === CONDITION_SERVICE) {
         return belongOps.includes(condition.operator) ? 'serviceGroups' : 'services'
     }
+
+    return null
 }
 
 export const groupItems = items => {
@@ -95,14 +97,13 @@ export const transformDataForUI = (rules, data) => {
         })
     }
 
-    /**
+    /*
      * the value of action.services or action.products is an object like
      * { group_ids: { A, B, C}, ids: {X, Y, Z}}
-     * this is transformed to a single array of values such that
+     *
+     * this should be transformed to a single array of values such that
      * action.services or action.products looks like
      * [ 'all_in_A', 'all_in_B', 'all_in_C', X, Y, Z]
-     *
-     * @param {object} action
      */
     const transformAction = action => {
         const value = []
@@ -144,28 +145,19 @@ export const transformDataForBE = (rules, data) => {
         })
     }
 
-    const transformCondition = conditions => {
-        conditions.forEach(condition => {
-            if (condition.type === 'rule_condition_combine') {
-                transformCondition(condition.conditions)
-            } else {
-                const newValue = []
-                if (isMultiOp(condition.operator)) {
-                    condition.value.forEach(v => newValue.push(v.id))
-                } else {
-                    newValue.push(condition.value.id)
-                }
-                condition.value = newValue
-            }
-        })
-    }
-
+    /*
+     * The action.services or action.products are already transformed and looks
+     * like [ 'all_in_A', 'all_in_B', 'all_in_C', X, Y, Z]
+     *
+     * the value of action.services or action.products must be an object like
+     * { group_ids: { A, B, C}, ids: {X, Y, Z}}
+     */
     const transformAction = action => {
         if (!action.on) return
 
         const groupIds = []
         const ids = []
-        action[action.on].forEach(value => ('groupId' in value ? groupIds.push(value.groupId) : ids.push(value.id)))
+        action[action.on].forEach(v => (`${v}`.startsWith('all_in_') ? groupIds.push(+v.replace('all_in_', '')) : ids.push(v)))
 
         action[action.on] = {}
         if (groupIds.length > 0) action[action.on]['group_ids'] = groupIds
@@ -181,9 +173,6 @@ export const transformDataForBE = (rules, data) => {
         removeId(rule.conditions)
         removeId(rule.actions)
     })
-
-    //transform conditions
-    transformedRules.forEach(rule => transformCondition(rule.conditions))
 
     //transform actions
     transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))

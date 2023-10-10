@@ -20,7 +20,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
     const [options, setOptions] = useState(data[util.getDataKey(condition)] || [])
     const [type, setType] = useState(condition.type)
     const [operator, setOperator] = useState(condition.operator)
-    const [value, setValue] = useState(util.isMultiOp(condition.operator) ? condition.value : condition.value[0])
+    const [value, setValue] = useState(condition.value ? (util.isMultiOp(condition.operator) ? condition.value : condition.value[0]) : null)
 
     const updateCondition = (key, value) => {
         const newCondition = JSON.parse(JSON.stringify(condition))
@@ -32,7 +32,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
         updateCondition('type', value)
         setType(value)
         setOperator('')
-        setValue(util.isMultiOp(condition.operator) ? [] : null)
+        setValue('')
         setControl({ operator: true, value: false })
     }
 
@@ -40,6 +40,7 @@ const ConditionSingle = ({ condition, data, rm }) => {
         updateCondition('operator', value)
         setOperator(value)
         setValue(util.isMultiOp(condition.operator) ? [] : null)
+        setOptions(data[util.getDataKey(condition)])
         setControl({ operator: true, value: true })
     }
 
