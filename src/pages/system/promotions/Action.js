@@ -7,7 +7,7 @@ import { Box, FormControl, IconButton, MenuItem, Select, TextField, Tooltip, Typ
 import { useTheme } from '@mui/material/styles'
 
 // ** Source Imports
-import { toItemValue } from './constants'
+import { newRandomId } from './constants'
 import Icon from 'src/@core/components/icon'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -15,11 +15,8 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 const Action = ({ action, rm, groupedData }) => {
     const { t } = useTranslation()
     const coreTheme = useTheme()
-    const [control, setControl] = useState({
-        value: !!action.discount_value,
-        item: !!action.on,
-        itemValue: action.on in action
-    })
+    const [control, setControl] = useState({ value: !!action.discount_value, item: !!action.on, itemValue: action.on in action })
+    const [options, setOptions] = useState(groupedData[action.on])
     const [type, setType] = useState(action.discount_type)
     const [value, setValue] = useState(action.discount_value)
     const [item, setItem] = useState(action.on)
@@ -52,12 +49,15 @@ const Action = ({ action, rm, groupedData }) => {
         updateAction('on', value)
         setItem(value)
         setItemValue([])
+        setOptions(groupedData[value])
         setControl({ value: true, item: true, itemValue: true })
     }
 
     const onItemValueChanged = value => {
-        setItemValue(value)
-        if (item) updateAction(item, value)
+        const selected = []
+        value.map(v => selected.push(typeof v === 'object' ? v.id : v))
+        setItemValue(selected)
+        if (item) updateAction(item, selected)
     }
 
     return (
@@ -93,41 +93,28 @@ const Action = ({ action, rm, groupedData }) => {
                         </Select>
                     </FormControl>
                 )}
-                {control.itemValue && (
+                {control.itemValue && options && (
                     <FormControl size='small' sx={{ width: '25rem' }}>
-                        {item === 'services' && (
-                            <CustomAutocomplete
-                                multiple
-                                disableCloseOnSelect
-                                disableClearable
-                                options={groupedData.services}
-                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                onChange={(event, newValue) => onItemValueChanged(newValue)}
-                                value={itemValue}
-                                groupBy={option => option.group}
-                                getOptionLabel={option => (option && option.name) || ''}
-                                renderInput={params => <CustomTextField {...params} />}
-                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                            />
-                        )}
-                        {item === 'products' && (
-                            <CustomAutocomplete
-                                multiple
-                                disableCloseOnSelect
-                                disableClearable
-                                options={groupedData.products}
-                                isOptionEqualToValue={(option, value) => option.id == value.id}
-                                onChange={(event, newValue) => onItemValueChanged(newValue)}
-                                value={itemValue}
-                                groupBy={option => option.group}
-                                getOptionLabel={option => (option && option.name) || ''}
-                                renderInput={params => <CustomTextField {...params} />}
-                                renderOption={(props, option, { selected }) => <li {...props}>{option.name}</li>}
-                            />
-                        )}
+                        <CustomAutocomplete
+                            multiple
+                            disableCloseOnSelect
+                            disableClearable
+                            value={itemValue}
+                            options={options}
+                            isOptionEqualToValue={(option, value) => option.id === value}
+                            groupBy={option => option.group}
+                            getOptionLabel={option => options.find(o => o.id === option)?.name || ''}
+                            onChange={(event, newValue) => onItemValueChanged(newValue)}
+                            renderInput={params => <CustomTextField {...params} />}
+                            renderOption={(props, option, { selected }) => (
+                                <li {...props} key={`a${newRandomId()}`}>
+                                    {option.name}
+                                </li>
+                            )}
+                        />
                     </FormControl>
                 )}
-                <Tooltip title={t('tt_rm_discount')}>
+                <Tooltip title={t('tt_rm_discount')} sx={{ alignSelf: 'center' }}>
                     <IconButton onClick={() => rm(action.id)}>
                         <Icon icon='carbon:delete' color={coreTheme.palette.error.main} />
                     </IconButton>

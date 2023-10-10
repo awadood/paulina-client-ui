@@ -95,30 +95,22 @@ export const transformDataForUI = (rules, data) => {
         })
     }
 
-    const transformCondition = conditions => {
-        conditions.forEach(condition => {
-            if (condition.type === 'rule_condition_combine') {
-                transformCondition(condition.conditions)
-            } else {
-                const found = data[getDataKey(condition)].filter(item => condition.value.includes(item.id))
-                condition.value = isMultiOp(condition.operator) ? found : found.length > 0 ? found[0] : null
-            }
-        })
-    }
-
+    /**
+     * the value of action.services or action.products is an object like
+     * { group_ids: { A, B, C}, ids: {X, Y, Z}}
+     * this is transformed to a single array of values such that
+     * action.services or action.products looks like
+     * [ 'all_in_A', 'all_in_B', 'all_in_C', X, Y, Z]
+     *
+     * @param {object} action
+     */
     const transformAction = action => {
         const value = []
         if ('group_ids' in action[action.on]) {
-            action[action.on].group_ids.map(groupId => {
-                const found = data[action.on].find(i => i.id === `all_in_${groupId}`)
-                if (found) value.push(found)
-            })
+            action[action.on].group_ids.map(groupId => value.push(`all_in_${groupId}`))
         }
         if ('ids' in action[action.on]) {
-            action[action.on].ids.map(id => {
-                const found = data[action.on].find(i => i.id === id)
-                if (found) value.push(found)
-            })
+            action[action.on].ids.map(id => value.push(id))
         }
         action[action.on] = value
     }
@@ -133,11 +125,8 @@ export const transformDataForUI = (rules, data) => {
         appendId(rule.actions)
     })
 
-    // transform conditions
-    // transformedRules.forEach(rule => transformCondition(rule.conditions))
-
     // transform actions
-    // transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
+    transformedRules.forEach(rule => rule.actions.forEach(action => transformAction(action)))
 
     return transformedRules
 }
