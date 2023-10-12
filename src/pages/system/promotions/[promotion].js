@@ -97,7 +97,7 @@ const PromotionForm = () => {
             description: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
             from_date: yup.date().required(),
             to_date: yup.date().required(),
-            rules: yup.array() //use it for validaiton messages. not in use for now.
+            rules_serialized: yup.array() //use it for validaiton messages. not in use for now.
         }),
         onSubmit: (values, { setErrors }) => {
             const payload = {
@@ -106,7 +106,7 @@ const PromotionForm = () => {
                 to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
                 rules_serialized: util.transformDataForBE(rules, data)
             }
-            console.log(payload)
+
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) setErrors(error.data.errors)
             }

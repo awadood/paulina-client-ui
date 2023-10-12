@@ -1,6 +1,7 @@
 // ** React Imports
 import Link from 'next/link'
 import { Fragment, useState, useEffect } from 'react'
+import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import moment from 'moment'
@@ -8,10 +9,14 @@ import moment from 'moment'
 // ** MUI Imports
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
 
+// ** Extensions Imports
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
+
 // ** Source Imports
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
-import { loadPromotions } from 'src/store/app/promotions'
+import { loadPromotions, stopPromotion } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -24,7 +29,7 @@ const status = {
     Canceled: 'error'
 }
 
-const Promotions = props => {
+const Promotions = () => {
     // ** States
     const promotions = useSelector(state => state.promotions.data)
     const dispatch = useDispatch()
@@ -36,6 +41,20 @@ const Promotions = props => {
     useEffect(() => {
         dispatch(loadPromotions())
     }, [])
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirmText = promotionId => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: t('btn_stop')
+        }).then(function (result) {
+            if (result.value) {
+                dispatch(stopPromotion(promotionId, () => toast.success(t('msg_updated'), null)))
+            }
+        })
+    }
 
     const columns = [
         {
@@ -120,7 +139,7 @@ const Promotions = props => {
                             </IconButton>
                         </Tooltip>
                         <Tooltip title={<Trans i18nKey='tt_pr_stop' />}>
-                            <IconButton size='small' component={Link} href={`/apps/invoice/preview/${row.id}`}>
+                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
                                 <Icon icon='carbon:stop-outline' fontSize={20} />
                             </IconButton>
                         </Tooltip>

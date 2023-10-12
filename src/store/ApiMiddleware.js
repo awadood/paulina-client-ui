@@ -37,6 +37,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         let response = null
         switch (method) {
             case "delete":
+            case "patch":
             case "post":
             case "put":
                 await httpClient.get(authConfig.csrfCookie)

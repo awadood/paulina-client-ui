@@ -76,7 +76,7 @@ export const groupItems = items => {
             groupId = item.group_id
             groupedItems.push({
                 id: `all_in_${item.group_id}`,
-                name: `All in ${item.group_name}`,
+                name: `All ${item.group_name}`,
                 group: item.group_name,
                 groupId: item.group_id
             })

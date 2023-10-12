@@ -304,6 +304,7 @@
     "system_promotions": "Promotions",
     "system_promotions_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
     "btn_new_promotion": "New Promotion",
+    "btn_stop": "Yes, stop it!",
     "lb_new_promotion": "Add New Promotion",
     "lb_update_promotion": "Update Promotion",
     "dt_pr_description": "Description",
