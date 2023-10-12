@@ -13,23 +13,16 @@ import * as yup from 'yup'
 // ** MUI Imports
 import {
     Box,
-    Card,
     Button,
+    Card,
     CardActions,
     CardContent,
     CardHeader,
-    Checkbox,
     Divider,
     FormControl,
-    FormControlLabel,
     FormHelperText,
-    IconButton,
-    InputLabel,
     Grid,
-    MenuItem,
-    Select,
     TextField,
-    Tooltip,
     Typography
 } from '@mui/material'
 
@@ -43,13 +36,13 @@ import ConditionSingle from './ConditionSingle'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { loadCustomerGroups } from 'src/store/app/customers'
 import { loadProducts, loadProductGroups } from 'src/store/app/inventory'
-import { createPromotion, deletePromotion, findPromotion, loadPromotions, updatePromotion } from 'src/store/app/promotions'
+import { createPromotion, deletePromotion, findPromotion, updatePromotion } from 'src/store/app/promotions'
 import { loadServices, loadServiceGroups } from 'src/store/app/services'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm, { LoadingWithBackdrop } from 'src/views/pages/feedback'
 
 yup.setLocale(MESSAGES)
 
@@ -209,6 +202,9 @@ const PromotionForm = () => {
                     { title: t('system_promotions'), href: ROUTE_SYSTEM_PROMOTIONS }
                 ]}
             />
+
+            <LoadingWithBackdrop open={api.loading} />
+
             <Card>
                 <form onSubmit={formik.handleSubmit}>
                     <CardHeader title={t('lb_basic_info')} />
