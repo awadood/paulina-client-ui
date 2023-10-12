@@ -8,15 +8,15 @@ const apiSlice = createSlice({
     },
 
     reducers: {
-        apiCallBegan: (api /*, action*/) => {
+        apiCallBegan: (api, action) => {
             api.loading = true
         },
 
-        apiCallSuccess: (api /*, action*/) => {
+        apiCallSuccess: (api, action) => {
             api.loading = false
         },
 
-        apiCallFailed: (api /*, action*/) => {
+        apiCallFailed: (api, action) => {
             api.loading = false
         }
     }

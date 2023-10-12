@@ -22,7 +22,7 @@ import {
 } from '@mui/material'
 
 // ** Source Import
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { createDocumentType, updateDocumentType } from 'src/store/app/document-types'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import TransitionUp from 'src/views/pages/transition'

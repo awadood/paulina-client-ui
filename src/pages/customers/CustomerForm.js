@@ -32,7 +32,7 @@ import { createCustomer, findCustomer, updateCustomer, loadCustomerGroups } from
 import { ROUTE_CUSTOMERS } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { COUNTRIES } from 'src/pages/system/users/constants'
 
 yup.setLocale(MESSAGES)

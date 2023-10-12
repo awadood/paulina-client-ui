@@ -24,7 +24,7 @@ import {
 // ** Source Import
 import { createExpense, updateExpense } from 'src/store/app/expenses'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import TransitionUp from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)

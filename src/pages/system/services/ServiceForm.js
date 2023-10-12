@@ -27,7 +27,7 @@ import {
 import { createService, findService, updateService, loadServiceGroups } from 'src/store/app/services'
 import { ROUTE_SYSTEM_SERVICES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 
 yup.setLocale(MESSAGES)
 

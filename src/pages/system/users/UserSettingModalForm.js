@@ -24,7 +24,7 @@ import {
 
 // ** Source Import
 import { USER_STATUSES } from './constants'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { loadEmployees } from 'src/store/app/employees'
 import { loadRoles, updateUser } from 'src/store/app/users'
 import { MESSAGES } from 'src/utility/validation'

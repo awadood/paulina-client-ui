@@ -40,7 +40,7 @@ import { ROUTE_EMPLOYEES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { EDUCATION_LEVELS, GENDERS, COUNTRIES } from 'src/pages/system/users/constants'
 
 yup.setLocale(MESSAGES)

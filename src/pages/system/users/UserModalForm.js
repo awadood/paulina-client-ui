@@ -23,7 +23,7 @@ import {
 } from '@mui/material'
 
 // ** Source Import
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { createUser, loadRoles } from 'src/store/app/users'
 import { MESSAGES } from 'src/utility/validation'
 import TransitionUp from 'src/views/pages/transition'

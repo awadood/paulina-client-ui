@@ -30,7 +30,7 @@ import { createDiscount, findDiscount, updateDiscount } from 'src/store/app/disc
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_DISCOUNTS } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 
 yup.setLocale(MESSAGES)
 

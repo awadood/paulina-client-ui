@@ -37,7 +37,7 @@ import { createSchedule, findSchedule, updateSchedule } from 'src/store/app/sche
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 
 yup.setLocale(MESSAGES)

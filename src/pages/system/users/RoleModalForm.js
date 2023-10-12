@@ -36,7 +36,7 @@ import {
 
 // ** Source Import
 import Icon from 'src/@core/components/icon'
-import LoadingSm from 'src/views/pages/progress'
+import LoadingSm from 'src/views/pages/feedback'
 import { createRole, updateRole } from 'src/store/app/users'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
 import TransitionUp from 'src/views/pages/transition'
