@@ -46,7 +46,7 @@ const Promotions = () => {
     }, [])
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = promotionId => {
+    const handleConfirmText = (promotionId, patch) => {
         return MySwal.fire({
             title: t('lb_confirmation'),
             icon: 'warning',
@@ -54,7 +54,7 @@ const Promotions = () => {
             confirmButtonText: t('btn_stop')
         }).then(function (result) {
             if (result.value) {
-                dispatch(updatePromotionPatch({ id: promotionId, patch: 'stop' }, () => toast.success(t('msg_updated'), null)))
+                dispatch(updatePromotionPatch({ id: promotionId, patch }, () => toast.success(t('msg_updated'), null)))
             }
         })
     }
@@ -146,11 +146,20 @@ const Promotions = () => {
                                 <Icon icon='lucide:refresh-cw' fontSize={20} />
                             </IconButton>
                         </Tooltip>
-                        <Tooltip title={<Trans i18nKey='tt_pr_stop' />}>
-                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
-                                <Icon icon='carbon:stop-outline' fontSize={20} />
-                            </IconButton>
-                        </Tooltip>
+                        {row.status === 'Stopped' && (
+                            <Tooltip title={<Trans i18nKey='tt_pr_start' />}>
+                                <IconButton size='small' onClick={() => handleConfirmText(row.id, 'start')}>
+                                    <Icon icon='carbon:play-outline' fontSize={20} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
+                        {row.status !== 'Stopped' && (
+                            <Tooltip title={<Trans i18nKey='tt_pr_stop' />}>
+                                <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id, 'stop')}>
+                                    <Icon icon='carbon:stop-outline' fontSize={20} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                     </Box>
                 )
             }

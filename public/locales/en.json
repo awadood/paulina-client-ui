@@ -334,6 +334,7 @@
     "tt_rm_discount": "Remove this discount only",
     "tt_pr_edit": "View or Edit Promotion",
     "tt_pr_renew": "Renew Promotion",
+    "tt_pr_start": "Start Promotion",
     "tt_pr_stop": "Stop Promotion",
 
     "//** ---------------------------------- System -> discounts": "",
