@@ -4,19 +4,20 @@ import { Fragment, useState, useEffect } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
-import moment from 'moment'
 
 // ** MUI Imports
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
 
 // ** Extensions Imports
+import moment from 'moment'
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
+import RenewModalForm from './RenewModalForm'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
-import { loadPromotions, stopPromotion } from 'src/store/app/promotions'
+import { loadPromotions, updatePromotionPatch } from 'src/store/app/promotions'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -26,7 +27,7 @@ const status = {
     Scheduled: 'warning',
     Ongoing: 'info',
     Completed: 'success',
-    Canceled: 'error'
+    Stopped: 'error'
 }
 
 const Promotions = () => {
@@ -37,6 +38,8 @@ const Promotions = () => {
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ pageSize: 7, page: 0 })
+    const [formModal, setFormModal] = useState(false)
+    const [promotionId, setPromotionId] = useState(false)
 
     useEffect(() => {
         dispatch(loadPromotions())
@@ -51,9 +54,14 @@ const Promotions = () => {
             confirmButtonText: t('btn_stop')
         }).then(function (result) {
             if (result.value) {
-                dispatch(stopPromotion(promotionId, () => toast.success(t('msg_updated'), null)))
+                dispatch(updatePromotionPatch({ id: promotionId, patch: 'stop' }, () => toast.success(t('msg_updated'), null)))
             }
         })
+    }
+
+    const displayModalForm = promotionId => {
+        setPromotionId(promotionId)
+        setFormModal(true)
     }
 
     const columns = [
@@ -134,7 +142,7 @@ const Promotions = () => {
                             </IconButton>
                         </Tooltip>
                         <Tooltip title={<Trans i18nKey='tt_pr_renew' />}>
-                            <IconButton size='small' component={Link} href={`/apps/invoice/preview/${row.id}`}>
+                            <IconButton size='small' onClick={() => displayModalForm(row.id)}>
                                 <Icon icon='lucide:refresh-cw' fontSize={20} />
                             </IconButton>
                         </Tooltip>
@@ -167,6 +175,8 @@ const Promotions = () => {
                     }}
                 />
             </Card>
+
+            <RenewModalForm formModal={formModal} setFormModal={setFormModal} promotionId={promotionId} />
         </Fragment>
     )
 }

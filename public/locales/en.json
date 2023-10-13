@@ -307,6 +307,8 @@
     "btn_stop": "Yes, stop it!",
     "lb_new_promotion": "Add New Promotion",
     "lb_update_promotion": "Update Promotion",
+    "lb_renew_promotion": "Renew Promotion",
+    "lb_pr_from_to": "Select start and end dates",
     "dt_pr_description": "Description",
     "dt_pr_start": "Start",
     "dt_pr_end": "End",
