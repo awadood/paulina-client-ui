@@ -323,10 +323,10 @@ const ScheduleForm = props => {
                                             }}
                                             shouldCloseOnSelect={false}
                                             popperPlacement='bottom-start'
-                                            error={Boolean(formik.errors.effective)}
                                             customInput={
                                                 <CustomInput
                                                     fullWidth
+                                                    error={Boolean(formik.errors?.effective_from || formik.errors?.effective_to)}
                                                     label={t('lb_bh_effective')}
                                                     start={formik.values.effective_from}
                                                     end={formik.values.effective_to}
