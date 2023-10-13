@@ -90,12 +90,12 @@ export const updatePromotion = (promotion, successHandler, errorHandler) => (dis
     )
 }
 
-export const stopPromotion = (promotionId, successHandler, errorHandler) => (dispatch, getState) => {
+export const updatePromotionPatch = (promotion, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
-            url: `${PROMOTIONS}/${promotionId}`,
+            url: `${PROMOTIONS}/${promotion.id}`,
             method: 'patch',
-            data: promotionId,
+            data: promotion,
             onSuccess: { actions: [promotionUpdated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
