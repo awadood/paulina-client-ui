@@ -10,12 +10,13 @@
 .bk-payment-status {
     background-color: var(--dark);
     border-radius: 50rem;
+    color: #fff;
     font-weight: 700;
     font-size: 0.58rem;
     height: 0.85rem;
-    padding: 0.13rem 0.2rem;
+    line-height: 0.85rem;
+    padding: 0rem 0.2rem;
     position: relative;
-    top: -1rem;
 }
 
 .bk-border {
