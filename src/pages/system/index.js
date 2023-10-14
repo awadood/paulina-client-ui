@@ -119,7 +119,7 @@ const renderSettings = () => {
                                 }}
                             >
                                 <Typography
-                                    variant='h6'
+                                    variant='h5'
                                     sx={{ mb: 1.5, fontWeight: 700, textDecoration: 'none', '&:hover': { color: 'primary.main' } }}
                                     component={Link}
                                     href={option.href}
