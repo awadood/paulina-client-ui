@@ -72,7 +72,7 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
         dispatch(apiCallFailed(error.response?.data?.message))
 
         //logout and redirect to login. No need to display unauthorized page.
-        if (error.response?.status === 401) {
+        if ([401, 403].includes(error.response?.status)) {
             console.log('unauthorized error occurred. it should go to /')
             localStorage.removeItem('userData')
             window.location = '/'
