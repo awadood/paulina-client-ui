@@ -53,8 +53,11 @@ export const formatDateToMonthShort = (value, toTimeForCurrentDay = true) => {
  *  ? e.g. If you are using cookies to store the application please update this function
  */
 export const isUserLoggedIn = () => localStorage.getItem('userData')
+
 export const setUserData = userData => localStorage.setItem('userData', JSON.stringify(userData))
+
 export const getUserData = () => JSON.parse(localStorage.getItem('userData'))
+
 export const getCurrency = () => JSON.parse(localStorage.getItem('userData')).config.CURRENCY
 
 /**
@@ -69,6 +72,7 @@ export const getHomeRouteForLoggedInUser = userRole => {
     // role based page can be handled here. userRole value is changed intentionally changed.
     if (userRole === 'adminn') return ROUTE_DASHBOARD //default route
     if (userRole === 'clientt') return '/access-control'
+
     return ROUTE_DASHBOARD
 }
 

@@ -31,7 +31,7 @@ const FooterContent = () => {
         <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography sx={{ mr: 2 }}>
                 <Typography target='_blank' component={LinkStyled} href='https://paulina.care'>
-                    <img src='/images/logos/paulina.svg' height={11} />
+                    <img src='/images/logos/paulina.svg' height={11} alt='Paulina' />
                 </Typography>
                 {` © `}
                 <Trans i18nKey='lb_rights_reserved' />
