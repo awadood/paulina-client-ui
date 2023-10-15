@@ -57,6 +57,7 @@
 
 .sh {
     height: 82vh;
+    position: relative;
 }
 
 .rbc-today {

@@ -1,17 +1,17 @@
 // ** React Imports
 import { useCallback, useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+
+// ** Extensions Imports
+import moment from 'moment'
 import { Calendar, Views, momentLocalizer } from 'react-big-calendar'
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
-import { useDispatch, useSelector } from 'react-redux'
-import moment from 'moment'
-
-// ** MUI Imports
 
 //** Source Imports
+import BookingEvent, { blankBooking } from './Booking'
 import { eventClassName } from './constants'
 import EventModal from './EventModal'
 import Holiday from './Holiday'
-import BookingEvent, { blankBooking } from './Booking'
 import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from 'src/store/app/agenda'
 import { loadServices } from 'src/store/app/services'
 
@@ -26,12 +26,11 @@ const Roster = () => {
     const events = useSelector(state => state.agenda.events.data)
     const resources = useSelector(state => state.agenda.resources.data)
     const schedule = useSelector(state => state.agenda.schedule)
-
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
-    const onView = useCallback(newView => setView(newView), [setView])
     const [date, setDate] = useState(moment().toDate())
+    const onView = useCallback(newView => setView(newView), [setView])
     const onNavigate = useCallback(newDate => setDate(newDate), [setDate])
     const dispatch = useDispatch()
 
@@ -86,8 +85,9 @@ const Roster = () => {
             {schedule.selector === 'HOLIDAY' && <Holiday />}
 
             {schedule.selector !== 'HOLIDAY' && (
-                <div className='position-relative sh'>
+                <div className='sh'>
                     <Scheduler
+                        selectable
                         onEventResize={handleResizeAndDrop}
                         onEventDrop={handleResizeAndDrop}
                         onSelectSlot={handleSlotSelect}
@@ -101,7 +101,7 @@ const Roster = () => {
                         onNavigate={onNavigate}
                         step={5}
                         timeslots={3}
-                        defaultDate={now}
+                        date={now}
                         startAccessor='start_time'
                         endAccessor='end_time'
                         resourceAccessor='employee_id'
