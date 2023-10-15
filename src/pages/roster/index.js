@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Calendar, Views, momentLocalizer } from 'react-big-calendar'
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import moment from 'moment'
 
 // ** MUI Imports
@@ -21,25 +21,24 @@ import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
 const Scheduler = withDragAndDrop(Calendar)
 
-const Roster = props => {
+const Roster = () => {
     // ** states
+    const events = useSelector(state => state.agenda.events.data)
+    const resources = useSelector(state => state.agenda.resources.data)
+    const schedule = useSelector(state => state.agenda.schedule)
+
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
     const onView = useCallback(newView => setView(newView), [setView])
     const [date, setDate] = useState(moment().toDate())
     const onNavigate = useCallback(newDate => setDate(newDate), [setDate])
+    const dispatch = useDispatch()
 
-    const now = moment().isAfter(moment('01:00', 'hh:mm')) ? moment().subtract(45, 'minutes').toDate() : moment().startOf('hour').toDate()
+    const now = (moment().isAfter(moment('01:00', 'hh:mm')) ? moment().subtract(45, 'minutes') : moment().startOf('hour')).toDate()
 
     // ** using this to assign new class to event wrapper based on any prop
-    const getEventCustomProps = event => {
-        if (view === 'day') {
-            return { className: eventClassName[event.current_state] || {} }
-        }
-
-        return {}
-    }
+    const getEventCustomProps = event => (view === 'day' ? { className: eventClassName[event.current_state] || {} } : {})
 
     // ** Set New On Slot Select
     const handleSlotSelect = slotInfo => {
@@ -50,7 +49,7 @@ const Roster = props => {
             end_time: slotInfo.end,
             reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), 'minutes'),
             employee_id: slotInfo.resourceId,
-            employee_name: props.resources.find(resource => resource.id === slotInfo.resourceId)?.name || ''
+            employee_name: resources.find(resource => resource.id === slotInfo.resourceId)?.name || ''
         }
         setSelectedEvent(eventInfo)
         setFormModal(true)
@@ -71,31 +70,29 @@ const Roster = props => {
             reserved_duration: moment(resizeAndDropEvent.end).diff(moment(resizeAndDropEvent.start), 'minutes')
         }
 
-        props.updateSlotAndResource(resizeAndDropEvent.event.id, updatedData)
+        dispatch(updateSlotAndResource(resizeAndDropEvent.event.id, updatedData))
     }
 
     // ** Fetch Events On Mount
     useEffect(() => {
-        props.loadResources()
-        props.loadEvents(moment(date).format('YYYY-MM-DD'))
-        props.loadSchedule(moment(date).format('YYYY-MM-DD'))
-        props.loadServices()
+        dispatch(loadResources())
+        dispatch(loadEvents(moment(date).format('YYYY-MM-DD')))
+        dispatch(loadSchedule(moment(date).format('YYYY-MM-DD')))
+        dispatch(loadServices())
     }, [date])
 
     return (
         <div>
-            {props.schedule.selector === 'HOLIDAY' && <Holiday />}
+            {schedule.selector === 'HOLIDAY' && <Holiday />}
 
-            {props.schedule.selector !== 'HOLIDAY' && (
+            {schedule.selector !== 'HOLIDAY' && (
                 <div className='position-relative sh'>
                     <Scheduler
-                        resizable
-                        selectable
                         onEventResize={handleResizeAndDrop}
                         onEventDrop={handleResizeAndDrop}
                         onSelectSlot={handleSlotSelect}
                         onSelectEvent={handleEventSelect}
-                        events={props.events}
+                        events={events}
                         localizer={momentLocalizer(moment)}
                         defaultView={Views.DAY}
                         views={[Views.DAY, Views.AGENDA]}
@@ -108,12 +105,10 @@ const Roster = props => {
                         startAccessor='start_time'
                         endAccessor='end_time'
                         resourceAccessor='employee_id'
-                        resources={props.resources}
+                        resources={resources}
                         resourceIdAccessor='id'
                         resourceTitleAccessor='name'
-                        components={{
-                            event: BookingEvent
-                        }}
+                        components={{ event: BookingEvent }}
                         eventPropGetter={getEventCustomProps}
                         scrollToTime={now}
                         showMultiDayTimes={false}
@@ -126,20 +121,4 @@ const Roster = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    services: state.services,
-    resources: state.agenda.resources.data,
-    events: state.agenda.events.data,
-    schedule: state.agenda.schedule,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadServices: () => dispatch(loadServices()),
-    loadResources: () => dispatch(loadResources()),
-    loadEvents: agendaDate => dispatch(loadEvents(agendaDate)),
-    loadSchedule: agendaDate => dispatch(loadSchedule(agendaDate)),
-    updateSlotAndResource: (eventId, updatedData) => dispatch(updateSlotAndResource(eventId, updatedData))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(Roster)
+export default Roster
