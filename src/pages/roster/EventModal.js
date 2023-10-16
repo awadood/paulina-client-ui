@@ -390,6 +390,7 @@ const EventModal = props => {
                                                 </InputLabel>
                                                 <Select
                                                     id='service_id'
+                                                    size='small'
                                                     label={t('lb_r_service')}
                                                     value={formik.values.service_id}
                                                     error={Boolean(formik.errors.service_id)}
