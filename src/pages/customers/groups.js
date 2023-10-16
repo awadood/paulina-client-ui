@@ -2,10 +2,10 @@
 import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
-import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { Box, IconButton, Tooltip, Typography } from '@mui/material'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
@@ -17,21 +17,21 @@ import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { deleteCustomerGroup, loadCustomerGroups } from 'src/store/app/customers'
 import { filterData } from 'src/utility/Utils'
-import { ROUTE_CUSTOMERS } from 'src/utility/routes'
-import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
 
-const CustomerGroups = props => {
+const CustomerGroups = () => {
     // ** States
-    const { t } = useTranslation()
+    const customerGroups = useSelector(state => state.customers.groups.data)
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
     const [formModal, setFormModal] = useState(false)
     const [customerGroup, setCustomerGroup] = useState()
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
 
     useEffect(() => {
-        props.loadCustomerGroups()
+        dispatch(loadCustomerGroups())
     }, [])
 
     const handleDeleteCustomerGroup = (/*{ payload, response }*/) => {
@@ -49,16 +49,16 @@ const CustomerGroups = props => {
             confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteCustomerGroup(customerGroupId, handleDeleteCustomerGroup)
+                dispatch(deleteCustomerGroup(customerGroupId, handleDeleteCustomerGroup))
             }
         })
     }
 
     const displayModalForm = customerGroupId => {
-        const index = props.customerGroups.findIndex(customerGroup => {
+        const index = customerGroups.findIndex(customerGroup => {
             return customerGroup.id === customerGroupId
         })
-        setCustomerGroup(index >= 0 ? props.customerGroups[index] : null)
+        setCustomerGroup(index >= 0 ? customerGroups[index] : null)
         setFormModal(true)
     }
 
@@ -127,41 +127,26 @@ const CustomerGroups = props => {
 
     return (
         <Fragment>
-            <Breadcrumbs title={t('btn_customer_groups')} links={[{ title: t('customers'), href: ROUTE_CUSTOMERS }]} />
-
-            <Card>
-                {props.api.loading && <LinearProgress />}
-                <DataGrid
-                    columns={columns}
-                    rows={searchValue.length ? filteredData : props.customerGroups}
-                    paginationModel={paginationModel}
-                    setPaginationModel={setPaginationModel}
-                    toolbar={{
-                        value: searchValue,
-                        buttons: [{ label: t('btn_new_customer_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
-                        clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
-                        onChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
-                    }}
-                />
-                <GroupModalForm
-                    formModal={formModal}
-                    setFormModal={setFormModal}
-                    customerGroup={customerGroup}
-                    setSearchValue={setSearchValue}
-                />
-            </Card>
+            <DataGrid
+                columns={columns}
+                rows={searchValue.length ? filteredData : customerGroups}
+                paginationModel={paginationModel}
+                setPaginationModel={setPaginationModel}
+                toolbar={{
+                    value: searchValue,
+                    buttons: [{ label: t('btn_new_customer_group'), icon: 'ic:baseline-plus', clickHandler: displayModalForm }],
+                    clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
+                    onChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
+                }}
+            />
+            <GroupModalForm
+                formModal={formModal}
+                setFormModal={setFormModal}
+                customerGroup={customerGroup}
+                setSearchValue={setSearchValue}
+            />
         </Fragment>
     )
 }
 
-const mapStateToProps = state => ({
-    customerGroups: state.customers.groups.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadCustomerGroups: () => dispatch(loadCustomerGroups()),
-    deleteCustomerGroup: (customerId, callback) => dispatch(deleteCustomerGroup(customerId, callback))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(CustomerGroups)
+export default CustomerGroups
