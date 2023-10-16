@@ -1,5 +1,5 @@
 // ** React Imports
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 // ** Extensions Imports
@@ -20,19 +20,29 @@ import 'react-big-calendar/lib/css/react-big-calendar.css'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
 const Scheduler = withDragAndDrop(Calendar)
+const DATE_FORMAT = 'YYYY-MM-DD'
+const LENGTH = 30 // the agenda view date prop + length (in number of days) = end date
 
 const Roster = () => {
     // ** states
     const events = useSelector(state => state.agenda.events.data)
     const resources = useSelector(state => state.agenda.resources.data)
     const schedule = useSelector(state => state.agenda.schedule)
-    const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
-    const [formModal, setFormModal] = useState(false)
     const [view, setView] = useState(Views.DAY)
     const [date, setDate] = useState(moment().toDate())
+    const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
+    const [formModal, setFormModal] = useState(false)
     const onView = useCallback(newView => setView(newView), [setView])
     const onNavigate = useCallback(newDate => setDate(newDate), [setDate])
     const dispatch = useDispatch()
+    const localizer = momentLocalizer(moment)
+    const formats = useMemo(
+        () => ({
+            dayHeaderFormat: aDate => localizer.format(aDate, 'dddd MMM Do'),
+            agendaHeaderFormat: ({ start, end }) => localizer.format(start, 'MMM Do') + ' - ' + localizer.format(end, 'MMM Do')
+        }),
+        []
+    )
 
     const now = (moment().isAfter(moment('01:00', 'hh:mm')) ? moment().subtract(45, 'minutes') : moment().startOf('hour')).toDate()
 
@@ -43,7 +53,7 @@ const Roster = () => {
     const handleSlotSelect = slotInfo => {
         const eventInfo = {
             ...blankBooking,
-            agenda_date: moment(date).format('YYYY-MM-DD'),
+            agenda_date: moment(date).format(DATE_FORMAT),
             start_time: slotInfo.start,
             end_time: slotInfo.end,
             reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), 'minutes'),
@@ -75,8 +85,8 @@ const Roster = () => {
     // ** Fetch Events On Mount
     useEffect(() => {
         dispatch(loadResources())
-        dispatch(loadEvents(moment(date).format('YYYY-MM-DD')))
-        dispatch(loadSchedule(moment(date).format('YYYY-MM-DD')))
+        dispatch(loadEvents(moment(date).format(DATE_FORMAT)))
+        dispatch(loadSchedule(moment(date).format(DATE_FORMAT)))
         dispatch(loadServices())
     }, [date])
 
@@ -92,26 +102,27 @@ const Roster = () => {
                         onEventDrop={handleResizeAndDrop}
                         onSelectSlot={handleSlotSelect}
                         onSelectEvent={handleEventSelect}
-                        events={events}
-                        localizer={momentLocalizer(moment)}
-                        defaultView={Views.DAY}
+                        onNavigate={onNavigate}
+                        onView={onView}
                         views={[Views.DAY, Views.AGENDA]}
                         view={view}
-                        onView={onView}
-                        onNavigate={onNavigate}
+                        events={events}
+                        localizer={localizer}
+                        formats={formats}
+                        date={date}
+                        length={LENGTH}
                         step={5}
                         timeslots={3}
-                        date={now}
+                        scrollToTime={now}
+                        showMultiDayTimes={false}
                         startAccessor='start_time'
                         endAccessor='end_time'
-                        resourceAccessor='employee_id'
                         resources={resources}
+                        resourceAccessor='employee_id'
                         resourceIdAccessor='id'
                         resourceTitleAccessor='name'
                         components={{ event: BookingEvent }}
                         eventPropGetter={getEventCustomProps}
-                        scrollToTime={now}
-                        showMultiDayTimes={false}
                     />
                 </div>
             )}
