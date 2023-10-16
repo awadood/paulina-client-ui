@@ -1,35 +1,52 @@
 // ** React Imports
 import Link from 'next/link'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
-import { Box, Card, IconButton, LinearProgress, Tooltip, Typography } from '@mui/material'
+import { Box, Card, CardContent, IconButton, InputAdornment, Tab, Tooltip, TextField, Typography } from '@mui/material'
+import { TabContext, TabList, TabPanel } from '@mui/lab'
+import { styled } from '@mui/material/styles'
 
 // ** Extensions Imports
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
+import CustomerGroups from './groups'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
-import { deleteCustomer, loadCustomers } from 'src/store/app/customers'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import { deleteCustomer, loadCustomerGroups, loadCustomers } from 'src/store/app/customers'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_CUSTOMERS, ROUTE_CUSTOMERS_GROUPS } from 'src/utility/routes'
 import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
+import LoadingSm from 'src/views/pages/feedback'
+
+// Styled CustomTextField component
+const CustomTextFieldStyled = styled(TextField)(({ theme }) => ({
+    '& .MuiInputBase-root.MuiFilledInput-root': {
+        width: '100%',
+        backgroundColor: `${theme.palette.background.paper} !important`
+    },
+    [theme.breakpoints.up('sm')]: {
+        width: '55%'
+    }
+}))
 
 const Customers = props => {
     // ** States
-    const { t } = useTranslation()
+    const api = useSelector(state => state.api)
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
+    const [activeTab, setActiveTab] = useState('1')
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
 
-    useEffect(() => {
-        props.loadCustomers()
-    }, [])
+    useEffect(() => {}, [])
 
     const handleDeleteCustomer = (/*{ payload, response }*/) => {
         setSearchValue('')
@@ -46,7 +63,7 @@ const Customers = props => {
             confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteCustomer(customerId, handleDeleteCustomer)
+                dispatch(deleteCustomer(customerId, handleDeleteCustomer))
             }
         })
     }
@@ -129,37 +146,44 @@ const Customers = props => {
     ]
 
     return (
-        <Fragment>
-            <Card>
-                {props.api.loading && <LinearProgress />}
-                <DataGrid
-                    columns={columns}
-                    rows={searchValue.length ? filteredData : props.customers}
-                    paginationModel={paginationModel}
-                    setPaginationModel={setPaginationModel}
-                    toolbar={{
-                        value: searchValue,
-                        buttons: [
-                            { label: t('btn_customer_groups'), icon: 'ion:list', href: `${ROUTE_CUSTOMERS_GROUPS}` },
-                            { label: t('btn_new_customer'), icon: 'ic:baseline-plus', href: `${ROUTE_CUSTOMERS}/${0}` }
-                        ],
-                        clearSearch: () => filterData(props.customers, '', setSearchValue, setFilteredData),
-                        onChange: event => filterData(props.customers, event.target.value, setSearchValue, setFilteredData)
-                    }}
-                />
-            </Card>
-        </Fragment>
+        <Card>
+            <TabContext value={activeTab}>
+                <TabList onChange={(event, newValue) => setActiveTab(newValue)} variant='fullWidth' aria-label='icon tabs'>
+                    <Tab value='1' label='Database' icon={<Icon icon='solar:database-bold' />} />
+                    <Tab value='2' label='Customer Groups' icon={<Icon icon='material-symbols:groups' />} />
+                </TabList>
+                <TabPanel value='1' sx={{ px: 0 }}>
+                    <CardContent sx={{ pt: 20, textAlign: 'center', pb: theme => `${theme.spacing(15)} !important` }}>
+                        <CustomTextFieldStyled
+                            size='medium'
+                            placeholder='Search customer by contact number or name...'
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position='start'>
+                                        <Icon fontSize='1.25rem' icon='tabler:search' />
+                                    </InputAdornment>
+                                ),
+                                endAdornment: <InputAdornment position='start'>{api.loading && <LoadingSm />}</InputAdornment>
+                            }}
+                        />
+                    </CardContent>
+                    <DataGrid
+                        columns={columns}
+                        rows={searchValue.length ? filteredData : []}
+                        paginationModel={paginationModel}
+                        setPaginationModel={setPaginationModel}
+                        toolbar={{
+                            buttons: [{ label: t('btn_new_customer'), icon: 'ic:baseline-plus', href: `${ROUTE_CUSTOMERS}/${0}` }]
+                        }}
+                    />
+                </TabPanel>
+
+                <TabPanel value='2' sx={{ px: 0 }}>
+                    <CustomerGroups />
+                </TabPanel>
+            </TabContext>
+        </Card>
     )
 }
 
-const mapStateToProps = state => ({
-    customers: state.customers.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadCustomers: () => dispatch(loadCustomers()),
-    deleteCustomer: (customerId, callback) => dispatch(deleteCustomer(customerId, callback))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(Customers)
+export default Customers
