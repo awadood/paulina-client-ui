@@ -52,6 +52,10 @@ const authSlice = createSlice({
             auth.user = {}
         },
 
+        configUpdated: (auth, action) => {
+            auth.user.config = { ...auth.user.config, ...action.payload.responseData }
+        },
+
         departmentsRecieved: (auth, action) => {
             auth.user.departments = action.payload.responseData
         },
@@ -68,7 +72,7 @@ const authSlice = createSlice({
 
 export default authSlice.reducer
 
-export const { userLoggedIn, userLoggedOut, departmentsRecieved, designationsRecieved, taxesRecieved } = authSlice.actions
+export const { userLoggedIn, userLoggedOut, configUpdated, departmentsRecieved, designationsRecieved, taxesRecieved } = authSlice.actions
 
 //-- Action Creators
 
@@ -136,34 +140,24 @@ export const logout = () => (dispatch, getState) => {
 }
 
 export const updateCoreConfig = (code, value, successHandler, errorHandler) => (dispatch, getState) => {
-    let endpoint = null
-    if (code === 'time_slot_length') {
-        endpoint = TIME_SLOT_LENGTH
-    } else if (code === 'credit_card_rate') {
-        endpoint = CREDIT_CARD_RATE
-    } else if (code === 'debit_card_rate') {
-        endpoint = DEBIT_CARD_RATE
-    } else if (code === 'gst_rate') {
-        endpoint = GST_RATE
-    } else if (code === 'vat_rate') {
-        endpoint = VAT_RATE
-    } else if (code === 'month_closing_date') {
-        endpoint = MONTH_CLOSING_DATE
-    } else if (code === 'fiscal_year_start_month') {
-        endpoint = FISCAL_YEAR_START_MONTH
-    } else if (code === 'currency') {
-        endpoint = CURRENCY
-    } else if (code === 'time_zone') {
-        endpoint = TIME_ZONE
-    } else if (code === 'color_code') {
-        endpoint = COLOR_CODE
+    const endpoints = {
+        time_slot_length: TIME_SLOT_LENGTH,
+        credit_card_rate: CREDIT_CARD_RATE,
+        debit_card_rate: DEBIT_CARD_RATE,
+        gst_rate: GST_RATE,
+        vat_rate: VAT_RATE,
+        month_closing_date: MONTH_CLOSING_DATE,
+        fiscal_year_start_month: FISCAL_YEAR_START_MONTH,
+        currency: CURRENCY,
+        time_zone: TIME_ZONE,
+        color_code: COLOR_CODE
     }
     dispatch(
         apiCallBegan({
-            url: endpoint,
+            url: endpoints[code],
             method: 'post',
             data: { config_code: code, config_value: value },
-            onSuccess: { actions: [], callback: successHandler },
+            onSuccess: { actions: [configUpdated.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
