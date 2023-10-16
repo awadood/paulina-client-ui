@@ -8,6 +8,7 @@ export const DEPARTMENTS = '/api/departments'
 export const DESIGNATIONS = '/api/designations'
 export const TAXES = '/api/taxes'
 
+export const USER_CONFIG = '/api/get/config'
 export const CURRENCY = '/api/update/currency'
 export const FISCAL_YEAR_START_MONTH = '/api/update/fiscal/year/month'
 export const MONTH_CLOSING_DATE = '/api/update/month/closing/date'

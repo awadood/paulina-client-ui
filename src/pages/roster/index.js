@@ -13,6 +13,7 @@ import { eventClassName } from './constants'
 import EventModal from './EventModal'
 import Holiday from './Holiday'
 import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from 'src/store/app/agenda'
+import { loadUserConfig } from 'src/store/app/auth'
 import { loadServices } from 'src/store/app/services'
 
 // ** Styles
@@ -68,8 +69,8 @@ const Roster = () => {
 
     // ** handle Event Select
     const handleEventSelect = event => {
-        setSelectedEvent({ ...event })
         setFormModal(true)
+        setSelectedEvent({ ...event })
     }
 
     // ** handle resize and drop event
@@ -86,6 +87,7 @@ const Roster = () => {
 
     // ** Fetch Events On Mount
     useEffect(() => {
+        dispatch(loadUserConfig())
         dispatch(loadResources())
         dispatch(loadEvents(moment(date).format(DATE_FORMAT)))
         dispatch(loadSchedule(moment(date).format(DATE_FORMAT)))
@@ -96,7 +98,7 @@ const Roster = () => {
         <div>
             {schedule.selector === 'HOLIDAY' && <Holiday />}
 
-            {schedule.selector !== 'HOLIDAY' && (
+            {schedule.selector !== 'HOLIDAY' && timeSlotLength && (
                 <div className='sh'>
                     <Scheduler
                         selectable
@@ -114,7 +116,7 @@ const Roster = () => {
                         date={date}
                         length={LENGTH}
                         step={STEP}
-                        timeslots={timeSlotLength / STEP}
+                        timeslots={+timeSlotLength / STEP}
                         scrollToTime={now}
                         showMultiDayTimes={false}
                         startAccessor='start_time'
