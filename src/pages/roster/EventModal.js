@@ -168,7 +168,7 @@ const EventModal = props => {
 
     const handleCustomerProfileUpdated = customer => {
         setCustomerModal(false)
-        if (customer === null) return
+        if (!customer) return
 
         setSelectedCustomer({
             customer_id: customer.id,

@@ -8,7 +8,7 @@ import { Card } from '@mui/material'
 
 // ** Source Import
 import CustomerForm from './CustomerForm'
-import { ROUTE_SYSTEM, ROUTE_CUSTOMERS } from 'src/utility/routes'
+import { ROUTE_CUSTOMERS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 
 const CustomerFormCard = () => {

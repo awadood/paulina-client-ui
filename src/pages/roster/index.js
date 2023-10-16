@@ -38,11 +38,10 @@ const Roster = () => {
     const onView = useCallback(newView => setView(newView), [setView])
     const onNavigate = useCallback(newDate => setDate(newDate), [setDate])
     const dispatch = useDispatch()
-    const localizer = momentLocalizer(moment)
     const formats = useMemo(
         () => ({
-            dayHeaderFormat: aDate => localizer.format(aDate, 'dddd MMM Do'),
-            agendaHeaderFormat: ({ start, end }) => localizer.format(start, 'MMM Do') + ' - ' + localizer.format(end, 'MMM Do')
+            dayHeaderFormat: aDate => moment(aDate).format('dddd MMM Do'),
+            agendaHeaderFormat: ({ start, end }) => moment(start).format('MMM Do') + ' - ' + moment(end).format('MMM Do')
         }),
         []
     )
@@ -111,7 +110,7 @@ const Roster = () => {
                         views={[Views.DAY, Views.AGENDA]}
                         view={view}
                         events={events}
-                        localizer={localizer}
+                        localizer={momentLocalizer(moment)}
                         formats={formats}
                         date={date}
                         length={LENGTH}

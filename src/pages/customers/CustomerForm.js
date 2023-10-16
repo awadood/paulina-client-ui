@@ -2,11 +2,12 @@
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
+import moment from 'moment'
 
 // ** MUI Imports
 import {
@@ -37,31 +38,34 @@ import { COUNTRIES } from 'src/pages/system/users/constants'
 
 yup.setLocale(MESSAGES)
 
-const CustomerForm = props => {
+const CustomerForm = ({ customer, callback }) => {
+    const api = useSelector(state => state.api)
+    const customerGroups = useSelector(state => state.customers.groups.data)
     const { t } = useTranslation()
+    const dispatch = useDispatch()
     const router = useRouter()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        id: props.customer?.id || 0,
-        name: props.customer?.name || '',
-        contact_number: props.customer?.contact_number || '',
+        id: customer?.id || 0,
+        name: customer?.name || '',
+        contact_number: customer?.contact_number || '',
         email: '',
         profession: '',
         dob: '',
         nationality: '',
         booking_allowed: true,
-        conditions: props.customer?.conditions || '',
-        notes: props.customer?.notes || '',
+        conditions: customer?.conditions || '',
+        notes: customer?.notes || '',
         group_id: ''
     })
 
     const handleUpsertCustomer = ({ payload, response }) => {
-        if (props.callback && typeof props.callback === 'function') props.callback(response.data)
+        if (callback && typeof callback === 'function') callback(response.data)
 
-        toast.success(t(`msg_${props.customer.id > 0 ? 'upd' : 'cre'}ated`))
+        toast.success(t(`msg_${customer.id > 0 ? 'upd' : 'cre'}ated`))
     }
 
     const handleCancelClicked = () => {
-        props.callback && typeof props.callback === 'function' ? props.callback() : router.replace(ROUTE_CUSTOMERS)
+        callback && typeof callback === 'function' ? callback() : router.replace(ROUTE_CUSTOMERS)
     }
 
     const handleFindCustomer = ({ response }) => {
@@ -73,7 +77,7 @@ const CustomerForm = props => {
                 contact_number: customer.contact_number,
                 email: customer.email || '',
                 profession: customer.profession || '',
-                dob: customer.dob ? [moment(customer.dob, 'YYYY-MM-DD').toDate()] : '',
+                dob: customer.dob ? moment(customer.dob, 'YYYY-MM-DD').toDate() : '',
                 nationality: customer.nationality || '',
                 booking_allowed: customer.booking_allowed || false,
                 conditions: customer.conditions || '',
@@ -102,23 +106,24 @@ const CustomerForm = props => {
 
             const handleValidationErrors = ({ /*payload,*/ error }) => setErrors(error.status === 422 ? error.data.errors : {})
 
-            const method = props.customer.id > 0 ? 'updateCustomer' : 'createCustomer'
-            props[method](payload, handleUpsertCustomer, handleValidationErrors)
+            customer.id > 0
+                ? dispatch(updateCustomer(payload, handleUpsertCustomer, handleValidationErrors))
+                : dispatch(createCustomer(payload, handleUpsertCustomer, handleValidationErrors))
         }
     })
 
     useEffect(() => {
-        props.loadCustomerGroups()
+        dispatch(loadCustomerGroups())
 
-        if (props.customer.id > 0) {
-            props.findCustomer(props.customer.id, handleFindCustomer, null)
+        if (customer.id > 0) {
+            dispatch(findCustomer(customer.id, handleFindCustomer, null))
         }
-    }, [props.customer.id])
+    }, [customer.id])
 
     return (
         <DatePickerWrapper>
             <form onSubmit={formik.handleSubmit}>
-                {props.api.loading && <LinearProgress />}
+                {api.loading && <LinearProgress />}
                 <CardContent>
                     <Grid container spacing={5}>
                         <Grid item xs={12} sm={6}>
@@ -145,7 +150,7 @@ const CustomerForm = props => {
                                     value={formik.values.group_id}
                                     onChange={event => formik.setFieldValue('group_id', +event.target.value)}
                                 >
-                                    {props.customerGroups.map(group => (
+                                    {customerGroups.map(group => (
                                         <MenuItem key={`cg_${group.id}`} value={group.id}>
                                             {group.name}
                                         </MenuItem>
@@ -272,10 +277,10 @@ const CustomerForm = props => {
                         </Grid>
                     </Grid>
                 </CardContent>
-                <Divider sx={{ mt: 10 }} />
+                <Divider />
                 <CardActions sx={{ mb: 2 }}>
-                    <Button variant='contained' type='submit' disabled={props.api.loading} sx={{ mr: 4 }}>
-                        {props.api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
+                    <Button variant='contained' type='submit' disabled={api.loading} sx={{ mr: 4 }}>
+                        {api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
                     </Button>
                     <Button variant='outlined' onClick={handleCancelClicked}>
                         <Trans i18nKey='btn_cancel' />
@@ -286,17 +291,4 @@ const CustomerForm = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    customers: state.customers.data,
-    customerGroups: state.customers.groups.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadCustomerGroups: () => dispatch(loadCustomerGroups()),
-    createCustomer: (payload, successHandler, errorHandler) => dispatch(createCustomer(payload, successHandler, errorHandler)),
-    updateCustomer: (payload, successHandler, errorHandler) => dispatch(updateCustomer(payload, successHandler, errorHandler)),
-    findCustomer: (payload, successHandler, errorHandler) => dispatch(findCustomer(payload, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(CustomerForm)
+export default CustomerForm
