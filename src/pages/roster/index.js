@@ -19,15 +19,17 @@ import { loadServices } from 'src/store/app/services'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
-const Scheduler = withDragAndDrop(Calendar)
 const DATE_FORMAT = 'YYYY-MM-DD'
 const LENGTH = 30 // the agenda view date prop + length (in number of days) = end date
+const STEP = 5 // the selectable time increments in the day view
+const Scheduler = withDragAndDrop(Calendar)
 
 const Roster = () => {
     // ** states
     const events = useSelector(state => state.agenda.events.data)
     const resources = useSelector(state => state.agenda.resources.data)
     const schedule = useSelector(state => state.agenda.schedule)
+    const timeSlotLength = useSelector(state => state.auth.user.config.TIME_SLOT_LENGTH)
     const [view, setView] = useState(Views.DAY)
     const [date, setDate] = useState(moment().toDate())
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
@@ -111,8 +113,8 @@ const Roster = () => {
                         formats={formats}
                         date={date}
                         length={LENGTH}
-                        step={5}
-                        timeslots={3}
+                        step={STEP}
+                        timeslots={timeSlotLength / STEP}
                         scrollToTime={now}
                         showMultiDayTimes={false}
                         startAccessor='start_time'
