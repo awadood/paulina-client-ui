@@ -54,32 +54,34 @@ const DataGridToolbar = props => {
         >
             <Box sx={{ gap: 2, display: 'flex', flexWrap: 'wrap', alignItems: 'start', justifyContent: 'start' }}>{renderButtons()}</Box>
 
-            <CustomTextField
-                value={props.value}
-                placeholder={t('lb_search')}
-                onChange={props.onChange}
-                InputProps={{
-                    startAdornment: (
-                        <Box sx={{ mr: 2, display: 'flex' }}>
-                            <Icon fontSize='1.25rem' icon='tabler:search' />
-                        </Box>
-                    ),
-                    endAdornment: (
-                        <IconButton size='small' title='Clear' aria-label='Clear' onClick={props.clearSearch}>
-                            <Icon fontSize='1.25rem' icon='tabler:x' />
-                        </IconButton>
-                    )
-                }}
-                sx={{
-                    width: {
-                        xs: 1,
-                        sm: 'auto'
-                    },
-                    '& .MuiInputBase-root > svg': {
-                        mr: 2
-                    }
-                }}
-            />
+            {props.onChange && (
+                <CustomTextField
+                    value={props.value}
+                    placeholder={t('lb_search')}
+                    onChange={props.onChange}
+                    InputProps={{
+                        startAdornment: (
+                            <Box sx={{ mr: 2, display: 'flex' }}>
+                                <Icon fontSize='1.25rem' icon='tabler:search' />
+                            </Box>
+                        ),
+                        endAdornment: (
+                            <IconButton size='small' title='Clear' aria-label='Clear' onClick={props.clearSearch}>
+                                <Icon fontSize='1.25rem' icon='tabler:x' />
+                            </IconButton>
+                        )
+                    }}
+                    sx={{
+                        width: {
+                            xs: 1,
+                            sm: 'auto'
+                        },
+                        '& .MuiInputBase-root > svg': {
+                            mr: 2
+                        }
+                    }}
+                />
+            )}
         </Box>
     )
 }
