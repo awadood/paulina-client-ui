@@ -65,10 +65,13 @@ const agendaSlice = createSlice({
         },
 
         eventCreated: (agenda, action) => {
+            const agendaDate = action.payload.responseData.agenda_date
+            const start = action.payload.responseData.start_time
+            const end = action.payload.responseData.end_time
             agenda.events.data.push({
                 ...action.payload.responseData,
-                start_time: moment(action.payload.responseData.start_time, 'HH:mm:ss').toDate(),
-                end_time: moment(action.payload.responseData.end_time, 'HH:mm:ss').toDate()
+                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
+                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
             })
         },
 
@@ -77,10 +80,13 @@ const agendaSlice = createSlice({
                 return event.id === action.payload.responseData.id
             })
 
+            const agendaDate = action.payload.responseData.agenda_date
+            const start = action.payload.responseData.start_time
+            const end = action.payload.responseData.end_time
             agenda.events.data[index] = {
                 ...action.payload.responseData,
-                start_time: moment(action.payload.responseData.start_time, 'HH:mm:ss').toDate(),
-                end_time: moment(action.payload.responseData.end_time, 'HH:mm:ss').toDate()
+                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
+                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
             }
         },
 
