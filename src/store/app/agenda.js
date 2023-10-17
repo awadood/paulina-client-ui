@@ -13,6 +13,8 @@ import {
     SPECIALISTS
 } from 'src/store/endpoints'
 
+const DATETIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'
+
 const agendaSlice = createSlice({
     name: 'agenda',
 
@@ -55,8 +57,8 @@ const agendaSlice = createSlice({
             const updatedEvents = action.payload.responseData.map(event => {
                 return {
                     ...event,
-                    start_time: moment(event.start_time, 'HH:mm:ss').toDate(),
-                    end_time: moment(event.end_time, 'HH:mm:ss').toDate()
+                    start_time: moment(`${event.agenda_date} ${event.start_time}`, DATETIME_FORMAT).toDate(),
+                    end_time: moment(`${event.agenda_date} ${event.end_time}`, DATETIME_FORMAT).toDate()
                 }
             })
             agenda.events.data = updatedEvents
