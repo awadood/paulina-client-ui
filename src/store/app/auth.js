@@ -58,7 +58,7 @@ const authSlice = createSlice({
         },
 
         configReceived: (auth, action) => {
-            auth.user.config = { ...action.payload.responseData }
+            auth.user.config = { ...action.payload.responseData, lastFetch: Date.now() }
         },
 
         departmentsReceived: (auth, action) => {
@@ -109,7 +109,8 @@ export const loadUserConfig = (successHandler, errorHandler) => (dispatch, getSt
         apiCallBegan({
             url: USER_CONFIG,
             onSuccess: { actions: [configReceived.type], callback: successHandler },
-            onError: { callback: errorHandler }
+            onError: { callback: errorHandler },
+            lastFetch: getState().services.lastFetch
         })
     )
 }
