@@ -143,6 +143,7 @@ const ServiceForm = props => {
                                 id='duration'
                                 required
                                 type='number'
+                                inputProps={{ step: 5 }}
                                 label={t('lb_s_duration')}
                                 placeholder={t('ph_s_duration')}
                                 error={Boolean(formik.errors.duration)}

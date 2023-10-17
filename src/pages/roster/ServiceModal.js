@@ -10,13 +10,17 @@ import TransitionUp from 'src/views/pages/transition'
 
 const ServiceModal = ({ serviceModal, setServiceModal }) => {
     return (
-        <Dialog open={serviceModal} onClose={() => setServiceModal(!serviceModal)} TransitionComponent={TransitionUp} fullWidth={true}>
+        <Dialog
+            fullWidth
+            open={serviceModal}
+            onClose={() => setServiceModal(!serviceModal)}
+            TransitionComponent={TransitionUp}
+            maxWidth='md'
+        >
             <DialogTitle>
                 <Trans i18nKey='lb_r_new_service' />
             </DialogTitle>
-            <DialogContent>
-                <ServiceForm serviceId={0} callback={() => setServiceModal(false)} />
-            </DialogContent>
+            <ServiceForm serviceId={0} callback={() => setServiceModal(false)} />
         </Dialog>
     )
 }
