@@ -277,7 +277,7 @@ const CustomerForm = ({ customer, callback }) => {
                         </Grid>
                     </Grid>
                 </CardContent>
-                <Divider />
+
                 <CardActions sx={{ mb: 2 }}>
                     <Button variant='contained' type='submit' disabled={api.loading} sx={{ mr: 4 }}>
                         {api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}

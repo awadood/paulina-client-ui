@@ -18,7 +18,7 @@ import LoadingSm from 'src/views/pages/feedback'
 import { updatePromotionPatch } from 'src/store/app/promotions'
 import { MESSAGES } from 'src/utility/validation'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -61,7 +61,7 @@ const RenewModalForm = ({ formModal, setFormModal, promotionId }) => {
     }
 
     return (
-        <Dialog open={formModal} onClose={handleOnCloseDialog} TransitionComponent={TransitionUp} fullWidth={true}>
+        <Dialog open={formModal} onClose={handleOnCloseDialog} TransitionComponent={Up} fullWidth={true}>
             <form onSubmit={formik.handleSubmit}>
                 <DialogTitle>
                     <Trans i18nKey='lb_renew_promotion' />

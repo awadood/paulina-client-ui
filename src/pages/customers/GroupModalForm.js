@@ -25,7 +25,7 @@ import {
 import LoadingSm from 'src/views/pages/feedback'
 import { createCustomerGroup, updateCustomerGroup } from 'src/store/app/customers'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -69,12 +69,7 @@ const GroupModalForm = props => {
     })
 
     return (
-        <Dialog
-            open={props.formModal}
-            onClose={() => props.setFormModal(!props.formModal)}
-            TransitionComponent={TransitionUp}
-            fullWidth={true}
-        >
+        <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
             <DialogTitle>
                 {props.customerGroup ? t('lb_update') : t('lb_new')} {t('lb_customer_group')}
             </DialogTitle>

@@ -25,7 +25,7 @@ import {
 import { createExpense, updateExpense } from 'src/store/app/expenses'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import LoadingSm from 'src/views/pages/feedback'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -70,12 +70,7 @@ const ExpenseModalForm = props => {
     })
 
     return (
-        <Dialog
-            open={props.formModal}
-            onClose={() => props.setFormModal(!props.formModal)}
-            TransitionComponent={TransitionUp}
-            fullWidth={true}
-        >
+        <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
             <DialogTitle>
                 {props.expense ? t('lb_update') : t('lb_new')} {t('lb_expense')}
             </DialogTitle>

@@ -28,7 +28,7 @@ import LoadingSm from 'src/views/pages/feedback'
 import { loadEmployees } from 'src/store/app/employees'
 import { loadRoles, updateUser } from 'src/store/app/users'
 import { MESSAGES } from 'src/utility/validation'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -77,12 +77,7 @@ const UserSettingModalForm = props => {
     }, [])
 
     return (
-        <Dialog
-            open={props.formModal}
-            onClose={() => props.setFormModal(!props.formModal)}
-            TransitionComponent={TransitionUp}
-            fullWidth={true}
-        >
+        <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
             <DialogTitle>{t('lb_user_settings')}</DialogTitle>
 
             <form onSubmit={formik.handleSubmit}>

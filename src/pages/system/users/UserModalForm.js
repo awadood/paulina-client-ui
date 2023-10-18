@@ -26,7 +26,7 @@ import {
 import LoadingSm from 'src/views/pages/feedback'
 import { createUser, loadRoles } from 'src/store/app/users'
 import { MESSAGES } from 'src/utility/validation'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -94,12 +94,7 @@ const UserModalForm = props => {
     }
 
     return (
-        <Dialog
-            open={props.formModal}
-            onClose={() => props.setFormModal(!props.formModal)}
-            TransitionComponent={TransitionUp}
-            fullWidth={true}
-        >
+        <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
             <DialogTitle>
                 {props.user ? t('lb_update') : t('lb_new')} {t('lb_user')}
             </DialogTitle>

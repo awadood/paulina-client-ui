@@ -6,11 +6,11 @@ import { Dialog, DialogTitle } from '@mui/material'
 
 // ** Source Import
 import CustomerForm from 'src/pages/customers/CustomerForm'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 const CustomerModal = ({ customerModal, setCustomerModal, customer, callback }) => {
     return (
-        <Dialog fullWidth open={customerModal} onClose={() => setCustomerModal(!customerModal)} TransitionComponent={TransitionUp}>
+        <Dialog fullWidth open={customerModal} onClose={() => setCustomerModal(!customerModal)} TransitionComponent={Up} maxWidth='md'>
             <DialogTitle>
                 <Trans i18nKey='lb_update_customer' />
             </DialogTitle>

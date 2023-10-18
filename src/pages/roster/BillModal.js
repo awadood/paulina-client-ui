@@ -7,7 +7,7 @@ import { Dialog, DialogTitle, DialogContent, IconButton, Typography } from '@mui
 // ** Source Import
 import BillForm from './BillForm'
 import Icon from 'src/@core/components/icon'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 // ** Source Imports
 
@@ -15,7 +15,7 @@ const BillModal = props => {
     const { billModal, setBillModal } = { ...props }
 
     return (
-        <Dialog fullScreen open={billModal} onClose={() => setBillModal(false)} TransitionComponent={TransitionUp} fullWidth={true}>
+        <Dialog fullScreen open={billModal} onClose={() => setBillModal(false)} TransitionComponent={Up} fullWidth={true}>
             <DialogTitle>
                 <Typography variant='h6' component='span'>
                     <Trans i18nKey='lb_billing_info' />

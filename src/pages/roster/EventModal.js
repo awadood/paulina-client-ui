@@ -51,7 +51,7 @@ import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation
 import { getCurrency } from 'src/utility/Utils'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 import LoadingSm from 'src/views/pages/feedback'
-import TransitionUp from 'src/views/pages/transition'
+import Up from 'src/views/pages/transition'
 
 yup.setLocale(MESSAGES)
 
@@ -215,12 +215,7 @@ const EventModal = props => {
 
     return (
         <Fragment>
-            <Dialog
-                open={props.formModal}
-                onClose={() => props.setFormModal(!props.formModal)}
-                TransitionComponent={TransitionUp}
-                fullWidth={true}
-            >
+            <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
                 <DialogTitle>
                     {`${formik.values.id === 0 ? t('lb_sch_new') : t('lb_sch_update')} ${t('lb_appointment', {
                         employee: formik.values.employee_name
@@ -518,13 +513,7 @@ const EventModal = props => {
                 }}
             />
 
-            <Dialog
-                fullScreen
-                open={previewModal}
-                onClose={() => setPreviewModal(false)}
-                TransitionComponent={TransitionUp}
-                fullWidth={true}
-            >
+            <Dialog fullScreen open={previewModal} onClose={() => setPreviewModal(false)} TransitionComponent={Up} fullWidth={true}>
                 <DialogTitle>
                     <Typography variant='h6' component='span'>
                         {t('lb_bill_header', { customer: selectedEvent.customer_name, contactNumber: selectedEvent.contact_number })}

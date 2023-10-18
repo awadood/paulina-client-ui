@@ -148,7 +148,7 @@ const Customers = props => {
     return (
         <Card>
             <TabContext value={activeTab}>
-                <TabList onChange={(event, newValue) => setActiveTab(newValue)} variant='fullWidth' aria-label='icon tabs'>
+                <TabList onChange={(event, newValue) => setActiveTab(newValue)} aria-label='icon tabs'>
                     <Tab value='1' label='Database' icon={<Icon icon='solar:database-bold' />} />
                     <Tab value='2' label='Customer Groups' icon={<Icon icon='material-symbols:groups' />} />
                 </TabList>
