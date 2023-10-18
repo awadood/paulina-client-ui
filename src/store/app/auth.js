@@ -16,6 +16,7 @@ import {
     CURRENCY,
     TIME_ZONE,
     COLOR_CODE,
+    TAXES,
     DEPARTMENTS,
     DESIGNATIONS
 } from 'src/store/endpoints'

@@ -1,7 +1,7 @@
 // ** React Imports
 import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -40,6 +40,7 @@ import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import Repeater from 'src/@core/components/repeater'
+import { loadTaxes } from 'src/store/app/auth'
 import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
@@ -112,9 +113,12 @@ const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => 
 }
 
 const BillForm = props => {
-    const { setBillModal, billId, customerId, customerGroupId, agendaDate, discounts, promotions, coreConfig, taxes } = { ...props }
-    const { t } = useTranslation()
-    const theme = useTheme()
+    //** States */
+    const { setBillModal, billId, customerId, customerGroupId, agendaDate } = { ...props }
+    const discounts = useSelector(state => state.discounts.data)
+    const promotions = useSelector(state => state.promotions.data)
+    const coreConfig = useSelector(state => state.auth.user.config)
+    const taxes = useSelector(state => state.auth.user.taxes)
     const [billingDate, setBillingDate] = useState(new Date())
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
@@ -125,6 +129,9 @@ const BillForm = props => {
     const [notes, setNotes] = useState(null)
     const [adjustBalance, setAdjustBalance] = useState(false)
     const [loading, setLoading] = useState(false)
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
+    const theme = useTheme()
 
     const [invoiceNumber, setInvoiceNumber] = useState()
 
@@ -250,12 +257,12 @@ const BillForm = props => {
         console.log(payload)
 
         const successHandler = ({ payload, response }) => {
-            props.loadEvents(agendaDate)
+            dispatch(loadEvents(agendaDate))
             setBillModal(false)
             toast.success(`The bill of amount ${summary.subtotal} generated successfully`)
         }
 
-        props.createBill(payload, successHandler)
+        dispatch(createBill(payload, successHandler))
     }
 
     useEffect(() => {
@@ -292,13 +299,14 @@ const BillForm = props => {
                 setLoading(false)
             }
             setLoading(true)
-            props.findBill(billId, updateStates, billNotFound)
+            dispatch(findBill(billId, updateStates, billNotFound))
         } else if (agendaDate && customerId) {
-            props.loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null))
+            dispatch(loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null)))
         }
-        props.loadResources()
-        props.loadDiscounts()
-        props.loadPromotions()
+        dispatch(loadResources())
+        dispatch(loadDiscounts())
+        dispatch(loadPromotions())
+        dispatch(loadTaxes())
     }, [])
 
     return (
@@ -372,7 +380,7 @@ const BillForm = props => {
                                                 booking={bookings[i]}
                                                 onChangePrice={onChangePrice}
                                                 removeItem={onRemoveItem}
-                                                cacnelBooking={props.updateBookingState}
+                                                cacnelBooking={payload => dispatch(updateBookingState(payload))}
                                             />
                                         </Tag>
                                     )
@@ -608,22 +616,4 @@ const BillForm = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    discounts: state.discounts.data,
-    promotions: state.promotions.data,
-    coreConfig: state.auth.user.config,
-    taxes: state.auth.user.taxes
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadPromotions: () => dispatch(loadPromotions()),
-    loadDiscounts: () => dispatch(loadDiscounts()),
-    loadResources: () => dispatch(loadResources()),
-    findBill: (billId, successHandler, errorHandler) => dispatch(findBill(billId, successHandler, errorHandler)),
-    loadEvents: agendaDate => dispatch(loadEvents(agendaDate)),
-    loadBillableBookings: (payload, successHandler) => dispatch(loadBillableBookings(payload, successHandler)),
-    updateBookingState: payload => dispatch(updateBookingState(payload)),
-    createBill: (payload, successHandler, errorHandler) => dispatch(createBill(payload, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(BillForm)
+export default BillForm
