@@ -515,7 +515,7 @@ const EventModal = props => {
 
             <Dialog fullScreen open={previewModal} onClose={() => setPreviewModal(false)} TransitionComponent={Up} fullWidth={true}>
                 <DialogTitle>
-                    <Typography variant='h6' component='span'>
+                    <Typography variant='h5' component='span'>
                         {t('lb_bill_header', { customer: selectedEvent.customer_name, contactNumber: selectedEvent.contact_number })}
                     </Typography>
                     <IconButton

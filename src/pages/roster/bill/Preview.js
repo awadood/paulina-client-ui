@@ -154,13 +154,14 @@ const BillPreview = props => {
                                             <TableCell>{booking['final_price']}</TableCell>
                                         </TableRow>
                                     ))}
-                                    {bill['products_serialized'].map((product, index) => (
-                                        <TableRow key={`pr_${index}`}>
-                                            <TableCell>{product['name'] || 'will come soon'}</TableCell>
-                                            <TableCell>{product['quantity_sold']}</TableCell>
-                                            <TableCell>{product['final_price']}</TableCell>
-                                        </TableRow>
-                                    ))}
+                                    {bill['products_serialized'] &&
+                                        bill['products_serialized'].map((product, index) => (
+                                            <TableRow key={`pr_${index}`}>
+                                                <TableCell>{product['name'] || 'will come soon'}</TableCell>
+                                                <TableCell>{product['quantity_sold']}</TableCell>
+                                                <TableCell>{product['final_price']}</TableCell>
+                                            </TableRow>
+                                        ))}
                                 </TableBody>
                             </Table>
                         </TableContainer>
