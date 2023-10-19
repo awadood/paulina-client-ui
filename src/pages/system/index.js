@@ -45,6 +45,11 @@ const settings = [
                 href: '/system/date-types'
             },
             {
+                title: 'system_taxes',
+                subtitle: 'system_taxes_desc',
+                href: '/system/taxes'
+            },
+            {
                 title: 'system_setup',
                 subtitle: 'system_setup_desc',
                 href: '/system/setup'

@@ -20,6 +20,7 @@ import promotions from 'src/store/app/promotions'
 import questionnaires from 'src/store/app/questionnaires'
 import schedules from 'src/store/app/schedules'
 import services from 'src/store/app/services'
+import taxes from 'src/store/app/taxes'
 import users from 'src/store/app/users'
 
 export const store = configureStore({
@@ -41,6 +42,7 @@ export const store = configureStore({
         questionnaires,
         schedules,
         services,
+        taxes,
         users
     },
     middleware: getDefaultMiddleware =>

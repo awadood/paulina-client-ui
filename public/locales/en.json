@@ -622,6 +622,15 @@
     "lb_bh_work_hours_optional": "(optional)",
     "tt_effective_dates_help": "It allows you to select range between two dates, If you want a single date, then click the date twice.",
 
+    "//** ---------------------------------- System -> taxes": "",
+
+    "system_taxes": "Taxes",
+    "system_taxes_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
+    "dt_tx_code": "Code",
+    "dt_tx_amount": "Amount",
+    "dt_tx_percentage": "Is Percentage",
+    "dt_tx_refundable": "Refundable",
+
     "//** ---------------------------------- System -> setup": "",
 
     "system_setup": "Setup",

@@ -74,6 +74,8 @@ export const ROUTE_SYSTEM_SERVICES_GROUPS = '/system/services/groups'
 
 export const ROUTE_SYSTEM_SERVICES = '/system/services'
 
+export const ROUTE_SYSTEM_TAXES = '/system/taxes'
+
 export const ROUTE_SYSTEM_SETUP = '/system/setup'
 
 export const ROUTE_SYSTEM_SURVEYS = '/system/surveys'

@@ -32,8 +32,7 @@ const authSlice = createSlice({
             config: {},
             data: {},
             departments: [],
-            designations: [],
-            taxes: []
+            designations: []
         },
         lastFetch: null
     },
@@ -68,18 +67,13 @@ const authSlice = createSlice({
 
         designationsReceived: (auth, action) => {
             auth.user.designations = action.payload.responseData
-        },
-
-        taxesReceived: (auth, action) => {
-            auth.user.taxes = action.payload.responseData.taxes
         }
     }
 })
 
 export default authSlice.reducer
 
-export const { userLoggedIn, userLoggedOut, configUpdated, configReceived, departmentsReceived, designationsReceived, taxesReceived } =
-    authSlice.actions
+export const { userLoggedIn, userLoggedOut, configUpdated, configReceived, departmentsReceived, designationsReceived } = authSlice.actions
 
 //-- Action Creators
 
@@ -131,16 +125,6 @@ export const loadDesignations = (successHandler, errorHandler) => (dispatch, get
         apiCallBegan({
             url: DESIGNATIONS,
             onSuccess: { actions: [designationsReceived.type], callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const loadTaxes = (successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: TAXES,
-            onSuccess: { actions: [taxesReceived.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )
