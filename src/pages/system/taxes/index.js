@@ -15,8 +15,7 @@ import withReactContent from 'sweetalert2-react-content'
 // ** Source Imports
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
-import { deleteTax, loadTaxes } from 'src/store/app/taxes'
-import { filterData } from 'src/utility/Utils'
+import { loadTaxes, updateTax } from 'src/store/app/taxes'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_TAXES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
@@ -25,23 +24,18 @@ const Taxes = () => {
     // ** States
     const taxes = useSelector(state => state.taxes.data)
     const api = useSelector(state => state.api)
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
     const dispatch = useDispatch()
     const { t } = useTranslation()
-    const [searchValue, setSearchValue] = useState('')
-    const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
 
     useEffect(() => {
         dispatch(loadTaxes())
     }, [])
 
-    const handleDeleteTax = (/*{ payload, response }*/) => {
-        setSearchValue('')
-        toast.success(t('msg_deleted'))
-    }
+    const handleDeleteTax = () => toast.success(t('msg_disabled'))
 
     const MySwal = withReactContent(Swal)
-    const handleConfirmText = taxId => {
+    const handleConfirmText = tax => {
         return MySwal.fire({
             title: t('lb_confirmation'),
             text: t('msg_tax_delete_alert'),
@@ -50,7 +44,7 @@ const Taxes = () => {
             confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                dispatch(deleteTax(taxId, handleDeleteTax))
+                dispatch(updateTax({ ...tax, active: false }, handleDeleteTax))
             }
         })
     }
@@ -133,16 +127,18 @@ const Taxes = () => {
             renderCell: ({ row }) => {
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Tooltip title={<Trans i18nKey='tt_d_edit' />}>
+                        <Tooltip title={<Trans i18nKey='tt_tx_edit' />}>
                             <IconButton size='small' component={Link} href={`${ROUTE_SYSTEM_TAXES}/${row.id}`}>
                                 <Icon icon='tabler:pencil' fontSize={20} />
                             </IconButton>
                         </Tooltip>
-                        <Tooltip title={<Trans i18nKey='tt_d_delete' />}>
-                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
-                                <Icon icon='tabler:trash' fontSize={20} />
-                            </IconButton>
-                        </Tooltip>
+                        {row.active && (
+                            <Tooltip title={<Trans i18nKey='tt_tx_delete' />}>
+                                <IconButton size='small' color='error' onClick={() => handleConfirmText(row)}>
+                                    <Icon icon='tabler:trash' fontSize={20} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                     </Box>
                 )
             }
@@ -157,9 +153,12 @@ const Taxes = () => {
                 {api.loading && <LinearProgress />}
                 <DataGrid
                     columns={columns}
-                    rows={searchValue.length ? filteredData : taxes}
+                    rows={taxes}
                     paginationModel={paginationModel}
                     setPaginationModel={setPaginationModel}
+                    toolbar={{
+                        buttons: [{ label: t('btn_new_tax_rate'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_TAXES}/${0}` }]
+                    }}
                 />
             </Card>
         </Fragment>
