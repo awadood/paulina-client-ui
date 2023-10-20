@@ -1,7 +1,7 @@
 // ** React Imports
 import { Fragment, useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
@@ -33,8 +33,6 @@ import {
 
 // ** Extensions Imports
 import moment from 'moment'
-import Swal from 'sweetalert2'
-import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Import
 import BillModal from './BillModal'
@@ -47,6 +45,7 @@ import { colorPayment, statuses, paymentStatuses } from './constants'
 import Icon from 'src/@core/components/icon'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { createEvent, updateEvent, updateBookingState } from 'src/store/app/agenda'
+import { loadTaxes } from 'src/store/app/taxes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import { getCurrency } from 'src/utility/Utils'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
@@ -64,8 +63,10 @@ const colors = {
 }
 
 const EventModal = props => {
-    const { formModal, setFormModal, selectedEvent, services, resources } = { ...props }
-    const { t } = useTranslation()
+    // ** States
+    const { formModal, setFormModal, selectedEvent } = { ...props }
+    const resources = useSelector(state => state.agenda.resources.data)
+    const services = useSelector(state => state.services.data)
     const [billModal, setBillModal] = useState(false)
     const [previewModal, setPreviewModal] = useState(false)
     const [customerModal, setCustomerModal] = useState(false)
@@ -75,7 +76,8 @@ const EventModal = props => {
     const [selectedCustomer, setSelectedCustomer] = useState()
     const [selectedService, setSelectedService] = useState()
     const [messageService, setMessageService] = useState(null)
-    const MySwal = withReactContent(Swal)
+    const { t } = useTranslation()
+    const dispatch = useDispatch()
 
     const unsortedOptions = []
     services.map(service => {
@@ -127,15 +129,19 @@ const EventModal = props => {
                 handleSubmittedForm({ response: null })
             } else {
                 const handleValidationErrors = ({ payload, error }) => error.status === 422 && setErrors(error.data.errors)
-                const method = payload.id > 0 ? 'updateEvent' : 'createEvent'
-                props[method](payload, handleSubmittedForm, handleValidationErrors)
+
+                if (payload.id > 0) {
+                    dispatch(updateEvent(payload, handleSubmittedForm, handleValidationErrors))
+                } else {
+                    dispatch(createEvent(payload, handleSubmittedForm, handleValidationErrors))
+                }
             }
         }
     })
 
     const handleBookingStateChanged = stateCode => {
         formik.setFieldValue('current_state', stateCode)
-        props.updateBookingState({ state_code: stateCode, id: formik.values.id })
+        dispatch(updateBookingState({ state_code: stateCode, id: formik.values.id }))
     }
 
     const handleCustomerSelected = customer => {
@@ -242,19 +248,19 @@ const EventModal = props => {
                                                 value={formik.values.current_state}
                                                 onChange={(event, newState) => handleBookingStateChanged(newState)}
                                             >
-                                                <ToggleButton size='small' value='SCHEDULED'>
+                                                <ToggleButton size='small' value={statuses.SCHEDULED}>
                                                     {t('lb_scheduled')}
                                                 </ToggleButton>
-                                                <ToggleButton size='small' value='ONGOING'>
+                                                <ToggleButton size='small' value={statuses.ONGOING}>
                                                     {t('lb_ongoing')}
                                                 </ToggleButton>
-                                                <ToggleButton size='small' value='NO_SHOW_UP'>
+                                                <ToggleButton size='small' value={statuses.NO_SHOW_UP}>
                                                     {t('lb_no_show_up')}
                                                 </ToggleButton>
-                                                <ToggleButton size='small' value='COMPLETED'>
+                                                <ToggleButton size='small' value={statuses.COMPLETED}>
                                                     {t('lb_completed')}
                                                 </ToggleButton>
-                                                <ToggleButton size='small' value='CANCELED'>
+                                                <ToggleButton size='small' value={statuses.CANCELED}>
                                                     {t('lb_canceled')}
                                                 </ToggleButton>
                                             </ToggleButtonGroup>
@@ -537,16 +543,4 @@ const EventModal = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    resources: state.agenda.resources.data,
-    services: state.services.data,
-    events: state.agenda.events.data
-})
-
-const mapDispatchToProps = dispatch => ({
-    createEvent: (payload, successHandler, errorHandler) => dispatch(createEvent(payload, successHandler, errorHandler)),
-    updateEvent: (payload, successHandler, errorHandler) => dispatch(updateEvent(payload, successHandler, errorHandler)),
-    updateBookingState: payload => dispatch(updateBookingState(payload))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(EventModal)
+export default EventModal
