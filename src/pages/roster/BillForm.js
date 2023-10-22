@@ -208,8 +208,7 @@ const BillForm = props => {
     }
 
     //discount can be sent as null if one of either disocunt or promotion has to be applied
-    const onDiscountSelected = discountId => {
-        const discount = discounts.find(discount => discount.id === discountId)
+    const onDiscountSelected = discount => {
         setSelectedDiscount(discount)
         updateItems(null, null, discount, undefined)
     }
@@ -432,27 +431,21 @@ const BillForm = props => {
                             </Grid>
                             <Grid item xs={12} md={6}>
                                 <FormControl fullWidth size='small'>
-                                    <InputLabel>
-                                        <Trans i18nKey='lb_apply_discount' />
-                                    </InputLabel>
-                                    <Select
-                                        label={t('lb_apply_discount')}
-                                        value={selectedDiscount?.id || ''}
-                                        onChange={event => onDiscountSelected(+event.target.value)}
-                                    >
-                                        {discounts.map((discount, index) => {
-                                            if (
-                                                (discount.customer_group_id === customerGroupId || discount.customer_group_id === null) &&
-                                                discount.active
-                                            ) {
-                                                return (
-                                                    <MenuItem key={`promo_${index}`} value={discount.id}>
-                                                        {discount.name}
-                                                    </MenuItem>
-                                                )
-                                            }
-                                        })}
-                                    </Select>
+                                    <CustomAutocomplete
+                                        value={selectedDiscount}
+                                        options={discounts.filter(
+                                            d => (d.customer_group_id === customerGroupId || d.customer_group_id === null) && d.active
+                                        )}
+                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                        getOptionLabel={option => discounts.find(d => d.id === option.id)?.name || ''}
+                                        onChange={(event, newValue) => onDiscountSelected(newValue)}
+                                        renderInput={params => <CustomTextField {...params} label={t('lb_apply_discount')} />}
+                                        renderOption={(props, option) => (
+                                            <li {...props} key={`disc${option.id}`}>
+                                                {option.name}
+                                            </li>
+                                        )}
+                                    />
                                 </FormControl>
                             </Grid>
 
