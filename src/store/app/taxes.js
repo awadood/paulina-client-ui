@@ -45,11 +45,12 @@ export const { taxesReceived, taxCreated, taxFound, taxUpdated, taxDeleted } = t
 
 //-- Action Creators
 
-export const loadTaxes = () => (dispatch, getState) => {
+export const loadTaxes = (successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({
             url: TAXES,
-            onSuccess: { actions: [taxesReceived.type] },
+            onSuccess: { actions: [taxesReceived.type], callback: successHandler },
+            onError: { callback: errorHandler },
             lastFetch: getState().taxes.lastFetch
         })
     )

@@ -34,16 +34,16 @@ import { styled, useTheme } from '@mui/material/styles'
 import moment from 'moment'
 
 // ** Source Import
-import { discountTypes, paymentMethods, GST_RATE, VAT_RATE } from './constants'
+import { discountTypes, paymentMethods } from './constants'
 import ServiceItem from './ServiceItem'
 import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
 import Repeater from 'src/@core/components/repeater'
-import { loadTaxes } from 'src/store/app/auth'
 import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
+import { loadTaxes } from 'src/store/app/taxes'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 
 const RepeaterWrapper = styled(CardContent)(({ theme }) => ({
@@ -97,19 +97,15 @@ const calculatePromotion = (promotionOption, subtotal) => {
     return 0
 }
 
-const calculateTax = (coreConfig, otherTaxes, subtotal, discount, promotion) => {
+const calculateTax = (taxes, subtotal, discount, promotion) => {
     const taxable = round(subtotal - discount - promotion)
-    const gst = round((taxable * coreConfig[GST_RATE]) / 100)
-    const vat = round((taxable * coreConfig[VAT_RATE]) / 100)
-    let otherTaxAmount = 0
-    otherTaxes.map(tax => {
+    let taxAmount = 0
+    taxes.map(tax => {
         const payable = round(tax.is_percentage ? (taxable * tax.amount) / 100 : tax.amount)
-        otherTaxAmount = otherTaxAmount + payable
+        taxAmount = taxAmount + payable
     })
 
-    const totalTax = round(gst + vat + otherTaxAmount)
-
-    return totalTax ? totalTax : 0
+    return round(taxAmount) || 0
 }
 
 const BillForm = props => {
@@ -117,8 +113,7 @@ const BillForm = props => {
     const { setBillModal, billId, customerId, customerGroupId, agendaDate } = { ...props }
     const discounts = useSelector(state => state.discounts.data)
     const promotions = useSelector(state => state.promotions.data)
-    const coreConfig = useSelector(state => state.auth.user.config)
-    const taxes = useSelector(state => state.auth.user.taxes)
+    const taxes = useSelector(state => state.taxes.data)
     const [billingDate, setBillingDate] = useState(new Date())
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
@@ -136,7 +131,7 @@ const BillForm = props => {
     const [invoiceNumber, setInvoiceNumber] = useState()
 
     //discountOption and promotionOption must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption) => {
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption, loadedTaxes) => {
         const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
         const newPromotion = undefined === promotionOption ? (selectedPromotion ? { ...selectedPromotion } : null) : promotionOption
         if (updatedBookings !== null) setBookings(updatedBookings)
@@ -150,7 +145,7 @@ const BillForm = props => {
         )
         const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
         const promotion = newPromotion ? calculatePromotion(newPromotion, subtotal) : 0
-        const tax = calculateTax(coreConfig, taxes, subtotal, discount, promotion)
+        const tax = calculateTax(loadedTaxes || taxes, subtotal, discount, promotion)
         const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
         const balance = calculateBalance({ ...paymentVia }, total)
         setSummary({ ...summary, discount, subtotal, total, tax })
@@ -300,13 +295,24 @@ const BillForm = props => {
             }
             setLoading(true)
             dispatch(findBill(billId, updateStates, billNotFound))
-        } else if (agendaDate && customerId) {
-            dispatch(loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null)))
         }
+
         dispatch(loadResources())
         dispatch(loadDiscounts())
         dispatch(loadPromotions())
-        dispatch(loadTaxes())
+        dispatch(
+            loadTaxes(({ response }) => {
+                //updating billable bookings needs taxes to be laoded first
+                const taxes = response.data
+                if (agendaDate && customerId) {
+                    dispatch(
+                        loadBillableBookings({ agendaDate, customerId }, ({ response }) =>
+                            updateItems(response.data, null, undefined, undefined, taxes)
+                        )
+                    )
+                }
+            })
+        )
     }, [])
 
     return (
