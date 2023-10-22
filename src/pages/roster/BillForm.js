@@ -7,6 +7,7 @@ import { Trans, useTranslation } from 'react-i18next'
 
 // ** MUI Imports
 import {
+    Autocomplete,
     Backdrop,
     Box,
     Button,
@@ -45,7 +46,6 @@ import Repeater from 'src/@core/components/repeater'
 import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
-import { loadTaxes } from 'src/store/app/taxes'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 
 const RepeaterWrapper = styled(CardContent)(({ theme }) => ({
@@ -95,7 +95,7 @@ const calculateDiscount = (discountOption, subtotal) => {
     return round(discount)
 }
 
-const calculatePromotion = (promotionOption, subtotal) => {
+const calculatePromotion = (promotionOptions, subtotal) => {
     return 0
 }
 
@@ -120,7 +120,7 @@ const BillForm = props => {
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
     const [selectedDiscount, setSelectedDiscount] = useState(null)
-    const [selectedPromotion, setSelectedPromotion] = useState([])
+    const [appliedPromotions, setAppliedPromotions] = useState([])
     const [summary, setSummary] = useState({ subtotal: 0, discount: 0, promotion: 0, tax: 0, pending: 0, total: 0 })
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
@@ -132,21 +132,21 @@ const BillForm = props => {
 
     const [invoiceNumber, setInvoiceNumber] = useState()
 
-    //discountOption and appliedPromotions must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, appliedPromotions, loadedTaxes) => {
+    //discountOption and promotionOptions must be undefined if no calculation needed
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOptions, loadedTaxes) => {
         const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
-        const newPromotion = JSON.parse(JSON.stringify(appliedPromotions || selectedPromotion))
+        const newPromotions = JSON.parse(JSON.stringify(promotionOptions || appliedPromotions))
         if (updatedBookings !== null) setBookings(updatedBookings)
         if (updatedProducts !== null) setProducts(updatedProducts)
         setSelectedDiscount(newDiscount)
-        setSelectedPromotion(newPromotion)
+        setAppliedPromotions(newPromotions)
 
         const subtotal = calculateSubtotal(
             updatedBookings === null ? bookings : updatedBookings,
             updatedProducts === null ? products : updatedProducts
         )
         const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
-        const promotion = newPromotion ? calculatePromotion(newPromotion, subtotal) : 0
+        const promotion = newPromotions ? calculatePromotion(newPromotions, subtotal) : 0
         const tax = calculateTax(loadedTaxes || taxes, subtotal, discount, promotion)
         const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
         const balance = calculateBalance({ ...paymentVia }, total)
@@ -216,7 +216,7 @@ const BillForm = props => {
 
     //promotion can be sent as null if one of either disocunt or promotion has to be applied
     const onPromotionSelected = promotions => {
-        setSelectedPromotion(promotions)
+        setAppliedPromotions(promotions)
         updateItems(null, null, undefined, promotions)
     }
 
@@ -233,7 +233,7 @@ const BillForm = props => {
             }
         })
         const discount = selectedDiscount ? { id: selectedDiscount.id, amount: summary.discount } : null
-        const promotion = selectedPromotion ? { id: selectedPromotion.id, amount: summary.promotion } : null
+        const promotions = appliedPromotions.length > 0 ? appliedPromotions.map(p => ({ id: p.id, amount: summary.promotion })) : null
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
         const { subtotal, pending, total, tax } = { ...summary }
@@ -241,7 +241,7 @@ const BillForm = props => {
             services,
             products: sold,
             discount,
-            promotion,
+            promotions,
             tax,
             payment,
             subtotal,
@@ -272,7 +272,7 @@ const BillForm = props => {
                 setNotes(bill['notes'])
                 setAdjustBalance(bill['adjust_balance'])
                 if (bill['discount']) setSelectedDiscount(bill['discount_serialized']['id'])
-                if (bill['promotion']) setSelectedPromotion(bill['promotion_serialized']['id'])
+                if (bill['promotion']) setAppliedPromotions(bill['promotion_serialized'])
                 setSummary({
                     subtotal: bill['subtotal'],
                     discount: bill['discount'],
@@ -416,7 +416,7 @@ const BillForm = props => {
                                 <FormControl fullWidth>
                                     <CustomAutocomplete
                                         multiple
-                                        value={selectedPromotion}
+                                        value={appliedPromotions}
                                         options={promotions}
                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                         getOptionLabel={option => promotions.find(p => p.id === option.id)?.description || ''}
