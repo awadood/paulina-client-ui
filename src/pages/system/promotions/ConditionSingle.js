@@ -1,7 +1,6 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
 import { FormControl, IconButton, MenuItem, Select, Tooltip, Typography } from '@mui/material'
