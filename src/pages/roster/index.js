@@ -15,6 +15,7 @@ import Holiday from './Holiday'
 import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from 'src/store/app/agenda'
 import { loadUserConfig } from 'src/store/app/auth'
 import { loadServices } from 'src/store/app/services'
+import { loadTaxes } from 'src/store/app/taxes'
 
 // ** Styles
 import 'react-big-calendar/lib/css/react-big-calendar.css'
@@ -91,6 +92,7 @@ const Roster = () => {
         dispatch(loadEvents(moment(date).format(DATE_FORMAT)))
         dispatch(loadSchedule(moment(date).format(DATE_FORMAT)))
         dispatch(loadServices())
+        dispatch(loadTaxes())
     }, [date])
 
     return (

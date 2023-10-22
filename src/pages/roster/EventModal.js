@@ -217,6 +217,8 @@ const EventModal = props => {
                 setSelectedService(null)
             }
         }
+
+        dispatch(loadTaxes())
     }, [formModal])
 
     return (

@@ -39,6 +39,8 @@ import ServiceItem from './ServiceItem'
 import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
 import CustomChip from 'src/@core/components/mui/chip'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import Repeater from 'src/@core/components/repeater'
 import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
@@ -118,7 +120,7 @@ const BillForm = props => {
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
     const [selectedDiscount, setSelectedDiscount] = useState(null)
-    const [selectedPromotion, setSelectedPromotion] = useState(null)
+    const [selectedPromotion, setSelectedPromotion] = useState([])
     const [summary, setSummary] = useState({ subtotal: 0, discount: 0, promotion: 0, tax: 0, pending: 0, total: 0 })
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
     const [notes, setNotes] = useState(null)
@@ -130,10 +132,10 @@ const BillForm = props => {
 
     const [invoiceNumber, setInvoiceNumber] = useState()
 
-    //discountOption and promotionOption must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOption, loadedTaxes) => {
+    //discountOption and appliedPromotions must be undefined if no calculation needed
+    const updateItems = (updatedBookings, updatedProducts, discountOption, appliedPromotions, loadedTaxes) => {
         const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
-        const newPromotion = undefined === promotionOption ? (selectedPromotion ? { ...selectedPromotion } : null) : promotionOption
+        const newPromotion = JSON.parse(JSON.stringify(appliedPromotions || selectedPromotion))
         if (updatedBookings !== null) setBookings(updatedBookings)
         if (updatedProducts !== null) setProducts(updatedProducts)
         setSelectedDiscount(newDiscount)
@@ -213,9 +215,9 @@ const BillForm = props => {
     }
 
     //promotion can be sent as null if one of either disocunt or promotion has to be applied
-    const onPromotionSelected = promotionId => {
-        const promotion = promotions.find(promotion => promotion.id === promotionId)
-        updateItems(null, null, undefined, promotionId)
+    const onPromotionSelected = promotions => {
+        setSelectedPromotion(promotions)
+        updateItems(null, null, undefined, promotions)
     }
 
     const onCreateBill = () => {
@@ -295,24 +297,13 @@ const BillForm = props => {
             }
             setLoading(true)
             dispatch(findBill(billId, updateStates, billNotFound))
+        } else if (agendaDate && customerId) {
+            dispatch(loadBillableBookings({ agendaDate, customerId }, ({ response }) => updateItems(response.data, null)))
         }
 
         dispatch(loadResources())
         dispatch(loadDiscounts())
         dispatch(loadPromotions())
-        dispatch(
-            loadTaxes(({ response }) => {
-                //updating billable bookings needs taxes to be laoded first
-                const taxes = response.data
-                if (agendaDate && customerId) {
-                    dispatch(
-                        loadBillableBookings({ agendaDate, customerId }, ({ response }) =>
-                            updateItems(response.data, null, undefined, undefined, taxes)
-                        )
-                    )
-                }
-            })
-        )
     }, [])
 
     return (
@@ -422,21 +413,21 @@ const BillForm = props => {
                     <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
                         <Grid container spacing={5}>
                             <Grid item xs={12} md={6}>
-                                <FormControl fullWidth size='small'>
-                                    <InputLabel>
-                                        <Trans i18nKey='lb_apply_promotion' />
-                                    </InputLabel>
-                                    <Select
-                                        label={t('lb_apply_promotion')}
-                                        value={selectedPromotion || ''}
-                                        onChange={event => onPromotionSelected(+event.target.value)}
-                                    >
-                                        {promotions.map((promotion, index) => (
-                                            <MenuItem key={`promo_${index}`} value={promotion.id}>
-                                                {promotion.name}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
+                                <FormControl fullWidth>
+                                    <CustomAutocomplete
+                                        multiple
+                                        value={selectedPromotion}
+                                        options={promotions}
+                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                        getOptionLabel={option => promotions.find(p => p.id === option.id)?.description || ''}
+                                        onChange={(event, newValue) => onPromotionSelected(newValue)}
+                                        renderInput={params => <CustomTextField {...params} label={t('lb_apply_promotion')} />}
+                                        renderOption={(props, option) => (
+                                            <li {...props} key={`promo${option.id}`}>
+                                                {option.description}
+                                            </li>
+                                        )}
+                                    />
                                 </FormControl>
                             </Grid>
                             <Grid item xs={12} md={6}>
