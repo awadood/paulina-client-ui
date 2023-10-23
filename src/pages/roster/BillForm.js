@@ -116,10 +116,10 @@ const BillForm = props => {
     const discounts = useSelector(state => state.discounts.data)
     const promotions = useSelector(state => state.promotions.data)
     const taxes = useSelector(state => state.taxes.data)
-    const [billingDate, setBillingDate] = useState(new Date())
+    const [billingDate, setBillingDate] = useState(moment().toDate())
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
-    const [selectedDiscount, setSelectedDiscount] = useState(null)
+    const [appliedDiscount, setAppliedDiscount] = useState(null)
     const [appliedPromotions, setAppliedPromotions] = useState([])
     const [summary, setSummary] = useState({ subtotal: 0, discount: 0, promotion: 0, tax: 0, pending: 0, total: 0 })
     const [paymentVia, setPaymentVia] = useState({ cash: 0, credit_card: 0, debit_card: 0, balance: 0 })
@@ -133,12 +133,12 @@ const BillForm = props => {
     const [invoiceNumber, setInvoiceNumber] = useState()
 
     //discountOption and promotionOptions must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOptions, loadedTaxes) => {
-        const newDiscount = undefined === discountOption ? (selectedDiscount ? { ...selectedDiscount } : null) : discountOption
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOptions) => {
+        const newDiscount = undefined === discountOption ? (appliedDiscount ? { ...appliedDiscount } : null) : discountOption
         const newPromotions = JSON.parse(JSON.stringify(promotionOptions || appliedPromotions))
         if (updatedBookings !== null) setBookings(updatedBookings)
         if (updatedProducts !== null) setProducts(updatedProducts)
-        setSelectedDiscount(newDiscount)
+        setAppliedDiscount(newDiscount)
         setAppliedPromotions(newPromotions)
 
         const subtotal = calculateSubtotal(
@@ -147,7 +147,7 @@ const BillForm = props => {
         )
         const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
         const promotion = newPromotions ? calculatePromotion(newPromotions, subtotal) : 0
-        const tax = calculateTax(loadedTaxes || taxes, subtotal, discount, promotion)
+        const tax = calculateTax(taxes, subtotal, discount, promotion)
         const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
         const balance = calculateBalance({ ...paymentVia }, total)
         setSummary({ ...summary, discount, subtotal, total, tax })
@@ -209,7 +209,7 @@ const BillForm = props => {
 
     //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onDiscountSelected = discount => {
-        setSelectedDiscount(discount)
+        setAppliedDiscount(discount)
         updateItems(null, null, discount, undefined)
     }
 
@@ -231,7 +231,7 @@ const BillForm = props => {
                 sold.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
             }
         })
-        const discount = selectedDiscount ? { id: selectedDiscount.id, amount: summary.discount } : null
+        const discount = appliedDiscount ? { id: appliedDiscount.id, amount: summary.discount } : null
         const promotions = appliedPromotions.length > 0 ? appliedPromotions.map(p => ({ id: p.id, amount: summary.promotion })) : null
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
@@ -270,7 +270,7 @@ const BillForm = props => {
                 setBillingDate(moment(bill['billing_date'], 'YYYY-MM-DD').toDate())
                 setNotes(bill['notes'])
                 setAdjustBalance(bill['adjust_balance'])
-                if (bill['discount']) setSelectedDiscount(bill['discount_serialized']['id'])
+                if (bill['discount']) setAppliedDiscount(bill['discount_serialized']['id'])
                 if (bill['promotion']) setAppliedPromotions(bill['promotion_serialized'])
                 setSummary({
                     subtotal: bill['subtotal'],
@@ -432,7 +432,7 @@ const BillForm = props => {
                             <Grid item xs={12} md={6}>
                                 <FormControl fullWidth size='small'>
                                     <CustomAutocomplete
-                                        value={selectedDiscount}
+                                        value={appliedDiscount}
                                         options={discounts.filter(
                                             d => (d.customer_group_id === customerGroupId || d.customer_group_id === null) && d.active
                                         )}
