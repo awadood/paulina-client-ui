@@ -6,7 +6,7 @@ import { apiCallBegan, apiCallSuccess, apiCallFailed } from 'src/store/app/api'
 import { logout } from 'src/store/app/auth'
 import httpClient from 'src/store/http-client'
 
-const knownErrors = [422, 423, 430, 431, 432]
+const knownErrors = [422, 423, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445]
 
 /*prettier-ignore */
 const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
