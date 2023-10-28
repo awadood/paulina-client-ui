@@ -216,10 +216,10 @@ const BillForm = props => {
 
     //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onPromotionSelected = promotions => {
-        const handleAmount = ({ response }) => updateItems(null, null, null, promotions, response.data.amount)
+        const handleAmount = ({ response }) => updateItems(null, null, null, response.data.promotions, response.data.total)
 
         if (promotions.length === 0) {
-            handleAmount({ response: { data: { amount: 0 } } })
+            handleAmount({ response: { data: { promotions: [], total: 0 } } })
         } else {
             const payload = {
                 customer_id: customerId,
@@ -233,7 +233,7 @@ const BillForm = props => {
     }
 
     const onCreateBill = () => {
-        const tx_date = moment(billingDate[0]).format('YYYY-MM-DD')
+        const tx_date = moment(billingDate).format(DATE_FORMAT)
         const services = []
         bookings.map(booking => {
             services.push({ booking_id: booking.id, final_price: booking.final_price })
@@ -245,7 +245,7 @@ const BillForm = props => {
             }
         })
         const discount = appliedDiscount ? { id: appliedDiscount.id, amount: summary.discount } : null
-        const promotions = appliedPromotions.length > 0 ? appliedPromotions.map(p => ({ id: p.id, amount: summary.promotion })) : null
+        const promotions = appliedPromotions.length > 0 ? appliedPromotions.map(p => ({ id: p.id, amount: p.amount })) : null
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
         const { subtotal, pending, total, tax } = { ...summary }
@@ -253,7 +253,7 @@ const BillForm = props => {
             services,
             products: sold,
             discount,
-            promotions,
+            promotion: { total: summary.promotion, promotions },
             tax,
             payment,
             subtotal,
