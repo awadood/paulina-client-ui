@@ -105,7 +105,7 @@ export const loadUserConfig = (successHandler, errorHandler) => (dispatch, getSt
             url: USER_CONFIG,
             onSuccess: { actions: [configReceived.type], callback: successHandler },
             onError: { callback: errorHandler },
-            lastFetch: getState().services.lastFetch
+            lastFetch: getState().auth.user.config.lastFetch
         })
     )
 }

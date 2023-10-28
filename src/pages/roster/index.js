@@ -9,7 +9,7 @@ import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 
 //** Source Imports
 import BookingEvent, { blankBooking } from './Booking'
-import { eventClassName } from './constants'
+import { eventClassName, DATE_FORMAT } from './constants'
 import EventModal from './EventModal'
 import Holiday from './Holiday'
 import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from 'src/store/app/agenda'
@@ -21,7 +21,6 @@ import { loadTaxes } from 'src/store/app/taxes'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
-const DATE_FORMAT = 'YYYY-MM-DD'
 const LENGTH = 30 // the agenda view date prop + length (in number of days) = end date
 const STEP = 5 // the selectable time increments in the day view
 const Scheduler = withDragAndDrop(Calendar)

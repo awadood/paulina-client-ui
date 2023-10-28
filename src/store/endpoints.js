@@ -26,6 +26,7 @@ export const BOOKINGS_STATE = '/api/bookings/state'
 export const BOOKINGS_TIME_SLOT = '/api/bookings/timeslot/specialist'
 export const BILLS = '/api/bills'
 export const BILLS_BILLABLES = '/api/bills/billables'
+export const BILLS_CALC_PROMOTION = '/api/bills/calc/promotion'
 export const BILLS_REFUND = '/api/bills/refund'
 
 export const CUSTOMER_GROUPS = '/api/customer/groups'

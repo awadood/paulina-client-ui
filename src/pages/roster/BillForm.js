@@ -35,7 +35,7 @@ import { styled, useTheme } from '@mui/material/styles'
 import moment from 'moment'
 
 // ** Source Import
-import { discountTypes, paymentMethods } from './constants'
+import { discountTypes, paymentMethods, DATE_FORMAT } from './constants'
 import ServiceItem from './ServiceItem'
 import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
@@ -43,7 +43,15 @@ import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import Repeater from 'src/@core/components/repeater'
-import { createBill, loadBillableBookings, loadResources, findBill, loadEvents, updateBookingState } from 'src/store/app/agenda'
+import {
+    calculatePromotion,
+    createBill,
+    loadBillableBookings,
+    loadResources,
+    findBill,
+    loadEvents,
+    updateBookingState
+} from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
@@ -95,10 +103,6 @@ const calculateDiscount = (discountOption, subtotal) => {
     return round(discount)
 }
 
-const calculatePromotion = (promotionOptions, subtotal) => {
-    return 0
-}
-
 const calculateTax = (taxes, subtotal, discount, promotion) => {
     const taxable = round(subtotal - discount - promotion)
     let taxAmount = 0
@@ -133,9 +137,9 @@ const BillForm = props => {
     const [invoiceNumber, setInvoiceNumber] = useState()
 
     //discountOption and promotionOptions must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, promotionOptions) => {
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promoOptions, promoAmount) => {
         const newDiscount = undefined === discountOption ? (appliedDiscount ? { ...appliedDiscount } : null) : discountOption
-        const newPromotions = JSON.parse(JSON.stringify(promotionOptions || appliedPromotions))
+        const newPromotions = undefined === promoOptions ? appliedPromotions : promoOptions || []
         if (updatedBookings !== null) setBookings(updatedBookings)
         if (updatedProducts !== null) setProducts(updatedProducts)
         setAppliedDiscount(newDiscount)
@@ -146,11 +150,11 @@ const BillForm = props => {
             updatedProducts === null ? products : updatedProducts
         )
         const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
-        const promotion = newPromotions ? calculatePromotion(newPromotions, subtotal) : 0
+        const promotion = promoAmount || 0
         const tax = calculateTax(taxes, subtotal, discount, promotion)
         const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
         const balance = calculateBalance({ ...paymentVia }, total)
-        setSummary({ ...summary, discount, subtotal, total, tax })
+        setSummary({ ...summary, discount, promotion, subtotal, total, tax })
         setPaymentVia({ ...paymentVia, balance })
     }
 
@@ -207,16 +211,25 @@ const BillForm = props => {
         }
     }
 
-    //discount can be sent as null if one of either disocunt or promotion has to be applied
-    const onDiscountSelected = discount => {
-        setAppliedDiscount(discount)
-        updateItems(null, null, discount, undefined)
-    }
-
     //promotion can be sent as null if one of either disocunt or promotion has to be applied
+    const onDiscountSelected = discount => updateItems(null, null, discount, null)
+
+    //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onPromotionSelected = promotions => {
-        setAppliedPromotions(promotions)
-        updateItems(null, null, undefined, promotions)
+        const handleAmount = ({ response }) => updateItems(null, null, null, promotions, response.data.amount)
+
+        if (promotions.length === 0) {
+            handleAmount({ response: { data: { amount: 0 } } })
+        } else {
+            const payload = {
+                customer_id: customerId,
+                billing_date: moment(billingDate).format(DATE_FORMAT),
+                services: bookings.map(booking => booking.service_id),
+                products: products.map(product => product.product_id),
+                promotions: promotions.map(promotion => promotion.id)
+            }
+            dispatch(calculatePromotion(payload, handleAmount))
+        }
     }
 
     const onCreateBill = () => {

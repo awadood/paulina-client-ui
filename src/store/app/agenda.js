@@ -5,6 +5,7 @@ import { apiCallBegan } from 'src/store/app/api'
 import {
     BILLS,
     BILLS_BILLABLES,
+    BILLS_CALC_PROMOTION,
     BILLS_REFUND,
     BOOKINGS,
     BOOKINGS_STATE,
@@ -239,6 +240,18 @@ export const loadBillableBookings = (payload, successHandler, errorHandler) => (
         apiCallBegan({
             url: `${BILLS_BILLABLES}/${payload.agendaDate}/${payload.customerId}`,
             method: 'get',
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const calculatePromotion = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: BILLS_CALC_PROMOTION,
+            method: 'post',
+            data: payload,
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
         })
