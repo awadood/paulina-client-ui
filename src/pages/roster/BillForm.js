@@ -216,7 +216,7 @@ const BillForm = props => {
 
     //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onPromotionSelected = promotions => {
-        const handleAmount = ({ response }) => updateItems(null, null, null, response.data.promotions, response.data.total)
+        const handleAmount = ({ response }) => updateItems(null, null, null, response.data.calculations, response.data.total)
 
         if (promotions.length === 0) {
             handleAmount({ response: { data: { promotions: [], total: 0 } } })
