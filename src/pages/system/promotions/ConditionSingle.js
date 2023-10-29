@@ -82,6 +82,10 @@ const ConditionSingle = ({ condition, data, rm }) => {
                         isOptionEqualToValue={(option, value) => option.id === value}
                         getOptionLabel={option => options.find(o => o.id === option)?.name || ''}
                         onChange={(event, newValue) => onValueChanged(newValue, util.isMultiOp(condition.operator))}
+                        filterSelectedOptions={true}
+                        filterOptions={(options, state) =>
+                            options.filter(o => o.name.toLowerCase().includes(state.inputValue.toLowerCase()))
+                        }
                         renderInput={params => <CustomTextField {...params} />}
                         renderOption={(props, option, { selected }) => (
                             <li {...props} key={`i${util.newRandomId()}`}>

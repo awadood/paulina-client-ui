@@ -105,6 +105,10 @@ const Action = ({ action, rm, groupedData }) => {
                             groupBy={option => option.group}
                             getOptionLabel={option => options.find(o => o.id === option)?.name || ''}
                             onChange={(event, newValue) => onItemValueChanged(newValue)}
+                            filterSelectedOptions={true}
+                            filterOptions={(options, state) =>
+                                options.filter(o => o.name.toLowerCase().includes(state.inputValue.toLowerCase()))
+                            }
                             renderInput={params => <CustomTextField {...params} />}
                             renderOption={(props, option, { selected }) => (
                                 <li {...props} key={`a${newRandomId()}`}>
