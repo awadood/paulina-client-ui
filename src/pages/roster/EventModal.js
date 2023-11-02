@@ -246,32 +246,23 @@ const EventModal = props => {
                                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                                             <ToggleButtonGroup
                                                 exclusive
+                                                size='small'
                                                 color={colors[formik.values.current_state]}
                                                 value={formik.values.current_state}
                                                 onChange={(event, newState) => handleBookingStateChanged(newState)}
                                             >
-                                                <ToggleButton size='small' value={statuses.SCHEDULED}>
-                                                    {t('lb_scheduled')}
-                                                </ToggleButton>
-                                                <ToggleButton size='small' value={statuses.ONGOING}>
-                                                    {t('lb_ongoing')}
-                                                </ToggleButton>
-                                                <ToggleButton size='small' value={statuses.NO_SHOW_UP}>
-                                                    {t('lb_no_show_up')}
-                                                </ToggleButton>
-                                                <ToggleButton size='small' value={statuses.COMPLETED}>
-                                                    {t('lb_completed')}
-                                                </ToggleButton>
-                                                <ToggleButton size='small' value={statuses.CANCELED}>
-                                                    {t('lb_canceled')}
-                                                </ToggleButton>
+                                                <ToggleButton value={statuses.SCHEDULED}>{t('lb_scheduled')}</ToggleButton>
+                                                <ToggleButton value={statuses.ONGOING}>{t('lb_ongoing')}</ToggleButton>
+                                                <ToggleButton value={statuses.NO_SHOW_UP}>{t('lb_no_show_up')}</ToggleButton>
+                                                <ToggleButton value={statuses.COMPLETED}>{t('lb_completed')}</ToggleButton>
+                                                <ToggleButton value={statuses.CANCELED}>{t('lb_canceled')}</ToggleButton>
                                             </ToggleButtonGroup>
                                         </Box>
                                     </Grid>
                                 )}
                                 {formik.values.id > 0 && (
                                     <Grid item xs={12}>
-                                        <Alert severity={colorPayment[formik.values.payment_status] || 'success'} sx={{ py: 0 }}>
+                                        <Alert severity={colorPayment[formik.values.payment_status]} sx={{ py: 0 }} icon={false}>
                                             <Trans i18nKey={`msg_${formik.values.payment_status.toLowerCase()}`} />
                                         </Alert>
                                     </Grid>
@@ -408,9 +399,14 @@ const EventModal = props => {
                                                 <FormHelperText sx={{ color: 'warning.main' }}>{messageService}</FormHelperText>
                                             </FormControl>
                                         )}
+                                        {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
+                                            <FormHelperText sx={{ color: 'warning.main' }}>
+                                                <Trans i18nKey='lb_r_service_duration' />
+                                            </FormHelperText>
+                                        )}
                                     </Box>
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                {/*<Grid item xs={12} md={6}>
                                     <DatePicker
                                         id='start_time'
                                         showTimeSelect
@@ -445,7 +441,7 @@ const EventModal = props => {
                                             </FormHelperText>
                                         )}
                                     </FormControl>
-                                </Grid>
+                                </Grid>*/}
                                 <Grid item xs={12}>
                                     <FormControl fullWidth sx={{ mb: 1 }}>
                                         <TextField
