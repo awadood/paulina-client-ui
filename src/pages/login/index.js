@@ -91,7 +91,7 @@ const LoginPage = () => {
             password: '',
             remember_me: true
         },
-        validateOnBlur: true,
+        validateOnBlur: false,
         validateOnChange: false,
         validationSchema: yup.object().shape({
             username: yup.string().required().email(),
