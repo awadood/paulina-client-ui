@@ -1,13 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 import { apiCallBegan } from 'src/store/app/api'
-import { TAXES } from 'src/store/endpoints'
+import { TAX_CLASSES, TAXES } from 'src/store/endpoints'
 
 const taxSlice = createSlice({
     name: 'taxes',
 
     initialState: {
         data: [],
+        classes: {
+            data: [],
+            lastFetch: null
+        },
         lastFetch: null
     },
 
@@ -35,13 +39,18 @@ const taxSlice = createSlice({
             })
 
             taxes.data.splice(index, 1)
+        },
+
+        taxClassesReceived: (taxes, action) => {
+            taxes.classes.data = action.payload.responseData
+            taxes.classes.lastFetch = Date.now()
         }
     }
 })
 
 export default taxSlice.reducer
 
-export const { taxesReceived, taxCreated, taxFound, taxUpdated, taxDeleted } = taxSlice.actions
+export const { taxesReceived, taxCreated, taxFound, taxUpdated, taxDeleted, taxClassesReceived } = taxSlice.actions
 
 //-- Action Creators
 
@@ -99,6 +108,17 @@ export const deleteTax = (taxId, successHandler, errorHandler) => (dispatch, get
             data: taxId,
             onSuccess: { actions: [taxDeleted.type], callback: successHandler },
             onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const loadTaxClasses = (successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: TAX_CLASSES,
+            onSuccess: { actions: [taxClassesReceived.type], callback: successHandler },
+            onError: { callback: errorHandler },
+            lastFetch: getState().taxes.classes.lastFetch
         })
     )
 }

@@ -7,6 +7,7 @@ export const EMPLOYEES = '/api/employees'
 export const DEPARTMENTS = '/api/departments'
 export const DESIGNATIONS = '/api/designations'
 export const TAXES = '/api/taxes'
+export const TAX_CLASSES = '/api/tax/classes'
 
 export const USER_CONFIG = '/api/get/config'
 export const CURRENCY = '/api/update/currency'
