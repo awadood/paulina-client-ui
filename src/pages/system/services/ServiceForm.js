@@ -1,8 +1,7 @@
 // ** React Imports
-import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Fragment, useEffect, useState } from 'react'
-import { connect } from 'react-redux'
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
@@ -35,7 +34,10 @@ const SALON = 'SALON'
 const SPA = 'SPA'
 
 const ServiceForm = props => {
+    const serviceGroups = useSelector(state => state.services.groups.data)
+    const api = useSelector(state => state.api)
     const { t } = useTranslation()
+    const dispatch = useDispatch()
     const router = useRouter()
     const [formikInitialValues, setFormikInitialValues] = useState({
         name: '',
@@ -104,24 +106,24 @@ const ServiceForm = props => {
             }
 
             if (+router.query.service > 0) {
-                props.updateService(values, handleUpsertService, handleValidationErrors)
+                dispatch(updateService(values, handleUpsertService, handleValidationErrors))
             } else {
-                props.createService(values, handleUpsertService, handleValidationErrors)
+                dispatch(createService(values, handleUpsertService, handleValidationErrors))
             }
         }
     })
 
     useEffect(() => {
-        props.loadServiceGroups()
+        dispatch(loadServiceGroups())
 
         if (router.isReady && +router.query.service > 0) {
-            props.findService(router.query.service, handleFindService, null)
+            dispatch(findService(router.query.service, handleFindService, null))
         }
     }, [router.isReady])
 
     return (
         <form onSubmit={formik.handleSubmit}>
-            {props.api.loading && <LinearProgress />}
+            {api.loading && <LinearProgress />}
             <CardContent>
                 <Grid container spacing={5}>
                     <Grid item xs={12} sm={6}>
@@ -131,10 +133,10 @@ const ServiceForm = props => {
                                 required
                                 label={t('lb_title')}
                                 placeholder={t('ph_s_name')}
-                                error={Boolean(formik.errors.name)}
+                                error={Boolean(formik.errors?.name)}
                                 {...formik.getFieldProps('name')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.name}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.name}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -146,10 +148,10 @@ const ServiceForm = props => {
                                 inputProps={{ step: 5 }}
                                 label={t('lb_s_duration')}
                                 placeholder={t('ph_s_duration')}
-                                error={Boolean(formik.errors.duration)}
+                                error={Boolean(formik.errors?.duration)}
                                 {...formik.getFieldProps('duration')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.duration}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.duration}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -160,10 +162,10 @@ const ServiceForm = props => {
                                 type='number'
                                 label={t('lb_s_cost_price')}
                                 placeholder={t('ph_s_cost_price')}
-                                error={Boolean(formik.errors.cost_price)}
+                                error={Boolean(formik.errors?.cost_price)}
                                 {...formik.getFieldProps('cost_price')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.cost_price}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.cost_price}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -174,10 +176,10 @@ const ServiceForm = props => {
                                 type='number'
                                 label={t('lb_s_commission')}
                                 placeholder={t('ph_s_commission')}
-                                error={Boolean(formik.errors.commission)}
+                                error={Boolean(formik.errors?.commission)}
                                 {...formik.getFieldProps('commission')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.commission}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.commission}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -188,10 +190,10 @@ const ServiceForm = props => {
                                 type='number'
                                 label={t('lb_s_retail_price')}
                                 placeholder={t('ph_s_retail_price')}
-                                error={Boolean(formik.errors.retail_price)}
+                                error={Boolean(formik.errors?.retail_price)}
                                 {...formik.getFieldProps('retail_price')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.retail_price}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.retail_price}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -219,16 +221,16 @@ const ServiceForm = props => {
                                 id='group_id'
                                 label={t('lb_s_group_id')}
                                 value={formik.values.group_id}
-                                error={Boolean(formik.errors.group_id)}
+                                error={Boolean(formik.errors?.group_id)}
                                 onChange={event => formik.setFieldValue('group_id', +event.target.value)}
                             >
-                                {props.serviceGroups.map((group, index) => (
+                                {serviceGroups.map((group, index) => (
                                     <MenuItem key={index} value={group.id}>
                                         {group.name}
                                     </MenuItem>
                                 ))}
                             </Select>
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.group_id}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.group_id}</FormHelperText>
                             <FormHelperText>{t('tt_service_group_help')}</FormHelperText>
                         </FormControl>
                     </Grid>
@@ -240,10 +242,10 @@ const ServiceForm = props => {
                                 id='notes'
                                 label={t('lb_s_notes')}
                                 placeholder={t('ph_s_notes')}
-                                error={Boolean(formik.errors.notes)}
+                                error={Boolean(formik.errors?.notes)}
                                 {...formik.getFieldProps('notes')}
                             />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.notes}</FormHelperText>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.notes}</FormHelperText>
                         </FormControl>
                     </Grid>
                     {+router.query.service > 0 && (
@@ -267,8 +269,8 @@ const ServiceForm = props => {
                 </Grid>
             </CardContent>
             <CardActions sx={{ mb: 2 }}>
-                <Button variant='contained' type='submit' disabled={props.api.loading} sx={{ mr: 4 }}>
-                    {props.api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
+                <Button variant='contained' type='submit' disabled={api.loading} sx={{ mr: 4 }}>
+                    {api.loading ? <LoadingSm /> : <Trans i18nKey='btn_save' />}
                 </Button>
                 <Button variant='outlined' onClick={handleCancelClicked}>
                     <Trans i18nKey='btn_cancel' />
@@ -278,17 +280,4 @@ const ServiceForm = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    services: state.services.data,
-    serviceGroups: state.services.groups.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadServiceGroups: () => dispatch(loadServiceGroups()),
-    createService: (payload, successHandler, errorHandler) => dispatch(createService(payload, successHandler, errorHandler)),
-    updateService: (payload, successHandler, errorHandler) => dispatch(updateService(payload, successHandler, errorHandler)),
-    findService: (payload, successHandler, errorHandler) => dispatch(findService(payload, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(ServiceForm)
+export default ServiceForm
