@@ -356,69 +356,46 @@ const EventModal = props => {
                                     </Grid>
                                 )}
                                 <Grid item xs={12}>
-                                    <Box display={{ display: 'flex', flexDirection: 'column' }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end' }}>
-                                            <Button variant='text' size='small' onClick={() => setServiceModal(true)}>
-                                                <Trans i18nKey='lb_r_new_service' />
-                                            </Button>
-                                        </Box>
-                                        {paymentStatuses.UNPAID !== formik.values.payment_status && (
-                                            <FormControl fullWidth sx={{ mb: 1 }}>
-                                                <TextField
-                                                    disabled
-                                                    size='small'
-                                                    label={t('lb_r_service')}
-                                                    error={Boolean(formik.errors.customer_name)}
-                                                    value={serviceOptions.find(service => service.id === formik.values.service_id)?.label}
-                                                />
-                                            </FormControl>
-                                        )}
-                                        {paymentStatuses.UNPAID === formik.values.payment_status && (
-                                            <FormControl>
-                                                <CustomAutocomplete
-                                                    selectOnFocus
-                                                    clearOnBlur
-                                                    handleHomeEndKeys
-                                                    disableClearable
-                                                    value={formik.values.service_id}
-                                                    options={serviceOptions}
-                                                    onChange={(event, newValue) => handleServiceSelected(newValue)}
-                                                    isOptionEqualToValue={(option, value) => option.id === value}
-                                                    getOptionLabel={option => {
-                                                        const found = serviceOptions.find(o => o.id === option)
-                                                        return found ? `${found.name} [${found.duration} min]` : ''
-                                                    }}
-                                                    filterOptions={(options, { inputValue }) => {
-                                                        const filtered = options.filter(o =>
-                                                            o.name.toLowerCase().includes(inputValue.toLowerCase())
-                                                        )
-                                                        if (filtered.length === 0) filtered.push({ id: 'new', name: `Add ${inputValue}` })
-                                                        return filtered
-                                                    }}
-                                                    renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}
-                                                    renderOption={(props, option) => (
-                                                        <Box component='li' {...props} key={option.id}>
-                                                            <Typography key={`n${option.id}`} variant='inherit' sx={{ pr: 3 }}>
-                                                                {option.name}
-                                                            </Typography>
-                                                            <Typography
-                                                                key={`d${option.id}`}
-                                                                variant='caption'
-                                                                sx={{ pl: 3, color: 'primary.main' }}
-                                                            >
-                                                                {option.duration} min
-                                                            </Typography>
-                                                        </Box>
-                                                    )}
-                                                />
-                                            </FormControl>
-                                        )}
-                                        {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
-                                            <FormHelperText sx={{ color: 'warning.main' }}>
-                                                <Trans i18nKey='lb_r_service_duration' />
-                                            </FormHelperText>
-                                        )}
-                                    </Box>
+                                    <FormControl fullWidth>
+                                        <CustomAutocomplete
+                                            selectOnFocus
+                                            clearOnBlur
+                                            handleHomeEndKeys
+                                            disableClearable
+                                            disabled={paymentStatuses.UNPAID !== formik.values.payment_status}
+                                            value={formik.values.service_id}
+                                            options={serviceOptions}
+                                            onChange={(event, newValue) => handleServiceSelected(newValue)}
+                                            isOptionEqualToValue={(option, value) => option.id === value}
+                                            getOptionLabel={option => {
+                                                const found = serviceOptions.find(o => o.id === option)
+                                                return found ? `${found.name} [${found.duration} min]` : ''
+                                            }}
+                                            filterOptions={(options, { inputValue }) => {
+                                                const filtered = options.filter(o =>
+                                                    o.name.toLowerCase().includes(inputValue.toLowerCase())
+                                                )
+                                                if (filtered.length === 0) filtered.push({ id: 'new', name: `Add ${inputValue}` })
+                                                return filtered
+                                            }}
+                                            renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}
+                                            renderOption={(props, option) => (
+                                                <Box component='li' {...props} key={option.id}>
+                                                    <Typography key={`n${option.id}`} variant='inherit' sx={{ pr: 5 }}>
+                                                        {option.name}
+                                                    </Typography>
+                                                    <Typography key={`d${option.id}`} variant='caption' sx={{ color: 'primary.main' }}>
+                                                        {option.duration} min
+                                                    </Typography>
+                                                </Box>
+                                            )}
+                                        />
+                                    </FormControl>
+                                    {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
+                                        <FormHelperText sx={{ color: 'warning.main' }}>
+                                            <Trans i18nKey='lb_r_service_duration' />
+                                        </FormHelperText>
+                                    )}
                                 </Grid>
                                 {/*<Grid item xs={12} md={6}>
                                     <DatePicker

@@ -397,6 +397,7 @@
     "lb_s_income_source_code_salon": "Salon",
     "lb_s_income_source_code_spa": "Spa",
     "lb_s_group_id": "Service Group",
+    "lb_s_tax_class_id": "Tax Class",
     "lb_s_active": "Status",
     "ph_sg_name": "Type service group name",
     "tt_s_edit": "View or Edit Service",
