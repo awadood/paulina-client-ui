@@ -154,15 +154,17 @@ const EventModal = props => {
         setSelectedCustomer(customer)
     }
 
-    const handleServiceSelected = selectedService => {
-        setSelectedService(serviceOptions.find(option => option.id === selectedService.id))
-        const service = services.find(service => service.id === selectedService.id)
-        formik.setFieldValue('service_id', service?.id || '')
-        formik.setFieldValue('reserved_duration', service?.duration)
-        if (service) {
+    const handleServiceSelected = selected => {
+        if (selected.id === 'new') {
+            setSelectedService({ name: selected.name.substring(4) }) //remove "Add "
+            setServiceModal(true)
+        } else {
+            setSelectedService(selected)
+            formik.setFieldValue('service_id', selected.id)
+            // formik.setFieldValue('reserved_duration', selected.duration)
             const employee = resources.find(resource => resource.id === formik.values.employee_id)
-            const employeeService = employee.services.find(es => es.id === service.id)
-            setMessageService(employeeService ? null : t('msg_employee_service', { employee: employee.name, service: service.name }))
+            const employeeService = employee.services.find(es => es.id === selected.id)
+            setMessageService(employeeService ? null : t('msg_employee_service', { employee: employee.name, service: selected.name }))
         }
     }
 
@@ -216,7 +218,7 @@ const EventModal = props => {
     }, [formModal])
 
     return (
-        <Fragment>
+        <>
             <Dialog open={props.formModal} onClose={() => props.setFormModal(!props.formModal)} TransitionComponent={Up} fullWidth={true}>
                 <DialogTitle>
                     {`${formik.values.id === 0 ? t('lb_sch_new') : t('lb_sch_update')} ${t('lb_appointment', {
@@ -374,23 +376,36 @@ const EventModal = props => {
                                         {paymentStatuses.UNPAID === formik.values.payment_status && (
                                             <FormControl>
                                                 <CustomAutocomplete
+                                                    selectOnFocus
+                                                    clearOnBlur
+                                                    handleHomeEndKeys
                                                     disableClearable
                                                     value={formik.values.service_id}
                                                     options={serviceOptions}
+                                                    onChange={(event, newValue) => handleServiceSelected(newValue)}
                                                     isOptionEqualToValue={(option, value) => option.id === value}
                                                     getOptionLabel={option => {
                                                         const found = serviceOptions.find(o => o.id === option)
                                                         return found ? `${found.name} [${found.duration} min]` : ''
                                                     }}
-                                                    onChange={(event, newValue) => handleServiceSelected(newValue)}
-                                                    filterOptions={(options, state) =>
-                                                        options.filter(o => o.name.toLowerCase().includes(state.inputValue.toLowerCase()))
-                                                    }
+                                                    filterOptions={(options, { inputValue }) => {
+                                                        const filtered = options.filter(o =>
+                                                            o.name.toLowerCase().includes(inputValue.toLowerCase())
+                                                        )
+                                                        if (filtered.length === 0) filtered.push({ id: 'new', name: `Add ${inputValue}` })
+                                                        return filtered
+                                                    }}
                                                     renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}
                                                     renderOption={(props, option) => (
-                                                        <Box key={`s${option.id}`} {...props}>
-                                                            <Typography variant='inherit'>{option.name}</Typography>
-                                                            <Typography variant='caption' sx={{ pl: 3, color: 'primary.main' }}>
+                                                        <Box component='li' {...props} key={option.id}>
+                                                            <Typography key={`n${option.id}`} variant='inherit' sx={{ pr: 3 }}>
+                                                                {option.name}
+                                                            </Typography>
+                                                            <Typography
+                                                                key={`d${option.id}`}
+                                                                variant='caption'
+                                                                sx={{ pl: 3, color: 'primary.main' }}
+                                                            >
                                                                 {option.duration} min
                                                             </Typography>
                                                         </Box>
@@ -489,7 +504,12 @@ const EventModal = props => {
                 </DatePickerWrapper>
             </Dialog>
 
-            <ServiceModal setServiceModal={setServiceModal} serviceModal={serviceModal} />
+            <ServiceModal
+                formModal={serviceModal}
+                setFormModal={setServiceModal}
+                service={selectedService}
+                callback={handleServiceSelected}
+            />
 
             <CustomerModal
                 callback={handleCustomerProfileUpdated}
@@ -536,7 +556,7 @@ const EventModal = props => {
             </Dialog>
 
             {/* <RefundModal refundModal={refundModal} setRefundModal={setRefundModal} booking={selectedEvent} /> */}
-        </Fragment>
+        </>
     )
 }
 

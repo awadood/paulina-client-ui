@@ -38,7 +38,7 @@ export const blankBooking = {
     bill_id: 0,
     employee_id: 0,
     employee_name: '',
-    service_id: '',
+    service_id: null,
     service_name: '',
     income_source_code: '',
     retail_price: 0,

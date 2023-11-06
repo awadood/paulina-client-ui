@@ -24,6 +24,7 @@ import {
 
 // ** Source Import
 import { createService, findService, updateService, loadServiceGroups } from 'src/store/app/services'
+import { loadTaxClasses } from 'src/store/app/taxes'
 import { ROUTE_SYSTEM_SERVICES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
 import LoadingSm from 'src/views/pages/feedback'
@@ -33,25 +34,27 @@ yup.setLocale(MESSAGES)
 const SALON = 'SALON'
 const SPA = 'SPA'
 
-const ServiceForm = props => {
+const ServiceForm = ({ service, callback }) => {
     const serviceGroups = useSelector(state => state.services.groups.data)
+    const taxClasses = useSelector(state => state.taxes.classes.data)
     const api = useSelector(state => state.api)
     const { t } = useTranslation()
     const dispatch = useDispatch()
     const router = useRouter()
     const [formikInitialValues, setFormikInitialValues] = useState({
-        name: '',
-        duration: '',
-        cost_price: '',
-        commission: '',
-        retail_price: '',
+        name: service?.name || '',
+        duration: service?.duration || '',
+        cost_price: service?.cost_price || '',
+        commission: service?.commission || '',
+        retail_price: service?.retail_price || '',
         income_source_code: SALON,
-        group_id: '',
-        notes: ''
+        group_id: service?.group_id || '',
+        tax_class_id: service?.tax_class_id || '',
+        notes: service?.notes || ''
     })
 
-    const handleUpsertService = (/*{ payload, response }*/) => {
-        if (props.callback && typeof props.callback === 'function') props.callback()
+    const handleUpsertService = ({ payload, response }) => {
+        if (callback && typeof callback === 'function') callback(response.data)
 
         let messageId = 'msg_created'
         if (+router.query.service > 0) {
@@ -61,7 +64,7 @@ const ServiceForm = props => {
     }
 
     const handleCancelClicked = () => {
-        props.callback && typeof props.callback === 'function' ? props.callback() : router.replace(ROUTE_SYSTEM_SERVICES)
+        callback && typeof callback === 'function' ? callback() : router.replace(ROUTE_SYSTEM_SERVICES)
     }
 
     const handleFindService = ({ response }) => {
@@ -77,6 +80,7 @@ const ServiceForm = props => {
                 income_source_code: service.income_source_code,
                 active: service.active,
                 group_id: service.group_id,
+                tax_class_id: service.tax_class_id,
                 notes: service.notes || ''
             })
         }
@@ -85,6 +89,8 @@ const ServiceForm = props => {
     const formik = useFormik({
         enableReinitialize: true,
         initialValues: formikInitialValues,
+        validateOnBlur: false,
+        validateOnChange: false,
 
         validationSchema: yup.object().shape({
             name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
@@ -115,6 +121,7 @@ const ServiceForm = props => {
 
     useEffect(() => {
         dispatch(loadServiceGroups())
+        dispatch(loadTaxClasses())
 
         if (router.isReady && +router.query.service > 0) {
             dispatch(findService(router.query.service, handleFindService, null))
@@ -171,20 +178,6 @@ const ServiceForm = props => {
                     <Grid item xs={12} sm={6}>
                         <FormControl fullWidth sx={{ mb: 1 }}>
                             <TextField
-                                id='commission'
-                                required
-                                type='number'
-                                label={t('lb_s_commission')}
-                                placeholder={t('ph_s_commission')}
-                                error={Boolean(formik.errors?.commission)}
-                                {...formik.getFieldProps('commission')}
-                            />
-                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.commission}</FormHelperText>
-                        </FormControl>
-                    </Grid>
-                    <Grid item xs={12} sm={6}>
-                        <FormControl fullWidth sx={{ mb: 1 }}>
-                            <TextField
                                 id='retail_price'
                                 required
                                 type='number'
@@ -194,6 +187,20 @@ const ServiceForm = props => {
                                 {...formik.getFieldProps('retail_price')}
                             />
                             <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.retail_price}</FormHelperText>
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <FormControl fullWidth sx={{ mb: 1 }}>
+                            <TextField
+                                id='commission'
+                                required
+                                type='number'
+                                label={t('lb_s_commission')}
+                                placeholder={t('ph_s_commission')}
+                                error={Boolean(formik.errors?.commission)}
+                                {...formik.getFieldProps('commission')}
+                            />
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.commission}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
@@ -231,6 +238,28 @@ const ServiceForm = props => {
                                 ))}
                             </Select>
                             <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.group_id}</FormHelperText>
+                            <FormHelperText>{t('tt_service_group_help')}</FormHelperText>
+                        </FormControl>
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                        <FormControl fullWidth required sx={{ mb: 1 }}>
+                            <InputLabel>
+                                <Trans i18nKey='lb_s_tax_class_id' />
+                            </InputLabel>
+                            <Select
+                                id='tax_class_id'
+                                label={t('lb_s_tax_class_id')}
+                                value={formik.values.tax_class_id}
+                                error={Boolean(formik.errors?.tax_class_id)}
+                                onChange={event => formik.setFieldValue('tax_class_id', +event.target.value)}
+                            >
+                                {taxClasses.map((taxClass, index) => (
+                                    <MenuItem key={index} value={taxClass.id}>
+                                        {taxClass.name}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                            <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.tax_class_id}</FormHelperText>
                             <FormHelperText>{t('tt_service_group_help')}</FormHelperText>
                         </FormControl>
                     </Grid>
