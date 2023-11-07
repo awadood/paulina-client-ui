@@ -90,6 +90,8 @@ const CustomerForm = ({ customer, callback }) => {
     const formik = useFormik({
         enableReinitialize: true,
         initialValues: formikInitialValues,
+        validateOnBlur: false,
+        validateOnChange: false,
 
         validationSchema: yup.object().shape({
             name: yup.string().required().min(STR_MIN_LENGTH).max(STR_MAX_LENGTH),
