@@ -59,20 +59,25 @@ const colors = {
     COMPLETED: 'success',
     CANCELED: 'primary'
 }
+const ADD = 'Add '
+const createCustomer = (id, name, contact_number, conditions) => ({ id, name, contact_number, conditions })
+const extractContactNumber = value => value.replace('Add', '').replaceAll(' ', '').replaceAll('"', '')
 
 const EventModal = props => {
     // ** States
     const { formModal, setFormModal, selectedEvent } = { ...props }
     const resources = useSelector(state => state.agenda.resources.data)
     const services = useSelector(state => state.services.data)
+    const events = useSelector(state => state.agenda.events.data)
+    const [fetchedCustomers, setFetchedCustomers] = useState([])
     const [billModal, setBillModal] = useState(false)
     const [previewModal, setPreviewModal] = useState(false)
     const [customerModal, setCustomerModal] = useState(false)
     const [serviceModal, setServiceModal] = useState(false)
     const [refundModal, setRefundModal] = useState(false)
-    const [createBillClicked, setCreateBillClicked] = useState(false)
     const [selectedCustomer, setSelectedCustomer] = useState()
     const [selectedService, setSelectedService] = useState()
+    const [createBillClicked, setCreateBillClicked] = useState(false)
     const [messageService, setMessageService] = useState(null)
     const { t } = useTranslation()
     const dispatch = useDispatch()
@@ -139,50 +144,63 @@ const EventModal = props => {
     }
 
     const handleCustomerSelected = customer => {
-        const updateCustomerInfo = (customerId, contactNumber, customerName, conditions) => {
-            formik.setFieldValue('customer_id', customerId)
-            formik.setFieldValue('contact_number', contactNumber)
-            formik.setFieldValue('customer_name', customerName)
-            formik.setFieldValue('conditions', conditions)
-        }
-        if (!customer || customer.id === 0) {
-            updateCustomerInfo(0, customer ? customer.contact_number : '', '', '')
+        if (customer.id === 'new') {
+            const nameOrNumber = customer.name.replace(ADD, '')
+            setSelectedCustomer({ [isNaN(nameOrNumber) ? 'name' : 'contact_number']: nameOrNumber })
+            setCustomerModal(true)
         } else {
-            updateCustomerInfo(customer.customer_id, customer.contact_number, customer.name, customer.conditions)
+            setSelectedCustomer(customer)
+            const exists = fetchedCustomers.find(c => c.id === customer.id)
+            if (!exists) setFetchedCustomers([...fetchedCustomers, customer])
+            formik.setFieldValue('customer_id', customer.id)
+            formik.setFieldValue('contact_number', customer.contact_number)
+            formik.setFieldValue('customer_name', customer.name)
+            formik.setFieldValue('conditions', customer.conditions)
         }
-
-        setSelectedCustomer(customer)
     }
 
-    const handleServiceSelected = selected => {
-        if (selected.id === 'new') {
-            setSelectedService({ name: selected.name.substring(4) }) //remove "Add "
+    const handleServiceSelected = service => {
+        if (service.id === 'new') {
+            setSelectedService({ name: service.name.replace(ADD, '') }) //remove "Add "
             setServiceModal(true)
         } else {
-            setSelectedService(selected)
-            formik.setFieldValue('service_id', selected.id)
-            // formik.setFieldValue('reserved_duration', selected.duration)
+            setSelectedService(service)
+            formik.setFieldValue('service_id', service.id)
+            // formik.setFieldValue('reserved_duration', service.duration)
             const employee = resources.find(resource => resource.id === formik.values.employee_id)
-            const employeeService = employee.services.find(es => es.id === selected.id)
-            setMessageService(employeeService ? null : t('msg_employee_service', { employee: employee.name, service: selected.name }))
+            const employeeService = employee.services.find(es => es.id === service.id)
+            setMessageService(employeeService ? null : t('msg_employee_service', { employee: employee.name, service: service.name }))
         }
     }
 
-    const handleCustomerProfileUpdated = customer => {
-        setCustomerModal(false)
-        if (!customer) return
+    const filterOptions = inputValue => {
+        const contactNumber = extractContactNumber(newInputValue)
 
-        setSelectedCustomer({
-            customer_id: customer.id,
-            name: customer.name,
-            contact_number: customer.contact_number,
-            conditions: customer.conditions,
-            group_id: customer.group_id
-        })
-        formik.setFieldValue('customer_id', customer.id)
-        formik.setFieldValue('customer_name', customer.name)
-        formik.setFieldValue('conditions', customer.conditions)
-        formik.setFieldValue('customer_notes', customer.notes)
+        if (contactNumber.trim() !== inputValue.trim() && newInputValue.length > 3) {
+            setLoading(true)
+            ;(async () => {
+                await httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: contactNumber } }).then(
+                    response => {
+                        if (response.data.length > 0) {
+                            const customers = []
+                            response.data.forEach(customer => customers.push({ ...customer }))
+                            setOptions(customers)
+                        } else {
+                            setOptions([createCustomer(0, '', `Add "${contactNumber}"`, '', 0)])
+                        }
+                    },
+                    error => {
+                        console.log(error)
+                        setOptions([])
+                    }
+                )
+                setLoading(false)
+            })()
+        } else {
+            const options = existingCustomers.filter(customer => customer.contact_number.includes(contactNumber))
+            setOptions(options)
+        }
+        setInputValue(newInputValue)
     }
 
     const EmployeeLabel = () => (
@@ -213,6 +231,16 @@ const EventModal = props => {
                 setSelectedService(null)
             }
         }
+
+        const added = []
+        const customers = []
+        events.forEach(e => {
+            if (!added.includes(e.customer_id)) {
+                customers.push(createCustomer(e.customer_id, e.customer_name, e.contact_number, e.conditions))
+                added.push(e.customer_id)
+            }
+        })
+        setFetchedCustomers(customers)
 
         dispatch(loadTaxes())
     }, [formModal])
@@ -284,6 +312,47 @@ const EventModal = props => {
                                             />
                                         }
                                     />
+                                </Grid>
+                                <Grid item xs={12}>
+                                    <FormControl fullWidth>
+                                        <CustomAutocomplete
+                                            selectOnFocus
+                                            clearOnBlur
+                                            handleHomeEndKeys
+                                            disableClearable
+                                            disabled={paymentStatuses.UNPAID !== formik.values.payment_status}
+                                            value={formik.values.customer_id}
+                                            options={fetchedCustomers}
+                                            onChange={(event, newValue) => handleCustomerSelected(newValue)}
+                                            isOptionEqualToValue={(option, value) => option.id === value}
+                                            getOptionLabel={option => {
+                                                const found = fetchedCustomers.find(o => o.id === option)
+                                                return found ? `${found.name} (${found.contact_number})` : ''
+                                            }}
+                                            filterOptions={(options, { inputValue }) => {
+                                                const filtered = options.filter(
+                                                    o =>
+                                                        o.contact_number.includes(inputValue) ||
+                                                        o.name.toLowerCase().includes(inputValue.toLowerCase())
+                                                )
+                                                if (filtered.length === 0) {
+                                                    filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
+                                                }
+                                                return filtered
+                                            }}
+                                            renderInput={params => <CustomTextField label={t('lb_r_type_mobile_number')} {...params} />}
+                                            renderOption={(props, option) => (
+                                                <Box component='li' {...props} key={option.id}>
+                                                    <Typography key={`cn${option.id}`} variant='inherit' sx={{ pr: 5 }}>
+                                                        {option.name}
+                                                    </Typography>
+                                                    <Typography key={`ccn${option.id}`} variant='caption' sx={{ color: 'primary.main' }}>
+                                                        {option.contact_number}
+                                                    </Typography>
+                                                </Box>
+                                            )}
+                                        />
+                                    </FormControl>
                                 </Grid>
                                 <Grid item xs={12} md={6}>
                                     <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
@@ -375,7 +444,7 @@ const EventModal = props => {
                                                 const filtered = options.filter(o =>
                                                     o.name.toLowerCase().includes(inputValue.toLowerCase())
                                                 )
-                                                if (filtered.length === 0) filtered.push({ id: 'new', name: `Add ${inputValue}` })
+                                                if (filtered.length === 0) filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
                                                 return filtered
                                             }}
                                             renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}
@@ -489,17 +558,11 @@ const EventModal = props => {
             />
 
             <CustomerModal
-                callback={handleCustomerProfileUpdated}
-                setCustomerModal={setCustomerModal}
-                customerModal={customerModal}
+                formModal={customerModal}
+                setFormModal={setCustomerModal}
                 selectedEvent={selectedEvent}
-                customer={{
-                    id: formik.values.customer_id,
-                    name: formik.values.customer_name,
-                    contact_number: formik.values.contact_number,
-                    conditions: formik.values.conditions,
-                    notes: formik.values.customer_notes
-                }}
+                customer={selectedCustomer}
+                callback={handleCustomerSelected}
             />
 
             <BillModal

@@ -20,7 +20,7 @@ const ServiceModal = ({ formModal, setFormModal, service, callback }) => {
                 <Trans i18nKey='lb_r_new_service' />
             </DialogTitle>
 
-            <ServiceForm service={service} callback={service => closeModalAndCallback(service)} />
+            <ServiceForm service={service} callback={closeModalAndCallback} />
         </Dialog>
     )
 }

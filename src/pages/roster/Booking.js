@@ -43,7 +43,7 @@ export const blankBooking = {
     income_source_code: '',
     retail_price: 0,
     final_price: 0,
-    customer_id: 0,
+    customer_id: null,
     customer_name: '',
     contact_number: '',
     customer_group_id: 0,

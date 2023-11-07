@@ -8,13 +8,19 @@ import { Dialog, DialogTitle } from '@mui/material'
 import CustomerForm from 'src/pages/customers/CustomerForm'
 import Up from 'src/views/pages/transition'
 
-const CustomerModal = ({ customerModal, setCustomerModal, customer, callback }) => {
+const CustomerModal = ({ formModal, setFormModal, customer, callback }) => {
+    const closeModalAndCallback = newCustomer => {
+        callback(newCustomer)
+        setFormModal(false)
+    }
+
     return (
-        <Dialog fullWidth open={customerModal} onClose={() => setCustomerModal(!customerModal)} TransitionComponent={Up} maxWidth='md'>
+        <Dialog fullWidth open={formModal} onClose={() => setFormModal(!formModal)} TransitionComponent={Up} maxWidth='md'>
             <DialogTitle>
-                <Trans i18nKey='lb_update_customer' />
+                <Trans i18nKey='lb_new_customer' />
             </DialogTitle>
-            <CustomerForm customer={customer} callback={callback} />
+
+            <CustomerForm customer={customer} callback={closeModalAndCallback} />
         </Dialog>
     )
 }
