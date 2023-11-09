@@ -1,4 +1,5 @@
 // ** React Imports
+import Link from 'next/link'
 import { Fragment, useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { useDispatch, useSelector } from 'react-redux'
@@ -43,6 +44,8 @@ import Icon from 'src/@core/components/icon'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { createEvent, updateEvent, updateBookingState } from 'src/store/app/agenda'
 import { loadTaxes } from 'src/store/app/taxes'
+import { CUSTOMERS_SEARCH } from 'src/store/endpoints'
+import httpClient from 'src/store/http-client'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import { getCurrency } from 'src/utility/Utils'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -78,6 +81,8 @@ const EventModal = props => {
     const [selectedCustomer, setSelectedCustomer] = useState()
     const [selectedService, setSelectedService] = useState()
     const [createBillClicked, setCreateBillClicked] = useState(false)
+    const [customerSerach, setCustomerSerach] = useState('')
+    const [loading, setLoading] = useState(false)
     const [messageService, setMessageService] = useState(null)
     const { t } = useTranslation()
     const dispatch = useDispatch()
@@ -173,10 +178,10 @@ const EventModal = props => {
         }
     }
 
-    const filterOptions = inputValue => {
-        const contactNumber = extractContactNumber(newInputValue)
+    const onCustomerSearchChanged = (event, inputValue) => {
+        const contactNumber = extractContactNumber(inputValue)
 
-        if (contactNumber.trim() !== inputValue.trim() && newInputValue.length > 3) {
+        if (contactNumber.trim() !== inputValue.trim() && inputValue.length > 3) {
             setLoading(true)
             ;(async () => {
                 await httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: contactNumber } }).then(
@@ -184,23 +189,33 @@ const EventModal = props => {
                         if (response.data.length > 0) {
                             const customers = []
                             response.data.forEach(customer => customers.push({ ...customer }))
-                            setOptions(customers)
+                            setFetchedCustomers(customers)
                         } else {
-                            setOptions([createCustomer(0, '', `Add "${contactNumber}"`, '', 0)])
+                            setFetchedCustomers([createCustomer(0, '', `${ADD}"${contactNumber}"`, '', 0)])
                         }
                     },
                     error => {
                         console.log(error)
-                        setOptions([])
+                        setFetchedCustomers([])
                     }
                 )
                 setLoading(false)
             })()
         } else {
-            const options = existingCustomers.filter(customer => customer.contact_number.includes(contactNumber))
-            setOptions(options)
+            const options = fetchedCustomers.filter(customer => customer.contact_number.includes(contactNumber))
+            setFetchedCustomers(options)
         }
-        setInputValue(newInputValue)
+        setCustomerSerach(inputValue)
+    }
+
+    const filterOptions = (options, inputValue) => {
+        const filtered = options.filter(
+            o => o.contact_number.includes(inputValue) || o.name.toLowerCase().includes(inputValue.toLowerCase())
+        )
+        if (filtered.length === 0) {
+            filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
+        }
+        return filtered
     }
 
     const EmployeeLabel = () => (
@@ -214,12 +229,13 @@ const EventModal = props => {
         if (formModal) {
             if (selectedEvent.customer_id > 0) {
                 setSelectedCustomer({
-                    customer_id: selectedEvent.customer_id,
+                    id: selectedEvent.customer_id,
                     name: selectedEvent.customer_name,
                     contact_number: selectedEvent.contact_number,
                     conditions: selectedEvent.conditions,
                     group_id: selectedEvent.customer_group_id
                 })
+                setCustomerSerach(selectedEvent.contact_number)
             } else {
                 setSelectedCustomer(null)
             }
@@ -230,17 +246,17 @@ const EventModal = props => {
             } else {
                 setSelectedService(null)
             }
-        }
 
-        const added = []
-        const customers = []
-        events.forEach(e => {
-            if (!added.includes(e.customer_id)) {
-                customers.push(createCustomer(e.customer_id, e.customer_name, e.contact_number, e.conditions))
-                added.push(e.customer_id)
-            }
-        })
-        setFetchedCustomers(customers)
+            const added = []
+            const customers = []
+            events.forEach(e => {
+                if (!added.includes(e.customer_id)) {
+                    customers.push(createCustomer(e.customer_id, e.customer_name, e.contact_number, e.conditions))
+                    added.push(e.customer_id)
+                }
+            })
+            setFetchedCustomers(customers)
+        }
 
         dispatch(loadTaxes())
     }, [formModal])
@@ -313,7 +329,7 @@ const EventModal = props => {
                                         }
                                     />
                                 </Grid>
-                                <Grid item xs={12}>
+                                <Grid item xs={12} md={6}>
                                     <FormControl fullWidth>
                                         <CustomAutocomplete
                                             selectOnFocus
@@ -325,21 +341,10 @@ const EventModal = props => {
                                             options={fetchedCustomers}
                                             onChange={(event, newValue) => handleCustomerSelected(newValue)}
                                             isOptionEqualToValue={(option, value) => option.id === value}
-                                            getOptionLabel={option => {
-                                                const found = fetchedCustomers.find(o => o.id === option)
-                                                return found ? `${found.name} (${found.contact_number})` : ''
-                                            }}
-                                            filterOptions={(options, { inputValue }) => {
-                                                const filtered = options.filter(
-                                                    o =>
-                                                        o.contact_number.includes(inputValue) ||
-                                                        o.name.toLowerCase().includes(inputValue.toLowerCase())
-                                                )
-                                                if (filtered.length === 0) {
-                                                    filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
-                                                }
-                                                return filtered
-                                            }}
+                                            getOptionLabel={option => fetchedCustomers.find(o => o.id === option)?.contact_number || ''}
+                                            inputValue={customerSerach}
+                                            onInputChange={(event, inputValue) => onCustomerSearchChanged(event, inputValue)}
+                                            filterOptions={(options, { inputValue }) => filterOptions(options, inputValue)}
                                             renderInput={params => <CustomTextField label={t('lb_r_type_mobile_number')} {...params} />}
                                             renderOption={(props, option) => (
                                                 <Box component='li' {...props} key={option.id}>
@@ -356,6 +361,13 @@ const EventModal = props => {
                                 </Grid>
                                 <Grid item xs={12} md={6}>
                                     <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
+                                        <Typography href='#' component={Link}>
+                                            {selectedCustomer?.name}
+                                        </Typography>
+                                    </Box>
+                                </Grid>
+                                {/*<Grid item xs={12} md={6}>
+                                    <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
                                         {selectedCustomer && selectedCustomer.customer_id > 0 ? (
                                             <TextField
                                                 fullWidth
@@ -371,7 +383,7 @@ const EventModal = props => {
                                             />
                                         )}
                                     </Box>
-                                </Grid>
+                                </Grid>*/}
                                 <Grid item xs={12} md={6}>
                                     <Box display={{ display: 'flex', flexDirection: 'column' }}>
                                         <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end' }}>
