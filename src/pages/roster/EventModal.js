@@ -335,7 +335,7 @@ const EventModal = props => {
                                             clearOnBlur
                                             handleHomeEndKeys
                                             disableClearable
-                                            disabled={paymentStatuses.UNPAID !== formik.values.payment_status}
+                                            disabled={selectedEvent.id > 0}
                                             value={formik.values.customer_id}
                                             options={fetchedCustomers}
                                             onChange={(event, newValue) => handleCustomerSelected(newValue)}
@@ -363,46 +363,6 @@ const EventModal = props => {
                                         <Typography href='' component={Link}>
                                             {selectedCustomer?.name}
                                         </Typography>
-                                    </Box>
-                                </Grid>
-                                {/*<Grid item xs={12} md={6}>
-                                    <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                                        {selectedCustomer && selectedCustomer.customer_id > 0 ? (
-                                            <TextField
-                                                fullWidth
-                                                size='small'
-                                                disabled
-                                                label={t('lb_r_type_mobile_number')}
-                                                defaultValue={formik.values.contact_number}
-                                            />
-                                        ) : (
-                                            <CreatableCustomer
-                                                handleCustomerSelected={handleCustomerSelected}
-                                                customer={selectedCustomer}
-                                            />
-                                        )}
-                                    </Box>
-                                </Grid>*/}
-                                <Grid item xs={12} md={6}>
-                                    <Box display={{ display: 'flex', flexDirection: 'column' }}>
-                                        <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end' }}>
-                                            <Button variant='text' size='small' onClick={() => setCustomerModal(true)}>
-                                                <Trans i18nKey='lb_r_customer_info' />
-                                            </Button>
-                                        </Box>
-                                        <FormControl fullWidth required>
-                                            <TextField
-                                                id='customer_name'
-                                                size='small'
-                                                label={t('lb_r_customer_name')}
-                                                placeholder={t('ph_r_customer_name')}
-                                                error={Boolean(formik.errors.customer_name)}
-                                                {...formik.getFieldProps('customer_name')}
-                                            />
-                                            {formik.errors.customer_name && (
-                                                <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.customer_name}</FormHelperText>
-                                            )}
-                                        </FormControl>
                                     </Box>
                                 </Grid>
                                 {formik.values.amount_receivable > 0 && (
@@ -477,42 +437,6 @@ const EventModal = props => {
                                         </FormHelperText>
                                     )}
                                 </Grid>
-                                {/*<Grid item xs={12} md={6}>
-                                    <DatePicker
-                                        id='start_time'
-                                        showTimeSelect
-                                        showTimeSelectOnly
-                                        dateFormat='HH:mm'
-                                        timeIntervals={5}
-                                        popperPlacement='bottom-start'
-                                        disabled={paymentStatuses.REFUNDED === formik.values.payment_status}
-                                        selected={formik.values.start_time ? formik.values.start_time : ''}
-                                        onChange={time => time && formik.setFieldValue('start_time', time)}
-                                        customInput={<CustomInput fullWidth label={t('lb_r_start_time')} size='small' />}
-                                    />
-                                    <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.start_time}</FormHelperText>
-                                </Grid>
-                                <Grid item xs={12} md={6}>
-                                    <FormControl fullWidth sx={{ mb: 1 }}>
-                                        <TextField
-                                            id='reserved_duration'
-                                            required
-                                            type='number'
-                                            size='small'
-                                            label={t('lb_r_duration')}
-                                            disabled={paymentStatuses.REFUNDED === formik.values.payment_status}
-                                            error={Boolean(formik.errors.reserved_duration)}
-                                            inputProps={{ step: 5, min: 5, max: 400 }}
-                                            {...formik.getFieldProps('reserved_duration')}
-                                        />
-                                        <FormHelperText sx={{ color: 'error.main' }}>{formik.errors.reserved_duration}</FormHelperText>
-                                        {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
-                                            <FormHelperText sx={{ color: 'warning.main' }}>
-                                                <Trans i18nKey='lb_r_service_duration' />
-                                            </FormHelperText>
-                                        )}
-                                    </FormControl>
-                                </Grid>*/}
                                 <Grid item xs={12}>
                                     <FormControl fullWidth sx={{ mb: 1 }}>
                                         <TextField
