@@ -178,20 +178,29 @@ const EventModal = props => {
         }
     }
 
-    const onCustomerSearchChanged = (event, inputValue) => {
-        const contactNumber = extractContactNumber(inputValue)
+    const filterOptions = (options, inputValue) => {
+        const filtered = options.filter(
+            o => o.contact_number?.includes(inputValue) || o.name.toLowerCase().includes(inputValue.toLowerCase())
+        )
+        if (filtered.length === 0) {
+            filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
+        }
+        return filtered
+    }
 
-        if (contactNumber.trim() !== inputValue.trim() && inputValue.length > 3) {
+    const onCustomerSearchChanged = (event, inputValue) => {
+        const nameOrNumber = extractContactNumber(inputValue)
+        if (nameOrNumber.length > 3) {
             setLoading(true)
             ;(async () => {
-                await httpClient.get(CUSTOMERS_SEARCH, { params: { contact_number: contactNumber } }).then(
+                await httpClient.get(CUSTOMERS_SEARCH, { params: { query: nameOrNumber } }).then(
                     response => {
                         if (response.data.length > 0) {
                             const customers = []
                             response.data.forEach(customer => customers.push({ ...customer }))
                             setFetchedCustomers(customers)
                         } else {
-                            setFetchedCustomers([createCustomer(0, '', `${ADD}"${contactNumber}"`, '', 0)])
+                            setFetchedCustomers([createCustomer('new', `${ADD}"${nameOrNumber}"`, '', '', 0)])
                         }
                     },
                     error => {
@@ -202,20 +211,10 @@ const EventModal = props => {
                 setLoading(false)
             })()
         } else {
-            const options = fetchedCustomers.filter(customer => customer.contact_number.includes(contactNumber))
+            const options = filterOptions(fetchedCustomers, nameOrNumber)
             setFetchedCustomers(options)
         }
         setCustomerSerach(inputValue)
-    }
-
-    const filterOptions = (options, inputValue) => {
-        const filtered = options.filter(
-            o => o.contact_number.includes(inputValue) || o.name.toLowerCase().includes(inputValue.toLowerCase())
-        )
-        if (filtered.length === 0) {
-            filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
-        }
-        return filtered
     }
 
     const EmployeeLabel = () => (
@@ -361,7 +360,7 @@ const EventModal = props => {
                                 </Grid>
                                 <Grid item xs={12} md={6}>
                                     <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                                        <Typography href='#' component={Link}>
+                                        <Typography href='' component={Link}>
                                             {selectedCustomer?.name}
                                         </Typography>
                                     </Box>
