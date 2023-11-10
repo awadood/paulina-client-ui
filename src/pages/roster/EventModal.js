@@ -14,6 +14,7 @@ import {
     Box,
     Button,
     Checkbox,
+    CircularProgress,
     Dialog,
     DialogTitle,
     DialogContent,
@@ -35,7 +36,6 @@ import moment from 'moment'
 // ** Source Import
 import BillModal from './BillModal'
 import BillPreview from './bill/Preview'
-import CreatableCustomer from './CreatableCustomer'
 import CustomerModal from './CustomerModal'
 // import RefundModal from './RefundModal'
 import ServiceModal from './ServiceModal'
@@ -149,7 +149,7 @@ const EventModal = props => {
     }
 
     const handleCustomerSelected = customer => {
-        if (customer.id === 'new') {
+        if (customer.id === 0) {
             const nameOrNumber = customer.name.replace(ADD, '')
             setSelectedCustomer({ [isNaN(nameOrNumber) ? 'name' : 'contact_number']: nameOrNumber })
             setCustomerModal(true)
@@ -165,7 +165,7 @@ const EventModal = props => {
     }
 
     const handleServiceSelected = service => {
-        if (service.id === 'new') {
+        if (service.id === 0) {
             setSelectedService({ name: service.name.replace(ADD, '') }) //remove "Add "
             setServiceModal(true)
         } else {
@@ -183,7 +183,7 @@ const EventModal = props => {
             o => o.contact_number?.includes(inputValue) || o.name.toLowerCase().includes(inputValue.toLowerCase())
         )
         if (filtered.length === 0) {
-            filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
+            filtered.push({ id: 0, name: `${ADD}${inputValue}` })
         }
         return filtered
     }
@@ -200,7 +200,7 @@ const EventModal = props => {
                             response.data.forEach(customer => customers.push({ ...customer }))
                             setFetchedCustomers(customers)
                         } else {
-                            setFetchedCustomers([createCustomer('new', `${ADD}"${nameOrNumber}"`, '', '', 0)])
+                            setFetchedCustomers([createCustomer(0, `${ADD}"${nameOrNumber}"`, '', '', 0)])
                         }
                     },
                     error => {
@@ -344,7 +344,21 @@ const EventModal = props => {
                                             inputValue={customerSerach}
                                             onInputChange={(event, inputValue) => onCustomerSearchChanged(event, inputValue)}
                                             filterOptions={(options, { inputValue }) => filterOptions(options, inputValue)}
-                                            renderInput={params => <CustomTextField label={t('lb_r_type_mobile_number')} {...params} />}
+                                            renderInput={params => (
+                                                <CustomTextField
+                                                    {...params}
+                                                    label={t('lb_r_type_mobile_number')}
+                                                    InputProps={{
+                                                        ...params.InputProps,
+                                                        endAdornment: (
+                                                            <Fragment>
+                                                                {loading ? <CircularProgress color='inherit' size={20} /> : null}
+                                                                {params.InputProps.endAdornment}
+                                                            </Fragment>
+                                                        )
+                                                    }}
+                                                />
+                                            )}
                                             renderOption={(props, option) => (
                                                 <Box component='li' {...props} key={option.id}>
                                                     <Typography key={`cn${option.id}`} variant='inherit' sx={{ pr: 5 }}>
@@ -360,7 +374,7 @@ const EventModal = props => {
                                 </Grid>
                                 <Grid item xs={12} md={6}>
                                     <Box sx={{ height: '100%', display: 'flex', alignItems: 'flex-end' }}>
-                                        <Typography href='' component={Link}>
+                                        <Typography href='' component={Link} onClick={() => setCustomerModal(true)}>
                                             {selectedCustomer?.name}
                                         </Typography>
                                     </Box>
@@ -415,7 +429,7 @@ const EventModal = props => {
                                                 const filtered = options.filter(o =>
                                                     o.name.toLowerCase().includes(inputValue.toLowerCase())
                                                 )
-                                                if (filtered.length === 0) filtered.push({ id: 'new', name: `${ADD}${inputValue}` })
+                                                if (filtered.length === 0) filtered.push({ id: 0, name: `${ADD}${inputValue}` })
                                                 return filtered
                                             }}
                                             renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}

@@ -260,7 +260,6 @@ const ServiceForm = ({ service, callback }) => {
                                 ))}
                             </Select>
                             <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.tax_class_id}</FormHelperText>
-                            <FormHelperText>{t('tt_service_group_help')}</FormHelperText>
                         </FormControl>
                     </Grid>
                     <Grid item xs={12} sm={6}>
