@@ -10,7 +10,7 @@ import Up from 'src/views/pages/transition'
 
 const ServiceModal = ({ formModal, setFormModal, service, callback }) => {
     const closeModalAndCallback = newService => {
-        callback(newService)
+        if (newService) callback(newService)
         setFormModal(false)
     }
 

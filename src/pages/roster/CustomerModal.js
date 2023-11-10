@@ -10,7 +10,7 @@ import Up from 'src/views/pages/transition'
 
 const CustomerModal = ({ formModal, setFormModal, customer, callback }) => {
     const closeModalAndCallback = newCustomer => {
-        callback(newCustomer)
+        if (newCustomer) callback(newCustomer)
         setFormModal(false)
     }
 
