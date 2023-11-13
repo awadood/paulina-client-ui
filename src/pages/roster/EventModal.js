@@ -431,7 +431,7 @@ const EventModal = props => {
                                                 if (filtered.length === 0) filtered.push({ id: 0, name: `${ADD}${inputValue}` })
                                                 return filtered
                                             }}
-                                            renderInput={params => <CustomTextField label={t('lb_r_service')} {...params} />}
+                                            renderInput={params => <CustomTextField {...params} label={t('lb_r_service')} />}
                                             renderOption={(props, option) => (
                                                 <Box component='li' {...props} key={option.id}>
                                                     <Typography key={`n${option.id}`} variant='inherit' sx={{ pr: 5 }}>
