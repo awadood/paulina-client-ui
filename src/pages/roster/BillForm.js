@@ -7,7 +7,6 @@ import { Trans, useTranslation } from 'react-i18next'
 
 // ** MUI Imports
 import {
-    Autocomplete,
     Backdrop,
     Box,
     Button,
@@ -18,17 +17,14 @@ import {
     Divider,
     FormControl,
     FormControlLabel,
+    FormHelperText,
     Grid,
     InputAdornment,
-    InputLabel,
-    MenuItem,
     Radio,
     RadioGroup,
-    Select,
     TextField,
     Typography
 } from '@mui/material'
-
 import { styled, useTheme } from '@mui/material/styles'
 
 // ** Extensions Imports
@@ -130,6 +126,7 @@ const BillForm = props => {
     const [notes, setNotes] = useState(null)
     const [adjustBalance, setAdjustBalance] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [promoError, setPromoError] = useState('')
     const { t } = useTranslation()
     const dispatch = useDispatch()
     const theme = useTheme()
@@ -144,6 +141,7 @@ const BillForm = props => {
         if (updatedProducts !== null) setProducts(updatedProducts)
         setAppliedDiscount(newDiscount)
         setAppliedPromotions(newPromotions)
+        setPromoError('')
 
         const subtotal = calculateSubtotal(
             updatedBookings === null ? bookings : updatedBookings,
@@ -217,6 +215,7 @@ const BillForm = props => {
     //discount can be sent as null if one of either disocunt or promotion has to be applied
     const onPromotionSelected = promotions => {
         const handleAmount = ({ response }) => updateItems(null, null, null, response.data.calculations, response.data.total)
+        const handleError = ({ payload, error }) => setPromoError(error.data.message)
 
         if (promotions.length === 0) {
             handleAmount({ response: { data: { promotions: [], total: 0 } } })
@@ -228,7 +227,7 @@ const BillForm = props => {
                 products: products.map(product => product.product_id),
                 promotions: promotions.map(promotion => promotion.id)
             }
-            dispatch(calculatePromotion(payload, handleAmount))
+            dispatch(calculatePromotion(payload, handleAmount, handleError))
         }
     }
 
@@ -440,6 +439,7 @@ const BillForm = props => {
                                             </li>
                                         )}
                                     />
+                                    <FormHelperText sx={{ color: 'error.main' }}>{promoError && promoError}</FormHelperText>
                                 </FormControl>
                             </Grid>
                             <Grid item xs={12} md={6}>
@@ -480,6 +480,8 @@ const BillForm = props => {
                     </CardContent>
                 </Card>
             </Grid>
+
+            {/* Summary Section */}
             <Grid item xl={3} md={4} xs={12}>
                 <Box sx={{ mb: 4, borderRadius: 1, border: theme => `1px solid ${theme.palette.divider}` }}>
                     <CardContent sx={{ py: theme => `${theme.spacing(3.5)} !important` }}>
@@ -615,6 +617,7 @@ const BillForm = props => {
                     </Button>
                 </Box>
             </Grid>
+            {/* /Summary Section */}
         </Grid>
     )
 }
