@@ -455,7 +455,8 @@ const EventModal = props => {
                                     <FormControl fullWidth sx={{ mb: 1 }}>
                                         <TextField
                                             multiline
-                                            rows={1}
+                                            rows={2}
+                                            size='small'
                                             id='conditions'
                                             label={t('lb_r_customer_conditions')}
                                             placeholder={t('ph_r_customer_conditions')}
@@ -519,7 +520,7 @@ const EventModal = props => {
                 setBillModal={setBillModal}
                 billId={selectedEvent.bill_id}
                 {...{
-                    customerId: selectedCustomer?.customer_id,
+                    customerId: selectedCustomer?.id,
                     customerGroupId: selectedCustomer?.group_id,
                     agendaDate: selectedEvent.agenda_date
                 }}
