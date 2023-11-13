@@ -1,7 +1,6 @@
 // ** React Imports
 import Link from 'next/link'
 import { Fragment, useEffect, useState } from 'react'
-import DatePicker from 'react-datepicker'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
@@ -444,6 +443,8 @@ const EventModal = props => {
                                                 </Box>
                                             )}
                                         />
+                                        <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.service_id}</FormHelperText>
+                                        <FormHelperText sx={{ color: 'warning.main' }}>{messageService}</FormHelperText>
                                     </FormControl>
                                     {formik.values.service_id > 0 && formik.values.reserved_duration !== selectedService?.duration && (
                                         <FormHelperText sx={{ color: 'warning.main' }}>
