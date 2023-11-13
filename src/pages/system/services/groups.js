@@ -112,11 +112,13 @@ const ServiceGroups = props => {
                                 <Icon icon='tabler:pencil' fontSize={20} />
                             </IconButton>
                         </Tooltip>
-                        <Tooltip title={<Trans i18nKey='tt_sg_delete' />}>
-                            <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
-                                <Icon icon='tabler:trash' fontSize={20} />
-                            </IconButton>
-                        </Tooltip>
+                        {!row.default && (
+                            <Tooltip title={<Trans i18nKey='tt_sg_delete' />}>
+                                <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
+                                    <Icon icon='tabler:trash' fontSize={20} />
+                                </IconButton>
+                            </Tooltip>
+                        )}
                     </Box>
                 )
             }
