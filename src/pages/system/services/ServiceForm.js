@@ -253,11 +253,14 @@ const ServiceForm = ({ service, callback }) => {
                                 error={Boolean(formik.errors?.tax_class_id)}
                                 onChange={event => formik.setFieldValue('tax_class_id', +event.target.value)}
                             >
-                                {taxClasses.map((taxClass, index) => (
-                                    <MenuItem key={index} value={taxClass.id}>
-                                        {taxClass.name}
-                                    </MenuItem>
-                                ))}
+                                {taxClasses.map(
+                                    (taxClass, index) =>
+                                        taxClass.name.startsWith('Taxable') && (
+                                            <MenuItem key={index} value={taxClass.id}>
+                                                {taxClass.name}
+                                            </MenuItem>
+                                        )
+                                )}
                             </Select>
                             <FormHelperText sx={{ color: 'error.main' }}>{formik.errors?.tax_class_id}</FormHelperText>
                         </FormControl>
