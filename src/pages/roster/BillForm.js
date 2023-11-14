@@ -218,7 +218,7 @@ const BillForm = props => {
         const handleError = ({ payload, error }) => setPromoError(error.data.message)
 
         if (promotions.length === 0) {
-            handleAmount({ response: { data: { promotions: [], total: 0 } } })
+            handleAmount({ response: { data: { calculations: [], total: 0 } } })
         } else {
             const payload = {
                 customer_id: customerId,
@@ -283,7 +283,7 @@ const BillForm = props => {
                 setNotes(bill['notes'])
                 setAdjustBalance(bill['adjust_balance'])
                 if (bill['discount']) setAppliedDiscount(bill['discount_serialized']['id'])
-                if (bill['promotion']) setAppliedPromotions(bill['promotion_serialized'])
+                if (bill['promotion']) setAppliedPromotions(bill['promotions_serialized'])
                 setSummary({
                     subtotal: bill['subtotal'],
                     discount: bill['discount'],
