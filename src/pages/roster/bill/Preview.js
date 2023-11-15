@@ -4,6 +4,7 @@ import { useDispatch } from 'react-redux'
 import { Trans } from 'react-i18next'
 import Link from 'next/link'
 import moment from 'moment'
+import { Margin, usePDF } from 'react-to-pdf'
 
 // ** MUI Imports
 import {
@@ -55,6 +56,15 @@ const BillPreview = props => {
     const [error, setError] = useState(false)
     const [loading, setLoading] = useState(false)
     const dispatch = useDispatch()
+    const { toPDF, targetRef } = usePDF({
+        filename: 'usepdf-example.pdf',
+        page: { margin: Margin.MEDIUM }
+    })
+
+    const download = () => {
+        const report = new JsPDF('portrait', 'pt', 'a4')
+        report.html(document.querySelector('#printable')).then(() => report.save('report.pdf'))
+    }
 
     useEffect(() => {
         const billFound = ({ response }) => {
@@ -80,7 +90,7 @@ const BillPreview = props => {
                     <CircularProgress color='inherit' />
                 </Backdrop>
                 <Grid item xl={9} md={8} xs={12}>
-                    <Card>
+                    <Card ref={targetRef}>
                         <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
                             <Grid container>
                                 <Grid item sm={6} xs={12} sx={{ mb: { sm: 0, xs: 4 } }}>
@@ -229,7 +239,7 @@ const BillPreview = props => {
                 <Grid item xl={3} md={4} xs={12}>
                     <Card>
                         <CardContent>
-                            <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }}>
+                            <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }} onClick={toPDF}>
                                 <Icon fontSize='1.125rem' icon='tabler:file-download' />
                                 <Trans i18nKey='btn_download_pdf' />
                             </Button>
