@@ -255,8 +255,8 @@ const BillPreview = props => {
             <Grid container spacing={6}>
                 <Grid item xs={12}>
                     <Alert severity='error'>
-                        Bill with the id: {props.billId} does not exist. Please check the list of invoices:{' '}
-                        <Link href='/apps/invoice/list'>Invoice List</Link>
+                        Bill with the id: {props.billId} does not exist. Please check the list of bills:{' '}
+                        <Link href='/sales'>Bills Database</Link>
                     </Alert>
                 </Grid>
             </Grid>
