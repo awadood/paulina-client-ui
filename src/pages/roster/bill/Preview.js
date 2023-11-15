@@ -1,6 +1,6 @@
 // ** React Imports
 import { useState, useEffect } from 'react'
-import { connect } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { Trans } from 'react-i18next'
 import Link from 'next/link'
 import moment from 'moment'
@@ -54,6 +54,7 @@ const BillPreview = props => {
     const [bill, setBill] = useState(null)
     const [error, setError] = useState(false)
     const [loading, setLoading] = useState(false)
+    const dispatch = useDispatch()
 
     useEffect(() => {
         const billFound = ({ response }) => {
@@ -68,7 +69,7 @@ const BillPreview = props => {
 
         if (props.billId) {
             setLoading(true)
-            props.findBill(props.billId, billFound, billNotFound)
+            dispatch(findBill(props.billId, billFound, billNotFound))
         }
     }, [props.billId])
 
@@ -265,10 +266,4 @@ const BillPreview = props => {
     }
 }
 
-const mapStateToProps = state => ({})
-
-const mapDispatchToProps = dispatch => ({
-    findBill: (billId, successHandler, errorHandler) => dispatch(findBill(billId, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(BillPreview)
+export default BillPreview
