@@ -6,6 +6,7 @@ import {
     BILLS,
     BILLS_BILLABLES,
     BILLS_CALC_PROMOTION,
+    BILLS_CANCEL,
     BILLS_REFUND,
     BOOKINGS,
     BOOKINGS_STATE,
@@ -264,6 +265,18 @@ export const createBill = (payload, successHandler, errorHandler) => (dispatch, 
             url: `${BILLS}`,
             method: 'post',
             data: payload,
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const cancelBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS_CANCEL}/${payload.id}`,
+            method: 'post',
+            data: { reason: payload.reason },
             onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
         })

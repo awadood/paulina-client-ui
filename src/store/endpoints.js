@@ -29,6 +29,7 @@ export const BILLS = '/api/bills'
 export const BILLS_BILLABLES = '/api/bills/billables'
 export const BILLS_CALC_PROMOTION = '/api/bills/calc/promotion'
 export const BILLS_REFUND = '/api/bills/refund'
+export const BILLS_CANCEL = '/api/bills/cancel'
 
 export const CUSTOMER_GROUPS = '/api/customer/groups'
 export const CUSTOMERS = '/api/customers'
