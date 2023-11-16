@@ -1,10 +1,10 @@
 // ** React Imports
-import { useState, useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { Trans } from 'react-i18next'
 import Link from 'next/link'
-import moment from 'moment'
+import { useState, useEffect } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
+import { useDispatch } from 'react-redux'
 import { Margin, usePDF } from 'react-to-pdf'
+import moment from 'moment'
 
 // ** MUI Imports
 import {
@@ -27,9 +27,16 @@ import {
 } from '@mui/material'
 import { styled, useTheme } from '@mui/material/styles'
 
+// ** Extensions Imports
+import Swal from 'sweetalert2'
+import withReactContent from 'sweetalert2-react-content'
+
 // ** Source Imports
+import BillCancel from './Cancel'
 import Icon from 'src/@core/components/icon'
 import { findBill } from 'src/store/app/agenda'
+import Up from 'src/views/pages/transition'
+import CustomCloseButton from 'src/views/pages/misc/CloseButton'
 
 const MUITableCell = styled(TableCell)(({ theme }) => ({
     borderBottom: 0,
@@ -53,18 +60,33 @@ const BillPreview = props => {
     // ** State
     const theme = useTheme()
     const [bill, setBill] = useState(null)
+    const [cancelModal, setCancelModal] = useState(false)
     const [error, setError] = useState(false)
     const [loading, setLoading] = useState(false)
+    const { t } = useTranslation()
     const dispatch = useDispatch()
+
+    const MySwal = withReactContent(Swal)
+    const handleConfirm = () => {
+        return MySwal.fire({
+            title: t('lb_confirmation'),
+            text: t('msg_cancel_bill'),
+            icon: 'warning',
+            showCancelButton: true,
+            cancelButtonText: t('btn_no'),
+            confirmButtonText: t('btn_yes'),
+            confirmButtonColor: 'danger'
+        }).then(function (result) {
+            if (result.value) {
+                setCancelModal(true)
+            }
+        })
+    }
+
     const { toPDF, targetRef } = usePDF({
         filename: 'usepdf-example.pdf',
         page: { margin: Margin.MEDIUM }
     })
-
-    const download = () => {
-        const report = new JsPDF('portrait', 'pt', 'a4')
-        report.html(document.querySelector('#printable')).then(() => report.save('report.pdf'))
-    }
 
     useEffect(() => {
         const billFound = ({ response }) => {
@@ -83,108 +105,127 @@ const BillPreview = props => {
         }
     }, [props.billId])
 
-    if (bill) {
+    if (error) {
         return (
             <Grid container spacing={6}>
-                <Backdrop sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }} open={loading} onClick={() => setLoading(false)}>
-                    <CircularProgress color='inherit' />
-                </Backdrop>
-                <Grid item xl={9} md={8} xs={12}>
-                    <Card ref={targetRef}>
-                        <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
-                            <Grid container>
-                                <Grid item sm={6} xs={12} sx={{ mb: { sm: 0, xs: 4 } }}>
-                                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                                        <Box sx={{ mb: 6, display: 'flex', alignItems: 'center' }}>
-                                            <img src='/images/logos/full-logo.svg' height={26} />
-                                        </Box>
-                                        <div>
-                                            <Typography sx={{ mb: 2, color: 'text.secondary' }}>
-                                                Office 149, 450 South Brand Brooklyn
-                                            </Typography>
-                                            <Typography sx={{ mb: 2, color: 'text.secondary' }}>San Diego County, CA 91905, USA</Typography>
-                                            <Typography sx={{ color: 'text.secondary' }}>+1 (123) 456 7891, +44 (876) 543 2198</Typography>
-                                        </div>
+                <Grid item xs={12}>
+                    <Alert severity='error'>
+                        Bill with the id: {props.billId} does not exist. Please check the list of bills:{' '}
+                        <Link href='/sales'>Bills Database</Link>
+                    </Alert>
+                </Grid>
+            </Grid>
+        )
+    }
+
+    return (
+        <Grid container spacing={6}>
+            <Backdrop sx={{ color: '#fff', zIndex: theme => theme.zIndex.drawer + 1 }} open={loading} onClick={() => setLoading(false)}>
+                <CircularProgress color='inherit' />
+            </Backdrop>
+
+            <BillCancel bill={bill} formModal={cancelModal} setFormModal={setCancelModal} />
+
+            <Grid item xl={9} md={8} xs={12}>
+                <Card ref={targetRef}>
+                    <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
+                        <Grid container>
+                            <Grid item sm={6} xs={12} sx={{ mb: { sm: 0, xs: 4 } }}>
+                                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                    <Box sx={{ mb: 6, display: 'flex', alignItems: 'center' }}>
+                                        <img src='/images/logos/full-logo.svg' height={26} />
                                     </Box>
-                                </Grid>
-                                <Grid item sm={6} xs={12}>
-                                    <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
-                                        <Table sx={{ maxWidth: '210px' }}>
-                                            <TableBody sx={{ '& .MuiTableCell-root': { py: `${theme.spacing(1.5)} !important` } }}>
-                                                <TableRow>
-                                                    <MUITableCell>
-                                                        <Typography variant='h6'>
-                                                            <Trans i18nKey='lb_invoice' />
-                                                        </Typography>
-                                                    </MUITableCell>
-                                                    <MUITableCell>
-                                                        <Typography variant='h6'>{`#${bill.id}`}</Typography>
-                                                    </MUITableCell>
-                                                </TableRow>
-                                                <TableRow>
-                                                    <MUITableCell>
-                                                        <Typography sx={{ color: 'text.secondary' }}>
-                                                            <Trans i18nKey='lb_invoice_date' />
-                                                        </Typography>
-                                                    </MUITableCell>
-                                                    <MUITableCell>
+                                    <div>
+                                        <Typography sx={{ mb: 2, color: 'text.secondary' }}>
+                                            Office 149, 450 South Brand Brooklyn
+                                        </Typography>
+                                        <Typography sx={{ mb: 2, color: 'text.secondary' }}>San Diego County, CA 91905, USA</Typography>
+                                        <Typography sx={{ color: 'text.secondary' }}>+1 (123) 456 7891, +44 (876) 543 2198</Typography>
+                                    </div>
+                                </Box>
+                            </Grid>
+                            <Grid item sm={6} xs={12}>
+                                <Box sx={{ display: 'flex', justifyContent: { xs: 'flex-start', sm: 'flex-end' } }}>
+                                    <Table sx={{ maxWidth: '210px' }}>
+                                        <TableBody sx={{ '& .MuiTableCell-root': { py: `${theme.spacing(1.5)} !important` } }}>
+                                            <TableRow>
+                                                <MUITableCell>
+                                                    <Typography variant='h6'>
+                                                        <Trans i18nKey='lb_invoice' />
+                                                    </Typography>
+                                                </MUITableCell>
+                                                <MUITableCell>{bill && <Typography variant='h6'>{`#${bill.id}`}</Typography>}</MUITableCell>
+                                            </TableRow>
+                                            <TableRow>
+                                                <MUITableCell>
+                                                    <Typography sx={{ color: 'text.secondary' }}>
+                                                        <Trans i18nKey='lb_invoice_date' />
+                                                    </Typography>
+                                                </MUITableCell>
+                                                <MUITableCell>
+                                                    {bill && (
                                                         <Typography sx={{ fontWeight: 500, color: 'text.secondary' }}>
                                                             {moment(bill['billing_date'], 'YYYY-MM-DD').format('MMM D, YYYY')}
                                                         </Typography>
-                                                    </MUITableCell>
-                                                </TableRow>
-                                            </TableBody>
-                                        </Table>
-                                    </Box>
-                                </Grid>
+                                                    )}
+                                                </MUITableCell>
+                                            </TableRow>
+                                        </TableBody>
+                                    </Table>
+                                </Box>
                             </Grid>
-                        </CardContent>
+                        </Grid>
+                    </CardContent>
 
-                        <Divider />
+                    <Divider />
 
-                        <TableContainer>
-                            <Table>
-                                <TableHead>
-                                    <TableRow>
-                                        <TableCell>
-                                            <Trans i18nKey='lb_item' />
-                                        </TableCell>
-                                        <TableCell>
-                                            <Trans i18nKey='lb_quantity' />
-                                        </TableCell>
-                                        <TableCell>
-                                            <Trans i18nKey='lb_price' />
-                                        </TableCell>
-                                    </TableRow>
-                                </TableHead>
-                                <TableBody sx={{ '& .MuiTableCell-root': { fontSize: '1rem', py: `${theme.spacing(2.5)} !important` } }}>
-                                    {bill['bookings_serialized'].map((booking, index) => (
+                    <TableContainer>
+                        <Table>
+                            <TableHead>
+                                <TableRow>
+                                    <TableCell>
+                                        <Trans i18nKey='lb_item' />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Trans i18nKey='lb_quantity' />
+                                    </TableCell>
+                                    <TableCell>
+                                        <Trans i18nKey='lb_price' />
+                                    </TableCell>
+                                </TableRow>
+                            </TableHead>
+                            <TableBody sx={{ '& .MuiTableCell-root': { fontSize: '1rem', py: `${theme.spacing(2.5)} !important` } }}>
+                                {bill &&
+                                    bill['bookings_serialized'].map((booking, index) => (
                                         <TableRow key={`bk_${index}`}>
                                             <TableCell>{booking['service_name']}</TableCell>
                                             <TableCell>{'-'}</TableCell>
                                             <TableCell>{booking['final_price']}</TableCell>
                                         </TableRow>
                                     ))}
-                                    {bill['products_serialized'] &&
-                                        bill['products_serialized'].map((product, index) => (
-                                            <TableRow key={`pr_${index}`}>
-                                                <TableCell>{product['name'] || 'will come soon'}</TableCell>
-                                                <TableCell>{product['quantity_sold']}</TableCell>
-                                                <TableCell>{product['final_price']}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                </TableBody>
-                            </Table>
-                        </TableContainer>
+                                {bill &&
+                                    bill['products_serialized'] &&
+                                    bill['products_serialized'].map((product, index) => (
+                                        <TableRow key={`pr_${index}`}>
+                                            <TableCell>{product['name'] || 'will come soon'}</TableCell>
+                                            <TableCell>{product['quantity_sold']}</TableCell>
+                                            <TableCell>{product['final_price']}</TableCell>
+                                        </TableRow>
+                                    ))}
+                            </TableBody>
+                        </Table>
+                    </TableContainer>
 
-                        <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
-                            <Grid container>
-                                <Grid item xs={12} sm={7} lg={9} sx={{ order: { sm: 1, xs: 2 } }}>
-                                    <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
-                                        <Typography sx={{ mr: 2, fontWeight: 500, color: 'text.secondary' }}>Salesperson:</Typography>
-                                        <Typography sx={{ color: 'text.secondary' }}>Tommy Shelby</Typography>
-                                    </Box>
-                                </Grid>
+                    <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
+                        <Grid container>
+                            <Grid item xs={12} sm={7} lg={9} sx={{ order: { sm: 1, xs: 2 } }}>
+                                <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
+                                    <Typography sx={{ mr: 2, fontWeight: 500, color: 'text.secondary' }}>Salesperson:</Typography>
+                                    <Typography sx={{ color: 'text.secondary' }}>Tommy Shelby</Typography>
+                                </Box>
+                            </Grid>
+
+                            {bill && (
                                 <Grid item xs={12} sm={5} lg={3} sx={{ mb: { sm: 0, xs: 4 }, order: { sm: 2, xs: 1 } }}>
                                     <CalcWrapper>
                                         <Typography sx={{ color: 'text.secondary' }}>
@@ -224,56 +265,43 @@ const BillPreview = props => {
                                         <Typography sx={{ fontWeight: 600, color: 'text.secondary' }}>{bill['total']}</Typography>
                                     </CalcWrapper>
                                 </Grid>
-                            </Grid>
-                        </CardContent>
+                            )}
+                        </Grid>
+                    </CardContent>
 
-                        <Divider />
+                    <Divider />
 
-                        <CardContent sx={{ px: [6, 10], py: '1.2rem !important' }}>
-                            <Typography sx={{ color: 'text.primary', fontSize: '0.875rem' }}>
-                                <Trans i18nKey='lb_invoice_notes' />
-                            </Typography>
-                        </CardContent>
-                    </Card>
-                </Grid>
-                <Grid item xl={3} md={4} xs={12}>
-                    <Card>
-                        <CardContent>
-                            <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }} onClick={toPDF}>
-                                <Icon fontSize='1.125rem' icon='tabler:file-download' />
-                                <Trans i18nKey='btn_download_pdf' />
-                            </Button>
-                            <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }}>
-                                <Icon fontSize='1.125rem' icon='tabler:printer' />
-                                <Trans i18nKey='btn_print' />
-                            </Button>
-                            <Button fullWidth sx={{ mb: 2, '& svg': { mr: 2 } }} color='primary' variant='contained'>
-                                <Icon fontSize='1.125rem' icon='tabler:edit' />
-                                <Trans i18nKey='btn_edit_bill' />
-                            </Button>
-                            <Button fullWidth sx={{ mb: 2, '& svg': { mr: 2 } }} color='primary' variant='outlined'>
-                                <Icon fontSize='1.125rem' icon='tabler:address-book-off' />
-                                <Trans i18nKey='btn_cancel' />
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </Grid>
+                    <CardContent sx={{ px: [6, 10], py: '1.2rem !important' }}>
+                        <Typography sx={{ color: 'text.primary', fontSize: '0.875rem' }}>
+                            <Trans i18nKey='lb_invoice_notes' />
+                        </Typography>
+                    </CardContent>
+                </Card>
             </Grid>
-        )
-    } else if (error) {
-        return (
-            <Grid container spacing={6}>
-                <Grid item xs={12}>
-                    <Alert severity='error'>
-                        Bill with the id: {props.billId} does not exist. Please check the list of bills:{' '}
-                        <Link href='/sales'>Bills Database</Link>
-                    </Alert>
-                </Grid>
+            <Grid item xl={3} md={4} xs={12}>
+                <Card>
+                    <CardContent>
+                        <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }} onClick={toPDF}>
+                            <Icon fontSize='1.125rem' icon='tabler:file-download' />
+                            <Trans i18nKey='btn_download_pdf' />
+                        </Button>
+                        <Button fullWidth variant='contained' sx={{ mb: 2, '& svg': { mr: 2 } }}>
+                            <Icon fontSize='1.125rem' icon='tabler:printer' />
+                            <Trans i18nKey='btn_print' />
+                        </Button>
+                        <Button fullWidth sx={{ mb: 2, '& svg': { mr: 2 } }} color='primary' variant='contained'>
+                            <Icon fontSize='1.125rem' icon='tabler:edit' />
+                            <Trans i18nKey='btn_edit_bill' />
+                        </Button>
+                        <Button fullWidth sx={{ mb: 2, '& svg': { mr: 2 } }} color='primary' variant='outlined' onClick={handleConfirm}>
+                            <Icon fontSize='1.125rem' icon='tabler:address-book-off' />
+                            <Trans i18nKey='btn_cancel' />
+                        </Button>
+                    </CardContent>
+                </Card>
             </Grid>
-        )
-    } else {
-        return null
-    }
+        </Grid>
+    )
 }
 
 export default BillPreview

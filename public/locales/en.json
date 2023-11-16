@@ -94,6 +94,7 @@
     "msg_items_added": "Items added to inventory successfully",
     "msg_employee_delete_alert": "This employee with his/her information will be deleted permanently.",
     "msg_tax_delete_alert": "It will only disable the tax rate and will not be applied to any sold item",
+    "msg_cancel_bill": "Do you really want to cancel this bill?",
 
     "//** ---------------------------------- Agenda -> Scheduler": "",
 
@@ -187,6 +188,10 @@
     "lb_quantity": "Quantity",
     "lb_price": "Price",
     "lb_confirm_removal": "Are you sure you want to remove the item?",
+    "lb_cancel_bill": "Bill Cancelation",
+    "lb_cancel_bill_desc": "Caneling bill cannot be undone. It will void the bill however the bill will exist.",
+    "lb_cancel_reason": "Reason to cancel bill",
+    "ph_cancel_reason": "Provide a reason to cancel the bill",
 
     "//** ---------------------------------- Employees": "",
 
