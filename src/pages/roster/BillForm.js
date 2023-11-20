@@ -267,7 +267,7 @@ const BillForm = props => {
         const successHandler = ({ payload, response }) => {
             dispatch(loadEvents(agendaDate))
             setBillModal(false)
-            toast.success(`The bill of amount ${summary.subtotal} generated successfully`)
+            toast.success(`The bill of amount ${payload.total} generated successfully`)
         }
 
         dispatch(createBill(payload, successHandler))

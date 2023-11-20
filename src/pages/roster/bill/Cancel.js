@@ -1,7 +1,7 @@
 // ** React Imports
 import { useFormik } from 'formik'
-import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import * as yup from 'yup'
@@ -38,14 +38,14 @@ const BillCancel = ({ bill, formModal, setFormModal }) => {
                 setFormModal(false)
                 setSubmitting(false)
             }
-            const handleValidationErrors = ({ payload, error }) => error.status === 422 && setErrors(error.data.errors)
+            const handleValidationErrors = ({ payload, error }) => error && error.status === 422 && setErrors(error.data.errors)
 
             dispatch(cancelBill({ ...values, id: bill['id'] }, handleSubmittedForm, handleValidationErrors))
         }
     })
 
     useEffect(() => {
-        setFormikInitialValues({ reason: 'There is no reason' })
+        setFormikInitialValues({ reason: '' })
     }, [])
 
     if (!bill) return null
