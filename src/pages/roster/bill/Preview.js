@@ -224,7 +224,9 @@ const BillPreview = props => {
                                         <Typography variant='h6'>Promotion</Typography>
 
                                         {bill['promotions_serialized'].calculations.map((promotion, index) => (
-                                            <Typography sx={{ color: 'text.secondary' }}>{promotion['description']}</Typography>
+                                            <Typography key={`p${index}`} sx={{ color: 'text.secondary' }}>
+                                                {promotion['description']}
+                                            </Typography>
                                         ))}
                                     </Box>
                                 )}
