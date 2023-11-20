@@ -219,6 +219,21 @@ const BillPreview = props => {
                     <CardContent sx={{ p: [`${theme.spacing(6)} !important`, `${theme.spacing(10)} !important`] }}>
                         <Grid container>
                             <Grid item xs={12} sm={7} lg={9} sx={{ order: { sm: 1, xs: 2 } }}>
+                                {bill && bill['promotions_serialized'] && (
+                                    <Box sx={{ mb: 3 }}>
+                                        <Typography variant='h6'>Promotion</Typography>
+
+                                        {bill['promotions_serialized'].calculations.map((promotion, index) => (
+                                            <Typography sx={{ color: 'text.secondary' }}>{promotion['description']}</Typography>
+                                        ))}
+                                    </Box>
+                                )}
+                                {bill && bill['discount_serialized'] && (
+                                    <Box sx={{ mb: 3 }}>
+                                        <Typography variant='h6'>Discount</Typography>
+                                        <Typography sx={{ color: 'text.secondary' }}>{bill['discount_serialized'].name}</Typography>
+                                    </Box>
+                                )}
                                 <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
                                     <Typography sx={{ mr: 2, fontWeight: 500, color: 'text.secondary' }}>Salesperson:</Typography>
                                     <Typography sx={{ color: 'text.secondary' }}>Tommy Shelby</Typography>
