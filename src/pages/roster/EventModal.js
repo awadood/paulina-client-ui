@@ -63,7 +63,7 @@ const colors = {
 }
 const ADD = 'Add '
 const createCustomer = (id, name, contact_number, conditions) => ({ id, name, contact_number, conditions })
-const extractContactNumber = value => value.replace('Add', '').replaceAll(' ', '').replaceAll('"', '')
+const extractContactNumber = value => value.replace(ADD, '').replaceAll(' ', '').replaceAll('"', '')
 
 const EventModal = props => {
     // ** States
@@ -149,7 +149,7 @@ const EventModal = props => {
 
     const handleCustomerSelected = customer => {
         if (customer.id === 0) {
-            const nameOrNumber = customer.name.replace(ADD, '')
+            const nameOrNumber = extractContactNumber(customer.name)
             setSelectedCustomer({ [isNaN(nameOrNumber) ? 'name' : 'contact_number']: nameOrNumber })
             setCustomerModal(true)
         } else {
