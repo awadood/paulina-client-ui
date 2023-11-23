@@ -24,6 +24,7 @@ const StockItemsForm = props => {
     const { t } = useTranslation()
     const router = useRouter()
     const [formikInitialValues, setFormikInitialValues] = useState({
+        name: '',
         quantity: '',
         cost_price: '',
         retail_price: '',
@@ -95,7 +96,7 @@ const StockItemsForm = props => {
                         <Grid container spacing={5}>
                             <Grid item xs={12} sm={6}>
                                 <FormControl fullWidth sx={{ mb: 1 }}>
-                                    <TextField disabled label={t('lb_psi_name')} defaultValue={formik.values.name} />
+                                    <TextField disabled label={t('lb_psi_name')} value={formik.values.name} />
                                 </FormControl>
                             </Grid>
                             <Grid item xs={12} sm={6}>
