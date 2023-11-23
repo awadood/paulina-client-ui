@@ -133,8 +133,9 @@ const BillForm = props => {
 
     const [invoiceNumber, setInvoiceNumber] = useState()
 
-    //discountOption and promotionOptions must be undefined if no calculation needed
-    const updateItems = (updatedBookings, updatedProducts, discountOption, promoOptions, promoAmount) => {
+    //discountOption and promoOptions must be undefined if no calculation
+    //needed, one of these must be null as either of these has to be applied.
+    const updateItems = (updatedBookings, updatedProducts, discountOption, promoOptions) => {
         const newDiscount = undefined === discountOption ? (appliedDiscount ? { ...appliedDiscount } : null) : discountOption
         const newPromotions = undefined === promoOptions ? appliedPromotions : promoOptions || []
         if (updatedBookings !== null) setBookings(updatedBookings)
@@ -143,17 +144,37 @@ const BillForm = props => {
         setAppliedPromotions(newPromotions)
         setPromoError('')
 
-        const subtotal = calculateSubtotal(
-            updatedBookings === null ? bookings : updatedBookings,
-            updatedProducts === null ? products : updatedProducts
-        )
-        const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
-        const promotion = promoAmount || 0
-        const tax = calculateTax(taxes, subtotal, discount, promotion)
-        const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
-        const balance = calculateBalance({ ...paymentVia }, total)
-        setSummary({ ...summary, discount, promotion, subtotal, total, tax })
-        setPaymentVia({ ...paymentVia, balance })
+        const updateTotals = promotionAmount => {
+            const subtotal = calculateSubtotal(updatedBookings || bookings, updatedProducts || products)
+            const discount = newDiscount ? calculateDiscount(newDiscount, subtotal) : 0
+            const promotion = promotionAmount || 0
+            const tax = calculateTax(taxes, subtotal, discount, promotion)
+            const total = calculateTotal({ ...summary, discount, promotion, subtotal, tax })
+            const balance = calculateBalance({ ...paymentVia }, total)
+            setSummary({ ...summary, discount, promotion, subtotal, total, tax })
+            setPaymentVia({ ...paymentVia, balance })
+        }
+
+        if (newPromotions.length > 0) {
+            const payload = {
+                customer_id: customerId,
+                billing_date: moment(billingDate).format(DATE_FORMAT),
+                services: JSON.parse(JSON.stringify(updatedBookings || bookings)).map(booking => booking.service_id),
+                products: JSON.parse(JSON.stringify(updatedProducts || products)).map(product => product.product_id),
+                promotions: newPromotions.map(promotion => promotion.id)
+            }
+            const handleCalc = ({ response }) => {
+                setAppliedPromotions(response.data.calculations)
+                updateTotals(response.data.total)
+            }
+            const handleError = ({ error }) => {
+                setPromoError(error.data.message)
+                updateTotals()
+            }
+            dispatch(calculatePromotion(payload, handleCalc, handleError))
+        } else {
+            updateTotals()
+        }
     }
 
     const addBlankProduct = () => {
@@ -206,28 +227,6 @@ const BillForm = props => {
         if (productIndex !== null && productIndex >= 0) {
             const updatedProducts = products.filter((product, index) => index !== productIndex)
             updateItems(null, updatedProducts)
-        }
-    }
-
-    //promotion can be sent as null if one of either disocunt or promotion has to be applied
-    const onDiscountSelected = discount => updateItems(null, null, discount, null)
-
-    //discount can be sent as null if one of either disocunt or promotion has to be applied
-    const onPromotionSelected = promotions => {
-        const handleAmount = ({ response }) => updateItems(null, null, null, response.data.calculations, response.data.total)
-        const handleError = ({ payload, error }) => setPromoError(error.data.message)
-
-        if (promotions.length === 0) {
-            handleAmount({ response: { data: { calculations: [], total: 0 } } })
-        } else {
-            const payload = {
-                customer_id: customerId,
-                billing_date: moment(billingDate).format(DATE_FORMAT),
-                services: bookings.map(booking => booking.service_id),
-                products: products.map(product => product.product_id),
-                promotions: promotions.map(promotion => promotion.id)
-            }
-            dispatch(calculatePromotion(payload, handleAmount, handleError))
         }
     }
 
@@ -431,7 +430,7 @@ const BillForm = props => {
                                         options={promotions}
                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                         getOptionLabel={option => promotions.find(p => p.id === option.id)?.description || ''}
-                                        onChange={(event, newValue) => onPromotionSelected(newValue)}
+                                        onChange={(event, newPromotions) => updateItems(null, null, null, newPromotions)}
                                         renderInput={params => <CustomTextField {...params} label={t('lb_apply_promotion')} />}
                                         renderOption={(props, option) => (
                                             <li {...props} key={`promo${option.id}`}>
@@ -451,7 +450,7 @@ const BillForm = props => {
                                         )}
                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                         getOptionLabel={option => discounts.find(d => d.id === option.id)?.name || ''}
-                                        onChange={(event, newValue) => onDiscountSelected(newValue)}
+                                        onChange={newDiscount => updateItems(null, null, newDiscount, null)}
                                         renderInput={params => <CustomTextField {...params} label={t('lb_apply_discount')} />}
                                         renderOption={(props, option) => (
                                             <li {...props} key={`disc${option.id}`}>
