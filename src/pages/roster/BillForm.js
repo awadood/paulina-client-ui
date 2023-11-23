@@ -156,11 +156,18 @@ const BillForm = props => {
         }
 
         if (newPromotions.length > 0) {
+            const updatedOrExisting = updatedProducts || products
+            const items = []
+            updatedOrExisting.map(product => {
+                if (product.product_id > 0 && product.quantity > 0) {
+                    items.push({ product_id: product.product_id, quantity: product.quantity, final_price: product.final_price })
+                }
+            })
             const payload = {
                 customer_id: customerId,
                 billing_date: moment(billingDate).format(DATE_FORMAT),
                 services: JSON.parse(JSON.stringify(updatedBookings || bookings)).map(booking => booking.service_id),
-                products: JSON.parse(JSON.stringify(updatedProducts || products)).map(product => product.product_id),
+                products: items,
                 promotions: newPromotions.map(promotion => promotion.id)
             }
             const handleCalc = ({ response }) => {
@@ -233,9 +240,7 @@ const BillForm = props => {
     const onCreateBill = () => {
         const tx_date = moment(billingDate).format(DATE_FORMAT)
         const services = []
-        bookings.map(booking => {
-            services.push({ booking_id: booking.id, final_price: booking.final_price })
-        })
+        bookings.map(booking => services.push({ booking_id: booking.id, final_price: booking.final_price }))
         const sold = []
         products.map(product => {
             if (product.product_id > 0 && product.quantity > 0) {
