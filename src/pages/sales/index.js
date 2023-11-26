@@ -1,76 +1,39 @@
-// ** MUI Components
-import Button from '@mui/material/Button'
-import { styled } from '@mui/material/styles'
-import TextField from '@mui/material/TextField'
-import Typography from '@mui/material/Typography'
-import Box from '@mui/material/Box'
+// ** React Imports
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+// ** MUI Imports
+import { Card, Tab } from '@mui/material'
+import { TabList, TabPanel, TabContext } from '@mui/lab'
 
 // ** Source Imports
-import FooterIllustrations from 'src/views/pages/misc/FooterIllustrations'
-
-// ** Styled Components
-const BoxWrapper = styled(Box)(({ theme }) => ({
-    [theme.breakpoints.down('md')]: {
-        width: '90vw'
-    }
-}))
-
-const Img = styled('img')(({ theme }) => ({
-    [theme.breakpoints.down('lg')]: {
-        height: 450,
-        marginTop: theme.spacing(10)
-    },
-    [theme.breakpoints.down('md')]: {
-        height: 400
-    },
-    [theme.breakpoints.up('lg')]: {
-        marginTop: theme.spacing(20)
-    }
-}))
+import Bills from './bills'
+import QuickSale from './quick-sale'
+import Icon from 'src/@core/components/icon'
 
 const Sales = () => {
+    const { t } = useTranslation()
+    const [activeTab, setActiveTab] = useState('1')
+
     return (
-        <Box className='content-center'>
-            <Box sx={{ p: 5, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <BoxWrapper>
-                    <Box sx={{ mb: 6, textAlign: 'center' }}>
-                        <Typography variant='h4' sx={{ mb: 1.5 }}>
-                            We are launching soon
-                        </Typography>
-                        <Typography sx={{ color: 'text.secondary' }}>
-                            We're creating something awesome. Please subscribe to get notified when it's ready!
-                        </Typography>
-                    </Box>
-                    <Box
-                        noValidate
-                        component='form'
-                        autoComplete='off'
-                        onSubmit={e => e.preventDefault()}
-                        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    >
-                        <TextField
-                            autoFocus
-                            size='small'
-                            type='email'
-                            placeholder='Enter your email'
-                            sx={{
-                                '& .MuiInputBase-input': { py: 1.875 },
-                                '& .MuiInputBase-root': {
-                                    borderTopRightRadius: 0,
-                                    borderBottomRightRadius: 0,
-                                    backgroundColor: 'background.paper'
-                                }
-                            }}
-                        />
-                        <Button type='submit' variant='contained' sx={{ borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}>
-                            Notify
-                        </Button>
-                    </Box>
-                </BoxWrapper>
-                <Img height='500' alt='coming-soon-illustration' src='/images/pages/misc-coming-soon.png' />
-            </Box>
-            <FooterIllustrations />
-        </Box>
+        <Card>
+            <TabContext value={activeTab}>
+                <TabList onChange={(event, newValue) => setActiveTab(newValue)} aria-label='icon tabs'>
+                    <Tab value='1' label={t('lb_quick_sale')} icon={<Icon icon='mdi:printer-point-of-sale-plus' />} />
+                    <Tab value='2' label={t('lb_opened_bills')} icon={<Icon icon='mdi:printer-point-of-sale-edit' />} />
+                    <Tab value='3' label={t('lb_closed_bills')} icon={<Icon icon='mdi:printer-point-of-sale-cancel' />} />
+                </TabList>
+                <TabPanel value='1'>
+                    <QuickSale />
+                </TabPanel>
+                <TabPanel value='2' sx={{ p: 0 }}>
+                    <Bills canceled={false} />
+                </TabPanel>
+                <TabPanel value='3' sx={{ p: 0 }}>
+                    <Bills canceled={false} />
+                </TabPanel>
+            </TabContext>
+        </Card>
     )
 }
 

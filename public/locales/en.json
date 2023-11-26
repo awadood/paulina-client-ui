@@ -1,5 +1,5 @@
 {
-    "//** ---------------------------------- Sidebar, Auth Pages, Navbar, Footer & Forgot Password": "",
+    "//** ---------------------------------------------- Sidebar, Auth Pages, Navbar, Footer & Forgot Password": "",
 
     "dashboard": "Dashboard",
     "roster": "Roster",
@@ -41,7 +41,7 @@
     "lb_sys_staff_settings": "Staff Settings",
     "lb_sys_feedback_settings": "Feedback Settings",
 
-    "//** ---------------------------------- Common Sentences": "",
+    "//** ---------------------------------------------- Common Sentences": "",
 
     "btn_save": "Save",
     "btn_ok": "OK",
@@ -73,11 +73,11 @@
     "dt_actions": "Actions",
     "dt_active": "Discontinued",
 
-    "//** ---------------------------------- Validation Messages": "",
+    "//** ---------------------------------------------- Validation Messages": "",
 
     "msg_duration": "The duration of service must be multiple of 5",
 
-    "//** ---------------------------------- Toast and Alert Messages": "",
+    "//** ---------------------------------------------- Toast and Alert Messages": "",
 
     "msg_created": "Added successfully",
     "msg_updated": "Updated successfully",
@@ -96,7 +96,7 @@
     "msg_tax_delete_alert": "It will only disable the tax rate and will not be applied to any sold item",
     "msg_cancel_bill": "Do you really want to cancel this bill?",
 
-    "//** ---------------------------------- Agenda -> Scheduler": "",
+    "//** ---------------------------------------------- Agenda -> Scheduler": "",
 
     "lb_appointment": "Booking with {{employee}}",
     "lb_scheduled": "Scheduled",
@@ -144,7 +144,7 @@
     "msg_refund_reason": "This is an irreversible action. Be cautious!",
     "msg_refund_successful": "The booking has been refunded",
 
-    "//** ---------------------------------- Agenda -> Bill": "",
+    "//** ---------------------------------------------- Agenda -> Bill": "",
 
     "bill": "Bill",
     "btn_create_bill": "Create Bill",
@@ -193,7 +193,28 @@
     "lb_cancel_reason": "Reason to cancel bill",
     "ph_cancel_reason": "Provide a reason to cancel the bill",
 
-    "//** ---------------------------------- Employees": "",
+    "//** ---------------------------------------------- Sales": "",
+
+    "lb_quick_sale": "Quick Sale",
+    "lb_opened_bills": "Open Bills",
+    "lb_closed_bills": "Canceled Bills",
+
+    "//** ---------------------------------------------- Expenses": "",
+
+    "//** ---------------------------------------------- Reports": "",
+
+    "//** ---------------------------------------------- Calendar": "",
+
+    "//** ---------------------------------------------- Accounts": "",
+
+    "lb_acc_latest_transactions": "Latest Transactions",
+    "lb_acc_journal": "Journal",
+    "lb_acc_ledger": "Ledger",
+    "lb_acc_trial_balance": "Trial Balance",
+    "lb_acc_balacesheet": "Balacesheet",
+    "lb_acc_income_statement": "Income Statement",
+
+    "//** ---------------------------------------------- Employees": "",
 
     "btn_new_employee": "New Employee",
     "dt_emp_employee_number": "Emp #",
@@ -256,7 +277,8 @@
     "tt_emp_edit": "View or Edit Employee",
     "tt_emp_delete": "Delete or Disable Employee",
 
-    "//** ---------------------------------- Customers": "",
+    "//** ---------------------------------------------- Customers": "",
+
     "lb_customer_group": "Customer Group",
     "btn_customer_groups": "Customer Groups",
     "btn_new_customer": "New Customer",
@@ -297,15 +319,7 @@
     "tt_cg_delete": "Delete or Disable Customer Group",
     "tt_customer_group_help": "You can group the customers. e.g. VIP group of customers",
 
-    "//** ---------------------------------- Accounts": "",
-    "lb_acc_latest_transactions": "Latest Transactions",
-    "lb_acc_journal": "Journal",
-    "lb_acc_ledger": "Ledger",
-    "lb_acc_trial_balance": "Trial Balance",
-    "lb_acc_balacesheet": "Balacesheet",
-    "lb_acc_income_statement": "Income Statement",
-
-    "//** ---------------------------------- System -> promotions": "",
+    "//** ---------------------------------------------- System -> promotions": "",
 
     "system_promotions": "Promotions",
     "system_promotions_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -343,7 +357,7 @@
     "tt_pr_start": "Start Promotion",
     "tt_pr_stop": "Stop Promotion",
 
-    "//** ---------------------------------- System -> discounts": "",
+    "//** ---------------------------------------------- System -> discounts": "",
 
     "system_discounts": "Discounts",
     "system_discounts_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -368,7 +382,7 @@
     "tt_d_delete": "Delete or Disable Discount",
     "tt_d_customer_group_help": "Discounts can be specific to customers' groups",
 
-    "//** ---------------------------------- System -> services": "",
+    "//** ---------------------------------------------- System -> services": "",
 
     "system_services": "Services",
     "system_services_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -411,7 +425,7 @@
     "tt_sg_delete": "Delete or Disable Service Group",
     "tt_service_group_help": "You can group a set of services. e.g. A hair color can be a group for many services of hair color",
 
-    "//** ---------------------------------- System -> inventory": "",
+    "//** ---------------------------------------------- System -> inventory": "",
 
     "system_inventory": "Inventory",
     "system_inventory_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -475,7 +489,7 @@
     "tt_quantity_help": "The number of items to add into inventory",
     "tt_notify_quantity_help": "You will be notified when the number of items in inventory fall to this quantity",
 
-    "//** ---------------------------------- System -> marketing": "",
+    "//** ---------------------------------------------- System -> marketing": "",
 
     "system_marketing": "Marketing",
     "system_marketing_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -492,7 +506,7 @@
     "lb_marketing_email": "Email Campaigns",
     "btn_new_m_project": "New Project",
 
-    "//** ---------------------------------- System -> document-types": "",
+    "//** ---------------------------------------------- System -> document-types": "",
 
     "system_doc_types": "Document Types",
     "system_doc_types_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -504,7 +518,7 @@
     "tt_doc_type_edit": "View or Edit Document Type",
     "tt_doc_type_delete": "Delete or Disable Document Type",
 
-    "//** ---------------------------------- System -> dates": "",
+    "//** ---------------------------------------------- System -> dates": "",
 
     "system_date_types": "Dates",
     "system_date_types_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -516,7 +530,7 @@
     "tt_date_edit": "View or Edit Date",
     "tt_date_delete": "Delete or Disable Date",
 
-    "//** ---------------------------------- System -> expenses": "",
+    "//** ---------------------------------------------- System -> expenses": "",
 
     "system_expenses": "Expenses",
     "system_expenses_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -531,7 +545,7 @@
     "tt_e_edit": "View or Edit Discount",
     "tt_e_delete": "Delete or Disable Discount",
 
-    "//** ---------------------------------- System -> questionnaires": "",
+    "//** ---------------------------------------------- System -> questionnaires": "",
 
     "system_questionnaires": "Surveys",
     "system_questionnaires_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -539,7 +553,7 @@
     "lb_third_party_survey": "Third Party and Manual Surveys",
     "btn_new_questionnaire": "Add New Questionnaire",
 
-    "//** ---------------------------------- System -> users": "",
+    "//** ---------------------------------------------- System -> users": "",
 
     "system_users": "Users",
     "system_users_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -584,7 +598,7 @@
     "tt_u_roles_help": "Two roles have been created for you. You can modify and add new roles but cannot delete any role",
     "tt_duplicate_role": "Duplicate this role",
 
-    "//** ---------------------------------- System -> business-hours": "",
+    "//** ---------------------------------------------- System -> business-hours": "",
 
     "system_schedules": "Business Hours",
     "system_schedules_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -629,7 +643,7 @@
     "lb_bh_work_hours_optional": "(optional)",
     "tt_effective_dates_help": "It allows you to select range between two dates, If you want a single date, then click the date twice.",
 
-    "//** ---------------------------------- System -> taxes": "",
+    "//** ---------------------------------------------- System -> taxes": "",
 
     "system_taxes": "Taxes",
     "system_taxes_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
@@ -652,7 +666,7 @@
     "lb_tx_refundable": "Is this tax refundable?",
     "ph_tx_refundable": "Select yes or no",
 
-    "//** ---------------------------------- System -> setup": "",
+    "//** ---------------------------------------------- System -> setup": "",
 
     "system_setup": "Setup",
     "system_setup_desc": "There is perhaps no better demonstration of the folly of image of our tiny world.",
