@@ -18,6 +18,7 @@ import invoice from 'src/store/app/invoice'
 import marketing from 'src/store/app/marketing'
 import promotions from 'src/store/app/promotions'
 import questionnaires from 'src/store/app/questionnaires'
+import sales from 'src/store/app/sales'
 import schedules from 'src/store/app/schedules'
 import services from 'src/store/app/services'
 import taxes from 'src/store/app/taxes'
@@ -40,6 +41,7 @@ export const store = configureStore({
         marketing,
         promotions,
         questionnaires,
+        sales,
         schedules,
         services,
         taxes,
