@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import moment from 'moment'
 
 import { apiCallBegan } from 'src/store/app/api'
-import { BILLS } from 'src/store/endpoints'
+import { BILLS, BILLS_OPEN, BILLS_CANCELED, BILLS_RECENT } from 'src/store/endpoints'
 
 const SalesSlice = createSlice({
     name: 'sales',
@@ -10,55 +10,43 @@ const SalesSlice = createSlice({
     initialState: {
         bills: {
             data: [],
+            canceled: {
+                data: [],
+                lastFetch: null
+            },
+            closed: {
+                data: [],
+                lastFetch: null
+            },
+            open: {
+                data: [],
+                lastFetch: null
+            },
             lastFetch: null
         }
     },
 
     reducers: {
-        billsReceived: (agenda, action) => {
-            agenda.resources.data = action.payload.responseData
-            agenda.resources.lastFetch = Date.now()
+        canceledBillsReceived: (sales, action) => {
+            sales.bills.canceled.data = action.payload.responseData
+            sales.bills.canceled.lastFetch = Date.now()
         },
 
-        billCreated: (agenda, action) => {
-            const agendaDate = action.payload.responseData.agenda_date
-            const start = action.payload.responseData.start_time
-            const end = action.payload.responseData.end_time
-            agenda.bills.data.push({
-                ...action.payload.responseData,
-                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
-                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
-            })
+        closedBillsReceived: (sales, action) => {
+            sales.bills.closed.data = action.payload.responseData
+            sales.bills.closed.lastFetch = Date.now()
         },
 
-        billUpdated: (agenda, action) => {
-            const index = agenda.bills.data.findIndex(bill => {
-                return bill.id === action.payload.responseData.id
-            })
-
-            const agendaDate = action.payload.responseData.agenda_date
-            const start = action.payload.responseData.start_time
-            const end = action.payload.responseData.end_time
-            agenda.bills.data[index] = {
-                ...action.payload.responseData,
-                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
-                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
-            }
-        },
-
-        billDeleted: (agenda, action) => {
-            const index = agenda.bills.data.findIndex(bill => {
-                return bill.id === action.payload.requestPayload
-            })
-
-            agenda.bills.data.splice(index, 1)
+        openBillsReceived: (sales, action) => {
+            sales.bills.open.data = action.payload.responseData
+            sales.bills.open.lastFetch = Date.now()
         }
     }
 })
 
 export default SalesSlice.reducer
 
-export const { billsReceived, billCreated, billUpdated, billDeleted } = SalesSlice.actions
+export const { canceledBillsReceived, closedBillsReceived, openBillsReceived } = SalesSlice.actions
 
 /*
 |--------------------------------------------------------------------------
@@ -66,59 +54,13 @@ export const { billsReceived, billCreated, billUpdated, billDeleted } = SalesSli
 |--------------------------------------------------------------------------
 */
 
-export const loadBills = (agendaDate, successHandler, errorHandler) => (dispatch, getState) => {
+export const loadBills = (isClosed, successHandler, errorHandler) => (dispatch, getState) => {
+    const action = isClosed ? closedBillsReceived : isClosed === false ? openBillsReceived : canceledBillsReceived
+    const url = isClosed ? BILLS_RECENT : isClosed === false ? BILLS_OPEN : BILLS_CANCELED
     dispatch(
         apiCallBegan({
-            url: BILLS,
-            data: { params: { agenda_date: agendaDate } },
-            onSuccess: { actions: [billsReceived.type], callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const createBill = (bill, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: BILLS,
-            method: 'post',
-            data: bill,
-            onSuccess: { actions: [billCreated.type], callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const findBill = (billId, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS}/${billId}`,
-            method: 'get',
-            onSuccess: { callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const updateBill = (bill, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS}/${bill.id}`,
-            method: 'put',
-            data: bill,
-            onSuccess: { actions: [billUpdated.type], callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const deleteBill = (billId, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS}/${billId}`,
-            method: 'delete',
-            data: billId,
-            onSuccess: { actions: [billDeleted.type], callback: successHandler },
+            url,
+            onSuccess: { actions: [action.type], callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

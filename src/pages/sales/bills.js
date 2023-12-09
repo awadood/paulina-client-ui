@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
@@ -10,17 +10,17 @@ import { Box, IconButton, Tooltip, Typography } from '@mui/material'
 // ** Extensions Imports
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
+import moment from 'moment'
 
 // ** Source Imports
-import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { loadBills } from 'src/store/app/sales'
 import { filterData } from 'src/utility/Utils'
-import DataGrid, { longTextSx } from 'src/views/pages/data-grid/DataGrid'
+import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
-const Bills = ({ canceled }) => {
+const Bills = ({ closed }) => {
     // ** States
-    const bills = useSelector(state => state.sales.bills.data)
+    const bills = useSelector(state => state.sales.bills[closed ? 'closed' : closed === false ? 'open' : 'canceled'].data)
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
@@ -28,7 +28,7 @@ const Bills = ({ canceled }) => {
     const dispatch = useDispatch()
 
     useEffect(() => {
-        dispatch(loadBills())
+        dispatch(loadBills(closed))
     }, [])
 
     const handleDeleteCustomerGroup = (/*{ payload, response }*/) => {
@@ -61,46 +61,62 @@ const Bills = ({ canceled }) => {
 
     const columns = [
         {
-            flex: 0.1,
-            minWidth: 50,
-            headerName: '',
-            sortable: false,
-            field: 'none',
-            renderCell: ({ api, row }) => (
-                <Typography variant='body2' sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                    {(api.getRowIndexRelativeToVisibleRows(row.id) || 0) + 1 + paginationModel.pageSize * paginationModel.page}
-                </Typography>
+            flex: 0.5,
+            headerName: t('dt_b_id'),
+            field: 'id',
+            renderCell: ({ row }) => <Typography>{row.id}</Typography>
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_b_customer'),
+            field: 'customer_name',
+            renderCell: ({ row }) => (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                    <Typography>{row.customer_name}</Typography>
+                    <Box sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+                        <Icon icon='tabler:phone-call' fontSize={18} />
+                        <Typography variant='subtitle2' sx={{ mx: 1 }}>
+                            {row.contact_number}
+                        </Typography>
+                    </Box>
+                </Box>
             )
         },
         {
             flex: 1,
             minWidth: 120,
-            headerName: t('dt_sg_name'),
-            field: 'name',
-            renderCell: ({ row }) => {
-                const color = row.active ? 'text.primary' : 'error.main'
-                const textDecoration = row.active ? 'none' : 'line-through'
-                return (
-                    <Typography variant='body2' sx={{ color, textDecoration, ...longTextSx }}>
-                        {row.name}
-                    </Typography>
-                )
-            }
+            headerName: t('dt_b_bill_date'),
+            field: 'billing_date',
+            renderCell: ({ row }) => <Typography>{moment}</Typography>
         },
         {
-            flex: 0.5,
-            minWidth: 140,
-            headerName: t('dt_active'),
-            field: 'active',
-            renderCell: ({ row }) => (
-                <CustomChip label={row.active ? t('btn_no') : t('btn_yes')} skin='light' color={row.active ? 'success' : 'error'} />
-            )
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_b_payment'),
+            field: 'cash',
+            renderCell: ({ row }) => <Typography>{row.cash > 0 ? 'Cash' : row.credit_card > 0 ? 'Credit Card' : 'Debit Card'}</Typography>
+        },
+        {
+            flex: 1,
+            minWidth: 120,
+            headerName: t('dt_b_total'),
+            field: 'total',
+            renderCell: ({ row }) => <Typography>{row.total}</Typography>
+        },
+        {
+            flex: 2,
+            minWidth: 120,
+            headerName: t('dt_b_notes'),
+            field: 'notes',
+            renderCell: ({ row }) => <Typography>{row.notes}</Typography>
         },
         {
             flex: 0.5,
             minWidth: 120,
             headerName: t('dt_actions'),
             field: 'actions',
+            sortable: false,
             renderCell: ({ row }) => {
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
@@ -109,13 +125,6 @@ const Bills = ({ canceled }) => {
                                 <Icon icon='tabler:pencil' fontSize={20} />
                             </IconButton>
                         </Tooltip>
-                        {!row.default && (
-                            <Tooltip title={<Trans i18nKey='tt_sg_delete' />}>
-                                <IconButton size='small' color='error' onClick={() => handleConfirmText(row.id)}>
-                                    <Icon icon='tabler:trash' fontSize={20} />
-                                </IconButton>
-                            </Tooltip>
-                        )}
                     </Box>
                 )
             }

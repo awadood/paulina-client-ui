@@ -198,6 +198,13 @@
     "lb_quick_sale": "Quick Sale",
     "lb_opened_bills": "Open Bills",
     "lb_closed_bills": "Canceled Bills",
+    "lb_recent_bills": "Recently Closed Bills",
+    "dt_b_id": "Ref",
+    "dt_b_customer": "Customer",
+    "dt_b_bill_date": "Billing Date",
+    "dt_b_payment": "Payment",
+    "dt_b_total": "Total",
+    "dt_b_notes": "Notes",
 
     "//** ---------------------------------------------- Expenses": "",
 
