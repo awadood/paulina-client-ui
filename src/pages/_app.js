@@ -17,9 +17,6 @@ import 'src/configs/i18n'
 import { defaultACLObj } from 'src/configs/acl'
 import themeConfig from 'src/configs/themeConfig'
 
-// ** Fake-DB Import
-import 'src/@fake-db'
-
 // ** Third Party Import
 import { Toaster } from 'react-hot-toast'
 
@@ -31,7 +28,7 @@ import AuthGuard from 'src/@core/components/auth/AuthGuard'
 import GuestGuard from 'src/@core/components/auth/GuestGuard'
 
 // ** Spinner Import
-import Spinner from 'src/@core/components/spinner'
+import { FallbackSpinner } from 'src/views/pages/feedback'
 
 // ** Contexts
 import { AuthProvider } from 'src/context/AuthContext'
@@ -74,11 +71,11 @@ if (themeConfig.routingLoader) {
 
 const Guard = ({ children, authGuard, guestGuard }) => {
     if (guestGuard) {
-        return <GuestGuard fallback={<Spinner />}>{children}</GuestGuard>
+        return <GuestGuard fallback={<FallbackSpinner />}>{children}</GuestGuard>
     } else if (!guestGuard && !authGuard) {
         return <>{children}</>
     } else {
-        return <AuthGuard fallback={<Spinner />}>{children}</AuthGuard>
+        return <AuthGuard fallback={<FallbackSpinner />}>{children}</AuthGuard>
     }
 }
 
