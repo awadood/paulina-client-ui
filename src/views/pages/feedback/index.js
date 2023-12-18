@@ -11,7 +11,7 @@ export const LoadingWithBackdrop = props => (
     </Backdrop>
 )
 
-export const FallbackSpinner = ({ sx }) => (
+export const FullPageSpinner = ({ sx }) => (
     <Box
         sx={{
             height: '100vh',

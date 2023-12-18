@@ -28,7 +28,7 @@ import AuthGuard from 'src/@core/components/auth/AuthGuard'
 import GuestGuard from 'src/@core/components/auth/GuestGuard'
 
 // ** Spinner Import
-import { FallbackSpinner } from 'src/views/pages/feedback'
+import { FullPageSpinner } from 'src/views/pages/feedback'
 
 // ** Contexts
 import { AuthProvider } from 'src/context/AuthContext'
@@ -71,11 +71,11 @@ if (themeConfig.routingLoader) {
 
 const Guard = ({ children, authGuard, guestGuard }) => {
     if (guestGuard) {
-        return <GuestGuard fallback={<FallbackSpinner />}>{children}</GuestGuard>
+        return <GuestGuard fallback={<FullPageSpinner />}>{children}</GuestGuard>
     } else if (!guestGuard && !authGuard) {
         return <>{children}</>
     } else {
-        return <AuthGuard fallback={<FallbackSpinner />}>{children}</AuthGuard>
+        return <AuthGuard fallback={<FullPageSpinner />}>{children}</AuthGuard>
     }
 }
 

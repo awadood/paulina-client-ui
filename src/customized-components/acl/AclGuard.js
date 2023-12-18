@@ -12,7 +12,7 @@ import { buildAbilityFor } from 'src/configs/acl'
 
 // ** Component Import
 import NotAuthorized from 'src/pages/401'
-import Spinner from 'src/@core/components/spinner'
+import { FullPageSpinner } from 'src/views/pages/feedback'
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 
 // ** Hooks
@@ -42,7 +42,7 @@ const AclGuard = props => {
     if (auth.user && !ability) {
         ability = buildAbilityFor(auth.user.role_name, aclAbilities.subject)
         if (router.route === '/') {
-            return <Spinner />
+            return <FullPageSpinner />
         }
     }
 
@@ -60,7 +60,7 @@ const AclGuard = props => {
     // Check the access of current user and render pages
     if (ability && auth.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
         if (router.route === '/') {
-            return <Spinner />
+            return <FullPageSpinner />
         }
 
         return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
