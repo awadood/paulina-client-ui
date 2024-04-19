@@ -1,7 +1,7 @@
-import { CSRF_COOKIE, LOGIN, LOGOUT, USER_PROFILE } from 'src/store/endpoints'
+import { CSRF_COOKIE, LOGIN, LOGOUT, AUTH_USER } from 'src/store/endpoints'
 
 export default {
-    meEndpoint: USER_PROFILE,
+    meEndpoint: AUTH_USER,
     loginEndpoint: LOGIN,
     logoutEndpoint: LOGOUT,
     csrfCookie: CSRF_COOKIE,

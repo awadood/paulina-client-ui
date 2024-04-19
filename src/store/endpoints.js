@@ -1,7 +1,7 @@
 export const CSRF_COOKIE = '/sanctum/csrf-cookie'
 export const LOGIN = '/login'
 export const LOGOUT = '/logout'
-export const USER_PROFILE = '/api/user/profile'
+export const AUTH_USER = '/api/user'
 
 export const EMPLOYEES = '/api/employees'
 export const DEPARTMENTS = '/api/departments'

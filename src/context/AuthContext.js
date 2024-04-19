@@ -58,16 +58,32 @@ const AuthProvider = ({ children }) => {
             .then(() => {
                 httpClient
                     .post(authConfig.loginEndpoint, params)
-                    .then(async response => {
-                        console.log(response)
-                        const userData = { ...response.data }
-                        setUser(userData)
-                        //i should consider refreshing cookie on cookie expiry if remember_me is checked. Or remove remeber me
-                        window.localStorage.setItem('userData', JSON.stringify(userData))
+                    .then(() => {
+                        httpClient
+                            .get(authConfig.csrfCookie)
+                            .then(() => {
+                                httpClient
+                                    .get(authConfig.meEndpoint)
+                                    .then(async response => {
+                                        const userData = { ...response.data }
+                                        setUser(userData)
+                                        //i should consider refreshing cookie on cookie expiry if
+                                        //remember_me is checked. Or remove remeber me
+                                        window.localStorage.setItem('userData', JSON.stringify(userData))
 
-                        const returnUrl = router.query.returnUrl
-                        const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
-                        router.replace(redirectURL)
+                                        const returnUrl = router.query.returnUrl
+                                        const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
+                                        router.replace(redirectURL)
+                                    })
+                                    .catch(error => {
+                                        console.log(error)
+                                        toast.error('Failed to retrieve user data')
+                                    })
+                            })
+                            .catch(error => {
+                                console.log(error)
+                                toast.error('cookie not found')
+                            })
                     })
                     .catch(error => {
                         if (error.code === 'ERR_NETWORK') toast.error('Server is unavailable')
