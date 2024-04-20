@@ -455,7 +455,7 @@ const BillForm = props => {
                                         )}
                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                         getOptionLabel={option => discounts.find(d => d.id === option.id)?.name || ''}
-                                        onChange={newDiscount => updateItems(null, null, newDiscount, null)}
+                                        onChange={(event, newDiscount) => updateItems(null, null, newDiscount, null)}
                                         renderInput={params => <CustomTextField {...params} label={t('lb_apply_discount')} />}
                                         renderOption={(props, option) => (
                                             <li {...props} key={`disc${option.id}`}>
