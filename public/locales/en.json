@@ -199,6 +199,7 @@
     "lb_opened_bills": "Open Bills",
     "lb_closed_bills": "Canceled Bills",
     "lb_recent_bills": "Recently Closed Bills",
+    "lb_refunds": "Refunds",
     "dt_b_id": "Ref",
     "dt_b_customer": "Customer",
     "dt_b_bill_date": "Billing Date",

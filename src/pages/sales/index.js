@@ -7,7 +7,7 @@ import { Card, Tab } from '@mui/material'
 import { TabList, TabPanel, TabContext } from '@mui/lab'
 
 // ** Source Imports
-import Bills from './Bills'
+import Bills from './bills'
 import QuickSale from './quick-sale'
 import Icon from 'src/@core/components/icon'
 
@@ -23,6 +23,7 @@ const Sales = () => {
                     <Tab value='2' label={t('lb_opened_bills')} icon={<Icon icon='mdi:printer-point-of-sale-edit' />} />
                     <Tab value='3' label={t('lb_closed_bills')} icon={<Icon icon='mdi:printer-point-of-sale-cancel' />} />
                     <Tab value='4' label={t('lb_recent_bills')} icon={<Icon icon='mdi:printer-pos-check' />} />
+                    <Tab value='5' label={t('lb_refunds')} icon={<Icon icon='mdi:cash-refund' />} />
                 </TabList>
                 <TabPanel value='1'>
                     <QuickSale />
@@ -34,6 +35,9 @@ const Sales = () => {
                     <Bills />
                 </TabPanel>
                 <TabPanel value='4' sx={{ p: 0 }}>
+                    <Bills closed={true} />
+                </TabPanel>
+                <TabPanel value='5' sx={{ p: 0 }}>
                     <Bills closed={true} />
                 </TabPanel>
             </TabContext>
