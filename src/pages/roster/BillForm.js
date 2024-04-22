@@ -252,11 +252,12 @@ const BillForm = props => {
         const cash = round(!adjustBalance ? paymentVia.cash - paymentVia.balance : paymentVia.cash)
         const payment = { ...paymentVia, cash, adjust_balance: adjustBalance }
         const { subtotal, pending, total, tax } = { ...summary }
+        console.log(promotions)
         const payload = {
             services,
             products: sold,
             discount,
-            promotion: { total: summary.promotion, promotions },
+            promotion: promotions ? { total: summary.promotion, promotions } : null,
             tax,
             payment,
             subtotal,
