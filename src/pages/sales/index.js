@@ -21,7 +21,7 @@ const Sales = () => {
                 <TabList onChange={(event, newValue) => setActiveTab(newValue)} aria-label='icon tabs'>
                     <Tab value='1' label={t('lb_quick_sale')} icon={<Icon icon='mdi:printer-point-of-sale-plus' />} />
                     <Tab value='2' label={t('lb_opened_bills')} icon={<Icon icon='mdi:printer-point-of-sale-edit' />} />
-                    <Tab value='3' label={t('lb_closed_bills')} icon={<Icon icon='mdi:printer-point-of-sale-cancel' />} />
+                    <Tab value='3' label={t('lb_canceled_bills')} icon={<Icon icon='mdi:printer-point-of-sale-cancel' />} />
                     <Tab value='4' label={t('lb_recent_bills')} icon={<Icon icon='mdi:printer-pos-check' />} />
                     <Tab value='5' label={t('lb_refunds')} icon={<Icon icon='mdi:cash-refund' />} />
                 </TabList>
@@ -38,7 +38,7 @@ const Sales = () => {
                     <Bills closed={true} />
                 </TabPanel>
                 <TabPanel value='5' sx={{ p: 0 }}>
-                    <Bills closed={true} />
+                    <h1>will see</h1>
                 </TabPanel>
             </TabContext>
         </Card>

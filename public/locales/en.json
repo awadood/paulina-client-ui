@@ -197,7 +197,7 @@
 
     "lb_quick_sale": "Quick Sale",
     "lb_opened_bills": "Open Bills",
-    "lb_closed_bills": "Canceled Bills",
+    "lb_canceled_bills": "Canceled Bills",
     "lb_recent_bills": "Recently Closed Bills",
     "lb_refunds": "Refunds",
     "dt_b_id": "Ref",
@@ -206,6 +206,9 @@
     "dt_b_payment": "Payment",
     "dt_b_total": "Total",
     "dt_b_notes": "Notes",
+    "tt_view_bill": "View the bill",
+    "tt_edit_bill": "Edit the bill if any modifications are needed",
+    "tt_close_bill": "Close the bill for further modifications and update the accounts",
 
     "//** ---------------------------------------------- Expenses": "",
 

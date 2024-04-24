@@ -62,12 +62,13 @@ const Bills = ({ closed }) => {
     const columns = [
         {
             flex: 0.5,
+            minWidth: 100,
             headerName: t('dt_b_id'),
             field: 'id',
             renderCell: ({ row }) => <Typography>{row.id}</Typography>
         },
         {
-            flex: 1,
+            flex: 1.5,
             minWidth: 120,
             headerName: t('dt_b_customer'),
             field: 'customer_name',
@@ -88,14 +89,9 @@ const Bills = ({ closed }) => {
             minWidth: 120,
             headerName: t('dt_b_bill_date'),
             field: 'billing_date',
-            renderCell: ({ row }) => <Typography>{moment}</Typography>
-        },
-        {
-            flex: 1,
-            minWidth: 120,
-            headerName: t('dt_b_payment'),
-            field: 'cash',
-            renderCell: ({ row }) => <Typography>{row.cash > 0 ? 'Cash' : row.credit_card > 0 ? 'Credit Card' : 'Debit Card'}</Typography>
+            renderCell: ({ row }) => (
+                <Typography>{`${moment(row.billing_date).format('DD MMM')}, ${moment(row.updated_at).format('h:mm a')}`}</Typography>
+            )
         },
         {
             flex: 1,
@@ -103,33 +99,49 @@ const Bills = ({ closed }) => {
             headerName: t('dt_b_total'),
             field: 'total',
             renderCell: ({ row }) => <Typography>{row.total}</Typography>
-        },
-        {
+        }
+    ]
+    if (undefined === closed) {
+        columns.push({
             flex: 2,
             minWidth: 120,
             headerName: t('dt_b_notes'),
             field: 'notes',
             renderCell: ({ row }) => <Typography>{row.notes}</Typography>
-        },
-        {
-            flex: 0.5,
-            minWidth: 120,
-            headerName: t('dt_actions'),
-            field: 'actions',
-            sortable: false,
-            renderCell: ({ row }) => {
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Tooltip title={<Trans i18nKey='tt_sg_edit' />}>
+        })
+    }
+    columns.push({
+        flex: 0.5,
+        minWidth: 120,
+        headerName: t('dt_actions'),
+        field: 'actions',
+        sortable: false,
+        renderCell: ({ row }) => {
+            return (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Tooltip title={<Trans i18nKey='tt_view_bill' />}>
+                        <IconButton size='small' onClick={() => displayModalForm(row.id)}>
+                            <Icon icon='mdi:file-eye-outline' fontSize={20} />
+                        </IconButton>
+                    </Tooltip>
+                    {closed && (
+                        <Tooltip title={<Trans i18nKey='tt_edit_bill' />}>
                             <IconButton size='small' onClick={() => displayModalForm(row.id)}>
-                                <Icon icon='tabler:pencil' fontSize={20} />
+                                <Icon icon='mdi:invoice-text-edit-outline' fontSize={20} />
                             </IconButton>
                         </Tooltip>
-                    </Box>
-                )
-            }
+                    )}
+                    {closed === false && (
+                        <Tooltip title={<Trans i18nKey='tt_close_bill' />}>
+                            <IconButton size='small' onClick={() => displayModalForm(row.id)}>
+                                <Icon icon='mdi:lock-outline' fontSize={20} />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                </Box>
+            )
         }
-    ]
+    })
 
     return (
         <DataGrid
