@@ -183,7 +183,7 @@
     "lb_debit_card": "Debit Card",
     "lb_credit_card": "Credit Card",
     "lb_what_to_do": "What do you want?",
-    "lb_bill_header": "Bill for {{customer}} ({{contactNumber}})",
+    "lb_bill_header": "Bill for {{customerName}} ({{customerContact}})",
     "lb_item": "Item",
     "lb_quantity": "Quantity",
     "lb_price": "Price",

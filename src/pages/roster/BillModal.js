@@ -15,7 +15,7 @@ const BillModal = props => {
     const { billModal, setBillModal } = { ...props }
 
     return (
-        <Dialog fullScreen open={billModal} onClose={() => setBillModal(false)} TransitionComponent={Up} fullWidth={true}>
+        <Dialog fullScreen open={billModal} onClose={() => setBillModal(false)} TransitionComponent={Up}>
             <DialogTitle>
                 <Typography variant='h5' component='span'>
                     <Trans i18nKey='lb_billing_info' />

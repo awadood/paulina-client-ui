@@ -124,7 +124,7 @@ const Bills = ({ closed }) => {
                             <Icon icon='mdi:file-eye-outline' fontSize={20} />
                         </IconButton>
                     </Tooltip>
-                    {closed && (
+                    {!closed && (
                         <Tooltip title={<Trans i18nKey='tt_edit_bill' />}>
                             <IconButton size='small' onClick={() => displayModalForm(row.id)}>
                                 <Icon icon='mdi:invoice-text-edit-outline' fontSize={20} />

@@ -34,7 +34,7 @@ import moment from 'moment'
 
 // ** Source Import
 import BillModal from './BillModal'
-import BillPreview from './bill/Preview'
+import BillPreviewModal from './bill/Modal'
 import CustomerModal from './CustomerModal'
 // import RefundModal from './RefundModal'
 import ServiceModal from './ServiceModal'
@@ -527,24 +527,13 @@ const EventModal = props => {
                 }}
             />
 
-            <Dialog fullScreen open={previewModal} onClose={() => setPreviewModal(false)} TransitionComponent={Up} fullWidth={true}>
-                <DialogTitle>
-                    <Typography variant='h5' component='span'>
-                        {t('lb_bill_header', { customer: selectedEvent.customer_name, contactNumber: selectedEvent.contact_number })}
-                    </Typography>
-                    <IconButton
-                        aria-label='close'
-                        onClick={() => setPreviewModal(false)}
-                        sx={{ top: 8, right: 10, position: 'absolute', color: 'grey.500' }}
-                    >
-                        <Icon icon='tabler:x' />
-                    </IconButton>
-                </DialogTitle>
-
-                <DialogContent>
-                    <BillPreview billId={selectedEvent.bill_id} />
-                </DialogContent>
-            </Dialog>
+            <BillPreviewModal
+                formModal={previewModal}
+                setFormModal={setPreviewModal}
+                billId={selectedEvent.bill_id}
+                customerName={selectedEvent.customer_name}
+                customerContact={selectedEvent.contact_number}
+            />
 
             {/* <RefundModal refundModal={refundModal} setRefundModal={setRefundModal} booking={selectedEvent} /> */}
         </>
