@@ -13,6 +13,7 @@ import withReactContent from 'sweetalert2-react-content'
 import moment from 'moment'
 
 // ** Source Imports
+import BillPreviewModal from 'src/pages/roster/bill/Modal'
 import Icon from 'src/@core/components/icon'
 import { loadBills } from 'src/store/app/sales'
 import { filterData } from 'src/utility/Utils'
@@ -23,6 +24,8 @@ const Bills = ({ closed }) => {
     const bills = useSelector(state => state.sales.bills[closed ? 'closed' : closed === false ? 'open' : 'canceled'].data)
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
+    const [previewModal, setPreviewModal] = useState(false)
+    const [previewProps, setPreviewProps] = useState({ billId: null, customerName: null, customerContact: null })
     const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
     const { t } = useTranslation()
     const dispatch = useDispatch()
@@ -49,6 +52,11 @@ const Bills = ({ closed }) => {
                 dispatch(deleteCustomerGroup(customerGroupId, handleDeleteCustomerGroup))
             }
         })
+    }
+
+    const previewBill = bill => {
+        setPreviewProps({ billId: bill.id, customerName: bill.customer_name, customerContact: bill.contact_number })
+        setPreviewModal(true)
     }
 
     const displayModalForm = customerGroupId => {
@@ -120,7 +128,7 @@ const Bills = ({ closed }) => {
             return (
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
                     <Tooltip title={<Trans i18nKey='tt_view_bill' />}>
-                        <IconButton size='small' onClick={() => displayModalForm(row.id)}>
+                        <IconButton size='small' onClick={() => previewBill(row)}>
                             <Icon icon='mdi:file-eye-outline' fontSize={20} />
                         </IconButton>
                     </Tooltip>
@@ -144,17 +152,21 @@ const Bills = ({ closed }) => {
     })
 
     return (
-        <DataGrid
-            columns={columns}
-            rows={searchValue.length ? filteredData : bills}
-            paginationModel={paginationModel}
-            setPaginationModel={setPaginationModel}
-            toolbar={{
-                value: searchValue,
-                clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
-                onChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
-            }}
-        />
+        <>
+            <DataGrid
+                columns={columns}
+                rows={searchValue.length ? filteredData : bills}
+                paginationModel={paginationModel}
+                setPaginationModel={setPaginationModel}
+                toolbar={{
+                    value: searchValue,
+                    clearSearch: () => filterData(data, '', setSearchValue, setFilteredData),
+                    onChange: event => filterData(data, event.target.value, setSearchValue, setFilteredData)
+                }}
+            />
+
+            <BillPreviewModal formModal={previewModal} setFormModal={setPreviewModal} {...previewProps} />
+        </>
     )
 }
 
