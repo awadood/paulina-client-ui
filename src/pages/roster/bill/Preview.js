@@ -1,6 +1,7 @@
 // ** React Imports
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import { Margin, usePDF } from 'react-to-pdf'
@@ -9,12 +10,10 @@ import moment from 'moment'
 // ** MUI Imports
 import {
     Alert,
-    Backdrop,
     Box,
     Button,
     Card,
     CardContent,
-    CircularProgress,
     Divider,
     Grid,
     Table,
@@ -32,10 +31,10 @@ import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
-import BillCancel from './Cancel'
 import Icon from 'src/@core/components/icon'
-import { findBill } from 'src/store/app/agenda'
+import { cancelBill, findBill } from 'src/store/app/agenda'
 import LoadingSm from 'src/views/pages/feedback'
+import CancelBillDialog from 'src/views/pages/dialogs/SingleInput'
 
 const MUITableCell = styled(TableCell)(({ theme }) => ({
     borderBottom: 0,
@@ -122,7 +121,25 @@ const BillPreview = props => {
             {loading && <LoadingSm />}
             {!loading && (
                 <Grid container spacing={6}>
-                    <BillCancel bill={bill} formModal={cancelModal} setFormModal={setCancelModal} />
+                    <CancelBillDialog
+                        titleKey='lb_cancel_bill'
+                        subtitleKey='lb_cancel_bill_desc'
+                        inputLabelKey='lb_cancel_reason'
+                        inputPlaceholderKey='ph_cancel_reason'
+                        submitButtonLabel='btn_ok'
+                        formModal={cancelModal}
+                        setFormModal={setCancelModal}
+                        handleSubmit={(input, setSubmitting, setErrors) => {
+                            const successHandler = ({ response }) => {
+                                if (response) toast.success(t(`Bill has been successfully canceled`))
+                                setCancelModal(false)
+                                setSubmitting(false)
+                            }
+                            const errorHandler = ({ error }) => error && error.status === 422 && setErrors(error.data.errors)
+
+                            dispatch(cancelBill({ reason: input, id: bill['id'] }, successHandler, errorHandler))
+                        }}
+                    />
 
                     <Grid item xl={9} md={8} xs={12}>
                         <Card ref={targetRef}>
