@@ -40,13 +40,15 @@ const SalesSlice = createSlice({
         openBillsReceived: (sales, action) => {
             sales.bills.open.data = action.payload.responseData
             sales.bills.open.lastFetch = Date.now()
-        }
+        },
+
+        billCanceled: (sales, action) => {}
     }
 })
 
 export default SalesSlice.reducer
 
-export const { canceledBillsReceived, closedBillsReceived, openBillsReceived } = SalesSlice.actions
+export const { canceledBillsReceived, closedBillsReceived, openBillsReceived, billCanceled } = SalesSlice.actions
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +63,41 @@ export const loadBills = (isClosed, successHandler, errorHandler) => (dispatch, 
         apiCallBegan({
             url,
             onSuccess: { actions: [action.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const createBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS}`,
+            method: 'post',
+            data: payload,
+            onSuccess: { callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const cancelBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS_CANCEL}/${payload.id}`,
+            method: 'post',
+            data: { reason: payload.reason },
+            onSuccess: { actions: [billCanceled.type], callback: successHandler },
+            onError: { callback: errorHandler }
+        })
+    )
+}
+
+export const findBill = (billId, successHandler, errorHandler) => (dispatch, getState) => {
+    dispatch(
+        apiCallBegan({
+            url: `${BILLS}/${billId}`,
+            method: 'get',
+            onSuccess: { callback: successHandler },
             onError: { callback: errorHandler }
         })
     )

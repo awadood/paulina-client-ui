@@ -11,7 +11,7 @@ import { Box, Button, Dialog, DialogActions, DialogContent, FormHelperText, Grid
 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
-import { cancelBill } from 'src/store/app/agenda'
+import { cancelBill } from 'src/store/app/sales'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Up from 'src/views/pages/transition'
 import CustomCloseButton from 'src/views/pages/misc/CloseButton'

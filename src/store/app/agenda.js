@@ -259,41 +259,6 @@ export const calculatePromotion = (payload, successHandler, errorHandler) => (di
     )
 }
 
-export const createBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS}`,
-            method: 'post',
-            data: payload,
-            onSuccess: { callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const cancelBill = (payload, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS_CANCEL}/${payload.id}`,
-            method: 'post',
-            data: { reason: payload.reason },
-            onSuccess: { callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
-export const findBill = (billId, successHandler, errorHandler) => (dispatch, getState) => {
-    dispatch(
-        apiCallBegan({
-            url: `${BILLS}/${billId}`,
-            method: 'get',
-            onSuccess: { callback: successHandler },
-            onError: { callback: errorHandler }
-        })
-    )
-}
-
 export const refundBooking = (payload, successHandler, errorHandler) => (dispatch, getState) => {
     dispatch(
         apiCallBegan({

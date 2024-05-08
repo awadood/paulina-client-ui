@@ -39,17 +39,10 @@ import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import Repeater from 'src/@core/components/repeater'
-import {
-    calculatePromotion,
-    createBill,
-    loadBillableBookings,
-    loadResources,
-    findBill,
-    loadEvents,
-    updateBookingState
-} from 'src/store/app/agenda'
+import { calculatePromotion, loadBillableBookings, loadResources, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
+import { createBill, findBill } from 'src/store/app/sales'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 
 const RepeaterWrapper = styled(CardContent)(({ theme }) => ({

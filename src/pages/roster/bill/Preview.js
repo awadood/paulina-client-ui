@@ -32,7 +32,7 @@ import withReactContent from 'sweetalert2-react-content'
 
 // ** Source Imports
 import Icon from 'src/@core/components/icon'
-import { cancelBill, findBill } from 'src/store/app/agenda'
+import { cancelBill, findBill } from 'src/store/app/sales'
 import LoadingSm from 'src/views/pages/feedback'
 import CancelBillDialog from 'src/views/pages/dialogs/SingleInput'
 
@@ -126,7 +126,7 @@ const BillPreview = props => {
                         subtitleKey='lb_cancel_bill_desc'
                         inputLabelKey='lb_cancel_reason'
                         inputPlaceholderKey='ph_cancel_reason'
-                        submitButtonLabel='btn_ok'
+                        submitButtonLabel='btn_save'
                         formModal={cancelModal}
                         setFormModal={setCancelModal}
                         handleSubmit={(input, setSubmitting, setErrors) => {
