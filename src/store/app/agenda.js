@@ -3,10 +3,8 @@ import moment from 'moment'
 
 import { apiCallBegan } from 'src/store/app/api'
 import {
-    BILLS,
     BILLS_BILLABLES,
     BILLS_CALC_PROMOTION,
-    BILLS_CANCEL,
     BILLS_REFUND,
     BOOKINGS,
     BOOKINGS_STATE,

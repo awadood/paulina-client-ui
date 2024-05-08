@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import moment from 'moment'
 
 import { apiCallBegan } from 'src/store/app/api'
-import { BILLS, BILLS_OPEN, BILLS_CANCELED, BILLS_RECENT } from 'src/store/endpoints'
+import { BILLS, BILLS_OPEN, BILLS_CANCEL, BILLS_CANCELED, BILLS_RECENT } from 'src/store/endpoints'
 
 const SalesSlice = createSlice({
     name: 'sales',
@@ -42,7 +42,15 @@ const SalesSlice = createSlice({
             sales.bills.open.lastFetch = Date.now()
         },
 
-        billCanceled: (sales, action) => {}
+        billCanceled: (sales, action) => {
+            sales.bills.canceled.data = [{ ...action.payload.responseData }, ...JSON.parse(JSON.stringify(sales.bills.canceled.data))]
+            const openBills = JSON.parse(JSON.stringify(sales.bills.open.data))
+            const index = openBills.findIndex(bill => bill.id === action.payload.responseData.id)
+            if (index >= 0) {
+                openBills.splice(index, 1) //remove from open bills
+                sales.bills.open.data = [...openBills]
+            }
+        }
     }
 })
 

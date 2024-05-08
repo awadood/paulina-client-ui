@@ -131,7 +131,10 @@ const BillPreview = props => {
                         setFormModal={setCancelModal}
                         handleSubmit={(input, setSubmitting, setErrors) => {
                             const successHandler = ({ response }) => {
-                                if (response) toast.success(t(`Bill has been successfully canceled`))
+                                if (response) {
+                                    toast.success(t(`Bill has been successfully canceled`))
+                                    setBill(response.data)
+                                }
                                 setCancelModal(false)
                                 setSubmitting(false)
                             }
@@ -333,6 +336,7 @@ const BillPreview = props => {
                                     color='primary'
                                     variant='outlined'
                                     onClick={handleConfirm}
+                                    disabled={bill?.is_canceled}
                                 >
                                     <Icon fontSize='1.125rem' icon='tabler:address-book-off' />
                                     <Trans i18nKey='btn_cancel' />
