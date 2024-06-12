@@ -1,5 +1,5 @@
-import moment from 'moment'
 import toast from 'react-hot-toast'
+import { differenceInMinutes } from 'date-fns'
 
 import authConfig from 'src/configs/auth'
 import { apiCallBegan, apiCallSuccess, apiCallFailed } from 'src/store/app/api'
@@ -18,10 +18,10 @@ const ApiMiddleware = ({ dispatch }) => (next) => async (action) => {
     if (action.type !== apiCallBegan.type) return next(action)
 
     const { url, method, data, onStart, onSuccess, onError, lastFetch } = action.payload
-
+    
     // do nothing if the data is already cached
     if (lastFetch) {
-        const difference = moment().diff(moment(lastFetch), "minutes")
+        const difference = differenceInMinutes(Date.now(), lastFetch)
         if (difference < parseInt(process.env.CACHE_TIMEOUT ?? 0)) {
             next(action)
             dispatch(apiCallSuccess([]))

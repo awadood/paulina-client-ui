@@ -5,7 +5,7 @@ import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch } from 'react-redux'
 import { Margin, usePDF } from 'react-to-pdf'
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 
 // ** MUI Imports
 import {
@@ -183,7 +183,11 @@ const BillPreview = props => {
                                                         <MUITableCell>
                                                             {bill && (
                                                                 <Typography sx={{ fontWeight: 500, color: 'text.secondary' }}>
-                                                                    {moment(bill['billing_date'], 'YYYY-MM-DD').format('MMM D, YYYY')}
+                                                                    {format(
+                                                                        parse(bill['billing_date'], 'yyyy-MM-dd', new Date()),
+                                                                        'MMM d, yyyy',
+                                                                        new Date()
+                                                                    )}
                                                                 </Typography>
                                                             )}
                                                         </MUITableCell>

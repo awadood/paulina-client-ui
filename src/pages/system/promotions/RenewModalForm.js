@@ -10,7 +10,7 @@ import * as yup from 'yup'
 import { Button, Dialog, DialogTitle, DialogContent, DialogActions, FormControl, FormHelperText, Grid } from '@mui/material'
 
 // ** Extensions Imports
-import moment from 'moment'
+import { format } from 'date-fns'
 
 // ** Source Import
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
@@ -46,8 +46,8 @@ const RenewModalForm = ({ formModal, setFormModal, promotionId }) => {
             }
             const payload = {
                 id: promotionId,
-                from_date: moment(values.from_date).format('YYYY-MM-DD 00:00:00'),
-                to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
+                from_date: format(values.from_date, "yyyy-MM-dd 00:00:00'", new Date()),
+                to_date: format(values.to_date, "yyyy-MM-dd 23:59:59'", new Date()),
                 patch: 'renew'
             }
 

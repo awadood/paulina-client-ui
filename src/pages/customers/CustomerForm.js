@@ -7,14 +7,13 @@ import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 
 // ** MUI Imports
 import {
     Button,
     CardActions,
     CardContent,
-    Divider,
     FormControl,
     FormControlLabel,
     FormHelperText,
@@ -77,7 +76,7 @@ const CustomerForm = ({ customer, callback }) => {
                 contact_number: customer.contact_number,
                 email: customer.email || '',
                 profession: customer.profession || '',
-                dob: customer.dob ? moment(customer.dob, 'YYYY-MM-DD').toDate() : '',
+                dob: customer.dob ? parse(customer.dob, 'yyyy-MM-dd', new Date()) : '',
                 nationality: customer.nationality || '',
                 booking_allowed: customer.booking_allowed || false,
                 conditions: customer.conditions || '',
@@ -103,7 +102,7 @@ const CustomerForm = ({ customer, callback }) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const payload = { ...values }
-            payload.dob = values.dob[0] ? moment(values.dob[0]).format('YYYY-MM-DD') : null
+            payload.dob = values.dob[0] ? format(values.dob[0], "yyyy-MM-dd'", new Date()) : null
             payload.contact_number = `${values.contact_number}` //converting number to string
 
             const handleValidationErrors = ({ /*payload,*/ error }) => setErrors(error.status === 422 ? error.data.errors : {})

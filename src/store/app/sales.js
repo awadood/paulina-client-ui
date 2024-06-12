@@ -1,5 +1,4 @@
 import { createSlice } from '@reduxjs/toolkit'
-import moment from 'moment'
 
 import { apiCallBegan } from 'src/store/app/api'
 import { BILLS, BILLS_OPEN, BILLS_CANCEL, BILLS_CANCELED, BILLS_RECENT } from 'src/store/endpoints'

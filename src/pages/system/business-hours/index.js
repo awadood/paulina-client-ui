@@ -3,13 +3,13 @@ import Link from 'next/link'
 import { Fragment, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
-import { connect } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 // ** MUI Imports
 import { Box, Card, IconButton, LinearProgress, Typography, Tooltip } from '@mui/material'
 
 // ** Extensions Imports
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
@@ -22,15 +22,18 @@ import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
 import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
-const BusinessHours = props => {
+const BusinessHours = () => {
     // ** States
+    const schedules = useSelector(state => state.schedules.data)
+    const api = useSelector(state => state.api)
+    const dispatch = useDispatch()
     const { t } = useTranslation()
     const [searchValue, setSearchValue] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ pageSize: 10, page: 0 })
+    const [paginationModel, setPaginationModel] = useState({ pageSize: 7, page: 0 })
 
     useEffect(() => {
-        props.loadSchedules()
+        dispatch(loadSchedules())
     }, [])
 
     const handleDeletedSchedule = (/*{ payload, response }*/) => {
@@ -48,7 +51,7 @@ const BusinessHours = props => {
             confirmButtonText: t('btn_delete')
         }).then(function (result) {
             if (result.value) {
-                props.deleteSchedule(scheduleId, handleDeletedSchedule)
+                dispatch(deleteSchedule(scheduleId, handleDeletedSchedule))
             }
         })
     }
@@ -76,13 +79,17 @@ const BusinessHours = props => {
                     <Typography variant='body2' sx={{ color: 'text.primary' }}>
                         {row.title}
                     </Typography>
-                    {row.work_hours.map((hours, index) => (
+                    {row.work_hours?.map((hours, index) => (
                         <Box key={`wh_${index}`} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'start', color: 'secondary' }}>
-                            <Typography variant='body2'>{moment(hours.start_time, 'HH:mm:ss').format('HH:mm')}</Typography>
+                            <Typography variant='body2'>
+                                {format(parse(hours.start_time, 'HH:mm:ss', new Date()), 'HH:mm', new Date())}
+                            </Typography>
                             <Typography variant='body2' sx={{ mx: 1 }}>
                                 {t('lb_to')}
                             </Typography>
-                            <Typography variant='body2'>{moment(hours.end_time, 'HH:mm:ss').format('HH:mm')}</Typography>
+                            <Typography variant='body2'>
+                                {format(parse(hours.end_time, 'HH:mm:ss', new Date()), 'HH:mm', new Date())}
+                            </Typography>
                         </Box>
                     ))}
                 </Box>
@@ -176,18 +183,18 @@ const BusinessHours = props => {
             <Breadcrumbs title={t('system_schedules')} links={[{ title: t('system'), href: ROUTE_SYSTEM }]} />
 
             <Card>
-                {props.api.loading && <LinearProgress />}
+                {api.loading && <LinearProgress />}
                 <DataGrid
                     columns={columns}
-                    rows={searchValue.length ? filteredData : props.schedules}
+                    rows={searchValue.length ? filteredData : schedules}
                     rowHeight={72}
                     paginationModel={paginationModel}
                     setPaginationModel={setPaginationModel}
                     toolbar={{
                         value: searchValue,
                         buttons: [{ label: t('btn_new_schedule'), icon: 'ic:baseline-plus', href: `${ROUTE_SYSTEM_SCHEDULES}/${0}` }],
-                        clearSearch: () => filterData(props.schedules, '', setSearchValue, setFilteredData),
-                        onChange: event => filterData(props.schedules, event.target.value, setSearchValue, setFilteredData)
+                        clearSearch: () => filterData(schedules, '', setSearchValue, setFilteredData),
+                        onChange: event => filterData(schedules, event.target.value, setSearchValue, setFilteredData)
                     }}
                 />
             </Card>
@@ -195,14 +202,4 @@ const BusinessHours = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    schedules: state.schedules.data,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    loadSchedules: () => dispatch(loadSchedules()),
-    deleteSchedule: (scheduleId, callback) => dispatch(deleteSchedule(scheduleId, callback))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(BusinessHours)
+export default BusinessHours

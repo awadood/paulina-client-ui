@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit'
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 
 import { apiCallBegan } from 'src/store/app/api'
 import {
@@ -13,7 +13,7 @@ import {
     SPECIALISTS
 } from 'src/store/endpoints'
 
-const DATETIME_FORMAT = 'YYYY-MM-DD HH:mm:ss'
+const DATETIME_FORMAT = 'yyyy-MM-dd HH:mm:ss'
 
 const agendaSlice = createSlice({
     name: 'agenda',
@@ -57,8 +57,8 @@ const agendaSlice = createSlice({
             const updatedEvents = action.payload.responseData.map(event => {
                 return {
                     ...event,
-                    start_time: moment(`${event.agenda_date} ${event.start_time}`, DATETIME_FORMAT).toDate(),
-                    end_time: moment(`${event.agenda_date} ${event.end_time}`, DATETIME_FORMAT).toDate()
+                    start_time: parse(`${event.agenda_date} ${event.start_time}`, DATETIME_FORMAT, new Date()),
+                    end_time: parse(`${event.agenda_date} ${event.end_time}`, DATETIME_FORMAT, new Date())
                 }
             })
             agenda.events.data = updatedEvents
@@ -70,8 +70,8 @@ const agendaSlice = createSlice({
             const end = action.payload.responseData.end_time
             agenda.events.data.push({
                 ...action.payload.responseData,
-                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
-                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
+                start_time: parse(`${agendaDate} ${start}`, DATETIME_FORMAT, new Date()),
+                end_time: parse(`${agendaDate} ${end}`, DATETIME_FORMAT, new Date())
             })
         },
 
@@ -85,8 +85,8 @@ const agendaSlice = createSlice({
             const end = action.payload.responseData.end_time
             agenda.events.data[index] = {
                 ...action.payload.responseData,
-                start_time: moment(`${agendaDate} ${start}`, DATETIME_FORMAT).toDate(),
-                end_time: moment(`${agendaDate} ${end}`, DATETIME_FORMAT).toDate()
+                start_time: parse(`${agendaDate} ${start}`, DATETIME_FORMAT, new Date()),
+                end_time: parse(`${agendaDate} ${end}`, DATETIME_FORMAT, new Date())
             }
         },
 

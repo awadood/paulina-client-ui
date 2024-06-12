@@ -10,7 +10,7 @@ import { Box, IconButton, Tooltip, Typography } from '@mui/material'
 // ** Extensions Imports
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 
 // ** Source Imports
 import BillPreviewModal from 'src/pages/roster/bill/Modal'
@@ -98,7 +98,13 @@ const Bills = ({ closed }) => {
             headerName: t('dt_b_bill_date'),
             field: 'billing_date',
             renderCell: ({ row }) => (
-                <Typography>{`${moment(row.billing_date).format('DD MMM')}, ${moment(row.updated_at).format('h:mm a')}`}</Typography>
+                <Typography>
+                    {`${format(parse(row.billing_date, 'yyyy-MM-dd', new Date()), 'dd MMM', new Date())}, ${format(
+                        parse(row.updated_at, 'yyyy-MM-dd hh:mm:ss', new Date()),
+                        'h:mm a',
+                        new Date()
+                    )}`}
+                </Typography>
             )
         },
         {

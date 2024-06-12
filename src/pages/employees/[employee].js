@@ -5,9 +5,10 @@ import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
 import { connect } from 'react-redux'
 import toast from 'react-hot-toast'
-import { useFormik } from 'formik'
-import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
+import { useFormik } from 'formik'
+import { format, parse } from 'date-fns'
+import * as yup from 'yup'
 
 // ** MUI Imports
 import {
@@ -27,9 +28,6 @@ import {
     Select,
     TextField
 } from '@mui/material'
-
-// ** Extensions Imports
-import moment from 'moment'
 
 // ** Source Import
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
@@ -86,13 +84,13 @@ const EmployeeForm = props => {
                 legal_name: employee.legal_name,
                 calling_name: employee.calling_name || '',
                 legal_designation: employee.legal_designation || '',
-                dob: employee.dob ? moment(employee.dob, 'YYYY-MM-DD').toDate() : '',
+                dob: employee.dob ? parse(employee.dob, 'yyyy-MM-dd', new Date()) : '',
                 nationality: employee.nationality || '',
                 contact_number: employee.contact_number,
                 has_dependants: employee.has_dependants || '',
                 employee_number: employee.employee_number || '',
-                joining_date: employee.joining_date ? moment(employee.joining_date, 'YYYY-MM-DD').toDate() : '',
-                termination_date: employee.termination_date ? moment(employee.termination_date, 'YYYY-MM-DD').toDate() : '',
+                joining_date: employee.joining_date ? parse(employee.joining_date, 'yyyy-MM-dd', new Date()) : '',
+                termination_date: employee.termination_date ? parse(employee.termination_date, 'yyyy-MM-dd', new Date()) : '',
                 termination_reason: employee.termination_reason || '',
                 email: employee.email || '',
                 address: employee.address || '',
@@ -142,9 +140,9 @@ const EmployeeForm = props => {
         }),
         onSubmit: (values, { setErrors, setSubmitting }) => {
             const formData = { ...values }
-            formData.joining_date = values.joining_date ? moment(values.joining_date).format('YYYY-MM-DD') : null
-            formData.dob = values.dob ? moment(values.dob).format('YYYY-MM-DD') : null
-            formData.termination_date = values.termination_date ? moment(values.termination_date).format('YYYY-MM-DD') : null
+            formData.joining_date = values.joining_date ? format(values.joining_date, 'yyyy-MM-dd', new Date()) : null
+            formData.dob = values.dob ? format(values.dob, 'yyyy-MM-dd', new Date()) : null
+            formData.termination_date = values.termination_date ? format(values.termination_date, 'yyyy-MM-dd', new Date()) : null
 
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) {

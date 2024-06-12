@@ -6,6 +6,7 @@ import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
+import { addMinutes, format } from 'date-fns'
 
 // ** MUI Imports
 import {
@@ -28,9 +29,6 @@ import {
     ToggleButtonGroup,
     Typography
 } from '@mui/material'
-
-// ** Extensions Imports
-import moment from 'moment'
 
 // ** Source Import
 import BillModal from './BillModal'
@@ -101,11 +99,11 @@ const EventModal = props => {
             service_id: yup.number().positive('Required').required()
         }),
         onSubmit: (values, { setErrors, setSubmitting }) => {
-            const startTime = moment(Array.isArray(values.start_time) ? values.start_time[0] : values.start_time)
+            const startTime = Array.isArray(values.start_time) ? values.start_time[0] : values.start_time
             const payload = {
                 ...values,
-                start_time: startTime.format('HH:mm:ss'),
-                end_time: startTime.add(values.reserved_duration, 'minutes').format('HH:mm:ss'),
+                start_time: format(startTime, 'HH:mm:ss', new Date()),
+                end_time: format(addMinutes(startTime, values.reserved_duration), 'HH:mm:ss', new Date()),
                 id: values.id || null,
                 current_state: values.id ? values.current_state : null
             }
@@ -124,7 +122,7 @@ const EventModal = props => {
             if (
                 selectedEvent.service_id === payload.service_id &&
                 selectedEvent.reserved_duration === payload.reserved_duration &&
-                moment(selectedEvent.start_time).format('HH:mm:ss') === payload.start_time &&
+                format(selectedEvent.start_time, 'HH:mm:ss', new Date()) === payload.start_time &&
                 selectedEvent.conditions === payload.conditions &&
                 selectedEvent.walked_in === payload.walked_in &&
                 selectedEvent.employee_preferred === payload.employee_preferred

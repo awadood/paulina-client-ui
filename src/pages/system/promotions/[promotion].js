@@ -1,13 +1,13 @@
 // ** React Imports
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import DatePicker from 'react-datepicker'
 import { useFormik } from 'formik'
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 import * as yup from 'yup'
 
 // ** MUI Imports
@@ -82,8 +82,8 @@ const PromotionForm = () => {
             setFormikInitialValues({
                 id: promotion.id,
                 description: promotion.description,
-                from_date: moment(promotion.from_date).toDate(),
-                to_date: moment(promotion.to_date).toDate()
+                from_date: parse(promotion.from_date, 'yyyy-MM-dd', new Date()),
+                to_date: parse(promotion.to_date, 'yyyy-MM-dd', new Date())
             })
             setRules(util.transformDataForUI(promotion.rules_serialized, data))
         }
@@ -102,8 +102,8 @@ const PromotionForm = () => {
         onSubmit: (values, { setErrors }) => {
             const payload = {
                 ...values,
-                from_date: moment(values.from_date).format('YYYY-MM-DD 00:00:00'),
-                to_date: moment(values.to_date).format('YYYY-MM-DD 23:59:59'),
+                from_date: format(values.from_date, "yyyy-MM-dd 00:00:00'", new Date()),
+                to_date: format(values.to_date, "yyyy-MM-dd 23:59:59'", new Date()),
                 rules_serialized: util.transformDataForBE(rules, data)
             }
 

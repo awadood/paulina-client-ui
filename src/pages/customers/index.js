@@ -36,7 +36,7 @@ const CustomTextFieldStyled = styled(TextField)(({ theme }) => ({
     }
 }))
 
-const Customers = props => {
+const Customers = () => {
     // ** States
     const api = useSelector(state => state.api)
     const [searchValue, setSearchValue] = useState('')

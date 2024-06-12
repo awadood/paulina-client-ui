@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { Box, Card, IconButton, Tooltip, Typography } from '@mui/material'
 
 // ** Extensions Imports
-import moment from 'moment'
+import { format, parse } from 'date-fns'
 import Swal from 'sweetalert2'
 import withReactContent from 'sweetalert2-react-content'
 
@@ -95,7 +95,7 @@ const Promotions = () => {
             field: 'from_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {moment(row.from_date, 'YYYY-MM-DD').format('MMM DD, YYYY')}
+                    {format(parse(row.from_date, 'yyyy-MM-dd', new Date()), 'MMM dd, yyyy', new Date())}
                 </Typography>
             )
         },
@@ -106,7 +106,7 @@ const Promotions = () => {
             field: 'to_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {moment(row.to_date, 'YYYY-MM-DD').format('MMM DD, YYYY')}
+                    {format(parse(row.to_date, 'yyyy-MM-dd', new Date()), 'MMM dd, yyyy', new Date())}
                 </Typography>
             )
         },

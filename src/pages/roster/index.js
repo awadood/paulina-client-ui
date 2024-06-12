@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
 // ** Extensions Imports
-import moment from 'moment'
-import { Calendar, Views, momentLocalizer } from 'react-big-calendar'
+import { differenceInMinutes, format, getDay, isAfter, parse, startOfHour, startOfWeek, subMinutes } from 'date-fns'
+import { enUS } from 'date-fns/locale'
+import { Calendar, Views, dateFnsLocalizer } from 'react-big-calendar'
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 
 //** Source Imports
@@ -32,21 +33,23 @@ const Roster = () => {
     const schedule = useSelector(state => state.agenda.schedule)
     const timeSlotLength = useSelector(state => state.auth.user.config.TIME_SLOT_LENGTH)
     const [view, setView] = useState(Views.DAY)
-    const [date, setDate] = useState(moment().toDate())
+    const [date, setDate] = useState(new Date())
     const [selectedEvent, setSelectedEvent] = useState({ ...blankBooking })
     const [formModal, setFormModal] = useState(false)
     const onView = useCallback(newView => setView(newView), [setView])
     const onNavigate = useCallback(newDate => setDate(newDate), [setDate])
     const dispatch = useDispatch()
+    const locales = { 'en-US': enUS }
+    const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales })
     const formats = useMemo(
         () => ({
-            dayHeaderFormat: aDate => moment(aDate).format('dddd MMM Do'),
-            agendaHeaderFormat: ({ start, end }) => moment(start).format('MMM Do') + ' - ' + moment(end).format('MMM Do')
+            dayHeaderFormat: aDate => format(aDate, 'EEEE MMM do', new Date()),
+            agendaHeaderFormat: ({ start, end }) => format(start, 'MMM do', new Date()) + ' - ' + format(end, 'MMM Do', new Date())
         }),
         []
     )
 
-    const now = (moment().isAfter(moment('01:00', 'hh:mm')) ? moment().subtract(45, 'minutes') : moment().startOf('hour')).toDate()
+    const now = isAfter(new Date(), parse('01:00', 'HH:mm', new Date())) ? subMinutes(new Date(), 45) : startOfHour(new Date())
 
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = event => (view === 'day' ? { className: eventClassName[event.current_state] || {} } : {})
@@ -55,10 +58,10 @@ const Roster = () => {
     const handleSlotSelect = slotInfo => {
         const eventInfo = {
             ...blankBooking,
-            agenda_date: moment(date).format(DATE_FORMAT),
+            agenda_date: format(date, DATE_FORMAT, new Date()),
             start_time: slotInfo.start,
             end_time: slotInfo.end,
-            reserved_duration: moment(slotInfo.end).diff(moment(slotInfo.start), 'minutes'),
+            reserved_duration: differenceInMinutes(slotInfo.end, slotInfo.start),
             employee_id: slotInfo.resourceId,
             employee_name: resources.find(resource => resource.id === slotInfo.resourceId)?.name || ''
         }
@@ -76,9 +79,9 @@ const Roster = () => {
     const handleResizeAndDrop = resizeAndDropEvent => {
         const updatedData = {
             employee_id: resizeAndDropEvent.resourceId,
-            start_time: moment(resizeAndDropEvent.start).format('HH:mm:ss'),
-            end_time: moment(resizeAndDropEvent.end).format('HH:mm:ss'),
-            reserved_duration: moment(resizeAndDropEvent.end).diff(moment(resizeAndDropEvent.start), 'minutes')
+            start_time: format(resizeAndDropEvent.start, 'HH:mm:ss', new Date()),
+            end_time: format(resizeAndDropEvent.end, 'HH:mm:ss', new Date()),
+            reserved_duration: differenceInMinutes(resizeAndDropEvent.end, resizeAndDropEvent.start)
         }
 
         dispatch(updateSlotAndResource(resizeAndDropEvent.event.id, updatedData))
@@ -88,8 +91,8 @@ const Roster = () => {
     useEffect(() => {
         dispatch(loadUserConfig())
         dispatch(loadResources())
-        dispatch(loadEvents(moment(date).format(DATE_FORMAT)))
-        dispatch(loadSchedule(moment(date).format(DATE_FORMAT)))
+        dispatch(loadEvents(format(date, DATE_FORMAT, new Date())))
+        dispatch(loadSchedule(format(date, DATE_FORMAT, new Date())))
         dispatch(loadServices())
         dispatch(loadTaxes())
     }, [date])
@@ -111,7 +114,7 @@ const Roster = () => {
                         views={[Views.DAY, Views.AGENDA]}
                         view={view}
                         events={events}
-                        localizer={momentLocalizer(moment)}
+                        localizer={localizer}
                         formats={formats}
                         date={date}
                         length={LENGTH}

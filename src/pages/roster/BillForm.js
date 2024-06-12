@@ -4,6 +4,7 @@ import DatePicker from 'react-datepicker'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
 import { Trans, useTranslation } from 'react-i18next'
+import { format, parse } from 'date-fns'
 
 // ** MUI Imports
 import {
@@ -26,9 +27,6 @@ import {
     Typography
 } from '@mui/material'
 import { styled, useTheme } from '@mui/material/styles'
-
-// ** Extensions Imports
-import moment from 'moment'
 
 // ** Source Import
 import { discountTypes, paymentMethods, DATE_FORMAT } from './constants'
@@ -109,7 +107,7 @@ const BillForm = props => {
     const discounts = useSelector(state => state.discounts.data)
     const promotions = useSelector(state => state.promotions.data)
     const taxes = useSelector(state => state.taxes.data)
-    const [billingDate, setBillingDate] = useState(moment().toDate())
+    const [billingDate, setBillingDate] = useState(new Date())
     const [bookings, setBookings] = useState([])
     const [products, setProducts] = useState([])
     const [appliedDiscount, setAppliedDiscount] = useState(null)
@@ -158,7 +156,7 @@ const BillForm = props => {
             })
             const payload = {
                 customer_id: customerId,
-                billing_date: moment(billingDate).format(DATE_FORMAT),
+                billing_date: format(billingDate, DATE_FORMAT, new Date()),
                 services: JSON.parse(JSON.stringify(updatedBookings || bookings)).map(booking => booking.service_id),
                 products: items,
                 promotions: newPromotions.map(promotion => promotion.id)
@@ -231,7 +229,7 @@ const BillForm = props => {
     }
 
     const onCreateBill = () => {
-        const tx_date = moment(billingDate).format(DATE_FORMAT)
+        const tx_date = format(billingDate, DATE_FORMAT, new Date())
         const services = []
         bookings.map(booking => services.push({ booking_id: booking.id, final_price: booking.final_price }))
         const sold = []
@@ -277,7 +275,7 @@ const BillForm = props => {
                 const bill = response.data
                 setBookings(bill['bookings_serialized'] || [])
                 setProducts(bill['products_serialized'] || [])
-                setBillingDate(moment(bill['billing_date'], 'YYYY-MM-DD').toDate())
+                setBillingDate(parse(bill['billing_date'], DATE_FORMAT, new Date()))
                 setNotes(bill['notes'])
                 setAdjustBalance(bill['adjust_balance'])
                 if (bill['discount']) setAppliedDiscount(bill['discount_serialized']['id'])

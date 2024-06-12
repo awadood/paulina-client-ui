@@ -1,13 +1,14 @@
 // ** React Imports
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import DatePicker from 'react-datepicker'
-import { connect } from 'react-redux'
 import toast from 'react-hot-toast'
-import { useFormik } from 'formik'
-import * as yup from 'yup'
 import { Trans, useTranslation } from 'react-i18next'
+import { useDispatch, useSelector } from 'react-redux'
+import { useFormik } from 'formik'
+import { addDays, format, formatISO, parse } from 'date-fns'
+import * as yup from 'yup'
 
 // ** MUI Imports
 import {
@@ -28,9 +29,6 @@ import {
     Typography
 } from '@mui/material'
 
-// ** Extensions Imports
-import moment from 'moment'
-
 // ** Source Import
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { createSchedule, findSchedule, updateSchedule } from 'src/store/app/schedules'
@@ -46,17 +44,19 @@ export const DEFAULT = 'DEFAULT'
 export const SELECTORS = ['DATE', 'DAY', 'HOLIDAY']
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
-const ScheduleForm = props => {
-    const { t } = useTranslation()
+const ScheduleForm = () => {
+    const api = useSelector(state => state.api)
     const router = useRouter()
+    const dispatch = useDispatch()
+    const { t } = useTranslation()
     const [workingShiftsError, setWorkingShiftsError] = useState('')
     const [formikInitialValues, setFormikInitialValues] = useState({
         title: '',
         selector: '',
-        effective_from: moment().toDate(),
-        effective_to: moment().add(3, 'days').toDate(),
+        effective_from: new Date(),
+        effective_to: addDays(new Date(), 3),
         day_name: '',
-        work_hours_0: { start_time: moment('10:00', 'HH:mm').toDate(), end_time: moment('19:00', 'HH:mm').toDate() },
+        work_hours_0: { start_time: parse('10:00', 'HH:mm', new Date()), end_time: parse('19:00', 'HH:mm', new Date()) },
         work_hours_1: { start_time: '', end_time: '' },
         work_hours_2: { start_time: '', end_time: '' }
     })
@@ -65,23 +65,23 @@ const ScheduleForm = props => {
         const schedule = response.data
         if (schedule) {
             const workHours0 = {
-                start_time: moment(schedule.work_hours[0].start_time, 'HH:mm').toDate(),
-                end_time: moment(schedule.work_hours[0].end_time, 'HH:mm').toDate()
+                start_time: parse(schedule.work_hours[0].start_time, 'HH:mm:ss', new Date()),
+                end_time: parse(schedule.work_hours[0].end_time, 'HH:mm:ss', new Date())
             }
             const workHours1 = {
-                start_time: schedule.work_hours[1] ? moment(schedule.work_hours[1].start_time, 'HH:mm').toDate() : '',
-                end_time: schedule.work_hours[1] ? moment(schedule.work_hours[1].end_time, 'HH:mm').toDate() : ''
+                start_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].start_time, 'HH:mm:ss', new Date()) : '',
+                end_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].end_time, 'HH:mm:ss', new Date()) : ''
             }
             const workHours2 = {
-                start_time: schedule.work_hours[2] ? moment(schedule.work_hours[2].start_time, 'HH:mm').toDate() : '',
-                end_time: schedule.work_hours[2] ? moment(schedule.work_hours[2].end_time, 'HH:mm').toDate() : ''
+                start_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].start_time, 'HH:mm:ss', new Date()) : '',
+                end_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].end_time, 'HH:mm:ss', new Date()) : ''
             }
             setFormikInitialValues({
                 id: schedule.id,
                 title: schedule.title,
                 selector: schedule.selector,
-                effective_from: moment(schedule.effective_from).toDate(),
-                effective_to: moment(schedule.effective_to).toDate(),
+                effective_from: schedule.effective_from ? parse(schedule.effective_from, 'yyyy-MM-dd', new Date()) : '',
+                effective_to: schedule.effective_to ? parse(schedule.effective_to, 'yyyy-MM-dd', new Date()) : '',
                 day_name: schedule.day_name,
                 work_hours_0: workHours0,
                 work_hours_1: workHours1,
@@ -91,7 +91,7 @@ const ScheduleForm = props => {
     }
 
     useEffect(() => {
-        if (router.isReady && +router.query.schedule > 0) props.findSchedule(+router.query.schedule, handleFindSchedule, null)
+        if (router.isReady && +router.query.schedule > 0) dispatch(findSchedule(+router.query.schedule, handleFindSchedule, null))
     }, [router.isReady])
 
     const formik = useFormik({
@@ -142,24 +142,33 @@ const ScheduleForm = props => {
         },
 
         onSubmit: (values, { setErrors, setSubmitting }) => {
+            const payload = JSON.parse(JSON.stringify(values))
+            delete payload['work_hours_0']
+            delete payload['work_hours_1']
+            delete payload['work_hours_2']
+            if (payload.effective_from && payload.effective_to) {
+                console.log(payload)
+                payload.effective_from = formatISO(values.effective_from, { representation: 'date' })
+                payload.effective_to = formatISO(values.effective_to, { representation: 'date' })
+            }
             if (values.work_hours_0.start_time && values.work_hours_0.end_time) {
-                values.work_hours = [
+                payload.work_hours = [
                     {
-                        start_time: moment(values.work_hours_0.start_time).format('HH:mm:ss'),
-                        end_time: moment(values.work_hours_0.end_time).format('HH:mm:ss')
+                        start_time: format(values.work_hours_0.start_time, 'HH:mm:ss', new Date()),
+                        end_time: format(values.work_hours_0.end_time, 'HH:mm:ss', new Date())
                     }
                 ]
             }
             if (values.work_hours_1.start_time && values.work_hours_1.end_time) {
-                values.work_hours.push({
-                    start_time: moment(values.work_hours_1.start_time).format('HH:mm:ss'),
-                    end_time: moment(values.work_hours_1.end_time).format('HH:mm:ss')
+                payload.work_hours.push({
+                    start_time: format(values.work_hours_1.start_time, 'HH:mm:ss', new Date()),
+                    end_time: format(values.work_hours_1.end_time, 'HH:mm:ss', new Date())
                 })
             }
             if (values.work_hours_2.start_time && values.work_hours_2.end_time) {
-                values.work_hours.push({
-                    start_time: moment(values.work_hours_2.start_time).format('HH:mm:ss'),
-                    end_time: moment(values.work_hours_2.end_time).format('HH:mm:ss')
+                payload.work_hours.push({
+                    start_time: format(values.work_hours_2.start_time, 'HH:mm:ss', new Date()),
+                    end_time: format(values.work_hours_2.end_time, 'HH:mm:ss', new Date())
                 })
             }
             const handleValidationErrors = ({ /*payload,*/ error }) => {
@@ -184,11 +193,10 @@ const ScheduleForm = props => {
                 setSubmitting(false)
             }
 
-            console.log(values)
             if (+router.query.schedule > 0) {
-                props.updateSchedule(values, handleUpsertSchedule, handleValidationErrors)
+                dispatch(updateSchedule(payload, handleUpsertSchedule, handleValidationErrors))
             } else {
-                props.createSchedule(values, handleUpsertSchedule, handleValidationErrors)
+                dispatch(createSchedule(payload, handleUpsertSchedule, handleValidationErrors))
             }
         }
     })
@@ -227,7 +235,7 @@ const ScheduleForm = props => {
                         id={`work_hours_${index}.end_time`}
                         showTimeSelect
                         selected={formik.values[`work_hours_${index}`].end_time}
-                        timeIntervals={30}
+                        timeIntervals={15}
                         showTimeSelectOnly
                         dateFormat='H:mm'
                         popperPlacement='bottom-start'
@@ -260,7 +268,7 @@ const ScheduleForm = props => {
             />
             <Card>
                 <form onSubmit={formik.handleSubmit}>
-                    {props.api.loading && <LinearProgress />}
+                    {api.loading && <LinearProgress />}
                     <CardContent>
                         <Grid container spacing={5}>
                             <Grid item xs={12}>
@@ -395,15 +403,4 @@ const ScheduleForm = props => {
     )
 }
 
-const mapStateToProps = state => ({
-    schedules: state.schedules,
-    api: state.api
-})
-
-const mapDispatchToProps = dispatch => ({
-    createSchedule: (payload, successHandler, errorHandler) => dispatch(createSchedule(payload, successHandler, errorHandler)),
-    updateSchedule: (payload, successHandler, errorHandler) => dispatch(updateSchedule(payload, successHandler, errorHandler)),
-    findSchedule: (payload, successHandler, errorHandler) => dispatch(findSchedule(payload, successHandler, errorHandler))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(ScheduleForm)
+export default ScheduleForm
