@@ -10,9 +10,10 @@ import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 
 //** Source Imports
 import BookingEvent, { blankBooking } from './Booking'
-import { eventClassName, DATE_FORMAT } from './constants'
+import { eventClassName } from './constants'
 import EventModal from './EventModal'
 import Holiday from './Holiday'
+import { DF_DATE, DF_H24M, DF_RBC_AGENDA, DF_RBC_DAY, DF_TIME } from 'src/utility/formats'
 import { loadEvents, loadResources, updateSlotAndResource, loadSchedule } from 'src/store/app/agenda'
 import { loadUserConfig } from 'src/store/app/auth'
 import { loadServices } from 'src/store/app/services'
@@ -43,13 +44,14 @@ const Roster = () => {
     const localizer = dateFnsLocalizer({ format, parse, startOfWeek, getDay, locales })
     const formats = useMemo(
         () => ({
-            dayHeaderFormat: aDate => format(aDate, 'EEEE MMM do', new Date()),
-            agendaHeaderFormat: ({ start, end }) => format(start, 'MMM do', new Date()) + ' - ' + format(end, 'MMM Do', new Date())
+            dayHeaderFormat: aDate => format(aDate, DF_RBC_DAY, new Date()),
+            agendaHeaderFormat: ({ start, end }) =>
+                format(start, DF_RBC_AGENDA, new Date()) + ' - ' + format(end, DF_RBC_AGENDA, new Date())
         }),
         []
     )
 
-    const now = isAfter(new Date(), parse('01:00', 'HH:mm', new Date())) ? subMinutes(new Date(), 45) : startOfHour(new Date())
+    const now = isAfter(new Date(), parse('01:00', DF_H24M, new Date())) ? subMinutes(new Date(), 45) : startOfHour(new Date())
 
     // ** using this to assign new class to event wrapper based on any prop
     const getEventCustomProps = event => (view === 'day' ? { className: eventClassName[event.current_state] || {} } : {})
@@ -58,7 +60,7 @@ const Roster = () => {
     const handleSlotSelect = slotInfo => {
         const eventInfo = {
             ...blankBooking,
-            agenda_date: format(date, DATE_FORMAT, new Date()),
+            agenda_date: format(date, DF_DATE, new Date()),
             start_time: slotInfo.start,
             end_time: slotInfo.end,
             reserved_duration: differenceInMinutes(slotInfo.end, slotInfo.start),
@@ -79,8 +81,8 @@ const Roster = () => {
     const handleResizeAndDrop = resizeAndDropEvent => {
         const updatedData = {
             employee_id: resizeAndDropEvent.resourceId,
-            start_time: format(resizeAndDropEvent.start, 'HH:mm:ss', new Date()),
-            end_time: format(resizeAndDropEvent.end, 'HH:mm:ss', new Date()),
+            start_time: format(resizeAndDropEvent.start, DF_TIME, new Date()),
+            end_time: format(resizeAndDropEvent.end, DF_TIME, new Date()),
             reserved_duration: differenceInMinutes(resizeAndDropEvent.end, resizeAndDropEvent.start)
         }
 
@@ -91,8 +93,8 @@ const Roster = () => {
     useEffect(() => {
         dispatch(loadUserConfig())
         dispatch(loadResources())
-        dispatch(loadEvents(format(date, DATE_FORMAT, new Date())))
-        dispatch(loadSchedule(format(date, DATE_FORMAT, new Date())))
+        dispatch(loadEvents(format(date, DF_DATE, new Date())))
+        dispatch(loadSchedule(format(date, DF_DATE, new Date())))
         dispatch(loadServices())
         dispatch(loadTaxes())
     }, [date])

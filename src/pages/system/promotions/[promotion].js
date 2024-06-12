@@ -38,6 +38,7 @@ import { loadCustomerGroups } from 'src/store/app/customers'
 import { loadProducts, loadProductGroups } from 'src/store/app/inventory'
 import { createPromotion, deletePromotion, findPromotion, updatePromotion } from 'src/store/app/promotions'
 import { loadServices, loadServiceGroups } from 'src/store/app/services'
+import { DF_DATE, DF_FRIENDLY } from 'src/utility/formats'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -82,8 +83,8 @@ const PromotionForm = () => {
             setFormikInitialValues({
                 id: promotion.id,
                 description: promotion.description,
-                from_date: parse(promotion.from_date, 'yyyy-MM-dd', new Date()),
-                to_date: parse(promotion.to_date, 'yyyy-MM-dd', new Date())
+                from_date: parse(promotion.from_date, 'DF_DATE', new Date()),
+                to_date: parse(promotion.to_date, 'DF_DATE', new Date())
             })
             setRules(util.transformDataForUI(promotion.rules_serialized, data))
         }
@@ -102,8 +103,8 @@ const PromotionForm = () => {
         onSubmit: (values, { setErrors }) => {
             const payload = {
                 ...values,
-                from_date: format(values.from_date, "yyyy-MM-dd 00:00:00'", new Date()),
-                to_date: format(values.to_date, "yyyy-MM-dd 23:59:59'", new Date()),
+                from_date: format(values.from_date, `${DF_DATE} 00:00:00`, new Date()),
+                to_date: format(values.to_date, `${DF_DATE} 23:59:59`, new Date()),
                 rules_serialized: util.transformDataForBE(rules, data)
             }
 
@@ -229,7 +230,7 @@ const PromotionForm = () => {
                                             <DatePicker
                                                 id='from_date'
                                                 selected={formik.values.from_date}
-                                                dateFormat='MMM dd, yyyy'
+                                                dateFormat={DF_FRIENDLY}
                                                 onChange={date => date && formik.setFieldValue('from_date', date)}
                                                 customInput={<CustomInput fullWidth label={t('lb_pr_from')} />}
                                             />
@@ -241,7 +242,7 @@ const PromotionForm = () => {
                                             <DatePicker
                                                 id='to_date'
                                                 selected={formik.values.to_date}
-                                                dateFormat='MMM d, yyyy'
+                                                dateFormat={DF_FRIENDLY}
                                                 onChange={date => date && formik.setFieldValue('to_date', date)}
                                                 customInput={<CustomInput fullWidth label={t('lb_pr_to')} />}
                                             />

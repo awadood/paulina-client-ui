@@ -34,6 +34,7 @@ import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { loadDepartments, loadDesignations } from 'src/store/app/auth'
 import { createEmployee, findEmployee, updateEmployee } from 'src/store/app/employees'
 import { loadServices } from 'src/store/app/services'
+import { DF_DATE } from 'src/utility/formats'
 import { ROUTE_EMPLOYEES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -84,13 +85,13 @@ const EmployeeForm = props => {
                 legal_name: employee.legal_name,
                 calling_name: employee.calling_name || '',
                 legal_designation: employee.legal_designation || '',
-                dob: employee.dob ? parse(employee.dob, 'yyyy-MM-dd', new Date()) : '',
+                dob: employee.dob ? parse(employee.dob, DF_DATE, new Date()) : '',
                 nationality: employee.nationality || '',
                 contact_number: employee.contact_number,
                 has_dependants: employee.has_dependants || '',
                 employee_number: employee.employee_number || '',
-                joining_date: employee.joining_date ? parse(employee.joining_date, 'yyyy-MM-dd', new Date()) : '',
-                termination_date: employee.termination_date ? parse(employee.termination_date, 'yyyy-MM-dd', new Date()) : '',
+                joining_date: employee.joining_date ? parse(employee.joining_date, DF_DATE, new Date()) : '',
+                termination_date: employee.termination_date ? parse(employee.termination_date, DF_DATE, new Date()) : '',
                 termination_reason: employee.termination_reason || '',
                 email: employee.email || '',
                 address: employee.address || '',
@@ -140,9 +141,9 @@ const EmployeeForm = props => {
         }),
         onSubmit: (values, { setErrors, setSubmitting }) => {
             const formData = { ...values }
-            formData.joining_date = values.joining_date ? format(values.joining_date, 'yyyy-MM-dd', new Date()) : null
-            formData.dob = values.dob ? format(values.dob, 'yyyy-MM-dd', new Date()) : null
-            formData.termination_date = values.termination_date ? format(values.termination_date, 'yyyy-MM-dd', new Date()) : null
+            formData.joining_date = values.joining_date ? format(values.joining_date, DF_DATE, new Date()) : null
+            formData.dob = values.dob ? format(values.dob, DF_DATE, new Date()) : null
+            formData.termination_date = values.termination_date ? format(values.termination_date, DF_DATE, new Date()) : null
 
             const handleValidationErrors = ({ /*payload,*/ error }) => {
                 if (error.status === 422) {

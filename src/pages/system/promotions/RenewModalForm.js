@@ -16,6 +16,7 @@ import { format } from 'date-fns'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import LoadingSm from 'src/views/pages/feedback'
 import { updatePromotionPatch } from 'src/store/app/promotions'
+import { DF_DATE } from 'src/utility/formats'
 import { MESSAGES } from 'src/utility/validation'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
 import Up from 'src/views/pages/transition'
@@ -46,8 +47,8 @@ const RenewModalForm = ({ formModal, setFormModal, promotionId }) => {
             }
             const payload = {
                 id: promotionId,
-                from_date: format(values.from_date, "yyyy-MM-dd 00:00:00'", new Date()),
-                to_date: format(values.to_date, "yyyy-MM-dd 23:59:59'", new Date()),
+                from_date: format(values.from_date, `${DF_DATE} 00:00:00`, new Date()),
+                to_date: format(values.to_date, `${DF_DATE} 23:59:59`, new Date()),
                 patch: 'renew'
             }
 

@@ -29,7 +29,7 @@ import {
 import { styled, useTheme } from '@mui/material/styles'
 
 // ** Source Import
-import { discountTypes, paymentMethods, DATE_FORMAT } from './constants'
+import { discountTypes, paymentMethods } from './constants'
 import ServiceItem from './ServiceItem'
 import ProductItem, { blankProduct } from './ProductItem'
 import Icon from 'src/@core/components/icon'
@@ -37,6 +37,7 @@ import CustomChip from 'src/@core/components/mui/chip'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import Repeater from 'src/@core/components/repeater'
+import { DF_DATE, DF_FRIENDLY1 } from 'src/pages/utility/formats'
 import { calculatePromotion, loadBillableBookings, loadResources, loadEvents, updateBookingState } from 'src/store/app/agenda'
 import { loadDiscounts } from 'src/store/app/discounts'
 import { loadPromotions } from 'src/store/app/promotions'
@@ -156,7 +157,7 @@ const BillForm = props => {
             })
             const payload = {
                 customer_id: customerId,
-                billing_date: format(billingDate, DATE_FORMAT, new Date()),
+                billing_date: format(billingDate, DF_DATE, new Date()),
                 services: JSON.parse(JSON.stringify(updatedBookings || bookings)).map(booking => booking.service_id),
                 products: items,
                 promotions: newPromotions.map(promotion => promotion.id)
@@ -229,7 +230,7 @@ const BillForm = props => {
     }
 
     const onCreateBill = () => {
-        const tx_date = format(billingDate, DATE_FORMAT, new Date())
+        const tx_date = format(billingDate, DF_DATE, new Date())
         const services = []
         bookings.map(booking => services.push({ booking_id: booking.id, final_price: booking.final_price }))
         const sold = []
@@ -275,7 +276,7 @@ const BillForm = props => {
                 const bill = response.data
                 setBookings(bill['bookings_serialized'] || [])
                 setProducts(bill['products_serialized'] || [])
-                setBillingDate(parse(bill['billing_date'], DATE_FORMAT, new Date()))
+                setBillingDate(parse(bill['billing_date'], DF_DATE, new Date()))
                 setNotes(bill['notes'])
                 setAdjustBalance(bill['adjust_balance'])
                 if (bill['discount']) setAppliedDiscount(bill['discount_serialized']['id'])
@@ -357,7 +358,7 @@ const BillForm = props => {
                                             selected={billingDate}
                                             shouldCloseOnSelect={true}
                                             popperPlacement='bottom-start'
-                                            dateFormat='MMM d, yyyy'
+                                            dateFormat={DF_FRIENDLY1}
                                             onChange={date => setBillingDate(date)}
                                             customInput={<CustomInput size='small' sx={{ width: '10rem' }} />}
                                         />

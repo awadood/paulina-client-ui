@@ -17,6 +17,7 @@ import BillPreviewModal from 'src/pages/roster/bill/Modal'
 import Icon from 'src/@core/components/icon'
 import { loadBills } from 'src/store/app/sales'
 import { filterData } from 'src/utility/Utils'
+import { DF_BILL_DATE, DF_BILL_TIME, DF_DATE, DF_DATE_TIME } from 'src/utility/formats'
 import DataGrid from 'src/views/pages/data-grid/DataGrid'
 
 const Bills = ({ closed }) => {
@@ -99,9 +100,9 @@ const Bills = ({ closed }) => {
             field: 'billing_date',
             renderCell: ({ row }) => (
                 <Typography>
-                    {`${format(parse(row.billing_date, 'yyyy-MM-dd', new Date()), 'dd MMM', new Date())}, ${format(
-                        parse(row.updated_at, 'yyyy-MM-dd hh:mm:ss', new Date()),
-                        'h:mm a',
+                    {`${format(parse(row.billing_date, DF_DATE, new Date()), DF_BILL_DATE, new Date())}, ${format(
+                        parse(row.updated_at, DF_DATE_TIME, new Date()),
+                        DF_BILL_TIME,
                         new Date()
                     )}`}
                 </Typography>

@@ -17,6 +17,7 @@ import withReactContent from 'sweetalert2-react-content'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { deleteSchedule, loadSchedules } from 'src/store/app/schedules'
+import { DF_TIME, DF_H24M } from 'src/utility/formats'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -82,13 +83,13 @@ const BusinessHours = () => {
                     {row.work_hours?.map((hours, index) => (
                         <Box key={`wh_${index}`} sx={{ display: 'flex', flexDirection: 'row', alignItems: 'start', color: 'secondary' }}>
                             <Typography variant='body2'>
-                                {format(parse(hours.start_time, 'HH:mm:ss', new Date()), 'HH:mm', new Date())}
+                                {format(parse(hours.start_time, DF_TIME, new Date()), DF_H24M, new Date())}
                             </Typography>
                             <Typography variant='body2' sx={{ mx: 1 }}>
                                 {t('lb_to')}
                             </Typography>
                             <Typography variant='body2'>
-                                {format(parse(hours.end_time, 'HH:mm:ss', new Date()), 'HH:mm', new Date())}
+                                {format(parse(hours.end_time, DF_TIME, new Date()), DF_H24M, new Date())}
                             </Typography>
                         </Box>
                     ))}

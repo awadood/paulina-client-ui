@@ -39,6 +39,7 @@ import ServiceModal from './ServiceModal'
 import { colorPayment, statuses, paymentStatuses } from './constants'
 import Icon from 'src/@core/components/icon'
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
+import { DF_TIME } from 'src/utility/formats'
 import { createEvent, updateEvent, updateBookingState } from 'src/store/app/agenda'
 import { loadTaxes } from 'src/store/app/taxes'
 import { CUSTOMERS_SEARCH } from 'src/store/endpoints'
@@ -102,8 +103,8 @@ const EventModal = props => {
             const startTime = Array.isArray(values.start_time) ? values.start_time[0] : values.start_time
             const payload = {
                 ...values,
-                start_time: format(startTime, 'HH:mm:ss', new Date()),
-                end_time: format(addMinutes(startTime, values.reserved_duration), 'HH:mm:ss', new Date()),
+                start_time: format(startTime, DF_TIME, new Date()),
+                end_time: format(addMinutes(startTime, values.reserved_duration), DF_TIME, new Date()),
                 id: values.id || null,
                 current_state: values.id ? values.current_state : null
             }
@@ -122,7 +123,7 @@ const EventModal = props => {
             if (
                 selectedEvent.service_id === payload.service_id &&
                 selectedEvent.reserved_duration === payload.reserved_duration &&
-                format(selectedEvent.start_time, 'HH:mm:ss', new Date()) === payload.start_time &&
+                format(selectedEvent.start_time, DF_TIME, new Date()) === payload.start_time &&
                 selectedEvent.conditions === payload.conditions &&
                 selectedEvent.walked_in === payload.walked_in &&
                 selectedEvent.employee_preferred === payload.employee_preferred

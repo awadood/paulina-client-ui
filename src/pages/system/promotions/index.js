@@ -18,6 +18,7 @@ import RenewModalForm from './RenewModalForm'
 import CustomChip from 'src/@core/components/mui/chip'
 import Icon from 'src/@core/components/icon'
 import { loadPromotions, updatePromotionPatch } from 'src/store/app/promotions'
+import { DF_DATE, DF_FRIENDLY } from 'src/utility/formats'
 import { filterData } from 'src/utility/Utils'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_PROMOTIONS } from 'src/utility/routes'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -95,7 +96,7 @@ const Promotions = () => {
             field: 'from_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {format(parse(row.from_date, 'yyyy-MM-dd', new Date()), 'MMM dd, yyyy', new Date())}
+                    {format(parse(row.from_date, DF_DATE, new Date()), DF_FRIENDLY, new Date())}
                 </Typography>
             )
         },
@@ -106,7 +107,7 @@ const Promotions = () => {
             field: 'to_date',
             renderCell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {format(parse(row.to_date, 'yyyy-MM-dd', new Date()), 'MMM dd, yyyy', new Date())}
+                    {format(parse(row.to_date, DF_DATE, new Date()), DF_FRIENDLY, new Date())}
                 </Typography>
             )
         },

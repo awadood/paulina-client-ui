@@ -41,6 +41,5 @@ export const statuses = {
     CANCELED: 'CANCELED'
 }
 
-export const DATE_FORMAT = 'yyyy-MM-dd'
 export const GST_RATE = 'GST_RATE'
 export const VAT_RATE = 'VAT_RATE'

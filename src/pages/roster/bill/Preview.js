@@ -34,6 +34,7 @@ import withReactContent from 'sweetalert2-react-content'
 import Icon from 'src/@core/components/icon'
 import { cancelBill, findBill } from 'src/store/app/sales'
 import LoadingSm from 'src/views/pages/feedback'
+import { DF_DATE, DF_FRIENDLY1 } from 'src/utility/formats'
 import CancelBillDialog from 'src/views/pages/dialogs/SingleInput'
 
 const MUITableCell = styled(TableCell)(({ theme }) => ({
@@ -184,8 +185,8 @@ const BillPreview = props => {
                                                             {bill && (
                                                                 <Typography sx={{ fontWeight: 500, color: 'text.secondary' }}>
                                                                     {format(
-                                                                        parse(bill['billing_date'], 'yyyy-MM-dd', new Date()),
-                                                                        'MMM d, yyyy',
+                                                                        parse(bill['billing_date'], DF_DATE, new Date()),
+                                                                        DF_FRIENDLY1,
                                                                         new Date()
                                                                     )}
                                                                 </Typography>

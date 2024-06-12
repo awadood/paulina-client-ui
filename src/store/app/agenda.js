@@ -12,8 +12,7 @@ import {
     SCHEDULES,
     SPECIALISTS
 } from 'src/store/endpoints'
-
-const DATETIME_FORMAT = 'yyyy-MM-dd HH:mm:ss'
+import { DF_DATE_TIME } from 'src/utility/formats'
 
 const agendaSlice = createSlice({
     name: 'agenda',
@@ -57,8 +56,8 @@ const agendaSlice = createSlice({
             const updatedEvents = action.payload.responseData.map(event => {
                 return {
                     ...event,
-                    start_time: parse(`${event.agenda_date} ${event.start_time}`, DATETIME_FORMAT, new Date()),
-                    end_time: parse(`${event.agenda_date} ${event.end_time}`, DATETIME_FORMAT, new Date())
+                    start_time: parse(`${event.agenda_date} ${event.start_time}`, DF_DATE_TIME, new Date()),
+                    end_time: parse(`${event.agenda_date} ${event.end_time}`, DF_DATE_TIME, new Date())
                 }
             })
             agenda.events.data = updatedEvents
@@ -70,8 +69,8 @@ const agendaSlice = createSlice({
             const end = action.payload.responseData.end_time
             agenda.events.data.push({
                 ...action.payload.responseData,
-                start_time: parse(`${agendaDate} ${start}`, DATETIME_FORMAT, new Date()),
-                end_time: parse(`${agendaDate} ${end}`, DATETIME_FORMAT, new Date())
+                start_time: parse(`${agendaDate} ${start}`, DF_DATE_TIME, new Date()),
+                end_time: parse(`${agendaDate} ${end}`, DF_DATE_TIME, new Date())
             })
         },
 
@@ -85,8 +84,8 @@ const agendaSlice = createSlice({
             const end = action.payload.responseData.end_time
             agenda.events.data[index] = {
                 ...action.payload.responseData,
-                start_time: parse(`${agendaDate} ${start}`, DATETIME_FORMAT, new Date()),
-                end_time: parse(`${agendaDate} ${end}`, DATETIME_FORMAT, new Date())
+                start_time: parse(`${agendaDate} ${start}`, DF_DATE_TIME, new Date()),
+                end_time: parse(`${agendaDate} ${end}`, DF_DATE_TIME, new Date())
             }
         },
 

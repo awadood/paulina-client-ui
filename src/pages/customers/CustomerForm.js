@@ -29,6 +29,7 @@ import {
 // ** Source Import
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { createCustomer, findCustomer, updateCustomer, loadCustomerGroups } from 'src/store/app/customers'
+import { DF_DATE } from 'src/utility/formats'
 import { ROUTE_CUSTOMERS } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH, TXT_MAX_LENGTH } from 'src/utility/validation'
 import CustomInput from 'src/views/pages/pickers/CustomInput'
@@ -76,7 +77,7 @@ const CustomerForm = ({ customer, callback }) => {
                 contact_number: customer.contact_number,
                 email: customer.email || '',
                 profession: customer.profession || '',
-                dob: customer.dob ? parse(customer.dob, 'yyyy-MM-dd', new Date()) : '',
+                dob: customer.dob ? parse(customer.dob, DF_DATE, new Date()) : '',
                 nationality: customer.nationality || '',
                 booking_allowed: customer.booking_allowed || false,
                 conditions: customer.conditions || '',
@@ -102,7 +103,7 @@ const CustomerForm = ({ customer, callback }) => {
         }),
         onSubmit: (values, { setErrors }) => {
             const payload = { ...values }
-            payload.dob = values.dob[0] ? format(values.dob[0], "yyyy-MM-dd'", new Date()) : null
+            payload.dob = values.dob[0] ? format(values.dob[0], DF_DATE, new Date()) : null
             payload.contact_number = `${values.contact_number}` //converting number to string
 
             const handleValidationErrors = ({ /*payload,*/ error }) => setErrors(error.status === 422 ? error.data.errors : {})

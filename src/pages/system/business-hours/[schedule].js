@@ -32,6 +32,7 @@ import {
 // ** Source Import
 import DatePickerWrapper from 'src/@core/styles/libs/react-datepicker'
 import { createSchedule, findSchedule, updateSchedule } from 'src/store/app/schedules'
+import { DF_DATE, DF_H24M, DF_TIME } from 'src/utility/formats'
 import { ROUTE_SYSTEM, ROUTE_SYSTEM_SCHEDULES } from 'src/utility/routes'
 import { MESSAGES, STR_MAX_LENGTH, STR_MIN_LENGTH } from 'src/utility/validation'
 import Breadcrumbs from 'src/views/pages/breadcrumbs'
@@ -56,7 +57,7 @@ const ScheduleForm = () => {
         effective_from: new Date(),
         effective_to: addDays(new Date(), 3),
         day_name: '',
-        work_hours_0: { start_time: parse('10:00', 'HH:mm', new Date()), end_time: parse('19:00', 'HH:mm', new Date()) },
+        work_hours_0: { start_time: parse('10:00', DF_H24M, new Date()), end_time: parse('19:00', DF_H24M, new Date()) },
         work_hours_1: { start_time: '', end_time: '' },
         work_hours_2: { start_time: '', end_time: '' }
     })
@@ -65,23 +66,23 @@ const ScheduleForm = () => {
         const schedule = response.data
         if (schedule) {
             const workHours0 = {
-                start_time: parse(schedule.work_hours[0].start_time, 'HH:mm:ss', new Date()),
-                end_time: parse(schedule.work_hours[0].end_time, 'HH:mm:ss', new Date())
+                start_time: parse(schedule.work_hours[0].start_time, DF_TIME, new Date()),
+                end_time: parse(schedule.work_hours[0].end_time, DF_TIME, new Date())
             }
             const workHours1 = {
-                start_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].start_time, 'HH:mm:ss', new Date()) : '',
-                end_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].end_time, 'HH:mm:ss', new Date()) : ''
+                start_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].start_time, DF_TIME, new Date()) : '',
+                end_time: schedule.work_hours[1] ? parse(schedule.work_hours[1].end_time, DF_TIME, new Date()) : ''
             }
             const workHours2 = {
-                start_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].start_time, 'HH:mm:ss', new Date()) : '',
-                end_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].end_time, 'HH:mm:ss', new Date()) : ''
+                start_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].start_time, DF_TIME, new Date()) : '',
+                end_time: schedule.work_hours[2] ? parse(schedule.work_hours[2].end_time, DF_TIME, new Date()) : ''
             }
             setFormikInitialValues({
                 id: schedule.id,
                 title: schedule.title,
                 selector: schedule.selector,
-                effective_from: schedule.effective_from ? parse(schedule.effective_from, 'yyyy-MM-dd', new Date()) : '',
-                effective_to: schedule.effective_to ? parse(schedule.effective_to, 'yyyy-MM-dd', new Date()) : '',
+                effective_from: schedule.effective_from ? parse(schedule.effective_from, DF_DATE, new Date()) : '',
+                effective_to: schedule.effective_to ? parse(schedule.effective_to, DF_DATE, new Date()) : '',
                 day_name: schedule.day_name,
                 work_hours_0: workHours0,
                 work_hours_1: workHours1,
@@ -154,21 +155,21 @@ const ScheduleForm = () => {
             if (values.work_hours_0.start_time && values.work_hours_0.end_time) {
                 payload.work_hours = [
                     {
-                        start_time: format(values.work_hours_0.start_time, 'HH:mm:ss', new Date()),
-                        end_time: format(values.work_hours_0.end_time, 'HH:mm:ss', new Date())
+                        start_time: format(values.work_hours_0.start_time, DF_TIME, new Date()),
+                        end_time: format(values.work_hours_0.end_time, DF_TIME, new Date())
                     }
                 ]
             }
             if (values.work_hours_1.start_time && values.work_hours_1.end_time) {
                 payload.work_hours.push({
-                    start_time: format(values.work_hours_1.start_time, 'HH:mm:ss', new Date()),
-                    end_time: format(values.work_hours_1.end_time, 'HH:mm:ss', new Date())
+                    start_time: format(values.work_hours_1.start_time, DF_TIME, new Date()),
+                    end_time: format(values.work_hours_1.end_time, DF_TIME, new Date())
                 })
             }
             if (values.work_hours_2.start_time && values.work_hours_2.end_time) {
                 payload.work_hours.push({
-                    start_time: format(values.work_hours_2.start_time, 'HH:mm:ss', new Date()),
-                    end_time: format(values.work_hours_2.end_time, 'HH:mm:ss', new Date())
+                    start_time: format(values.work_hours_2.start_time, DF_TIME, new Date()),
+                    end_time: format(values.work_hours_2.end_time, DF_TIME, new Date())
                 })
             }
             const handleValidationErrors = ({ /*payload,*/ error }) => {
@@ -218,7 +219,7 @@ const ScheduleForm = () => {
                         selected={formik.values[`work_hours_${index}`].start_time}
                         timeIntervals={15}
                         showTimeSelectOnly
-                        dateFormat='HH:mm'
+                        dateFormat={DF_H24M}
                         popperPlacement='bottom-start'
                         onChange={time => time && formik.setFieldValue(`work_hours_${index}.start_time`, time)}
                         customInput={<CustomInput fullWidth label={t('lb_bh_work_hours_start')} size='small' />}
@@ -237,7 +238,7 @@ const ScheduleForm = () => {
                         selected={formik.values[`work_hours_${index}`].end_time}
                         timeIntervals={15}
                         showTimeSelectOnly
-                        dateFormat='H:mm'
+                        dateFormat={DF_H24M}
                         popperPlacement='bottom-start'
                         onChange={time => time && formik.setFieldValue(`work_hours_${index}.end_time`, time)}
                         customInput={<CustomInput fullWidth label={t('lb_bh_work_hours_end')} size='small' />}
