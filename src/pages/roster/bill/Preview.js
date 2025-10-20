@@ -22,6 +22,7 @@ import {
     TableContainer,
     TableHead,
     TableRow,
+    // Toolt
     Typography
 } from '@mui/material'
 import { styled, useTheme } from '@mui/material/styles'
@@ -83,7 +84,7 @@ const BillPreview = props => {
     }
 
     const { toPDF, targetRef } = usePDF({
-        filename: 'usepdf-example.pdf',
+        filename: `${props.customerName?.toLowerCase()} ${props.customerContact}.pdf`,
         page: { margin: Margin.MEDIUM }
     })
 
@@ -102,6 +103,10 @@ const BillPreview = props => {
             setLoading(true)
             dispatch(findBill(props.billId, billFound, billNotFound))
         }
+        // add some condition to open print dialog
+        // setTimeout(() => {
+        //     window.print()
+        // }, 100)
     }, [props.billId])
 
     if (error) {
@@ -109,8 +114,7 @@ const BillPreview = props => {
             <Grid container spacing={6}>
                 <Grid item xs={12}>
                     <Alert severity='error'>
-                        Bill with the id: {props.billId} does not exist. Please check the list of bills:{' '}
-                        <Link href='/sales'>Bills Database</Link>
+                        Bill with the invoice# {props.billId} does not exist. Check your <Link href='/sales'>sales</Link>.
                     </Alert>
                 </Grid>
             </Grid>
@@ -167,12 +171,12 @@ const BillPreview = props => {
                                                 <TableBody sx={{ '& .MuiTableCell-root': { py: `${theme.spacing(1.5)} !important` } }}>
                                                     <TableRow>
                                                         <MUITableCell>
-                                                            <Typography variant='h6'>
+                                                            <Typography variant='h4'>
                                                                 <Trans i18nKey='lb_invoice' />
                                                             </Typography>
                                                         </MUITableCell>
                                                         <MUITableCell>
-                                                            {bill && <Typography variant='h6'>{`#${bill.id}`}</Typography>}
+                                                            {bill && <Typography variant='h4'>{`#${bill.id}`}</Typography>}
                                                         </MUITableCell>
                                                     </TableRow>
                                                     <TableRow>

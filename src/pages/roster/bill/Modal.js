@@ -29,7 +29,7 @@ const EventModal = props => {
             </DialogTitle>
 
             <DialogContent>
-                <BillPreview billId={billId} />
+                <BillPreview billId={billId} customerName={customerName} customerContact={customerContact} />
             </DialogContent>
         </Dialog>
     )
